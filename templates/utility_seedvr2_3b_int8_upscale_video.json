@@ -264,7 +264,7 @@
       "title": "Note: SeedVR2",
       "properties": {},
       "widgets_values": [
-        "## SeedVR2\n\nOne-step video restoration / upscale (ICLR 2026). This workflow uses the **3B Int8** model for video upscaling.\n\n- Project: [SeedVR2](https://iceclear.github.io/projects/seedvr2/)\n- ComfyUI native support: [PR #14424](https://github.com/Comfy-Org/ComfyUI/pull/14424)\n\n### Subgraph parameters\n\n- **trim_video**: enable to cut a segment before upscaling\n- **trim_start_time / duration**: trim start (seconds) and length\n- **scale_multiplier**: upscale factor (default `2`)\n- **seed / sampler / scheduler / denoise**: sampling controls; `denoise=1` means full restore\n- **color_correction_method**: optional color match to original (default `none`)\n- **unet_name / vae_name**: model files to load\n\n### Tip: long videos\n\nIf the input is too long, turn on **trim_video**, upscale in shorter segments, then merge them. This helps avoid OOM / slowdowns on long clips.\n"
+        "## SeedVR2\n\nOne-step video restoration / upscale (ICLR 2026). This workflow uses the **3B Int8** model for video upscaling.\n\n- Project: [SeedVR2](https://iceclear.github.io/projects/seedvr2/)\n- ComfyUI native support: [PR #14424](https://github.com/Comfy-Org/ComfyUI/pull/14424)\n\n### Model choice: current 3B vs the original 3B\n\nByteDance replaced the 3B checkpoint upstream; the file loaded here is the current one. The earlier 3B is what most custom-node setups run — weaker, but it renders softer, cleaner results many people prefer.\n\n- Set `unet_name` to [seedvr2_3b_old_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_old_int8_convrot.safetensors) (3.22 GB, same `diffusion_models/` folder) to compare the two.\n- Nothing else changes: same VAE, same nodes, same settings.\n\n### Subgraph parameters\n\n- **trim_video**: enable to cut a segment before upscaling\n- **trim_start_time / duration**: trim start (seconds) and length\n- **scale_multiplier**: upscale factor (default `2`)\n- **seed / sampler / scheduler / denoise**: sampling controls; `denoise=1` means full restore\n- **color_correction_method**: optional color match to original (default `none`)\n- **unet_name / vae_name**: model files to load\n\n### Tip: long videos\n\nIf the input is too long, turn on **trim_video**, upscale in shorter segments, then merge them. This helps avoid OOM / slowdowns on long clips.\n"
       ],
       "color": "#222",
       "bgcolor": "#000"
@@ -516,7 +516,7 @@
         "nodes": [
           {
             "id": 48,
-            "type": "VAEEncodeTiled",
+            "type": "VAEEncode",
             "pos": [
               1010,
               -70
@@ -528,7 +528,6 @@
             "flags": {},
             "order": 1,
             "mode": 0,
-            "showAdvanced": true,
             "inputs": [
               {
                 "localized_name": "pixels",
@@ -555,16 +554,11 @@
               }
             ],
             "properties": {
-              "Node name for S&R": "VAEEncodeTiled",
+              "Node name for S&R": "VAEEncode",
               "cnr_id": "comfy-core",
               "ver": "0.27.0"
             },
-            "widgets_values": [
-              512,
-              128,
-              64,
-              8
-            ]
+            "widgets_values": []
           },
           {
             "id": 51,
@@ -776,7 +770,7 @@
           },
           {
             "id": 55,
-            "type": "VAEDecodeTiled",
+            "type": "VAEDecode",
             "pos": [
               2600,
               20
@@ -788,7 +782,6 @@
             "flags": {},
             "order": 5,
             "mode": 0,
-            "showAdvanced": true,
             "inputs": [
               {
                 "localized_name": "samples",
@@ -814,16 +807,11 @@
               }
             ],
             "properties": {
-              "Node name for S&R": "VAEDecodeTiled",
+              "Node name for S&R": "VAEDecode",
               "cnr_id": "comfy-core",
               "ver": "0.27.0"
             },
-            "widgets_values": [
-              512,
-              128,
-              64,
-              8
-            ]
+            "widgets_values": []
           },
           {
             "id": 57,
