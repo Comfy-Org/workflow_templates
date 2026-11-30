@@ -245,6 +245,12 @@ Layout under `_mirror/` (git-ignored — it is a cache, not a deliverable):
 | `map.json` | `stem -> {uid, slug, rule, confidence}` plus `orphans` |
 | `diff.json` / `REPORT.md` | machine-readable and human-readable drift |
 
+Platform flags are carried explicitly, because the catalog and the library spell the same idea
+differently: the record has `works_on_cloud` (and `available_surfaces`), while `index.json`
+entries use `includeOnDistributions: ["cloud"] | ["local"]`. Each index file gets a `platform`
+block with both sides, and `diff` reports a `platform` verdict per template (`agree: null` when one
+side is silent — most records simply do not fill the flag in yet).
+
 Two hashes per graph, and the difference matters: `sha256` is the file on disk (moves on any
 editor re-save), `canonical` strips key order and whitespace, and `semantic` (`semantic_ui`)
 compares node type + widget values + mode while ignoring node ids and canvas positions. That is

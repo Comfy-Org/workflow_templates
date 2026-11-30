@@ -354,6 +354,10 @@ def index(args, root: Path) -> int:
     orphan_dir = idx_dir / "_unmapped"
     for d in (idx_dir, orphan_dir):
         d.mkdir(parents=True, exist_ok=True)
+        # The index is a snapshot: drop files left over from an earlier run (a record that got
+        # claimed, a template that was renamed) instead of letting stale entries pile up.
+        for stale in d.glob("*.json"):
+            stale.unlink()
 
     def entry_for(stem: str, rec: dict, rule: str, confidence) -> dict:
         repo_item = repo.get(stem) or {}
@@ -377,6 +381,12 @@ def index(args, root: Path) -> int:
             "record": {k: rec.get(k) for k in ("uid", "slug", "title", "template_name")},
             "mapping": {"rule": rule, "confidence": confidence},
             "repo": {"index_entry": repo_item.get("entry"), "graph": rg or None},
+            "platform": {
+                "ccc": {k: fields.get(k) for k in
+                        ("works_on_cloud", "available_surfaces", "runnable", "enabled", "visibility")},
+                "repo": {k: (repo_item.get("entry") or {}).get(k) for k in
+                         ("includeOnDistributions", "openSource", "isApp")},
+            },
             "ccc": {
                 "fields": fields,
                 "template_category": fields.get("template_category"),
@@ -486,6 +496,16 @@ def diff(args, root: Path) -> int:
                     if moved:
                         row["fields_differ"] = moved
             fields = rec.get("fields") or {}
+            entry = repo[stem].get("entry") or {}
+            dist = entry.get("includeOnDistributions")
+            cloud = fields.get("works_on_cloud")
+            if dist is not None or cloud is not None:
+                expect = None if not dist else ("cloud" in dist)
+                row["platform"] = {
+                    "repo_includeOnDistributions": dist, "ccc_works_on_cloud": cloud,
+                    "ccc_available_surfaces": fields.get("available_surfaces"),
+                    "agree": None if (expect is None or cloud is None) else (expect == cloud),
+                }
             row["translations"] = len(fields.get("translations") or {})
             row["min_comfyui_version"] = fields.get("min_comfyui_version")
         counts[row["status"]] += 1
@@ -506,8 +526,13 @@ def diff(args, root: Path) -> int:
     if kinds:
         lines += ["", "graph drift by kind:", "", "| kind | templates |", "|---|---|"]
         lines += [f"| `{k}` | {n} |" for k, n in sorted(kinds.items(), key=lambda kv: -kv[1])]
+    plat = [r for r in rows if r.get("platform")]
+    plat_bad = [r for r in plat if r["platform"].get("agree") is False]
+    plat_one_side = [r for r in plat if r["platform"].get("agree") is None]
     field_rows = [r for r in rows if r.get("fields_differ")]
-    lines += ["", f"records whose copy moved (title/description/tags/io…): **{len(field_rows)}**",
+    lines += ["", f"platform flag known on both sides: **{len(plat) - len(plat_one_side)}** of "
+                  f"{len(plat)} templates · disagreeing: **{len(plat_bad)}** · one side missing: "
+                  f"**{len(plat_one_side)}**",
               f"orphan records (in CCC, no template): **{len(out['orphan_records'])}**",
               f"templates with no CCC record: **{len(out['unmapped_templates'])}**", ""]
     for status in ("graph-differs", "no-record", "ccc-graph-missing", "record-missing-from-mirror"):
@@ -531,6 +556,15 @@ def diff(args, root: Path) -> int:
             lines.append(f"- `{r['stem']}` → {r.get('slug')}{extra}")
         if len(picked) > args.report_limit:
             lines.append(f"- … {len(picked) - args.report_limit} more in diff.json")
+        lines.append("")
+    if plat_bad:
+        lines += [f"## platform disagrees ({len(plat_bad)})", "",
+                  "`includeOnDistributions` (repo) vs `works_on_cloud` (catalog)", ""]
+        for r in plat_bad:
+            p = r["platform"]
+            lines.append(f"- `{r['stem']}` → {r.get('slug')} · repo {p['repo_includeOnDistributions']}"
+                         f" · ccc works_on_cloud={p['ccc_works_on_cloud']}"
+                         f" · surfaces={p['ccc_available_surfaces']}")
         lines.append("")
     (root / MIRROR / "REPORT.md").write_text("\n".join(lines) + "\n")
 
