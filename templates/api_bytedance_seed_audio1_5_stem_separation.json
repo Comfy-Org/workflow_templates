@@ -1,0 +1,450 @@
+{
+  "id": "37123dbb-5e5e-4cf4-baa5-1cbbe9bce8e7",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -290,
+        0
+      ],
+      "size": [
+        470,
+        380
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "Seed Audio 1.5: Stem Separation\n\n## Input Asset\n\n- [seed_audio_1_5_stem_input.mp3](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/seed_audio_1_5_stem_input.mp3)\n\nA 15-second cafe scene made with Seed Audio 1.5: two speakers, room chatter, a cup and a chair, and an upright bass with brushed drums. Three things to split apart, which is what this node needs.\n\n## What this template does\n\nSplits a finished mix into the tracks it is made of — vocals, effects and music — so dialogue can be re-mixed, re-dubbed or removed without touching the score.\n\n## The model\n\nByteDance Seed Audio 1.5 separates a mixed recording into three audio outputs and returns each one on its own socket. It works on any length the model accepts, and needs a real mix: a stem that is not present comes back empty.\n\n## Nodes\n\nThe node exposes `vocals`, `effects` and `music`; each one is wired to its own Save Audio, so you can keep all three or mute what you do not need. Steady background music separates more cleanly than hard cuts, and feeding a video's audio in here is the usual way to recover clean dialogue."
+      ],
+      "widgets_values_named": {
+        "text": "Seed Audio 1.5: Stem Separation\n\n## Input Asset\n\n- [seed_audio_1_5_stem_input.mp3](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/seed_audio_1_5_stem_input.mp3)\n\nA 15-second cafe scene made with Seed Audio 1.5: two speakers, room chatter, a cup and a chair, and an upright bass with brushed drums. Three things to split apart, which is what this node needs.\n\n## What this template does\n\nSplits a finished mix into the tracks it is made of — vocals, effects and music — so dialogue can be re-mixed, re-dubbed or removed without touching the score.\n\n## The model\n\nByteDance Seed Audio 1.5 separates a mixed recording into three audio outputs and returns each one on its own socket. It works on any length the model accepts, and needs a real mix: a stem that is not present comes back empty.\n\n## Nodes\n\nThe node exposes `vocals`, `effects` and `music`; each one is wired to its own Save Audio, so you can keep all three or mute what you do not need. Steady background music separates more cleanly than hard cuts, and feeding a video's audio in here is the usual way to recover clean dialogue."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "LoadAudio",
+      "pos": [
+        220,
+        0
+      ],
+      "size": [
+        420,
+        220
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audioUI",
+          "name": "audioUI",
+          "type": "AUDIO_UI",
+          "widget": {
+            "name": "audioUI"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "AUDIOUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "AUDIO",
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadAudio"
+      },
+      "widgets_values": [
+        "seed_audio_1_5_stem_input.mp3",
+        ""
+      ],
+      "widgets_values_named": {
+        "audio": "audio_see_beyond_the_light.mp3",
+        "upload": ""
+      }
+    },
+    {
+      "id": 3,
+      "type": "ByteDanceSeedAudio15StemSeparation",
+      "pos": [
+        680,
+        0
+      ],
+      "size": [
+        420,
+        260
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 1
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "vocals",
+          "name": "vocals",
+          "type": "AUDIO",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "effects",
+          "name": "effects",
+          "type": "AUDIO",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "music",
+          "name": "music",
+          "type": "AUDIO",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ByteDanceSeedAudio15StemSeparation"
+      },
+      "widgets_values": [
+        118204,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "seed": 118204,
+        "control_after_generate": "fixed"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "SaveAudioAdvanced",
+      "pos": [
+        1140,
+        -60
+      ],
+      "size": [
+        620,
+        160
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 2
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "format.quality",
+          "type": "COMBO",
+          "widget": {
+            "name": "format.quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audioUI",
+          "name": "audioUI",
+          "type": "AUDIO_UI",
+          "widget": {
+            "name": "audioUI"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "audio/Seed_Audio_1.5_stems_vocals",
+        "mp3",
+        "V0"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "audio/Seed_Audio_1.5_stems_vocals",
+        "format": "mp3",
+        "format.quality": "V0"
+      }
+    },
+    {
+      "id": 5,
+      "type": "SaveAudioAdvanced",
+      "pos": [
+        1140,
+        180
+      ],
+      "size": [
+        620,
+        160
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 3
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "format.quality",
+          "type": "COMBO",
+          "widget": {
+            "name": "format.quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audioUI",
+          "name": "audioUI",
+          "type": "AUDIO_UI",
+          "widget": {
+            "name": "audioUI"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "audio/Seed_Audio_1.5_stems_effects",
+        "mp3",
+        "V0"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "audio/Seed_Audio_1.5_stems_effects",
+        "format": "mp3",
+        "format.quality": "V0"
+      }
+    },
+    {
+      "id": 6,
+      "type": "SaveAudioAdvanced",
+      "pos": [
+        1140,
+        420
+      ],
+      "size": [
+        620,
+        160
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 4
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "format.quality",
+          "type": "COMBO",
+          "widget": {
+            "name": "format.quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audioUI",
+          "name": "audioUI",
+          "type": "AUDIO_UI",
+          "widget": {
+            "name": "audioUI"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "audio/Seed_Audio_1.5_stems_music",
+        "mp3",
+        "V0"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "audio/Seed_Audio_1.5_stems_music",
+        "format": "mp3",
+        "format.quality": "V0"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "AUDIO"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "AUDIO"
+    ],
+    [
+      3,
+      3,
+      1,
+      5,
+      0,
+      "AUDIO"
+    ],
+    [
+      4,
+      3,
+      2,
+      6,
+      0,
+      "AUDIO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5472,
+      "offset": [
+        1019.31,
+        261.03
+      ]
+    }
+  },
+  "version": 0.4
+}
