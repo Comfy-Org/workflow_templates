@@ -220,6 +220,49 @@ inside the 60-minute job.
   touched; `--all` does not, because re-uploading 775 graph pairs is not something to do by
   accident.
 
+## Mirroring the catalog and diffing it against the library
+
+`mirror.py` is the read side of the sync: it pulls every live record plus its stored graphs into
+`_mirror/`, writes one index file per template, and reports what drifted. It is what you look at
+before deciding whether `sync_to_ccc.py` should write anything.
+
+```bash
+python scripts/ccc/mirror.py pull --jobs 10      # 951 records, ~25 min, ~215 MB
+python scripts/ccc/mirror.py index               # per-template index + map.json
+python scripts/ccc/mirror.py diff                # _mirror/diff.json + REPORT.md
+python scripts/ccc/mirror.py status              # one line
+```
+
+Layout under `_mirror/` (git-ignored — it is a cache, not a deliverable):
+
+| path | what |
+|---|---|
+| `records/<slug>/document.json` | the catalog record exactly as served |
+| `records/<slug>/workflow-ui.json` / `workflow-api.json` | the stored graphs |
+| `records/<slug>/meta.json` | per-file sha256 + canonical hash, node types, model files |
+| `index/<stem>.json` | repo entry + record fields + both graphs' hashes + `drift` verdict |
+| `index/_unmapped/<slug>.json` | records no template claims |
+| `map.json` | `stem -> {uid, slug, rule, confidence}` plus `orphans` |
+| `diff.json` / `REPORT.md` | machine-readable and human-readable drift |
+
+Two hashes per graph, and the difference matters: `sha256` is the file on disk (moves on any
+editor re-save), `canonical` strips key order and whitespace, and `semantic` (`semantic_ui`)
+compares node type + widget values + mode while ignoring node ids and canvas positions. That is
+why `diff` can separate a re-save (`layout-only`) from a real edit (`graph-differs`).
+
+`graph-differs` is bucketed so it can be triaged instead of eyeballed:
+
+| kind | meaning |
+|---|---|
+| `widget-values` | same nodes, same models, default values changed |
+| `nodes-changed` | a node class exists on one side only |
+| `model-weights` | same graph, different checkpoint/LoRA filename |
+| `structural` | node multiset shifted (j ≥ 0.6) |
+| `representation` | node multiset barely overlaps (j < 0.6) — usually a subgraph-expanded copy, occasionally a wrong mapping; check the pairing before calling it drift |
+
+Mapping rules applied by `index` (strongest first): committed ledger, `template_name`, slug with
+the legacy share id stripped, unique normalized title, then graph fingerprint ≥ 0.9.
+
 ## Open follow-ups
 
 - Templates whose graph only emits a GLB (3D) have no viewable artefact, so they publish without
