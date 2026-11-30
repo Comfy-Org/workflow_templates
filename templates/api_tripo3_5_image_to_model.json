@@ -1,0 +1,442 @@
+{
+ "id": "47e40097-3f2f-4b20-8a4d-ad840b697984",
+ "revision": 0,
+ "last_node_id": 4,
+ "last_link_id": 2,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "LoadImage",
+   "pos": [
+    40,
+    40
+   ],
+   "size": [
+    282.798828125,
+    102
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      1
+     ]
+    },
+    {
+     "name": "MASK",
+     "type": "MASK",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "widgets_values": [
+    "api_tripo3_5_image_to_model_input.png",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "api_tripo3_5_image_to_model_input.png",
+    "upload": "image"
+   }
+  },
+  {
+   "id": 2,
+   "type": "TripoImageToModelNodeV2",
+   "pos": [
+    340,
+    40
+   ],
+   "size": [
+    270,
+    410
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 1
+    }
+   ],
+   "outputs": [
+    {
+     "name": "model task_id",
+     "type": "MODEL_TASK_ID",
+     "links": null
+    },
+    {
+     "name": "GLB",
+     "type": "FILE_3D_GLB",
+     "links": [
+      2
+     ]
+    },
+    {
+     "name": "FBX",
+     "type": "FILE_3D_FBX",
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "TripoImageToModelNodeV2"
+   },
+   "widgets_values": [
+    "v3.5-20261108",
+    true,
+    true,
+    42,
+    "default",
+    42,
+    "standard",
+    "original_image",
+    -1,
+    false,
+    "standard",
+    false,
+    true,
+    true
+   ],
+   "widgets_values_named": {
+    "model_version": "v3.5-20261108",
+    "texture": true,
+    "pbr": true,
+    "model_seed": 42,
+    "orientation": "default",
+    "texture_seed": 42,
+    "texture_quality": "standard",
+    "texture_alignment": "original_image",
+    "face_limit": -1,
+    "quad": false,
+    "geometry_quality": "standard",
+    "smart_low_poly": false,
+    "auto_size": true,
+    "upscale": true
+   },
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 3,
+   "type": "SaveGLB",
+   "pos": [
+    980,
+    40
+   ],
+   "size": [
+    400,
+    550
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mesh",
+     "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+     "link": 2
+    }
+   ],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "3d/Tripo3.5_i2m",
+    ""
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "3d/Tripo3.5_i2m",
+    "image": ""
+   }
+  },
+  {
+   "id": 4,
+   "type": "MarkdownNote",
+   "pos": [
+    -390,
+    40
+   ],
+   "size": [
+    380,
+    620
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "title": "Note",
+   "properties": {},
+   "widgets_values": [
+    "# Tripo H3.5: Image to Model\n\nUpload a reference image to generate a textured 3D model. A single clear view of the subject works best; the node returns a GLB or FBX mesh plus a task id for the Tripo Rig and Retarget nodes.\n\n## Input Asset\n\n- [api_tripo3_5_image_to_model_input.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_tripo3_5_image_to_model_input.png)\n\n## model_version\n\n`v3.5-20261108` is the H3.5 model and the default in this template. It resolves thin parts and recessed shapes better than `v3.1-20260211`; `v3.0-20250812` is the lightest option.\n\n## upscale\n\nUpscales the input before modelling (on Text to Model, the generated concept image). Real gain on sources under roughly 256 px, little above that. Only available with `v3.5-20261108`.\n\n## Geometry and texture\n\n`face_limit` -1 lets Tripo decide: about 1.4M faces on v3.1 and 1.9M on v3.5, with 2M on standard and 4.7M on detailed geometry. `quad` requests a quad mesh, which Tripo silently clamps at 150,000 faces. `geometry_quality` detailed and `texture_quality` detailed or extreme each add cost.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/overview](https://docs.comfy.org/troubleshooting/overview)"
+   ]
+  }
+ ],
+ "links": [
+  [
+   1,
+   1,
+   0,
+   2,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   2,
+   1,
+   3,
+   0,
+   "FILE_3D_GLB"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 1.2,
+   "offset": [
+    502.5758449648172,
+    -23.818202791556118
+   ]
+  },
+  "frontendVersion": "1.59.15"
+ },
+ "extensions": {
+  "extra_pnginfo": {
+   "workflow": {
+    "id": "4496f7d8-b99f-5f93-94e9-e59a312dacef",
+    "revision": 0
+   }
+  }
+ },
+ "version": 0.4,
+ "extra_pnginfo": {
+  "workflow": {
+   "id": "47e40097-3f2f-4b20-8a4d-ad840b697984",
+   "revision": 0,
+   "last_node_id": 4,
+   "last_link_id": 2,
+   "nodes": [
+    {
+     "id": 1,
+     "type": "LoadImage",
+     "pos": [
+      40,
+      40
+     ],
+     "size": [
+      282.798828125,
+      102
+     ],
+     "flags": {},
+     "order": 0,
+     "mode": 0,
+     "inputs": [],
+     "outputs": [
+      {
+       "name": "IMAGE",
+       "type": "IMAGE",
+       "links": [
+        1
+       ]
+      },
+      {
+       "name": "MASK",
+       "type": "MASK",
+       "links": null
+      }
+     ],
+     "properties": {
+      "Node name for S&R": "LoadImage"
+     },
+     "widgets_values": [
+      "api_tripo3_5_image_to_model_input.png",
+      "image"
+     ],
+     "widgets_values_named": {
+      "image": "api_tripo3_5_image_to_model_input.png",
+      "upload": "image"
+     }
+    },
+    {
+     "id": 2,
+     "type": "TripoImageToModelNodeV2",
+     "pos": [
+      340,
+      40
+     ],
+     "size": [
+      270,
+      410
+     ],
+     "flags": {},
+     "order": 1,
+     "mode": 0,
+     "inputs": [
+      {
+       "name": "image",
+       "type": "IMAGE",
+       "link": 1
+      }
+     ],
+     "outputs": [
+      {
+       "name": "model task_id",
+       "type": "MODEL_TASK_ID",
+       "links": null
+      },
+      {
+       "name": "GLB",
+       "type": "FILE_3D_GLB",
+       "links": [
+        2
+       ]
+      },
+      {
+       "name": "FBX",
+       "type": "FILE_3D_FBX",
+       "links": null
+      }
+     ],
+     "properties": {
+      "Node name for S&R": "TripoImageToModelNodeV2"
+     },
+     "widgets_values": [
+      "v3.5-20261108",
+      true,
+      true,
+      42,
+      "default",
+      42,
+      "standard",
+      "original_image",
+      -1,
+      false,
+      "standard",
+      false,
+      true,
+      true
+     ],
+     "widgets_values_named": {
+      "model_version": "v3.5-20261108",
+      "texture": true,
+      "pbr": true,
+      "model_seed": 42,
+      "orientation": "default",
+      "texture_seed": 42,
+      "texture_quality": "standard",
+      "texture_alignment": "original_image",
+      "face_limit": -1,
+      "quad": false,
+      "geometry_quality": "standard",
+      "smart_low_poly": false,
+      "auto_size": true,
+      "upscale": true
+     },
+     "color": "#432",
+     "bgcolor": "#653"
+    },
+    {
+     "id": 3,
+     "type": "SaveGLB",
+     "pos": [
+      980,
+      40
+     ],
+     "size": [
+      400,
+      550
+     ],
+     "flags": {},
+     "order": 2,
+     "mode": 0,
+     "inputs": [
+      {
+       "name": "mesh",
+       "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+       "link": 2
+      }
+     ],
+     "outputs": [],
+     "properties": {},
+     "widgets_values": [
+      "3d/Tripo3.5_i2m",
+      ""
+     ],
+     "widgets_values_named": {
+      "filename_prefix": "3d/Tripo3.5_i2m",
+      "image": ""
+     }
+    },
+    {
+     "id": 4,
+     "type": "MarkdownNote",
+     "pos": [
+      -390,
+      40
+     ],
+     "size": [
+      380,
+      620
+     ],
+     "flags": {},
+     "order": 0,
+     "mode": 0,
+     "inputs": [],
+     "outputs": [],
+     "title": "Note",
+     "properties": {},
+     "widgets_values": [
+      "# Tripo H3.5: Image to Model\n\nUpload a reference image to generate a textured 3D model. A single clear view of the subject works best; the node returns a GLB or FBX mesh plus a task id for the Tripo Rig and Retarget nodes.\n\n## Input Asset\n\n- [api_tripo3_5_image_to_model_input.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_tripo3_5_image_to_model_input.png)\n\n## model_version\n\n`v3.5-20261108` is the H3.5 model and the default in this template. It resolves thin parts and recessed shapes better than `v3.1-20260211`; `v3.0-20250812` is the lightest option.\n\n## upscale\n\nUpscales the input before modelling (on Text to Model, the generated concept image). Real gain on sources under roughly 256 px, little above that. Only available with `v3.5-20261108`.\n\n## Geometry and texture\n\n`face_limit` -1 lets Tripo decide: about 1.4M faces on v3.1 and 1.9M on v3.5, with 2M on standard and 4.7M on detailed geometry. `quad` requests a quad mesh, which Tripo silently clamps at 150,000 faces. `geometry_quality` detailed and `texture_quality` detailed or extreme each add cost.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/overview](https://docs.comfy.org/troubleshooting/overview)"
+     ]
+    }
+   ],
+   "links": [
+    [
+     1,
+     1,
+     0,
+     2,
+     0,
+     "IMAGE"
+    ],
+    [
+     2,
+     2,
+     1,
+     3,
+     0,
+     "FILE_3D_GLB"
+    ]
+   ],
+   "groups": [],
+   "config": {},
+   "extra": {
+    "ds": {
+     "scale": 1.2,
+     "offset": [
+      502.5758449648172,
+      -23.818202791556118
+     ]
+    },
+    "frontendVersion": "1.59.15"
+   },
+   "extensions": {
+    "extra_pnginfo": {
+     "workflow": {
+      "id": "4496f7d8-b99f-5f93-94e9-e59a312dacef",
+      "revision": 0
+     }
+    }
+   },
+   "version": 0.4
+  }
+ }
+}
