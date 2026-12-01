@@ -1,8 +1,8 @@
 {
   "id": "6e2b062f-d857-4759-892f-b5373f84c4f1",
   "revision": 0,
-  "last_node_id": 5,
-  "last_link_id": 3,
+  "last_node_id": 7,
+  "last_link_id": 5,
   "nodes": [
     {
       "id": 1,
@@ -134,7 +134,7 @@
         150
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -183,7 +183,8 @@
           "name": "VIDEO",
           "type": "VIDEO",
           "links": [
-            3
+            3,
+            4
           ]
         }
       ],
@@ -217,7 +218,7 @@
         106
       ],
       "flags": {},
-      "order": 3,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -274,13 +275,13 @@
       ],
       "properties": {},
       "widgets_values": [
-        "api_viggle_video_remix",
+        "video/viggle-video-remix",
         "mp4",
         "auto",
         "auto"
       ],
       "widgets_values_named": {
-        "filename_prefix": "api_viggle_video_remix",
+        "filename_prefix": "video/viggle-video-remix",
         "format": "mp4",
         "format.codec": "auto",
         "codec": "auto"
@@ -290,37 +291,152 @@
       "id": 5,
       "type": "MarkdownNote",
       "pos": [
-        -286,
-        700
+        -280,
+        300
       ],
       "size": [
-        1100,
-        900
+        350,
+        482
       ],
       "flags": {},
-      "order": 4,
+      "order": 2,
       "mode": 0,
       "inputs": [],
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "## Video Remix: Viggle\n\n**Swap the person, keep the performance.** Connect one character image and one motion clip: Viggle re-renders the main person of the clip as your character while the motion, the framing and the camera stay exactly as they were.\n\n- **image** - the character that replaces the main person. One image per run (a full-body, front-facing character on a plain background works best).\n- **video** - the motion source. 0.5-90 s, up to 100 MB. Only the main (front, centre) person is replaced; everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims the character toward human proportions.\n- **background** - `original` keeps the clip's own scene; `solid` paints a flat colour behind the character (`background.color`, default #00b140).\n- **seed** - re-rolls the request. Results are non-deterministic regardless of the seed.\n\nThe output is a clip the same length as the input, billed at $0.0143 per second of output video. Need a cut-out on a transparent background? Use **Video Remix: Viggle Transparent**.\n"
+        "## Video Remix: Viggle\n\n**Swap the person, keep the performance.** Two inputs: a character image and a motion clip. Viggle re-renders the main person of the clip as your character, while the motion, the framing and the camera stay exactly as shot.\n\n- **image** - the character that replaces the main person. One image per run; a full-body, front-facing character on a plain background works best.\n- **video** - the motion source. 0.5-90 s, up to 100 MB. Only the main (front, centre) person is replaced, everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims it toward human proportions.\n\nTwo save nodes, both under the template's own folder:\n\n- **Save Video** writes `output/video/viggle-video-remix/` - the finished clip, the same length as the source.\n- **Save Image** writes `output/viggle-video-remix/frames/` - every frame of that same clip as PNG, read through `Get Video Components`; handy for stills or a different codec.\n\nBilled at $0.0143 per second of output video. Need a cut-out on a transparent background? Use **Video Remix: Viggle Transparent**.\n"
       ],
       "widgets_values_named": {
-        "text": "## Video Remix: Viggle\n\n**Swap the person, keep the performance.** Connect one character image and one motion clip: Viggle re-renders the main person of the clip as your character while the motion, the framing and the camera stay exactly as they were.\n\n- **image** - the character that replaces the main person. One image per run (a full-body, front-facing character on a plain background works best).\n- **video** - the motion source. 0.5-90 s, up to 100 MB. Only the main (front, centre) person is replaced; everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims the character toward human proportions.\n- **background** - `original` keeps the clip's own scene; `solid` paints a flat colour behind the character (`background.color`, default #00b140).\n- **seed** - re-rolls the request. Results are non-deterministic regardless of the seed.\n\nThe output is a clip the same length as the input, billed at $0.0143 per second of output video. Need a cut-out on a transparent background? Use **Video Remix: Viggle Transparent**.\n"
+        "text": "## Video Remix: Viggle\n\n**Swap the person, keep the performance.** Two inputs: a character image and a motion clip. Viggle re-renders the main person of the clip as your character, while the motion, the framing and the camera stay exactly as shot.\n\n- **image** - the character that replaces the main person. One image per run; a full-body, front-facing character on a plain background works best.\n- **video** - the motion source. 0.5-90 s, up to 100 MB. Only the main (front, centre) person is replaced, everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims it toward human proportions.\n\nTwo save nodes, both under the template's own folder:\n\n- **Save Video** writes `output/video/viggle-video-remix/` - the finished clip, the same length as the source.\n- **Save Image** writes `output/viggle-video-remix/frames/` - every frame of that same clip as PNG, read through `Get Video Components`; handy for stills or a different codec.\n\nBilled at $0.0143 per second of output video. Need a cut-out on a transparent background? Use **Video Remix: Viggle Transparent**.\n"
       },
-      "color": "#432",
-      "bgcolor": "#653"
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 6,
+      "type": "GetVideoComponents",
+      "pos": [
+        520,
+        420
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "localized_name": "bit_depth",
+          "name": "bit_depth",
+          "type": "COMBO",
+          "links": null
+        },
+        {
+          "localized_name": "color_space",
+          "name": "color_space",
+          "type": "COMBO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetVideoComponents"
+      }
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "pos": [
+        1000,
+        420
+      ],
+      "size": [
+        340,
+        320
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "viggle-video-remix/frames"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "viggle-video-remix/frames"
+      }
     }
   ],
   "links": [
     [
-      1,
-      1,
-      0,
+      4,
       3,
-      1,
+      0,
+      6,
+      0,
       "VIDEO"
+    ],
+    [
+      5,
+      6,
+      0,
+      7,
+      0,
+      "IMAGE"
     ],
     [
       2,
@@ -329,6 +445,14 @@
       3,
       0,
       "IMAGE"
+    ],
+    [
+      1,
+      1,
+      0,
+      3,
+      1,
+      "VIDEO"
     ],
     [
       3,
@@ -343,10 +467,10 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.85,
+      "scale": 0.9,
       "offset": [
-        35.58823529411768,
-        6.764705882352928
+        416,
+        110
       ]
     }
   },

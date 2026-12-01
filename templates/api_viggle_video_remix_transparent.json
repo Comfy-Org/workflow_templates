@@ -1,8 +1,8 @@
 {
   "id": "26e797a7-a197-4d1e-993e-74ba96e06a2d",
   "revision": 0,
-  "last_node_id": 7,
-  "last_link_id": 7,
+  "last_node_id": 8,
+  "last_link_id": 8,
   "nodes": [
     {
       "id": 1,
@@ -237,7 +237,8 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            5
+            5,
+            8
           ]
         }
       ],
@@ -313,13 +314,13 @@
       ],
       "properties": {},
       "widgets_values": [
-        "api_viggle_video_remix_transparent",
+        "video/viggle-video-remix-transparent",
         "vp9",
         24,
         32
       ],
       "widgets_values_named": {
-        "filename_prefix": "api_viggle_video_remix_transparent",
+        "filename_prefix": "video/viggle-video-remix-transparent",
         "codec": "vp9",
         "fps": 24,
         "crf": 32
@@ -330,7 +331,7 @@
       "type": "GetVideoComponents",
       "pos": [
         520,
-        520
+        580
       ],
       "size": [
         240,
@@ -389,12 +390,12 @@
       "id": 7,
       "type": "MarkdownNote",
       "pos": [
-        100,
-        700
+        -280,
+        330
       ],
       "size": [
-        1100,
-        860
+        350,
+        514
       ],
       "flags": {},
       "order": 2,
@@ -403,13 +404,60 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "## Video Remix: Viggle Transparent\n\n**Swap the person and take them out of the shot.** Connect one character image and one motion clip: Viggle re-renders the main person of the clip as your character and returns the frames plus a background mask, so the result drops onto any background.\n\n- **image** - the character that replaces the main person. One image per run (a full-body, front-facing character on a plain background works best).\n- **video** - the motion source. 0.5-60 s, up to 100 MB. Only the main (front, centre) person is replaced; everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims the character toward human proportions.\n- **seed** - re-rolls the request. Results are non-deterministic regardless of the seed.\n\nThe node returns `images` (frames at 25 fps) and `mask` (1 = background). `Join Image With Alpha` puts them back together as RGBA frames and `Save WEBM` writes them with the `vp9` codec, which is the codec that keeps the alpha channel. `Get Video Components` feeds the source frame rate into the save node so the clip keeps its timing.\n\nBilled at $0.0143 per second of output video. Want the character inside the original scene instead? Use **Video Remix: Viggle**.\n\n"
+        "## Video Remix: Viggle Transparent\n\n**Swap the person and take them out of the shot.** Two inputs: a character image and a motion clip. Viggle re-renders the main person as your character and returns the frames plus a background mask, so the result drops onto any background.\n\n- **image** - the character that replaces the main person. One image per run; a full-body, front-facing character on a plain background works best.\n- **video** - the motion source. 0.5-60 s, up to 100 MB. Only the main (front, centre) person is replaced, everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims it toward human proportions.\n\n`Join Image With Alpha` folds the mask back in as RGBA frames. Two save nodes:\n\n- **Save WEBM** writes `output/video/viggle-video-remix-transparent/` - needs `codec` = `vp9`, the only codec that keeps the alpha channel.\n- **Save Image** writes `output/viggle-video-remix-transparent/alpha/` - the same RGBA frames as a PNG sequence, alpha included.\n\n`Get Video Components` feeds the source frame rate into the save node so the clip keeps its timing. Billed at $0.0143 per second of output video.\n"
       ],
       "widgets_values_named": {
-        "text": "## Video Remix: Viggle Transparent\n\n**Swap the person and take them out of the shot.** Connect one character image and one motion clip: Viggle re-renders the main person of the clip as your character and returns the frames plus a background mask, so the result drops onto any background.\n\n- **image** - the character that replaces the main person. One image per run (a full-body, front-facing character on a plain background works best).\n- **video** - the motion source. 0.5-60 s, up to 100 MB. Only the main (front, centre) person is replaced; everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims the character toward human proportions.\n- **seed** - re-rolls the request. Results are non-deterministic regardless of the seed.\n\nThe node returns `images` (frames at 25 fps) and `mask` (1 = background). `Join Image With Alpha` puts them back together as RGBA frames and `Save WEBM` writes them with the `vp9` codec, which is the codec that keeps the alpha channel. `Get Video Components` feeds the source frame rate into the save node so the clip keeps its timing.\n\nBilled at $0.0143 per second of output video. Want the character inside the original scene instead? Use **Video Remix: Viggle**.\n\n"
+        "text": "## Video Remix: Viggle Transparent\n\n**Swap the person and take them out of the shot.** Two inputs: a character image and a motion clip. Viggle re-renders the main person as your character and returns the frames plus a background mask, so the result drops onto any background.\n\n- **image** - the character that replaces the main person. One image per run; a full-body, front-facing character on a plain background works best.\n- **video** - the motion source. 0.5-60 s, up to 100 MB. Only the main (front, centre) person is replaced, everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims it toward human proportions.\n\n`Join Image With Alpha` folds the mask back in as RGBA frames. Two save nodes:\n\n- **Save WEBM** writes `output/video/viggle-video-remix-transparent/` - needs `codec` = `vp9`, the only codec that keeps the alpha channel.\n- **Save Image** writes `output/viggle-video-remix-transparent/alpha/` - the same RGBA frames as a PNG sequence, alpha included.\n\n`Get Video Components` feeds the source frame rate into the save node so the clip keeps its timing. Billed at $0.0143 per second of output video.\n"
       },
-      "color": "#432",
-      "bgcolor": "#653"
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 8,
+      "type": "SaveImage",
+      "pos": [
+        1000,
+        580
+      ],
+      "size": [
+        340,
+        320
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "viggle-video-remix-transparent/alpha"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "viggle-video-remix-transparent/alpha"
+      }
     }
   ],
   "links": [
@@ -468,16 +516,24 @@
       5,
       3,
       "FLOAT"
+    ],
+    [
+      8,
+      4,
+      0,
+      8,
+      0,
+      "IMAGE"
     ]
   ],
   "groups": [],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.85,
+      "scale": 0.9,
       "offset": [
-        35.58823529411768,
-        6.764705882352928
+        416,
+        110
       ]
     }
   },
