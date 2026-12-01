@@ -1,0 +1,485 @@
+{
+  "id": "26e797a7-a197-4d1e-993e-74ba96e06a2d",
+  "revision": 0,
+  "last_node_id": 7,
+  "last_link_id": 7,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        100,
+        150
+      ],
+      "size": [
+        300,
+        110
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "file",
+          "name": "file",
+          "type": "COMBO",
+          "widget": {
+            "name": "file"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "VIDEO",
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1,
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "kata_motion.mp4",
+        "image"
+      ],
+      "widgets_values_named": {
+        "file": "kata_motion.mp4",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        330
+      ],
+      "size": [
+        282.798828125,
+        102
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "flamenco_dancer_character.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "flamenco_dancer_character.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "ViggleVideoRemixTransparentNode",
+      "pos": [
+        520,
+        170
+      ],
+      "size": [
+        400,
+        272
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "COMBO",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ViggleVideoRemixTransparentNode"
+      },
+      "widgets_values": [
+        "V4",
+        42,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "model": "V4",
+        "seed": 42,
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        1000,
+        180
+      ],
+      "size": [
+        240,
+        100
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "localized_name": "alpha",
+          "name": "alpha",
+          "type": "MASK",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha"
+      }
+    },
+    {
+      "id": 5,
+      "type": "SaveWEBM",
+      "pos": [
+        1280,
+        140
+      ],
+      "size": [
+        560,
+        420
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "type": "COMBO",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "widget": {
+            "name": "fps"
+          },
+          "link": 7
+        },
+        {
+          "localized_name": "crf",
+          "name": "crf",
+          "type": "FLOAT",
+          "widget": {
+            "name": "crf"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "api_viggle_video_remix_transparent",
+        "vp9",
+        24,
+        32
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_viggle_video_remix_transparent",
+        "codec": "vp9",
+        "fps": 24,
+        "crf": 32
+      }
+    },
+    {
+      "id": 6,
+      "type": "GetVideoComponents",
+      "pos": [
+        520,
+        520
+      ],
+      "size": [
+        240,
+        130
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        },
+        {
+          "localized_name": "fps",
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [
+            7
+          ]
+        },
+        {
+          "localized_name": "bit_depth",
+          "name": "bit_depth",
+          "type": "COMBO",
+          "links": null
+        },
+        {
+          "localized_name": "color_space",
+          "name": "color_space",
+          "type": "COMBO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetVideoComponents"
+      }
+    },
+    {
+      "id": 7,
+      "type": "MarkdownNote",
+      "pos": [
+        100,
+        700
+      ],
+      "size": [
+        1100,
+        860
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## Video Remix: Viggle Transparent\n\n**Swap the person and take them out of the shot.** Connect one character image and one motion clip: Viggle re-renders the main person of the clip as your character and returns the frames plus a background mask, so the result drops onto any background.\n\n- **image** - the character that replaces the main person. One image per run (a full-body, front-facing character on a plain background works best).\n- **video** - the motion source. 0.5-60 s, up to 100 MB. Only the main (front, centre) person is replaced; everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims the character toward human proportions.\n- **seed** - re-rolls the request. Results are non-deterministic regardless of the seed.\n\nThe node returns `images` (frames at 25 fps) and `mask` (1 = background). `Join Image With Alpha` puts them back together as RGBA frames and `Save WEBM` writes them with the `vp9` codec, which is the codec that keeps the alpha channel. `Get Video Components` feeds the source frame rate into the save node so the clip keeps its timing.\n\nBilled at $0.0143 per second of output video. Want the character inside the original scene instead? Use **Video Remix: Viggle**.\n\n"
+      ],
+      "widgets_values_named": {
+        "text": "## Video Remix: Viggle Transparent\n\n**Swap the person and take them out of the shot.** Connect one character image and one motion clip: Viggle re-renders the main person of the clip as your character and returns the frames plus a background mask, so the result drops onto any background.\n\n- **image** - the character that replaces the main person. One image per run (a full-body, front-facing character on a plain background works best).\n- **video** - the motion source. 0.5-60 s, up to 100 MB. Only the main (front, centre) person is replaced; everyone else in the shot stays.\n- **model** - `V4` keeps your character's proportions and details, `V3` slims the character toward human proportions.\n- **seed** - re-rolls the request. Results are non-deterministic regardless of the seed.\n\nThe node returns `images` (frames at 25 fps) and `mask` (1 = background). `Join Image With Alpha` puts them back together as RGBA frames and `Save WEBM` writes them with the `vp9` codec, which is the codec that keeps the alpha channel. `Get Video Components` feeds the source frame rate into the save node so the clip keeps its timing.\n\nBilled at $0.0143 per second of output video. Want the character inside the original scene instead? Use **Video Remix: Viggle**.\n\n"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      1,
+      "VIDEO"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      1,
+      4,
+      1,
+      "MASK"
+    ],
+    [
+      5,
+      4,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      1,
+      0,
+      6,
+      0,
+      "VIDEO"
+    ],
+    [
+      7,
+      6,
+      2,
+      5,
+      3,
+      "FLOAT"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        35.58823529411768,
+        6.764705882352928
+      ]
+    }
+  },
+  "version": 0.4
+}
