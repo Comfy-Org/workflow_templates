@@ -1,8 +1,8 @@
 {
   "id": "dea2ff39-c2ce-4f22-8a30-75ecdc6c59b2",
   "revision": 0,
-  "last_node_id": 29,
-  "last_link_id": 14,
+  "last_node_id": 32,
+  "last_link_id": 17,
   "nodes": [
     {
       "id": 1,
@@ -22,7 +22,7 @@
         {
           "name": "voice",
           "type": "BREEZE_VOICE",
-          "link": 14
+          "link": 16
         }
       ],
       "outputs": [
@@ -252,7 +252,7 @@
           "name": "voice",
           "type": "BREEZE_VOICE",
           "links": [
-            14
+            15
           ]
         }
       ],
@@ -661,6 +661,136 @@
         "audio": "",
         "audio#1": ""
       }
+    },
+    {
+      "id": 30,
+      "type": "BreezeVoiceLocalize",
+      "pos": [
+        1500,
+        -1040
+      ],
+      "size": [
+        400,
+        204
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "voice",
+          "type": "BREEZE_VOICE",
+          "link": 15
+        },
+        {
+          "name": "language",
+          "type": "COMBO",
+          "widget": {
+            "name": "language"
+          },
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "voice",
+          "type": "BREEZE_VOICE",
+          "links": [
+            16
+          ]
+        },
+        {
+          "name": "preview",
+          "type": "AUDIO",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BreezeVoiceLocalize"
+      },
+      "widgets_values": [
+        "Spanish",
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "language": "Spanish",
+        "seed": 42,
+        "control_after_generate": "fixed"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 31,
+      "type": "PreviewAudio",
+      "pos": [
+        1960,
+        -1040
+      ],
+      "size": [
+        300,
+        200
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAudio"
+      },
+      "widgets_values": [],
+      "title": "Preview localised voice"
+    },
+    {
+      "id": 32,
+      "type": "MarkdownNote",
+      "pos": [
+        1500,
+        -780
+      ],
+      "size": [
+        420,
+        400
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "**Speak the same voice in another language**\n\n`Breeze Voice Localize` copies a voice so it speaks another language natively: the timbre stays, the pronunciation becomes native to the target language.\n\n**Both nodes are bypassed on purpose.** Drag a box over *Breeze Voice Localize* and *Preview localised voice*, then press **Ctrl-B**: the run now speaks with the target-language voice and the preview plays it. Bypassed, the voice flows straight from the voice selector into *Breeze Text to Speech*, so the template behaves exactly as before.\n\n- Pick the target **language**, enable both nodes and run: *Preview localised voice* plays the copy so you can judge the timbre.\n- It localizes the **voice**, not the text: type the script in the target language in *Breeze Text to Speech*.\n- Use it when a localized voiceover has to keep one recognizable speaker across languages.\n"
+      ],
+      "widgets_values_named": {
+        "text": "**Speak the same voice in another language**\n\n`Breeze Voice Localize` copies a voice so it speaks another language natively: the timbre stays, the pronunciation becomes native to the target language.\n\n**Both nodes are bypassed on purpose.** Drag a box over *Breeze Voice Localize* and *Preview localised voice*, then press **Ctrl-B**: the run now speaks with the target-language voice and the preview plays it. Bypassed, the voice flows straight from the voice selector into *Breeze Text to Speech*, so the template behaves exactly as before.\n\n- Pick the target **language**, enable both nodes and run: *Preview localised voice* plays the copy so you can judge the timbre.\n- It localizes the **voice**, not the text: type the script in the target language in *Breeze Text to Speech*.\n- Use it when a localized voiceover has to keep one recognizable speaker across languages.\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Note: speak another language"
     }
   ],
   "links": [
@@ -697,14 +827,6 @@
       "STRING"
     ],
     [
-      14,
-      11,
-      0,
-      1,
-      0,
-      "BREEZE_VOICE"
-    ],
-    [
       1,
       1,
       0,
@@ -719,6 +841,30 @@
       11,
       0,
       "STRING"
+    ],
+    [
+      15,
+      11,
+      0,
+      30,
+      0,
+      "BREEZE_VOICE"
+    ],
+    [
+      16,
+      30,
+      0,
+      1,
+      0,
+      "BREEZE_VOICE"
+    ],
+    [
+      17,
+      30,
+      1,
+      31,
+      0,
+      "AUDIO"
     ]
   ],
   "groups": [
@@ -792,6 +938,18 @@
         194.00000817471664
       ],
       "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "Optional: same voice, another language (Ctrl-B to enable)",
+      "bounding": [
+        1470,
+        -1100,
+        830,
+        760
+      ],
+      "color": "#444",
       "flags": {}
     }
   ],
