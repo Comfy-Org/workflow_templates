@@ -12685,6 +12685,58 @@
         "thumbnail": ["output/api_pruna_p_video_i2v.mp4"]
       },
       {
+        "name": "api_pruna_p_video_2_pro_reference",
+        "title": "Pruna P-Video-2 Pro Reference：參考生影片",
+        "description": "用提示詞加參考素材生成影片。最多九張圖、三段影片和三個音訊，在提示詞裡分別用 @Image1、@Video1、@Audio1 引用，所以一張圖裡的角色可以走進另一張圖裡的場景，面容、服裝和風格都保持一致。時長 5–14 秒，解析度 480p 到 4K，支援首格／末格鎖定，以及成本或速度模式。適合多個鏡頭之間保持角色一致，不需要本機 GPU。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","圖像轉影片"],
+        "models": ["P-Video-2"],
+        "logos": [
+          {
+            "provider": "Pruna"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "api_pruna_p_video_2_pro_reference_input_1_giant_robot.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_pruna_p_video_2_pro_reference_input_2_porter_boy.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "api_pruna_p_video_2_pro_reference_input_3_forest_climb_face.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveVideo",
+              "file": "api_pruna_p_video_2_pro_reference.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_pruna_p_video_2_pro_reference.mp4"]
+      },
+      {
         "name": "api_minimax_h3_max_turbo_i2v",
         "title": "MiniMax H3 Max Turbo：圖生影片",
         "description": "使用 MiniMax H3 Max Turbo 從起始圖片產生影片序列，從單一輸入幀產生兩個影片輸出。這種快速的圖生影片工作流程可在數秒內產生短片片段，並帶有可選的提示詞增強和2K放大階段。非常適合為靜態照片製作動畫、為故事板建立快速動作預覽以及快速視覺效果迭代。",
@@ -24786,46 +24838,46 @@
     "title": "角色與數位人",
     "templates": [
       {
-        "name": "templates-wan2_1_infinitetalk_music",
-        "title": "音訊驅動角色嘴型同步影片",
-        "description": "上傳角色圖像和音訊檔案。產生嘴型同步影片，使角色的嘴部動作與提供的音軌匹配。",
+        "name": "image_minimax_h3_image_character_swap",
+        "title": "MiniMax-H3-Image：角色替換",
+        "description": "把照片裡的人換成參考圖中的角色。適配器把照片當作 <Picture 1>、把角色圖當作 <Picture 2>，保留原片的姿勢、構圖與光線，並沿用參考角色的臉部、服裝與材質。基於 MiniMax-H3-Image，搭配 h3_image_character_swap_v1 LoRA（強度 1.0）。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["音訊轉影片","嘴型同步","影片"],
-        "models": ["Wan2.1 InfiniteTalk"],
-        "requiresCustomNodes": ["ComfyUI-WanVideoWrapper","audio-separation-nodes-comfyui","comfyui-kjnodes"],
-        "date": "2026-02-19",
+        "tags": ["角色替換","圖像","圖片編輯"],
+        "models": ["MiniMax H3 Image"],
+        "minComfyUIVersion": "0.45.0",
+        "date": "2026-11-10",
         "openSource": true,
-        "size": 10737418240,
-        "usage": 300,
+        "usage": 1226,
         "searchRank": 0,
+        "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 125,
-              "nodeType": "LoadAudio",
-              "file": "wan2_1_infinitetalk_audio.mp3",
-              "mediaType": "audio"
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "h3_char_swap_source.png",
+              "mediaType": "image"
             },
             {
-              "nodeId": 284,
+              "nodeId": 64,
               "nodeType": "LoadImage",
-              "file": "wan2_1_infinitetalk_first_frame.png",
+              "file": "h3_char_swap_reference.png",
               "mediaType": "image"
             }
           ],
           "outputs": [
             {
-              "nodeId": 325,
-              "nodeType": "SaveVideo",
-              "file": "templates-wan2_1_infinitetalk_music.mp4",
-              "mediaType": "video"
+              "nodeId": 9,
+              "nodeType": "SaveImage",
+              "file": "image_minimax_h3_image_character_swap.png",
+              "mediaType": "image"
             }
           ]
         },
-        "username": "hellorob",
-        "thumbnail": ["output/templates-wan2_1_infinitetalk_music.mp4"],
-        "minComfyUIVersion": "0.11.0"
+        "size": 66679367270,
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["input/h3_char_swap_source.png","output/image_minimax_h3_image_character_swap.png"]
       },
       {
         "name": "template_purz_wan22_animate_auto_character_replace",
@@ -24871,50 +24923,92 @@
         "minComfyUIVersion": "0.3.60"
       },
       {
-        "name": "api_veed_fabric_h3",
-        "title": "VEED Fabric H3：照片數位人",
-        "description": "用 VEED Fabric H3 把一張靜態照片和一段語音變成對嘴型的說話影片。可選提示詞能指定手勢、物件操作、情緒和鏡頭運動，讓表演不只跟著音訊、也照你的劇本走。成片保持原圖比例、長度與音訊一致，最長 14 秒、768p，適合短頭像回覆、產品解說和本地化出鏡短片。",
+        "name": "templates-wan2_1_infinitetalk_music",
+        "title": "音訊驅動角色嘴型同步影片",
+        "description": "上傳角色圖像和音訊檔案。產生嘴型同步影片，使角色的嘴部動作與提供的音軌匹配。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["API","圖像轉影片","嘴型同步"],
-        "models": ["VEED"],
+        "tags": ["音訊轉影片","嘴型同步","影片"],
+        "models": ["Wan2.1 InfiniteTalk"],
+        "requiresCustomNodes": ["ComfyUI-WanVideoWrapper","audio-separation-nodes-comfyui","comfyui-kjnodes"],
+        "date": "2026-02-19",
+        "openSource": true,
+        "size": 10737418240,
+        "usage": 300,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 125,
+              "nodeType": "LoadAudio",
+              "file": "wan2_1_infinitetalk_audio.mp3",
+              "mediaType": "audio"
+            },
+            {
+              "nodeId": 284,
+              "nodeType": "LoadImage",
+              "file": "wan2_1_infinitetalk_first_frame.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 325,
+              "nodeType": "SaveVideo",
+              "file": "templates-wan2_1_infinitetalk_music.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["output/templates-wan2_1_infinitetalk_music.mp4"],
+        "minComfyUIVersion": "0.11.0"
+      },
+      {
+        "name": "api_heygen_avatar_6_i2v",
+        "title": "HeyGen Avatar 6：圖生影片",
+        "description": "一張照片加一段音軌，生成會說話的影片。HeyGen Avatar 6 保留照片中的人物與場景，讓嘴型跟隨你的音訊，並依動作提示詞控制手勢、表情、姿態與鏡頭。影片長度等於音訊長度，可選 1080p 或 2K，引擎可選 Avatar 6 或更便宜的 Avatar 6 Turbo。適合讓人像開口說話、不需要拍攝就能製作出鏡口播，或讓角色插畫活起來。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","圖像轉影片"],
+        "models": ["HeyGen Avatar 6"],
         "logos": [
           {
-            "provider": "VEED"
+            "provider": "HeyGen"
           }
         ],
-        "date": "2026-12-01",
+        "minComfyUIVersion": "0.46.0",
+        "date": "2026-11-17",
         "openSource": false,
         "size": 0,
-        "usage": 0,
+        "usage": 295,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 2,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "woman_with_hawk_portrait.png",
+              "file": "pink_hair_portrait.png",
               "mediaType": "image"
             },
             {
-              "nodeId": 3,
+              "nodeId": 2,
               "nodeType": "LoadAudio",
-              "file": "hawk_portrait_narration.mp3",
+              "file": "avatar6_narration.mp3",
               "mediaType": "audio"
             }
           ],
           "outputs": [
             {
-              "nodeId": 5,
+              "nodeId": 4,
               "nodeType": "SaveVideo",
-              "file": "api_veed_fabric_h3.mp4",
+              "file": "api_heygen_avatar_6_i2v.mp4",
               "mediaType": "video"
             }
           ]
         },
-        "minComfyUIVersion": "0.47.1",
-        "thumbnail": ["output/api_veed_fabric_h3.mp4"]
+        "thumbnail": ["output/api_heygen_avatar_6_i2v.mp4"]
       },
       {
         "name": "templates-1_click_multiple_character_angles-v1.0",
@@ -24942,6 +25036,45 @@
         "thumbnail": ["thumbnail/templates-1_click_multiple_character_angles-v1_0.png"],
         "openSource": true,
         "minComfyUIVersion": "0.5.0"
+      },
+      {
+        "name": "api_heygen_video_1_i2v",
+        "title": "HeyGen Video 1.0：圖生影片",
+        "description": "使用 HeyGen Video 1.0，從單張圖片產生一段 5-15 秒的 CLIP，包含同步的對話和聲音，影片從該精確影格開始，並保持圖片的比例，解析度為 480p 或 768p。提示詞同時驅動動作和台詞，輸出一個影片。非常適合為人像或產品照片賦予聲音、無需拍攝即可製作口播影片，以及讓靜態圖片栩栩如生。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","圖像轉影片"],
+        "models": ["HeyGen"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "minComfyUIVersion": "0.38.1",
+        "date": "2026-09-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 210,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "model_red_curls_ring.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_video_1_i2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        }
       },
       {
         "name": "templates-character_sheet",
@@ -24974,6 +25107,117 @@
         "username": "hellorob",
         "thumbnail": ["thumbnail/templates-character_sheet.mp4"],
         "minComfyUIVersion": "0.3.71"
+      },
+      {
+        "name": "template_3x3_contact_sheet",
+        "title": "3x3 拼圖",
+        "description": "使用Nano Banana從簡單的提示詞和參考圖產生一個3x3的圖像變化網格。 從網格中收藏您最喜歡的幀，然後將其重新建立為獨立的高品質圖像，同時保持角色和服裝的一致性。 非常適合概念探索、姿態變化、相機角度、服裝創意以及快速視覺靈感，無需逐個產生圖像。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","圖像","圖片編輯"],
+        "models": ["Nano Banana 2"],
+        "date": "2026-05-21",
+        "openSource": false,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "usage": 76,
+        "searchRank": 0,
+        "username": "enigmatic_e",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 86,
+              "nodeType": "LoadImage",
+              "file": "man_3x3_contact_sheet.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 88,
+              "nodeType": "LoadImage",
+              "file": "input_3x3_contact_sheet.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 89,
+              "nodeType": "LoadImage",
+              "file": "suit_3x3_contact_sheet.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.20.3"
+      },
+      {
+        "name": "api_heygen_video_1_r2v",
+        "title": "HeyGen Video 1.0：參考生影片",
+        "description": "使用 HeyGen Video 1.0，透過提示詞以及最多九張圖像、三個影片和三個音訊片段，產生一段 5-15 秒、包含對話和聲音的影片，在提示詞中以 @Image1、@Video1 和 @Audio1 引用。輸出一個影片，由您提供的人物、產品和地點驅動鏡頭。非常適合產品演示、保持單一出鏡者或產品一致性的 UGC 風格片段，以及將您的產品置入您自己的場景中。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","參考生影片"],
+        "models": ["HeyGen"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "minComfyUIVersion": "0.38.1",
+        "date": "2026-09-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 74,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "model_black_blazer_red_earrings.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "cognac_leather_handbag.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_video_1_r2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_heygen_video_1_r2v.mp4"]
+      },
+      {
+        "name": "templates-1_click_multiple_scene_angles-v1.0",
+        "title": "一鍵產生場景多角度",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "上傳場景圖像，一鍵產生多視角。",
+        "tags": ["圖片編輯"],
+        "models": ["Qwen-Image-Edit"],
+        "date": "2025-12-08",
+        "searchRank": 8,
+        "size": 31198642438,
+        "usage": 63,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 25,
+              "nodeType": "LoadImage",
+              "file": "comfy_billboard.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["thumbnail/templates-1_click_multiple_scene_angles-v1_0.png"],
+        "minComfyUIVersion": "0.3.60"
       },
       {
         "name": "template_ltx2_3_ic_lora_ingredients",
@@ -25010,134 +25254,49 @@
         "minComfyUIVersion": "0.22.0"
       },
       {
-        "name": "templates-1_click_multiple_scene_angles-v1.0",
-        "title": "一鍵產生場景多角度",
+        "name": "api_heygen_avatar_6_id2v",
+        "title": "HeyGen Avatar 6：數位人影片生成",
+        "description": "寫好台詞、挑一個主播，HeyGen Avatar 6 就會用指定音色把這段話說出來 ——可以是內建形象，也可以是你自己的數位分身。動作提示詞可控制手勢、表情、姿態與鏡頭。不需要照片或音訊檔：語音由節點合成；畫面來自形象本身，支援 1080p 或 2K、16:9／9:16／1:1／4:5／5:4 或沿用形象本身的比例，引擎可選 Avatar 6 或更便宜的 Avatar 6 Turbo。適合口播、講解、產品更新等原本需要真人拍攝的鏡頭。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "上傳場景圖像，一鍵產生多視角。",
-        "tags": ["圖片編輯"],
-        "models": ["Qwen-Image-Edit"],
-        "date": "2025-12-08",
-        "searchRank": 8,
-        "size": 31198642438,
-        "usage": 63,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 25,
-              "nodeType": "LoadImage",
-              "file": "comfy_billboard.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["thumbnail/templates-1_click_multiple_scene_angles-v1_0.png"],
-        "minComfyUIVersion": "0.3.60"
-      },
-      {
-        "name": "templates_rob_portrait_light_migration.app",
-        "title": "人像重光",
-        "description": "上傳您的目標圖像和參考光照圖像。為目標圖像重新打光。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["圖片編輯","LoRA","重打光"],
-        "models": ["Qwen-Image-Edit"],
-        "date": "2026-03-09",
-        "openSource": true,
-        "size": 31138512896,
-        "usage": 31,
+        "tags": ["API","嘴型同步","文字轉影片"],
+        "models": ["HeyGen Avatar 6"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "minComfyUIVersion": "0.46.0",
+        "date": "2026-11-17",
+        "openSource": false,
+        "size": 0,
+        "usage": 45,
         "searchRank": 0,
+        "username": "ComfyUI",
         "io": {
           "inputs": [
-            {
-              "nodeId": 6,
-              "nodeType": "LoadImage",
-              "file": "input_2-relight.png",
-              "mediaType": "image"
-            },
             {
               "nodeId": 7,
               "nodeType": "LoadImage",
-              "file": "input_1-relight.png",
+              "file": "pink_hair_portrait.png",
               "mediaType": "image"
+            },
+            {
+              "nodeId": 13,
+              "nodeType": "LoadAudio",
+              "file": "avatar6_voice_sample.mp3",
+              "mediaType": "audio"
             }
           ],
           "outputs": [
             {
-              "nodeId": 5,
-              "nodeType": "SaveImage",
-              "file": "templates_rob_portrait_light_migration_app.png",
-              "mediaType": "image"
+              "nodeId": 2,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_avatar_6_id2v.mp4",
+              "mediaType": "video"
             }
           ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["input/input_1-relight.png","output/templates_rob_portrait_light_migration_app.png"],
-        "isApp": true,
-        "minComfyUIVersion": "0.4.0"
-      },
-      {
-        "name": "template_rob_split_stack_qwen_multi_wan22",
-        "title": "1個圖像輸入分割堆疊 - Qwen多角度 + Wan 2.2",
-        "description": "上傳1張輸入圖像，並使用Wan2.2產生5個替代角度作為起始幀。每個影片水平堆疊在最終的9x16影片中。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["影片","圖像轉影片"],
-        "models": ["Qwen-Image-Edit","Wan2.2"],
-        "requiresCustomNodes": ["comfyui-frame-interpolation","comfyui-kjnodes","comfyui-qwenmultiangle","comfyui_essentials","masquerade-nodes-comfyui"],
-        "date": "2026-03-18",
-        "openSource": true,
-        "size": 21474836480,
-        "usage": 37,
-        "searchRank": 0,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 41,
-              "nodeType": "LoadImage",
-              "file": "projection_light_portrait.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["output/template_rob_split_stack_qwen_multi_wan22.mp4"],
-        "minComfyUIVersion": "0.8.0"
-      },
-      {
-        "name": "templates-multiple_consistent_shots-nb_pro",
-        "title": "單圖產生多視角一致鏡頭",
-        "description": "上傳一張輸入圖像，自動產生X個相機角度和拍攝型別的提示。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","圖片編輯","角色參考"],
-        "models": ["Nano Banana Pro"],
-        "date": "2026-01-26",
-        "openSource": false,
-        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
-        "usage": 38,
-        "size": 0,
-        "searchRank": 0,
-        "logos": [
-          {
-            "provider": "Google"
-          }
-        ],
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 6,
-              "nodeType": "LoadImage",
-              "file": "sportbike_rider.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["thumbnail/templates-multiple_consistent_shots-nb_pro.mp4"],
-        "minComfyUIVersion": "0.36.0"
+        }
       },
       {
         "name": "template_contact_sheet-step_1.app",
@@ -25185,6 +25344,150 @@
         "minComfyUIVersion": "0.8.0"
       },
       {
+        "name": "templates-multiple_consistent_shots-nb_pro",
+        "title": "單圖產生多視角一致鏡頭",
+        "description": "上傳一張輸入圖像，自動產生X個相機角度和拍攝型別的提示。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","圖片編輯","角色參考"],
+        "models": ["Nano Banana Pro"],
+        "date": "2026-01-26",
+        "openSource": false,
+        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
+        "usage": 38,
+        "size": 0,
+        "searchRank": 0,
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "sportbike_rider.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["thumbnail/templates-multiple_consistent_shots-nb_pro.mp4"],
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "template_rob_split_stack_qwen_multi_wan22",
+        "title": "1個圖像輸入分割堆疊 - Qwen多角度 + Wan 2.2",
+        "description": "上傳1張輸入圖像，並使用Wan2.2產生5個替代角度作為起始幀。每個影片水平堆疊在最終的9x16影片中。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["影片","圖像轉影片"],
+        "models": ["Qwen-Image-Edit","Wan2.2"],
+        "requiresCustomNodes": ["comfyui-frame-interpolation","comfyui-kjnodes","comfyui-qwenmultiangle","comfyui_essentials","masquerade-nodes-comfyui"],
+        "date": "2026-03-18",
+        "openSource": true,
+        "size": 21474836480,
+        "usage": 37,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 41,
+              "nodeType": "LoadImage",
+              "file": "projection_light_portrait.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["output/template_rob_split_stack_qwen_multi_wan22.mp4"],
+        "minComfyUIVersion": "0.8.0"
+      },
+      {
+        "name": "templates_rob_portrait_light_migration.app",
+        "title": "人像重光",
+        "description": "上傳您的目標圖像和參考光照圖像。為目標圖像重新打光。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["圖片編輯","LoRA","重打光"],
+        "models": ["Qwen-Image-Edit"],
+        "date": "2026-03-09",
+        "openSource": true,
+        "size": 31138512896,
+        "usage": 31,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "input_2-relight.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "input_1-relight.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "templates_rob_portrait_light_migration_app.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["input/input_1-relight.png","output/templates_rob_portrait_light_migration_app.png"],
+        "isApp": true,
+        "minComfyUIVersion": "0.4.0"
+      },
+      {
+        "name": "api_heygen_talking_photo",
+        "title": "HeyGen：照片數位人",
+        "description": "使用HeyGen的Avatar IV引擎從單張照片產生說話頭像影片，該引擎可產生帶有唇形同步語音、面部表情、頭部運動和自動手勢的完整動畫影片。非常適合從單張圖像建立用於演示的數字頭像、用於互動內容的虛擬角色以及個性化影片訊息。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","圖像轉影片","嘴型同步"],
+        "models": ["HeyGen"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "date": "2026-07-21",
+        "openSource": false,
+        "size": 0,
+        "usage": 30,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "yellow_lens_girl.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 15,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_talking_photo.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_heygen_talking_photo.mp4"],
+        "minComfyUIVersion": "0.28.1"
+      },
+      {
         "name": "template_character_portrait_relighting",
         "title": "人物肖像重新打光",
         "description": "上傳角色肖像，在保持角色一致性的同時建立多種電影級光照條件。",
@@ -25214,6 +25517,42 @@
           ]
         },
         "minComfyUIVersion": "0.16.0"
+      },
+      {
+        "name": "templates_liveportrait.app",
+        "title": "LivePortrait 面部表情",
+        "description": "上傳一張肖像圖片和一段參考表情影片。產生帶有參考表情的肖像影片。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["影片","嘴型同步"],
+        "models": ["LivePortrait"],
+        "requiresCustomNodes": ["comfyui-kjnodes","comfyui-liveportraitkj","comfyui-videohelpersuite"],
+        "date": "2026-03-06",
+        "openSource": true,
+        "size": 21474836480,
+        "usage": 26,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "live_portrait_character.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 44,
+              "nodeType": "VHS_LoadVideo",
+              "file": "live_portrait_expression.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "shane",
+        "thumbnail": ["input/live_portrait_expression.mp4","output/templates_liveportrait.mp4"],
+        "isApp": true,
+        "minComfyUIVersion": "0.0.1"
       },
       {
         "name": "template_seedance2_0_viral_videos_character_swap",
@@ -25303,119 +25642,35 @@
         "minComfyUIVersion": "0.20.3"
       },
       {
-        "name": "templates_liveportrait.app",
-        "title": "LivePortrait 面部表情",
-        "description": "上傳一張肖像圖片和一段參考表情影片。產生帶有參考表情的肖像影片。",
+        "name": "api_heygen_video_1_t2v",
+        "title": "HeyGen Video 1.0：文生影片",
+        "description": "使用 HeyGen Video 1.0，根據文字提示詞產生一段 5-15 秒的 CLIP，包含同步的對話和聲音，支援 480p 或 768p 解析度、六種長寬比中的任意一種，無需輸入檔案。輸出一個影片。非常適合口播台詞與環境聲音需要與場景匹配的 UGC 風格口播 CLIP、產品解說和社交短影音廣告。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["影片","嘴型同步"],
-        "models": ["LivePortrait"],
-        "requiresCustomNodes": ["comfyui-kjnodes","comfyui-liveportraitkj","comfyui-videohelpersuite"],
-        "date": "2026-03-06",
-        "openSource": true,
-        "size": 21474836480,
-        "usage": 26,
+        "tags": ["API","文字轉影片"],
+        "models": ["HeyGen"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "minComfyUIVersion": "0.38.1",
+        "date": "2026-09-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
         "searchRank": 0,
+        "username": "ComfyUI",
         "io": {
-          "inputs": [
+          "outputs": [
             {
               "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "live_portrait_character.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 44,
-              "nodeType": "VHS_LoadVideo",
-              "file": "live_portrait_expression.mp4",
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_video_1_t2v.mp4",
               "mediaType": "video"
             }
           ]
-        },
-        "username": "shane",
-        "thumbnail": ["input/live_portrait_expression.mp4","output/templates_liveportrait.mp4"],
-        "isApp": true,
-        "minComfyUIVersion": "0.0.1"
-      },
-      {
-        "name": "template_3x3_contact_sheet",
-        "title": "3x3 拼圖",
-        "description": "使用Nano Banana從簡單的提示詞和參考圖產生一個3x3的圖像變化網格。 從網格中收藏您最喜歡的幀，然後將其重新建立為獨立的高品質圖像，同時保持角色和服裝的一致性。 非常適合概念探索、姿態變化、相機角度、服裝創意以及快速視覺靈感，無需逐個產生圖像。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","圖像","圖片編輯"],
-        "models": ["Nano Banana 2"],
-        "date": "2026-05-21",
-        "openSource": false,
-        "includeOnDistributions": ["cloud"],
-        "size": 0,
-        "usage": 76,
-        "searchRank": 0,
-        "username": "enigmatic_e",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 86,
-              "nodeType": "LoadImage",
-              "file": "man_3x3_contact_sheet.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 88,
-              "nodeType": "LoadImage",
-              "file": "input_3x3_contact_sheet.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 89,
-              "nodeType": "LoadImage",
-              "file": "suit_3x3_contact_sheet.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.20.3"
-      },
-      {
-        "name": "template_contact_sheet-step_2.app",
-        "title": "步驟 2：拼圖工作流程",
-        "description": "上傳時尚大片與產品圖，僅需 2 次 Nano Banana 產生，即可得到 8 種不同角度且產品一致的變體。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","影片","圖片編輯"],
-        "models": ["Nano Banana Pro"],
-        "logos": [
-          {
-            "provider": "Google"
-          }
-        ],
-        "requiresCustomNodes": ["comfyui_essentials"],
-        "date": "2026-03-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "searchRank": 0,
-        "username": "hellorob",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "contact_sheet_app_input_1.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 26,
-              "nodeType": "LoadImage",
-              "file": "brown_moisturizer_bottle.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/template_contact_sheet-step_2.png"],
-        "isApp": true,
-        "minComfyUIVersion": "0.8.0"
+        }
       },
       {
         "name": "templates-portrait_light_migration",
@@ -25480,6 +25735,38 @@
         "username": "hellorob",
         "thumbnail": ["thumbnail/templates-split_stack.mp4"],
         "minComfyUIVersion": "0.15.0"
+      },
+      {
+        "name": "api_heygen_avatar_video",
+        "title": "HeyGen：數位人影片",
+        "description": "透過文字提示詞或上傳的圖像，利用HeyGen的虛擬形象產生技術建立AI虛擬形象影片，輸出單個說話人影片。您可以儲存虛擬形象ID以便在未來的影片中重複使用。適用於個性化數字主持人、社交媒體內容創作以及無需錄製真人演員的多語言影片製作。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","嘴型同步","影片"],
+        "models": ["HeyGen"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "date": "2026-07-21",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 21,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_avatar_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_heygen_avatar_video.mp4"],
+        "minComfyUIVersion": "0.28.1"
       },
       {
         "name": "template_contact_sheet-step_3.app",
@@ -25551,6 +25838,46 @@
         "minComfyUIVersion": "0.36.0"
       },
       {
+        "name": "template_contact_sheet-step_2.app",
+        "title": "步驟 2：拼圖工作流程",
+        "description": "上傳時尚大片與產品圖，僅需 2 次 Nano Banana 產生，即可得到 8 種不同角度且產品一致的變體。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","影片","圖片編輯"],
+        "models": ["Nano Banana Pro"],
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "requiresCustomNodes": ["comfyui_essentials"],
+        "date": "2026-03-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "searchRank": 0,
+        "username": "hellorob",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "contact_sheet_app_input_1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 26,
+              "nodeType": "LoadImage",
+              "file": "brown_moisturizer_bottle.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/template_contact_sheet-step_2.png"],
+        "isApp": true,
+        "minComfyUIVersion": "0.8.0"
+      },
+      {
         "name": "templates-2x2_grid-iso_miniatures",
         "title": "自拍轉等距微縮場景",
         "description": "上傳角色或自拍並輸入服裝/場景提示詞。產生角色2x2等距小人網格。",
@@ -25615,137 +25942,50 @@
         "minComfyUIVersion": "0.15.0"
       },
       {
-        "name": "image_minimax_h3_image_character_swap",
-        "title": "MiniMax-H3-Image：角色替換",
-        "description": "把照片裡的人換成參考圖中的角色。適配器把照片當作 <Picture 1>、把角色圖當作 <Picture 2>，保留原片的姿勢、構圖與光線，並沿用參考角色的臉部、服裝與材質。基於 MiniMax-H3-Image，搭配 h3_image_character_swap_v1 LoRA（強度 1.0）。",
+        "name": "api_veed_fabric_h3",
+        "title": "VEED Fabric H3：照片數位人",
+        "description": "用 VEED Fabric H3 把一張靜態照片和一段語音變成對嘴型的說話影片。可選提示詞能指定手勢、物件操作、情緒和鏡頭運動，讓表演不只跟著音訊、也照你的劇本走。成片保持原圖比例、長度與音訊一致，最長 14 秒、768p，適合短頭像回覆、產品解說和本地化出鏡短片。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["角色替換","圖像","圖片編輯"],
-        "models": ["MiniMax H3 Image"],
-        "minComfyUIVersion": "0.45.0",
-        "date": "2026-11-10",
-        "openSource": true,
-        "usage": 1226,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "h3_char_swap_source.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 64,
-              "nodeType": "LoadImage",
-              "file": "h3_char_swap_reference.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 9,
-              "nodeType": "SaveImage",
-              "file": "image_minimax_h3_image_character_swap.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "size": 66679367270,
-        "thumbnailVariant": "compareSlider",
-        "thumbnail": ["input/h3_char_swap_source.png","output/image_minimax_h3_image_character_swap.png"]
-      },
-      {
-        "name": "api_heygen_avatar_6_id2v",
-        "title": "HeyGen Avatar 6：數位人影片生成",
-        "description": "寫好台詞、挑一個主播，HeyGen Avatar 6 就會用指定音色把這段話說出來 ——可以是內建形象，也可以是你自己的數位分身。動作提示詞可控制手勢、表情、姿態與鏡頭。不需要照片或音訊檔：語音由節點合成；畫面來自形象本身，支援 1080p 或 2K、16:9／9:16／1:1／4:5／5:4 或沿用形象本身的比例，引擎可選 Avatar 6 或更便宜的 Avatar 6 Turbo。適合口播、講解、產品更新等原本需要真人拍攝的鏡頭。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","嘴型同步","文字轉影片"],
-        "models": ["HeyGen Avatar 6"],
+        "tags": ["API","圖像轉影片","嘴型同步"],
+        "models": ["VEED"],
         "logos": [
           {
-            "provider": "HeyGen"
+            "provider": "VEED"
           }
         ],
-        "minComfyUIVersion": "0.46.0",
-        "date": "2026-11-17",
+        "date": "2026-12-01",
         "openSource": false,
         "size": 0,
-        "usage": 45,
+        "usage": 0,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 7,
+              "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "pink_hair_portrait.png",
+              "file": "woman_with_hawk_portrait.png",
               "mediaType": "image"
             },
             {
-              "nodeId": 13,
+              "nodeId": 3,
               "nodeType": "LoadAudio",
-              "file": "avatar6_voice_sample.mp3",
+              "file": "hawk_portrait_narration.mp3",
               "mediaType": "audio"
             }
           ],
           "outputs": [
             {
-              "nodeId": 2,
+              "nodeId": 5,
               "nodeType": "SaveVideo",
-              "file": "api_heygen_avatar_6_id2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_heygen_avatar_6_i2v",
-        "title": "HeyGen Avatar 6：圖生影片",
-        "description": "一張照片加一段音軌，生成會說話的影片。HeyGen Avatar 6 保留照片中的人物與場景，讓嘴型跟隨你的音訊，並依動作提示詞控制手勢、表情、姿態與鏡頭。影片長度等於音訊長度，可選 1080p 或 2K，引擎可選 Avatar 6 或更便宜的 Avatar 6 Turbo。適合讓人像開口說話、不需要拍攝就能製作出鏡口播，或讓角色插畫活起來。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","圖像轉影片"],
-        "models": ["HeyGen Avatar 6"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "minComfyUIVersion": "0.46.0",
-        "date": "2026-11-17",
-        "openSource": false,
-        "size": 0,
-        "usage": 295,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "pink_hair_portrait.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 2,
-              "nodeType": "LoadAudio",
-              "file": "avatar6_narration.mp3",
-              "mediaType": "audio"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 4,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_avatar_6_i2v.mp4",
+              "file": "api_veed_fabric_h3.mp4",
               "mediaType": "video"
             }
           ]
         },
-        "thumbnail": ["output/api_heygen_avatar_6_i2v.mp4"]
+        "minComfyUIVersion": "0.47.1",
+        "thumbnail": ["output/api_veed_fabric_h3.mp4"]
       },
       {
         "name": "api_creatify_aurora_2_avatar",
@@ -25793,180 +26033,31 @@
         }
       },
       {
-        "name": "api_heygen_avatar_video",
-        "title": "HeyGen：數位人影片",
-        "description": "透過文字提示詞或上傳的圖像，利用HeyGen的虛擬形象產生技術建立AI虛擬形象影片，輸出單個說話人影片。您可以儲存虛擬形象ID以便在未來的影片中重複使用。適用於個性化數字主持人、社交媒體內容創作以及無需錄製真人演員的多語言影片製作。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","嘴型同步","影片"],
-        "models": ["HeyGen"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "date": "2026-07-21",
-        "openSource": false,
-        "size": 0,
-        "usage": 11,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 21,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_avatar_video.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_heygen_avatar_video.mp4"],
-        "minComfyUIVersion": "0.28.1"
-      },
-      {
-        "name": "api_heygen_talking_photo",
-        "title": "HeyGen：照片數位人",
-        "description": "使用HeyGen的Avatar IV引擎從單張照片產生說話頭像影片，該引擎可產生帶有唇形同步語音、面部表情、頭部運動和自動手勢的完整動畫影片。非常適合從單張圖像建立用於演示的數字頭像、用於互動內容的虛擬角色以及個性化影片訊息。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","圖像轉影片","嘴型同步"],
-        "models": ["HeyGen"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "date": "2026-07-21",
-        "openSource": false,
-        "size": 0,
-        "usage": 30,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 14,
-              "nodeType": "LoadImage",
-              "file": "yellow_lens_girl.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 15,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_talking_photo.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_heygen_talking_photo.mp4"],
-        "minComfyUIVersion": "0.28.1"
-      },
-      {
-        "name": "api_heygen_video_1_t2v",
-        "title": "HeyGen Video 1.0：文生影片",
-        "description": "使用 HeyGen Video 1.0，根據文字提示詞產生一段 5-15 秒的 CLIP，包含同步的對話和聲音，支援 480p 或 768p 解析度、六種長寬比中的任意一種，無需輸入檔案。輸出一個影片。非常適合口播台詞與環境聲音需要與場景匹配的 UGC 風格口播 CLIP、產品解說和社交短影音廣告。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","文字轉影片"],
-        "models": ["HeyGen"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "minComfyUIVersion": "0.38.1",
-        "date": "2026-09-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 17,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_video_1_t2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_heygen_video_1_r2v",
-        "title": "HeyGen Video 1.0：參考生影片",
-        "description": "使用 HeyGen Video 1.0，透過提示詞以及最多九張圖像、三個影片和三個音訊片段，產生一段 5-15 秒、包含對話和聲音的影片，在提示詞中以 @Image1、@Video1 和 @Audio1 引用。輸出一個影片，由您提供的人物、產品和地點驅動鏡頭。非常適合產品演示、保持單一出鏡者或產品一致性的 UGC 風格片段，以及將您的產品置入您自己的場景中。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","參考生影片"],
-        "models": ["HeyGen"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "minComfyUIVersion": "0.38.1",
-        "date": "2026-09-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 74,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 5,
-              "nodeType": "LoadImage",
-              "file": "model_black_blazer_red_earrings.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 6,
-              "nodeType": "LoadImage",
-              "file": "cognac_leather_handbag.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_video_1_r2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_heygen_video_1_r2v.mp4"]
-      },
-      {
-        "name": "api_heygen_video_1_i2v",
-        "title": "HeyGen Video 1.0：圖生影片",
-        "description": "使用 HeyGen Video 1.0，從單張圖片產生一段 5-15 秒的 CLIP，包含同步的對話和聲音，影片從該精確影格開始，並保持圖片的比例，解析度為 480p 或 768p。提示詞同時驅動動作和台詞，輸出一個影片。非常適合為人像或產品照片賦予聲音、無需拍攝即可製作口播影片，以及讓靜態圖片栩栩如生。",
+        "name": "api_pruna_p_video_2_pro_avatar",
+        "title": "Pruna P-Video-2 Pro Avatar：數位人口播",
+        "description": "用一張人像加一段臺詞，生成這個人開口說話的口播影片。臺詞交給文字轉語音念出來，30 種音色、10 種語言任選，還能指定語氣與節奏；也可以接入自己的音訊，讓人物跟著對嘴，音訊多長成片就多長。成片保留原圖構圖與場景，先生成 768p，再用 1080p、2k 或 4k 放大。適合代言人口播、產品講解和角色對白，不需要本機 GPU。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","圖像轉影片"],
-        "models": ["HeyGen"],
+        "models": ["P-Video-2"],
         "logos": [
           {
-            "provider": "HeyGen"
+            "provider": "Pruna"
           }
         ],
-        "minComfyUIVersion": "0.38.1",
-        "date": "2026-09-30",
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
         "openSource": false,
         "size": 0,
-        "usage": 210,
+        "usage": 0,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 5,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "model_red_curls_ring.png",
+              "file": "api_pruna_p_video_2_pro_avatar_input_female_warrior.png",
               "mediaType": "image"
             }
           ],
@@ -25974,11 +26065,12 @@
             {
               "nodeId": 3,
               "nodeType": "SaveVideo",
-              "file": "api_heygen_video_1_i2v.mp4",
+              "file": "api_pruna_p_video_2_pro_avatar.mp4",
               "mediaType": "video"
             }
           ]
-        }
+        },
+        "thumbnail": ["thumbnail/api_pruna_p_video_2_pro_avatar.mp4"]
       }
     ]
   },
