@@ -139,6 +139,25 @@ def io_modalities(entry: dict) -> frozenset:
     return frozenset(kinds)
 
 
+def works_on_cloud_for(entry: dict | None, ledger=None) -> bool:
+    """Whether a template is Cloud-runnable (policy 2026-12-03).
+
+    A template counts as Cloud-runnable unless the library marks it local-only
+    (`includeOnDistributions == ["local"]`). Absent flag, `["cloud"]`, or a mixed list
+    containing `"cloud"` all mean True.
+
+    A ledger entry may carry an explicit `works_on_cloud` bool next to `uid`/`slug`; when
+    present it wins (license-restricted templates that ship in the repo but stay out of the
+    Cloud template library).
+    """
+    if isinstance(ledger, dict) and "works_on_cloud" in ledger:
+        return bool(ledger["works_on_cloud"])
+    dist = (entry or {}).get("includeOnDistributions")
+    if dist == ["local"]:
+        return False
+    return True
+
+
 def sha8(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:

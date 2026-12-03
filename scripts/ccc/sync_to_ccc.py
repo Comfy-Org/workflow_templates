@@ -75,6 +75,11 @@ MANAGED_FIELDS = frozenset({
     "title", "description", "template_name", "tags", "model_labels", "template_category",
     "io", "output_type", "generation_type", "long_description", "faq", "use_cases", "runnable",
     "compatibility", "graph",
+    # index.json metadata (see _FILL_ONLY_FIELDS / _REPO_AUTHORITATIVE_FIELDS)
+    "date", "size", "open_source", "requires_custom_nodes", "search_rank", "usage", "is_app",
+    "include_on_distributions", "media_subtype", "thumbnail_variant", "logos",
+    "meta_description", "how_to_use", "suggested_use_cases", "min_comfyui_version",
+    "works_on_cloud",
 })
 
 
@@ -260,8 +265,41 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+# index.json → catalog field pairs. Fill-only: write the index value only when the catalog
+# record has no value yet (catalog also maintains usage/search_rank/logos itself).
+# Repo-authoritative: the repo wins; always written when the index key is present.
+# Presence of 0 / False is meaningful; only None / "" / [] / {} count as absent.
+_FILL_ONLY_FIELDS = (
+    ("date", "date"),
+    ("size", "size"),
+    ("openSource", "open_source"),
+    ("requiresCustomNodes", "requires_custom_nodes"),
+    ("searchRank", "search_rank"),
+    ("usage", "usage"),
+    ("isApp", "is_app"),
+    ("mediaSubtype", "media_subtype"),
+    ("thumbnailVariant", "thumbnail_variant"),
+    ("logos", "logos"),
+    ("metaDescription", "meta_description"),
+    ("howToUse", "how_to_use"),
+    ("suggestedUseCases", "suggested_use_cases"),
+)
+_REPO_AUTHORITATIVE_FIELDS = (
+    ("minComfyUIVersion", "min_comfyui_version"),
+    ("includeOnDistributions", "include_on_distributions"),
+)
+_INDEX_PASSTHROUGH = tuple(
+    index_key for index_key, _ in (_FILL_ONLY_FIELDS + _REPO_AUTHORITATIVE_FIELDS)
+)
+
+
+def _field_absent(value) -> bool:
+    """True when a fill-only field has nothing to keep (0 / False are present values)."""
+    return value in (None, "", [], {})
+
+
 def load_index(repo: Path):
-    """Walk templates/index.json; return {stem: {title, description, tags, models, io, section}}."""
+    """Walk templates/index.json; return {stem: entry fields + section}."""
     index = json.loads((repo / "templates" / "index.json").read_text())
     found: dict[str, dict] = {}
 
@@ -269,7 +307,7 @@ def load_index(repo: Path):
         if isinstance(node, dict):
             name = node.get("name")
             if isinstance(name, str) and "title" in node:
-                found[name] = {
+                entry = {
                     "title": node.get("title"),
                     "description": node.get("description") or node.get("short_description") or "",
                     "tags": node.get("tags") or [],
@@ -277,6 +315,10 @@ def load_index(repo: Path):
                     "io": node.get("io"),
                     "section": section,
                 }
+                for key in _INDEX_PASSTHROUGH:
+                    if key in node:
+                        entry[key] = node[key]
+                found[name] = entry
             for key, value in node.items():
                 if key == "templates":
                     walk(value, {k: v for k, v in node.items() if k != "templates"})
@@ -570,7 +612,7 @@ class Syncer:
         return None, None, None
 
     # --- document
-    def build_fields(self, stem: str, entry: dict) -> dict:
+    def build_fields(self, stem: str, entry: dict, record: dict | None = None) -> dict:
         """The fields the repo owns, merged from the two authoring surfaces.
 
         Short copy (title/description/tags/model_labels) comes from templates/index.json, which
@@ -579,11 +621,19 @@ class Syncer:
         value it already holds. The old code wrote the 160-character index blurb into
         `long_description` here, which is what destroyed ~450 records' copy.
 
+        Index metadata is split (see `_FILL_ONLY_FIELDS` / `_REPO_AUTHORITATIVE_FIELDS`):
+        fill-only fields take the index value only when `record` is None (create) or the catalog
+        value is absent (`None`/`""`/`[]`/`{}`; `0`/`False` count as present), otherwise the
+        existing catalog value is kept — the catalog also maintains `usage`/`search_rank`/`logos`
+        itself. Repo-authoritative fields (`min_comfyui_version`, `include_on_distributions`)
+        always take the index value when present. `works_on_cloud` is derived
+        (see `common.works_on_cloud_for`); a ledger `works_on_cloud` override wins.
+
         A map entry may additionally say `catalog_owned: [...]`: those fields are authored on
         comfy.org and are dropped here, so the sync can never replace them with older repo text.
         `template_name` is identity and is never dropped.
         """
-        record = self.records.get(stem) or {}
+        snapshot = (getattr(self, "records", None) or {}).get(stem) or {}
         title = trim(entry["title"] or stem, TITLE_LIMIT)
         description = trim(entry["description"] or f"{entry['title']} workflow template.", DESCRIPTION_LIMIT)
         tags = [t for t in (entry["tags"] or []) if isinstance(t, str)][:10]
@@ -599,7 +649,7 @@ class Syncer:
             "model_labels": labels,
         }
         for field in common.LONG_FORM_FIELDS:
-            value = record.get(field)
+            value = snapshot.get(field)
             if field == "long_description":
                 if (value or "").strip():
                     fields[field] = value
@@ -608,20 +658,39 @@ class Syncer:
         # taxonomy: derived from the index, and never replaced by an empty value
         if entry.get("section"):
             fields["template_category"] = entry["section"]
-        elif record.get("template_category") is not None:
-            fields["template_category"] = record["template_category"]
+        elif snapshot.get("template_category") is not None:
+            fields["template_category"] = snapshot["template_category"]
         if entry.get("io"):
             fields["io"] = entry["io"]
-        elif record.get("io") is not None:
-            fields["io"] = record["io"]
-        if output_type or record.get("output_type") is not None:
-            fields["output_type"] = output_type or record["output_type"]
-        if generation_type or record.get("generation_type") is not None:
-            fields["generation_type"] = generation_type or record["generation_type"]
-        held = sorted(f for f in (self.owned.get(stem) or ()) if f != "template_name")
+        elif snapshot.get("io") is not None:
+            fields["io"] = snapshot["io"]
+        if output_type or snapshot.get("output_type") is not None:
+            fields["output_type"] = output_type or snapshot["output_type"]
+        if generation_type or snapshot.get("generation_type") is not None:
+            fields["generation_type"] = generation_type or snapshot["generation_type"]
+        # fill-only: keep a present catalog value; otherwise fill from the index when known
+        for index_key, catalog_key in _FILL_ONLY_FIELDS:
+            existing = None if record is None else (record or {}).get(catalog_key)
+            if record is not None and not _field_absent(existing):
+                fields[catalog_key] = existing
+                continue
+            if index_key not in entry:
+                continue
+            value = entry[index_key]
+            if catalog_key == "requires_custom_nodes" and not value:
+                continue  # only when the list is non-empty
+            fields[catalog_key] = value
+        # repo-authoritative: the repo wins whenever the index key is present
+        for index_key, catalog_key in _REPO_AUTHORITATIVE_FIELDS:
+            if index_key in entry:  # present-but-empty [] stays distinct from missing
+                fields[catalog_key] = entry[index_key]
+        ledger = (getattr(self, "template_map", None) or {}).get(stem)
+        fields["works_on_cloud"] = common.works_on_cloud_for(entry, ledger)
+        held = sorted(f for f in ((getattr(self, "owned", None) or {}).get(stem) or ())
+                      if f != "template_name")
         for field in held:
             fields.pop(field, None)
-        if held:
+        if held and hasattr(self, "held"):
             self.held[stem] = held
         return fields
 
@@ -677,7 +746,7 @@ class Syncer:
         api_path = convert_to_api(self.repo, stem, self.work, self.object_info())
         converted = time.time() - started
         kind, uid, doc, via = self.find_record(stem, entry)
-        fields = self.build_fields(stem, entry)
+        fields = self.build_fields(stem, entry, doc)
         doc = doc or {}
         slug = doc.get("slug") or slug_for_title(fields["title"], stem)
         if uid is None:
@@ -740,7 +809,7 @@ class Syncer:
                 "available_surfaces": ["hub"],
                 "change_id": self.change_id,
                 "expected_draft_rev": self.cat.state()["draft_rev"],
-                **{k: v for k, v in fields.items() if k in ("title", "description", "template_name", "tags")},
+                **fields,  # full authored document (same fields the update path PUTs)
             }
             if self.dry_run:
                 return {"stem": stem, "status": "dry-run-create", "slug": body["slug"],

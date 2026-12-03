@@ -44,12 +44,19 @@ python scripts/ccc/sync_to_ccc.py --all --shard 1/4 --jobs 8
    ceilings the publication rules enforce) are written **only when the record has none**, or with
    `--refresh-covers`. A cover is content a person can replace in the admin, so a graph change
    never costs the published hero/thumbnail.
-4. Writes one full document: `title`, `description` (≤160 chars), `tags`, `model_labels` (from
-   `models`), `template_category` (the index section), `io`, and `output_type`/`generation_type`
-   when the `io.outputs` media type makes them unambiguous — all from `templates/index.json`.
-   `long_description`, `faq`, `use_cases`, `runnable` and `compatibility` come **only** from
-   `scripts/ccc/records.json`; when the snapshot has no value the field is omitted, so the
-   catalog keeps what it holds.
+4. Writes one full document from `templates/index.json`: `title`, `description` (≤160 chars),
+   `tags`, `model_labels` (from `models`), `template_category` (the index section), `io`, and
+   `output_type`/`generation_type` when the `io.outputs` media type makes them unambiguous;
+   plus index metadata under two write policies. **Fill-only** (`date`, `size`, `open_source`,
+   `requires_custom_nodes` when non-empty, `search_rank`, `usage`, `is_app`, `media_subtype`,
+   `thumbnail_variant`, `logos`, `meta_description`, `how_to_use`, `suggested_use_cases`): the
+   catalog also maintains `usage`/`search_rank`/`logos` itself, so a sync fills gaps but never
+   rewrites an existing value. **Repo-authoritative** (`min_comfyui_version`,
+   `include_on_distributions`, and derived `works_on_cloud`): the repo's to state, written
+   unconditionally when present (see *Platform* below). Each field is still omitted when the
+   index entry lacks the source key. `long_description`, `faq`, `use_cases`, `runnable` and
+   `compatibility` come **only** from `scripts/ccc/records.json`; when the snapshot has no
+   value the field is omitted.
 5. Leaves a record alone when the composed document already equals the stored one: no media
    upload, no `PUT`, status `unchanged`. `--force-media` re-uploads the graph pair when only the
    template file changed.
@@ -61,8 +68,36 @@ python scripts/ccc/sync_to_ccc.py --all --shard 1/4 --jobs 8
 | what | authored where | written by |
 |---|---|---|
 | `title`, `description`, `tags`, `model_labels` | `templates/index.json` (the site renders it) | `sync_to_ccc.py` |
+| `date`, `size`, `open_source`, `requires_custom_nodes`, `search_rank`, `usage`, `is_app`, `media_subtype`, `thumbnail_variant`, `logos`, `meta_description`, `how_to_use`, `suggested_use_cases` | `templates/index.json` (fill-only: never overwrite catalog) | `sync_to_ccc.py` |
+| `min_comfyui_version`, `include_on_distributions` | `templates/index.json` (repo-authoritative) | `sync_to_ccc.py` |
+| `works_on_cloud` | derived from `includeOnDistributions` (or ledger override); repo-authoritative | `sync_to_ccc.py` |
 | `long_description`, `faq`, `use_cases`, `runnable`, `compatibility` | the catalog, snapshotted into `scripts/ccc/records.json` | `pull_records.py` → `sync_to_ccc.py` |
 | `template_category`, `io`, `output_type`, `generation_type` | derived from the index, never replaced by an empty value | `sync_to_ccc.py` |
+
+### Platform: `works_on_cloud` (policy 2026-12-03)
+
+The library and the catalog spell "can this run on Comfy Cloud" differently: `index.json` uses
+`includeOnDistributions: ["local"] | ["cloud"]` (mostly absent), the catalog record uses
+`works_on_cloud` (boolean). Agreed policy:
+
+- `works_on_cloud = false` when the entry's `includeOnDistributions` is exactly `["local"]`;
+- `works_on_cloud = true` for every other template the sync writes (absent flag, `["cloud"]`, or
+  a mixed list containing `"cloud"`).
+
+A ledger entry may override that per stem for the handful of license-restricted templates that
+ship in the repo but are not in the Cloud template library:
+
+```json
+"audio_yue2_text2music": {
+  "uid": "…",
+  "slug": "…",
+  "works_on_cloud": false
+}
+```
+
+When `works_on_cloud` is present on the map entry it wins over the derivation. The same helper
+(`ccc_common.works_on_cloud_for`) drives both the sync write and `mirror.py`'s `platform.agree`
+verdict.
 
 `records.json` is the reason long copy survives: the sync used to write the 160-character index
 blurb into `long_description`, which is lossy for the ~450 mapped records that carry 1 KB+ of
@@ -113,9 +148,15 @@ template is*:
 ```json
 {
   "api_ideogram_v4_5_t2i": { "uid": "46a8ce16-…", "slug": "ideogram-4-5-text-to-image" },
-  "utility_topaz_illustration_upscale": "08b94833-…"
+  "utility_topaz_illustration_upscale": "08b94833-…",
+  "audio_license_restricted": {
+    "uid": "…", "slug": "…", "works_on_cloud": false
+  }
 }
 ```
+
+Optional per-entry keys beyond `uid`/`slug`: `catalog_owned` (fields the sync must not write)
+and `works_on_cloud` (bool override of the 2026-12-03 platform derivation).
 
 Lookup is deterministic, in this order:
 
@@ -248,8 +289,9 @@ Layout under `_mirror/` (git-ignored — it is a cache, not a deliverable):
 Platform flags are carried explicitly, because the catalog and the library spell the same idea
 differently: the record has `works_on_cloud` (and `available_surfaces`), while `index.json`
 entries use `includeOnDistributions: ["cloud"] | ["local"]`. Each index file gets a `platform`
-block with both sides, and `diff` reports a `platform` verdict per template (`agree: null` when one
-side is silent — most records simply do not fill the flag in yet).
+block with both sides, and `diff` reports a `platform` verdict per template. `agree` uses the
+same 2026-12-03 derivation the sync writes (`works_on_cloud_for`); `agree: null` only when the
+catalog side is still silent.
 
 Two hashes per graph, and the difference matters: `sha256` is the file on disk (moves on any
 editor re-save), `canonical` strips key order and whitespace, and `semantic` (`semantic_ui`)
