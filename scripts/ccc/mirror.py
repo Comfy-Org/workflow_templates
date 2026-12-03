@@ -439,6 +439,15 @@ def diff(args, root: Path) -> int:
     repo = repo_graphs(root)
     map_doc = json.loads((root / MIRROR / "map.json").read_text())
     mapped = map_doc["templates"]
+    # committed ledger may override works_on_cloud per stem (same rule as sync_to_ccc)
+    ledger: dict = {}
+    ledger_path = root / "scripts" / "ccc" / "template-map.json"
+    if ledger_path.exists():
+        try:
+            raw = json.loads(ledger_path.read_text())
+            ledger = {k: v for k, v in raw.items() if not k.startswith("_")}
+        except (json.JSONDecodeError, OSError):
+            ledger = {}
 
     rows, counts = [], collections.Counter()
     for stem in sorted(repo):
@@ -500,11 +509,12 @@ def diff(args, root: Path) -> int:
             dist = entry.get("includeOnDistributions")
             cloud = fields.get("works_on_cloud")
             if dist is not None or cloud is not None:
-                expect = None if not dist else ("cloud" in dist)
+                # same derivation sync_to_ccc writes (policy 2026-12-03); ledger override wins
+                expect = common.works_on_cloud_for(entry, ledger.get(stem))
                 row["platform"] = {
                     "repo_includeOnDistributions": dist, "ccc_works_on_cloud": cloud,
                     "ccc_available_surfaces": fields.get("available_surfaces"),
-                    "agree": None if (expect is None or cloud is None) else (expect == cloud),
+                    "agree": None if cloud is None else (expect == cloud),
                 }
             row["translations"] = len(fields.get("translations") or {})
             row["min_comfyui_version"] = fields.get("min_comfyui_version")
