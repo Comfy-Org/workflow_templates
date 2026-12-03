@@ -1,0 +1,920 @@
+{
+  "id": "d186ecad-b49b-424f-96a8-8188b21f1c9b",
+  "revision": 0,
+  "last_node_id": 9,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        380,
+        -1230
+      ],
+      "size": [
+        350,
+        470
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "# Hunyuan3D 3.6: Image to Model\n\nReconstruct a textured 3D model from a front-view image. The node returns a GLB mesh, an OBJ with its texture, and the texture map as a separate image.\n\n## Input Asset\n\n- [api_hunyuan3d_3_6_image_to_model_input.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_image_to_model_input.png)\n\n## Views\n\n`image` is the front view. Wiring `image_left`, `image_right` or `image_back` as well is optional: more angles cover the object more completely and cost more per run.\n\n## generate_type\n\n- `Normal`: textured mesh. `texture_resolution` (2k / 4k / 8k) sets the texture size, `pbr` also returns metal, roughness and normal maps, `bake_lighting` bakes shading into the texture (keep it off so the model relights correctly in other 3D apps).\n- `Geometry`: untextured mesh, GLB only, faster.\n\n`face_count` is an approximate target (1000-2000000); the result can differ.\n\nDefaults here are the cheaper ones: a single front view, 2k texture, PBR off, 500k faces.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/api-nodes](https://docs.comfy.org/troubleshooting/overview)"
+      ],
+      "widgets_values_named": {
+        "text": "# Hunyuan3D 3.6: Image to Model\n\nReconstruct a textured 3D model from a front-view image. The node returns a GLB mesh, an OBJ with its texture, and the texture map as a separate image.\n\n## Input Asset\n\n- [api_hunyuan3d_3_6_image_to_model_input.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_image_to_model_input.png)\n\n## Views\n\n`image` is the front view. Wiring `image_left`, `image_right` or `image_back` as well is optional: more angles cover the object more completely and cost more per run.\n\n## generate_type\n\n- `Normal`: textured mesh. `texture_resolution` (2k / 4k / 8k) sets the texture size, `pbr` also returns metal, roughness and normal maps, `bake_lighting` bakes shading into the texture (keep it off so the model relights correctly in other 3D apps).\n- `Geometry`: untextured mesh, GLB only, faster.\n\n`face_count` is an approximate target (1000-2000000); the result can differ.\n\nDefaults here are the cheaper ones: a single front view, 2k texture, PBR off, 500k faces.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/api-nodes](https://docs.comfy.org/troubleshooting/overview)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        770,
+        -1230
+      ],
+      "size": [
+        290,
+        370
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "api_hunyuan3d_3_6_image_to_model_input.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_hunyuan3d_3_6_image_to_model_input.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "TencentHunyuan3D36ImageToModelNode",
+      "pos": [
+        1160,
+        -1230
+      ],
+      "size": [
+        360,
+        400
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "image_left",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_right",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "image_back",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "OBJ",
+          "type": "FILE_3D_OBJ",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "texture_image",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "metallic",
+          "type": "IMAGE",
+          "links": [
+            5,
+            6
+          ]
+        },
+        {
+          "name": "normal",
+          "type": "IMAGE",
+          "links": [
+            8
+          ]
+        },
+        {
+          "name": "roughness",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TencentHunyuan3D36ImageToModelNode"
+      },
+      "widgets_values": [
+        500000,
+        "Normal",
+        "2k",
+        false,
+        false,
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "face_count": 500000,
+        "generate_type": "Normal",
+        "generate_type.texture_resolution": "2k",
+        "generate_type.pbr": false,
+        "generate_type.bake_lighting": false,
+        "seed": 42,
+        "control_after_generate": "fixed"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "SaveGLB",
+      "pos": [
+        1600,
+        -1240
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 1
+        }
+      ],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_image_to_model",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_image_to_model",
+        "image": ""
+      }
+    },
+    {
+      "id": 5,
+      "type": "SaveGLB",
+      "pos": [
+        2060,
+        -1240
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 2
+        }
+      ],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_image_to_model",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_image_to_model",
+        "image": ""
+      }
+    },
+    {
+      "id": 6,
+      "type": "SaveImage",
+      "pos": [
+        1600,
+        -610
+      ],
+      "size": [
+        390,
+        310
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_i2m_texture"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_i2m_texture"
+      }
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "pos": [
+        2060,
+        -612
+      ],
+      "size": [
+        390,
+        310
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_i2m_metallic"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_i2m_metallic"
+      }
+    },
+    {
+      "id": 8,
+      "type": "SaveImage",
+      "pos": [
+        2060,
+        -224
+      ],
+      "size": [
+        390,
+        310
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_i2m_roughness"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_i2m_roughness"
+      }
+    },
+    {
+      "id": 9,
+      "type": "SaveImage",
+      "pos": [
+        1600,
+        -220
+      ],
+      "size": [
+        390,
+        310
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_i2m_normal"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_i2m_normal"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      4,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      2,
+      3,
+      1,
+      5,
+      0,
+      "FILE_3D_OBJ"
+    ],
+    [
+      3,
+      3,
+      2,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      3,
+      3,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      3,
+      3,
+      8,
+      0,
+      "IMAGE"
+    ],
+    [
+      8,
+      3,
+      4,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.17864569300993038,
+      "offset": [
+        4730.406310061539,
+        4755.173010139674
+      ]
+    },
+    "frontendVersion": "1.59.15"
+  },
+  "extensions": {
+    "extra_pnginfo": {
+      "workflow": {
+        "id": "d186ecad-b49b-424f-96a8-8188b21f1c9b",
+        "revision": 0,
+        "last_node_id": 6,
+        "last_link_id": 4,
+        "nodes": [
+          {
+            "id": 1,
+            "type": "MarkdownNote",
+            "pos": [
+              380,
+              -1230
+            ],
+            "size": [
+              350,
+              470
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [],
+            "properties": {},
+            "widgets_values": [
+              "# Hunyuan3D 3.6: Image to Model\n\nReconstruct a textured 3D model from a front-view image. The node returns a GLB mesh, an OBJ with its texture, and the texture map as a separate image.\n\n## Input Asset\n\n- [api_hunyuan3d_3_6_image_to_model_input.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_image_to_model_input.png)\n\n## Views\n\n`image` is the front view. Wiring `image_left`, `image_right` or `image_back` as well is optional: more angles cover the object more completely and cost more per run.\n\n## generate_type\n\n- `Normal`: textured mesh. `texture_resolution` (2k / 4k / 8k) sets the texture size, `pbr` also returns metal, roughness and normal maps, `bake_lighting` bakes shading into the texture (keep it off so the model relights correctly in other 3D apps).\n- `Geometry`: untextured mesh, GLB only, faster.\n\n`face_count` is an approximate target (1000-2000000); the result can differ.\n\nDefaults here are the cheaper ones: a single front view, 2k texture, PBR off, 500k faces.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/api-nodes](https://docs.comfy.org/troubleshooting/overview)"
+            ],
+            "widgets_values_named": {
+              "text": "## Input Assets\n\n- [pink_robot_front.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/pink_robot_front.png)\n\n## Hunyuan3D 3.6 — Image(s) to Model\n\n`image` is the **front view**. Optionally wire `image_left`, `image_right` and `image_back` for multiview — more angles give a more complete mesh, at a higher price.\n\n**generate_type**\n- `Normal` — textured mesh. `texture_resolution` (2k / 4k / 8k), `pbr` adds metal / rough / normal maps, `bake_lighting` bakes shadows into the texture (leave it off so the model relights correctly in 3D apps).\n- `Geometry` — untextured mesh, GLB only, cheaper.\n\n**face_count** is an approximate target (1000–2000000); the result can differ.\n\nDefaults here are the low-cost ones: single front view, 2k texture, PBR off, 500k faces.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+            },
+            "color": "#222",
+            "bgcolor": "#000"
+          },
+          {
+            "id": 2,
+            "type": "LoadImage",
+            "pos": [
+              770,
+              -1230
+            ],
+            "size": [
+              290,
+              370
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "COMBO",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "choose file to upload",
+                "name": "upload",
+                "type": "IMAGEUPLOAD",
+                "widget": {
+                  "name": "upload"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  4
+                ]
+              },
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": null
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "api_hunyuan3d_3_6_image_to_model_input.png",
+              "image"
+            ],
+            "widgets_values_named": {
+              "image": "api_hunyuan3d_3_6_image_to_model_input.png",
+              "upload": "image"
+            }
+          },
+          {
+            "id": 3,
+            "type": "TencentHunyuan3D36ImageToModelNode",
+            "pos": [
+              1160,
+              -1230
+            ],
+            "size": [
+              360,
+              400
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "IMAGE",
+                "link": 4
+              },
+              {
+                "localized_name": "image_left",
+                "name": "image_left",
+                "shape": 7,
+                "type": "IMAGE",
+                "link": null
+              },
+              {
+                "localized_name": "image_right",
+                "name": "image_right",
+                "shape": 7,
+                "type": "IMAGE",
+                "link": null
+              },
+              {
+                "localized_name": "image_back",
+                "name": "image_back",
+                "shape": 7,
+                "type": "IMAGE",
+                "link": null
+              },
+              {
+                "localized_name": "face_count",
+                "name": "face_count",
+                "type": "INT",
+                "widget": {
+                  "name": "face_count"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "generate_type",
+                "name": "generate_type",
+                "type": "COMFY_DYNAMICCOMBO_V3",
+                "widget": {
+                  "name": "generate_type"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "texture_resolution",
+                "name": "generate_type.texture_resolution",
+                "type": "COMBO",
+                "widget": {
+                  "name": "generate_type.texture_resolution"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "pbr",
+                "name": "generate_type.pbr",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "generate_type.pbr"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "bake_lighting",
+                "name": "generate_type.bake_lighting",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "generate_type.bake_lighting"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "widget": {
+                  "name": "seed"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "GLB",
+                "name": "GLB",
+                "type": "FILE_3D_GLB",
+                "links": [
+                  1
+                ]
+              },
+              {
+                "localized_name": "OBJ",
+                "name": "OBJ",
+                "type": "FILE_3D_OBJ",
+                "links": [
+                  2
+                ]
+              },
+              {
+                "localized_name": "texture_image",
+                "name": "texture_image",
+                "type": "IMAGE",
+                "links": [
+                  3
+                ]
+              },
+              {
+                "localized_name": "metallic",
+                "name": "metallic",
+                "type": "IMAGE",
+                "links": null
+              },
+              {
+                "localized_name": "normal",
+                "name": "normal",
+                "type": "IMAGE",
+                "links": null
+              },
+              {
+                "localized_name": "roughness",
+                "name": "roughness",
+                "type": "IMAGE",
+                "links": null
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "TencentHunyuan3D36ImageToModelNode"
+            },
+            "widgets_values": [
+              500000,
+              "Normal",
+              "2k",
+              false,
+              false,
+              42,
+              "fixed"
+            ],
+            "widgets_values_named": {
+              "face_count": 500000,
+              "generate_type": "Normal",
+              "generate_type.texture_resolution": "2k",
+              "generate_type.pbr": false,
+              "generate_type.bake_lighting": false,
+              "seed": 42,
+              "control_after_generate": "fixed"
+            },
+            "color": "#432",
+            "bgcolor": "#653"
+          },
+          {
+            "id": 4,
+            "type": "SaveGLB",
+            "pos": [
+              1600,
+              -1240
+            ],
+            "size": [
+              400,
+              550
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "mesh",
+                "name": "mesh",
+                "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+                "link": 1
+              },
+              {
+                "localized_name": "filename_prefix",
+                "name": "filename_prefix",
+                "type": "STRING",
+                "widget": {
+                  "name": "filename_prefix"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "PREVIEW_3D",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [],
+            "properties": {},
+            "widgets_values": [
+              "3d/hunyuan3d_3_6_image_to_model",
+              ""
+            ],
+            "widgets_values_named": {
+              "filename_prefix": "3d/hunyuan3d_3_6_image_to_model",
+              "image": ""
+            }
+          },
+          {
+            "id": 5,
+            "type": "SaveGLB",
+            "pos": [
+              2060,
+              -1240
+            ],
+            "size": [
+              400,
+              550
+            ],
+            "flags": {},
+            "order": 4,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "mesh",
+                "name": "mesh",
+                "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+                "link": 2
+              },
+              {
+                "localized_name": "filename_prefix",
+                "name": "filename_prefix",
+                "type": "STRING",
+                "widget": {
+                  "name": "filename_prefix"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "PREVIEW_3D",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [],
+            "properties": {},
+            "widgets_values": [
+              "3d/hunyuan3d_3_6_image_to_model",
+              ""
+            ],
+            "widgets_values_named": {
+              "filename_prefix": "3d/hunyuan3d_3_6_image_to_model",
+              "image": ""
+            }
+          },
+          {
+            "id": 6,
+            "type": "SaveImage",
+            "pos": [
+              1600,
+              -620
+            ],
+            "size": [
+              390,
+              310
+            ],
+            "flags": {},
+            "order": 5,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "images",
+                "name": "images",
+                "type": "IMAGE",
+                "link": 3
+              },
+              {
+                "localized_name": "filename_prefix",
+                "name": "filename_prefix",
+                "type": "STRING",
+                "widget": {
+                  "name": "filename_prefix"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "images",
+                "name": "images",
+                "type": "IMAGE",
+                "links": null
+              }
+            ],
+            "properties": {},
+            "widgets_values": [
+              "3d/hunyuan3d_3_6_image_to_model_texture"
+            ],
+            "widgets_values_named": {
+              "filename_prefix": "3d/hunyuan3d_3_6_image_to_model_texture"
+            }
+          }
+        ],
+        "links": [
+          [
+            1,
+            3,
+            0,
+            4,
+            0,
+            "FILE_3D_GLB"
+          ],
+          [
+            2,
+            3,
+            1,
+            5,
+            0,
+            "FILE_3D_OBJ"
+          ],
+          [
+            3,
+            3,
+            2,
+            6,
+            0,
+            "IMAGE"
+          ],
+          [
+            4,
+            2,
+            0,
+            3,
+            0,
+            "IMAGE"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 0.2857142857142857,
+            "offset": [
+              -20,
+              1628.25
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  },
+  "version": 0.4
+}
