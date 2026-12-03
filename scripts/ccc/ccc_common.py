@@ -147,8 +147,9 @@ def works_on_cloud_for(entry: dict | None, ledger=None) -> bool:
     containing `"cloud"` all mean True.
 
     A ledger entry may carry an explicit `works_on_cloud` bool next to `uid`/`slug`; when
-    present it wins (license-restricted templates that ship in the repo but stay out of the
-    Cloud template library).
+    present it wins. That is an escape hatch for a decision a person makes, not a rule: the only
+    automatic signal is `includeOnDistributions == ["local"]`, and a template's absence from the
+    Cloud template library says nothing about whether it runs on Cloud.
     """
     if isinstance(ledger, dict) and "works_on_cloud" in ledger:
         return bool(ledger["works_on_cloud"])
