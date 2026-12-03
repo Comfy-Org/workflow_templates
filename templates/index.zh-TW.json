@@ -19675,7 +19675,7 @@
       {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro：文字轉語音",
-        "description": "使用 Fish Audio 旗艦文字轉語音模型 S3 Pro 生成語音，上線首日即可在 ComfyUI 中使用。一條預設音色驅動整段腳本，可用 [方向描述] 與 <whisper> 詞級標籤塑造語氣。可調速度、音量與文字正規化；取樣參數在同一個節點的 Drama 3 與 s2.1-pro 檔位上。本模板是單人朗讀——要做對話場景，就給每位說話者各接一個音色選擇器，並用 @Voice1 / @Voice2 標註，具體接法見說明。",
+        "description": "使用 Fish Audio 旗艦文字轉語音模型 S3 Pro 生成語音，上線首日即可在 ComfyUI 中使用。本工作流會先從一段短音訊裡複製音色，再用它朗讀：Load Audio 接入 Instant Voice Clone，音色選擇器在 custom 模式下把這個音色 ID 傳給模型，腳本可用 [方向描述] 與 <whisper> 詞級標籤塑造語氣。也可以旁路複製分支，改用預設音色。可調速度、音量與文字正規化；取樣參數在同一個節點的 Drama 3 與 s2.1-pro 檔位上。本模板是單人朗讀——要做對話場景，就給每位說話者各接一個音色選擇器，並用 @Voice1 / @Voice2 標註台詞，具體見說明。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","TTS"],
@@ -19692,7 +19692,14 @@
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
-          "inputs": [],
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "LoadAudio",
+              "file": "fish_audio_s3_pro_narration.mp3",
+              "mediaType": "audio"
+            }
+          ],
           "outputs": [
             {
               "nodeId": 5,
@@ -19702,7 +19709,8 @@
             }
           ]
         },
-        "minComfyUIVersion": "0.47.2"
+        "minComfyUIVersion": "0.47.2",
+        "thumbnail": ["thumbnail/api_fishaudio_s3_pro_text_to_speech.png"]
       },
       {
         "name": "breeze_tts2_tts",
@@ -20436,7 +20444,8 @@
             }
           ]
         },
-        "minComfyUIVersion": "0.47.2"
+        "minComfyUIVersion": "0.47.2",
+        "thumbnail": ["thumbnail/api_fishaudio_transcribe_2_pro.png"]
       },
       {
         "name": "audio_ace_step_1_m2m_editing",
