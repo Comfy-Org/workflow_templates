@@ -3,6 +3,40 @@
 Uploads template metadata + graphs to the Comfy Content Catalog (CCC) as **drafts**, from
 `templates/index.json` + `templates/<stem>.json`.
 
+## Manual commands
+
+Everyday work is three explicit commands via `ccc_sync.py` (dry-run unless `--write`; never
+publishes, stages, or deletes). They own two committed files: `scripts/ccc/template-map.json`
+(stem → `{uid, slug, …}` ledger) and `scripts/ccc/records.json` (catalog long-form copy).
+
+```bash
+python3 scripts/ccc/ccc_sync.py status
+# create drafts for repo templates with no CCC record (narrow with --stems)
+python3 scripts/ccc/ccc_sync.py create --stems api_foo_bar
+python3 scripts/ccc/ccc_sync.py create --stems api_foo_bar --write
+# ledger top-up from exact template_name, then refresh records.json
+python3 scripts/ccc/ccc_sync.py pull
+python3 scripts/ccc/ccc_sync.py pull --write
+# push local index + records.json onto existing draft records
+python3 scripts/ccc/ccc_sync.py push --stems image_foo_bar
+python3 scripts/ccc/ccc_sync.py push --stems image_foo_bar --write
+```
+
+| command | touches |
+|---|---|
+| `status` | reads index, ledger, live catalog, `records.json`; writes nothing |
+| `create` | drafts new CCC records; with `--write` also appends uids to `template-map.json` |
+| `pull` | with `--write`: appends exact `template_name` mappings to the ledger, rewrites `records.json` |
+| `push` | updates existing draft records from the repo; does not edit the ledger |
+
+**The loop:** `pull` (refresh ledger + long copy from the catalog) → edit the repo copy
+(`templates/index.json` and/or `records.json`) → `push` (write those edits back as drafts).
+For brand-new templates, `status` lists create candidates, then `create --write` opens the
+draft and records the uid in the ledger.
+
+Lower-level tools (`sync_to_ccc.py`, `pull_records.py`, `audit_map.py`) remain available; CI
+and one-off audits still call them directly.
+
 ```bash
 # refresh the committed snapshot of the catalog's long-form copy (GETs only)
 python scripts/ccc/pull_records.py --dry-run      # report what moved
