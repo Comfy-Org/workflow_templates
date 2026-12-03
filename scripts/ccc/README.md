@@ -84,8 +84,11 @@ The library and the catalog spell "can this run on Comfy Cloud" differently: `in
 - `works_on_cloud = true` for every other template the sync writes (absent flag, `["cloud"]`, or
   a mixed list containing `"cloud"`).
 
-A ledger entry may override that per stem for the handful of license-restricted templates that
-ship in the repo but are not in the Cloud template library:
+A ledger entry may override that per stem when a person decides a specific template should not
+advertise Cloud support. The override is the escape hatch, not the rule: the **only** automatic
+signal is `includeOnDistributions: ["local"]`. A template that is absent from the Cloud template
+library is *not* evidence — several templates ship in the repo and stay out of that library (an
+API/partner template with its own licence terms, for instance) while still running on Cloud.
 
 ```json
 "audio_yue2_text2music": {
