@@ -51,9 +51,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import requests
-from PIL import Image
 
 import ccc_common as common
+
+# Populated by main() for callers that import and invoke us (ccc_sync.py).
+LAST_RUN: dict = {}
 
 SERVER_FIELDS = {
     "uid", "creator_uid", "owner_uid", "author_uid", "saved_by_uid", "digest", "edit_sequence",
@@ -257,6 +259,11 @@ def norm_title(text: str) -> str:
     return common.norm_title(text)
 
 
+def word_key(title: str) -> frozenset:
+    """Same words in any order / casing / punctuation: 'Video Edit: X' == 'X: Video Edit'."""
+    return frozenset(re.findall(r"[a-z0-9]+", (title or "").lower()))
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -374,6 +381,7 @@ def convert_to_api(repo: Path, stem: str, work: Path, oi=None) -> Path | None:
 
 def make_cover(src: Path, dst: Path) -> Path | None:
     """WebP <=960 px a side and <=160 KiB, which is what the publication rules enforce."""
+    from PIL import Image  # local: keep module importable without Pillow for read-only callers
     try:
         img = Image.open(src).convert("RGBA")
     except Exception:
@@ -920,7 +928,7 @@ def shard_of(stems, spec: str):
     return [stem for position, stem in enumerate(ordered) if position % total == index - 1]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--repo", default=".", type=Path)
     ap.add_argument("--stems", nargs="*", default=[])
@@ -946,7 +954,7 @@ def main() -> int:
     ap.add_argument("--refresh-covers", action="store_true",
                     help="re-upload card_thumb/thumbnail/hero from templates/<stem>-1.webp. Off by "
                          "default: an existing cover may be one a person set in the admin.")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     stems = list(args.stems)
     for path in args.changed_files:
@@ -1048,6 +1056,14 @@ def main() -> int:
     print(json.dumps({"written": len(written), "unchanged": len(unchanged),
                       "dry_run": len(dry), "failed_or_skipped": len(bad),
                       "results": results}, indent=1))
+
+    LAST_RUN.clear()
+    LAST_RUN.update({
+        "results": results,
+        "new_mappings": dict(syncer.new_mappings),
+        "change_id": args.change_id,
+        "dry_run": bool(args.dry_run),
+    })
 
     if args.summary:
         with open(args.summary, "a") as fh:

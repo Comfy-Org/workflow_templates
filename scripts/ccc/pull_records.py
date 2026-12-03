@@ -64,7 +64,11 @@ def field_diff(old: dict, new: dict):
     return out
 
 
-def main() -> int:
+# Populated by main() for callers that import and invoke us (ccc_sync.py).
+LAST_RUN: dict = {}
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--repo", default=".", type=Path)
     ap.add_argument("--map", default="scripts/ccc/template-map.json", type=Path)
@@ -72,7 +76,7 @@ def main() -> int:
     ap.add_argument("--stems", nargs="*", default=[])
     ap.add_argument("--jobs", type=int, default=4, help="parallel GETs (reads only)")
     ap.add_argument("--dry-run", action="store_true", help="report changes, write nothing")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     repo = args.repo
     map_path = args.map if args.map.is_absolute() else repo / args.map
@@ -121,22 +125,46 @@ def main() -> int:
             old = json.loads(out_path.read_text())
         except json.JSONDecodeError:
             old = {}
+    old_records = {k: v for k, v in old.items() if not k.startswith("_")}
 
-    added, removed, changed = diff(old, records)
+    # A --stems pull merges into the existing snapshot; a full pull replaces it.
+    # Without the merge, `diff` would report every other stem as removed and a
+    # write would wipe them from records.json.
+    if args.stems:
+        merged = dict(old_records)
+        merged.update(records)
+        scope_old = {stem: old_records[stem] for stem in records if stem in old_records}
+        added, _removed_unused, changed = diff(scope_old, records)
+        removed: list[str] = []
+        final_records = merged
+    else:
+        added, removed, changed = diff(old, records)
+        final_records = records
+
     doc = {
         "_source": {
             "pulled_from": client.base,
-            "records": len(records),
+            "records": len(final_records),
             "pulled_at": (old.get("_source") or {}).get("pulled_at") or "",
         },
-        **records,
+        **final_records,
     }
+
+    LAST_RUN.clear()
+    LAST_RUN.update({
+        "added": added,
+        "removed": removed,
+        "changed": changed,
+        "records": len(final_records),
+        "dry_run": bool(args.dry_run),
+    })
 
     if not (added or removed or changed):
         print(f"unchanged: {len(records)} record(s) identical to {out_path} — file left as is")
         return 0
 
-    per_field = field_diff({k: v for k, v in old.items() if not k.startswith("_")}, records)
+    per_field = field_diff(old_records if not args.stems else scope_old, records)
+    LAST_RUN["per_field"] = per_field
     print(f"changed: +{len(added)} added, -{len(removed)} removed, {len(changed)} changed")
     for stem in (added + removed + changed):
         print(f"  ~ {stem}: {', '.join(per_field.get(stem) or ['<removed>'])[:160]}")
@@ -147,7 +175,7 @@ def main() -> int:
     doc["_source"]["pulled_at"] = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
-    print(f"wrote {out_path} ({out_path.stat().st_size} bytes, {len(records)} records)")
+    print(f"wrote {out_path} ({out_path.stat().st_size} bytes, {len(final_records)} records)")
     return 0
 
 
