@@ -1,0 +1,252 @@
+{
+  "id": "1c3621ae-965c-43f9-ba79-dc0b92fcd468",
+  "revision": 0,
+  "last_node_id": 19,
+  "last_link_id": 13,
+  "nodes": [
+    {
+      "id": 11,
+      "type": "LoadAudio",
+      "pos": [
+        -900,
+        280
+      ],
+      "size": [
+        330,
+        170
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadAudio"
+      },
+      "widgets_values": [
+        "fish_audio_s3_pro_narration.mp3",
+        null,
+        null
+      ],
+      "widgets_values_named": {
+        "audio": "fish_audio_s3_pro_narration.mp3",
+        "upload": null
+      }
+    },
+    {
+      "id": 13,
+      "type": "FishAudioSpeechToText",
+      "pos": [
+        -500,
+        280
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "language_code",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "segments_json",
+          "type": "STRING",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "FishAudioSpeechToText"
+      },
+      "widgets_values": [
+        "",
+        true,
+        "transcribe-2-pro"
+      ],
+      "widgets_values_named": {
+        "language": "",
+        "precise_timestamps": true,
+        "model": "transcribe-2-pro"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 15,
+      "type": "SaveText",
+      "pos": [
+        -140,
+        280
+      ],
+      "size": [
+        320,
+        230
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveText"
+      },
+      "widgets_values": [
+        "text/Fish_audio_transcribe_2_pro",
+        "txt"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "text/Fish_audio_transcribe_2_pro",
+        "format": "txt"
+      }
+    },
+    {
+      "id": 16,
+      "type": "SaveText",
+      "pos": [
+        -140,
+        580
+      ],
+      "size": [
+        320,
+        230
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveText"
+      },
+      "widgets_values": [
+        "text/Fish_audio_transcribe_2_pro",
+        "json"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "text/Fish_audio_transcribe_2_pro",
+        "format": "json"
+      }
+    },
+    {
+      "id": 19,
+      "type": "MarkdownNote",
+      "pos": [
+        -1300,
+        280
+      ],
+      "size": [
+        360,
+        780
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## Fish Audio Transcribe 2 Pro: Speech to Text\n\n## Input Asset\n\n- [fish_audio_s3_pro_narration.mp3](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/fish_audio_s3_pro_narration.mp3)\n\nLoad any clip in **Load Audio**. The sample is a 13 second lighthouse narration generated with Fish Audio S3 Pro, so the template runs as soon as you open it.\n\n## Transcribe 2 Pro or 1 Pro\n\n`model` defaults to `transcribe-2-pro`, which transcribes more accurately and separates overlapping speakers far more reliably, so it is the pick for interviews, podcasts and meeting recordings. `transcribe-1-pro` stays available for comparison.\n\n## Language\n\nLanguage is detected automatically. `language` is only a hint: leave it empty, or set an ISO 639-1 code such as `en` or `zh` to prime the model when a clip mixes languages. The detected code comes back on `language_code`.\n\n## Timestamps\n\n`precise_timestamps` returns word-level segments. `segments_json` is always emitted but empty while the toggle is off; turn it on and each entry carries `text`, `start` and `end`, ready to drive subtitles.\n\n## Outputs\n\n`text` goes to a **Save Text** node as `.txt`, `segments_json` to a second one as `.json`.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "## Fish Audio Transcribe 2 Pro: Speech to Text\n\n## Input Asset\n\n- [fish_audio_s3_pro_narration.mp3](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/fish_audio_s3_pro_narration.mp3)\n\nLoad any clip in **Load Audio**. The sample is a 13 second lighthouse narration generated with Fish Audio S3 Pro, so the template runs as soon as you open it.\n\n## Transcribe 2 Pro or 1 Pro\n\n`model` defaults to `transcribe-2-pro`, which transcribes more accurately and separates overlapping speakers far more reliably, so it is the pick for interviews, podcasts and meeting recordings. `transcribe-1-pro` stays available for comparison.\n\n## Language\n\nLanguage is detected automatically. `language` is only a hint: leave it empty, or set an ISO 639-1 code such as `en` or `zh` to prime the model when a clip mixes languages. The detected code comes back on `language_code`.\n\n## Timestamps\n\n`precise_timestamps` returns word-level segments. `segments_json` is always emitted but empty while the toggle is off; turn it on and each entry carries `text`, `start` and `end`, ready to drive subtitles.\n\n## Outputs\n\n`text` goes to a **Save Text** node as `.txt`, `segments_json` to a second one as `.json`.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      10,
+      11,
+      0,
+      13,
+      0,
+      "AUDIO"
+    ],
+    [
+      11,
+      13,
+      0,
+      15,
+      0,
+      "STRING"
+    ],
+    [
+      12,
+      13,
+      2,
+      16,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        1350.0,
+        200.0
+      ]
+    },
+    "frontendVersion": "1.52.5",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4
+}
