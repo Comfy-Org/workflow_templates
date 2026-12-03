@@ -1,0 +1,777 @@
+{
+  "id": "578863a4-0e0c-4756-978e-3cfdc8100d79",
+  "revision": 0,
+  "last_node_id": 8,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        581.6475066174833,
+        -1240
+      ],
+      "size": [
+        495.78935802720935,
+        420.64178376782024
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "# Hunyuan3D 3.6: Text to Model\n\nDescribe an object in `prompt` to generate a textured 3D model. The node returns a GLB mesh, an OBJ with its texture, and the texture map as a separate image.\n\n## generate_type\n\n- `Normal`: textured mesh. `texture_resolution` (2k / 4k / 8k) sets the texture size, `pbr` also returns metal, roughness and normal maps, `bake_lighting` bakes shading into the texture (keep it off so the model relights correctly in other 3D apps).\n- `Geometry`: untextured mesh, GLB only, faster.\n\n`face_count` is an approximate target (1000-2000000); the result can differ.\n\nDefaults here are the cheaper ones: 2k texture, PBR off, 500k faces.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/api-nodes](https://docs.comfy.org/troubleshooting/overview)"
+      ],
+      "widgets_values_named": {
+        "text": "# Hunyuan3D 3.6: Text to Model\n\nDescribe an object in `prompt` to generate a textured 3D model. The node returns a GLB mesh, an OBJ with its texture, and the texture map as a separate image.\n\n## generate_type\n\n- `Normal`: textured mesh. `texture_resolution` (2k / 4k / 8k) sets the texture size, `pbr` also returns metal, roughness and normal maps, `bake_lighting` bakes shading into the texture (keep it off so the model relights correctly in other 3D apps).\n- `Geometry`: untextured mesh, GLB only, faster.\n\n`face_count` is an approximate target (1000-2000000); the result can differ.\n\nDefaults here are the cheaper ones: 2k texture, PBR off, 500k faces.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/api-nodes](https://docs.comfy.org/troubleshooting/overview)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "TencentHunyuan3D36TextToModelNode",
+      "pos": [
+        1160,
+        -1240
+      ],
+      "size": [
+        360,
+        400
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "OBJ",
+          "type": "FILE_3D_OBJ",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "texture_image",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "metallic",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "normal",
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "roughness",
+          "type": "IMAGE",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TencentHunyuan3D36TextToModelNode"
+      },
+      "widgets_values": [
+        "A vintage brass diving helmet standing on a small wooden crate, heavily riveted dome with a circular front porthole and thick glass, two side grilles, a bolted neck ring, weathered brass with green patina and worn edges, museum object, clean readable silhouette, studio lighting.",
+        "none",
+        500000,
+        "Normal",
+        "2k",
+        false,
+        false,
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "prompt": "A vintage brass diving helmet standing on a small wooden crate, heavily riveted dome with a circular front porthole and thick glass, two side grilles, a bolted neck ring, weathered brass with green patina and worn edges, museum object, clean readable silhouette, studio lighting.",
+        "style": "none",
+        "face_count": 500000,
+        "generate_type": "Normal",
+        "generate_type.texture_resolution": "2k",
+        "generate_type.pbr": false,
+        "generate_type.bake_lighting": false,
+        "seed": 42,
+        "control_after_generate": "fixed"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 3,
+      "type": "SaveGLB",
+      "pos": [
+        1600,
+        -1240
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 1
+        }
+      ],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_text_to_model",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_text_to_model",
+        "image": ""
+      }
+    },
+    {
+      "id": 4,
+      "type": "SaveGLB",
+      "pos": [
+        2060,
+        -1240
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 2
+        }
+      ],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_text_to_model",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_text_to_model",
+        "image": ""
+      }
+    },
+    {
+      "id": 5,
+      "type": "SaveImage",
+      "pos": [
+        1600,
+        -620
+      ],
+      "size": [
+        390,
+        310
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_t2m_texture"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_t2m_texture"
+      }
+    },
+    {
+      "id": 6,
+      "type": "SaveImage",
+      "pos": [
+        2060,
+        -620
+      ],
+      "size": [
+        390,
+        310
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_t2m_metallic"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_t2m_metallic"
+      }
+    },
+    {
+      "id": 7,
+      "type": "SaveImage",
+      "pos": [
+        1600,
+        -247.84590517042398
+      ],
+      "size": [
+        390,
+        310
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_t2m_normal"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_t2m_normal"
+      }
+    },
+    {
+      "id": 8,
+      "type": "SaveImage",
+      "pos": [
+        2060,
+        -247.84590517042398
+      ],
+      "size": [
+        390,
+        310
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "3d/hunyuan3d_3_6_t2m_roughness"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/hunyuan3d_3_6_t2m_roughness"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      2,
+      2,
+      1,
+      4,
+      0,
+      "FILE_3D_OBJ"
+    ],
+    [
+      3,
+      2,
+      2,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      2,
+      3,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      2,
+      4,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      8,
+      2,
+      5,
+      8,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8264462809917354,
+      "offset": [
+        -750.77474307355,
+        1760.1519534216052
+      ]
+    },
+    "frontendVersion": "1.59.15"
+  },
+  "extensions": {
+    "extra_pnginfo": {
+      "workflow": {
+        "id": "578863a4-0e0c-4756-978e-3cfdc8100d79",
+        "revision": 0,
+        "last_node_id": 5,
+        "last_link_id": 3,
+        "nodes": [
+          {
+            "id": 1,
+            "type": "MarkdownNote",
+            "pos": [
+              380,
+              -1230
+            ],
+            "size": [
+              350,
+              480
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [],
+            "properties": {},
+            "widgets_values": [
+              "# Hunyuan3D 3.6: Text to Model\n\nDescribe an object in `prompt` to generate a textured 3D model. The node returns a GLB mesh, an OBJ with its texture, and the texture map as a separate image.\n\n## generate_type\n\n- `Normal`: textured mesh. `texture_resolution` (2k / 4k / 8k) sets the texture size, `pbr` also returns metal, roughness and normal maps, `bake_lighting` bakes shading into the texture (keep it off so the model relights correctly in other 3D apps).\n- `Geometry`: untextured mesh, GLB only, faster.\n\n`face_count` is an approximate target (1000-2000000); the result can differ.\n\nDefaults here are the cheaper ones: 2k texture, PBR off, 500k faces.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/api-nodes](https://docs.comfy.org/troubleshooting/overview)"
+            ],
+            "widgets_values_named": {
+              "text": "## Hunyuan3D 3.6 — Text to Model\n\nDescribe the object in **prompt**. The API returns a **GLB** mesh plus an **OBJ** with its texture; `texture_image`, `metallic`, `normal` and `roughness` come out as separate images.\n\n**generate_type**\n- `Normal` — textured mesh. `texture_resolution` (2k / 4k / 8k), `pbr` adds metal / rough / normal maps, `bake_lighting` bakes shadows into the texture (leave it off so the model relights correctly in 3D apps).\n- `Geometry` — untextured mesh, GLB only, cheaper.\n\n**face_count** is an approximate target (1000–2000000); the result can differ.\n\nDefaults here are the low-cost ones: 2k texture, PBR off, 500k faces.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+            },
+            "color": "#222",
+            "bgcolor": "#000"
+          },
+          {
+            "id": 2,
+            "type": "TencentHunyuan3D36TextToModelNode",
+            "pos": [
+              1160,
+              -1230
+            ],
+            "size": [
+              360,
+              400
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "prompt",
+                "name": "prompt",
+                "type": "STRING",
+                "widget": {
+                  "name": "prompt"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "style",
+                "name": "style",
+                "type": "COMBO",
+                "widget": {
+                  "name": "style"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "face_count",
+                "name": "face_count",
+                "type": "INT",
+                "widget": {
+                  "name": "face_count"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "generate_type",
+                "name": "generate_type",
+                "type": "COMFY_DYNAMICCOMBO_V3",
+                "widget": {
+                  "name": "generate_type"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "texture_resolution",
+                "name": "generate_type.texture_resolution",
+                "type": "COMBO",
+                "widget": {
+                  "name": "generate_type.texture_resolution"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "pbr",
+                "name": "generate_type.pbr",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "generate_type.pbr"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "bake_lighting",
+                "name": "generate_type.bake_lighting",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "generate_type.bake_lighting"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "widget": {
+                  "name": "seed"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "GLB",
+                "name": "GLB",
+                "type": "FILE_3D_GLB",
+                "links": [
+                  1
+                ]
+              },
+              {
+                "localized_name": "OBJ",
+                "name": "OBJ",
+                "type": "FILE_3D_OBJ",
+                "links": [
+                  2
+                ]
+              },
+              {
+                "localized_name": "texture_image",
+                "name": "texture_image",
+                "type": "IMAGE",
+                "links": [
+                  3
+                ]
+              },
+              {
+                "localized_name": "metallic",
+                "name": "metallic",
+                "type": "IMAGE",
+                "links": null
+              },
+              {
+                "localized_name": "normal",
+                "name": "normal",
+                "type": "IMAGE",
+                "links": null
+              },
+              {
+                "localized_name": "roughness",
+                "name": "roughness",
+                "type": "IMAGE",
+                "links": null
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "TencentHunyuan3D36TextToModelNode"
+            },
+            "widgets_values": [
+              "A vintage brass diving helmet standing on a small wooden crate, heavily riveted dome with a circular front porthole and thick glass, two side grilles, a bolted neck ring, weathered brass with green patina and worn edges, museum object, clean readable silhouette, studio lighting.",
+              "none",
+              500000,
+              "Normal",
+              "2k",
+              false,
+              false,
+              42,
+              "fixed"
+            ],
+            "widgets_values_named": {
+              "prompt": "A chubby low-poly fox figurine sitting on a round stone pedestal, warm orange fur with a cream chest, large friendly eyes, clean stylized topology, soft studio lighting, plain light-grey background.",
+              "style": "none",
+              "face_count": 500000,
+              "generate_type": "Normal",
+              "generate_type.texture_resolution": "2k",
+              "generate_type.pbr": false,
+              "generate_type.bake_lighting": false,
+              "seed": 42,
+              "control_after_generate": "fixed"
+            },
+            "color": "#432",
+            "bgcolor": "#653"
+          },
+          {
+            "id": 3,
+            "type": "SaveGLB",
+            "pos": [
+              1600,
+              -1240
+            ],
+            "size": [
+              400,
+              550
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "mesh",
+                "name": "mesh",
+                "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+                "link": 1
+              },
+              {
+                "localized_name": "filename_prefix",
+                "name": "filename_prefix",
+                "type": "STRING",
+                "widget": {
+                  "name": "filename_prefix"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "PREVIEW_3D",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [],
+            "properties": {},
+            "widgets_values": [
+              "3d/hunyuan3d_3_6_text_to_model",
+              ""
+            ],
+            "widgets_values_named": {
+              "filename_prefix": "3d/hunyuan3d_3_6_text_to_model",
+              "image": ""
+            }
+          },
+          {
+            "id": 4,
+            "type": "SaveGLB",
+            "pos": [
+              2060,
+              -1240
+            ],
+            "size": [
+              400,
+              550
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "mesh",
+                "name": "mesh",
+                "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+                "link": 2
+              },
+              {
+                "localized_name": "filename_prefix",
+                "name": "filename_prefix",
+                "type": "STRING",
+                "widget": {
+                  "name": "filename_prefix"
+                },
+                "link": null
+              },
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "PREVIEW_3D",
+                "widget": {
+                  "name": "image"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [],
+            "properties": {},
+            "widgets_values": [
+              "3d/hunyuan3d_3_6_text_to_model",
+              ""
+            ],
+            "widgets_values_named": {
+              "filename_prefix": "3d/hunyuan3d_3_6_text_to_model",
+              "image": ""
+            }
+          },
+          {
+            "id": 5,
+            "type": "SaveImage",
+            "pos": [
+              1600,
+              -620
+            ],
+            "size": [
+              390,
+              310
+            ],
+            "flags": {},
+            "order": 4,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "images",
+                "name": "images",
+                "type": "IMAGE",
+                "link": 3
+              },
+              {
+                "localized_name": "filename_prefix",
+                "name": "filename_prefix",
+                "type": "STRING",
+                "widget": {
+                  "name": "filename_prefix"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "images",
+                "name": "images",
+                "type": "IMAGE",
+                "links": null
+              }
+            ],
+            "properties": {},
+            "widgets_values": [
+              "3d/hunyuan3d_3_6_text_to_model_texture"
+            ],
+            "widgets_values_named": {
+              "filename_prefix": "3d/hunyuan3d_3_6_text_to_model_texture"
+            }
+          }
+        ],
+        "links": [
+          [
+            1,
+            2,
+            0,
+            3,
+            0,
+            "FILE_3D_GLB"
+          ],
+          [
+            2,
+            2,
+            1,
+            4,
+            0,
+            "FILE_3D_OBJ"
+          ],
+          [
+            3,
+            2,
+            2,
+            5,
+            0,
+            "IMAGE"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 1.012559034060532,
+            "offset": [
+              442.37115466460864,
+              263.023910539666
+            ]
+          }
+        },
+        "version": 0.4
+      }
+    }
+  },
+  "version": 0.4
+}

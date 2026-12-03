@@ -1,0 +1,198 @@
+{
+ "id": "135cd024-d62b-4351-a953-04fe006013cd",
+ "revision": 0,
+ "last_node_id": 8,
+ "last_link_id": 6,
+ "nodes": [
+  {
+   "id": 2,
+   "type": "LoadVideo",
+   "pos": [
+    390,
+    -200
+   ],
+   "size": [
+    290,
+    353.84375
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      6
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadVideo"
+   },
+   "widgets_values": [
+    "neon_noodle_stall.mp4",
+    "image"
+   ],
+   "widgets_values_named": {
+    "file": "neon_noodle_stall.mp4",
+    "upload": "image"
+   }
+  },
+  {
+   "id": 6,
+   "type": "SaveVideo",
+   "pos": [
+    1170,
+    -200
+   ],
+   "size": [
+    530,
+    149.90625
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 5
+    }
+   ],
+   "outputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "links": null
+    }
+   ],
+   "properties": {},
+   "widgets_values": [
+    "video/Flux",
+    "auto",
+    "auto",
+    "auto"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "video/Flux",
+    "format": "auto",
+    "format.codec": "auto",
+    "codec": "auto"
+   }
+  },
+  {
+   "id": 7,
+   "type": "FluxVideoUpscaleNodeV2",
+   "pos": [
+    720,
+    -200
+   ],
+   "size": [
+    400,
+    330
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "showAdvanced": true,
+   "inputs": [
+    {
+     "name": "video",
+     "type": "VIDEO",
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "name": "VIDEO",
+     "type": "VIDEO",
+     "links": [
+      5
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "FluxVideoUpscaleNodeV2"
+   },
+   "widgets_values": [
+    "2K",
+    "creative",
+    "",
+    true,
+    2,
+    42,
+    "randomize"
+   ],
+   "widgets_values_named": {
+    "target_resolution": "2K",
+    "mode": "creative",
+    "prompt": "",
+    "auto_downscale": true,
+    "safety_tolerance": 2,
+    "seed": 42,
+    "control_after_generate": "randomize"
+   },
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 8,
+   "type": "MarkdownNote",
+   "pos": [
+    10,
+    -210
+   ],
+   "size": [
+    340,
+    390
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "inputs": [],
+   "outputs": [],
+   "properties": {},
+   "widgets_values": [
+    "## Flux Video Upscale\n\nUpscale a finished clip with FLUX super-resolution. The model rebuilds each frame at the higher resolution instead of stretching pixels, so edges, grain and fine texture come back sharper.\n\n- `target_resolution`: **1080p / 2K / 4K** fit the output inside 1920x1080, 2560x1440 or 3840x2160 (turned for portrait clips). **by factor** upscales 1.5x to 3x relative to the source.\n- `mode`: **creative** restores and invents fine detail - best for generated footage, scenery and textures. **precise** sharpens the source without changing it - best for faces, products and real footage.\n- `prompt` (optional): describes the clip to steer the enhanced detail. Leave empty for a neutral upscale.\n- Output is rendered at 24 fps and capped at about 14.4 megapixels per frame; sources above 2560x1440 (or above 2/3 of the target) are downscaled first while `auto_downscale` is on.\n- Source clips must be 1 to 20 seconds with an aspect ratio between 1:4 and 4:1.\n\n## Input Asset\n\n- [neon_noodle_stall.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/neon_noodle_stall.mp4)\n\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+   ],
+   "widgets_values_named": {
+    "text": "## Flux Video Upscale\n\nUpscale a finished clip with FLUX super-resolution. The model rebuilds each frame at the higher resolution instead of stretching pixels, so edges, grain and fine texture come back sharper.\n\n- `target_resolution`: **1080p / 2K / 4K** fit the output inside 1920x1080, 2560x1440 or 3840x2160 (turned for portrait clips). **by factor** upscales 1.5x to 3x relative to the source.\n- `mode`: **creative** restores and invents fine detail - best for generated footage, scenery and textures. **precise** sharpens the source without changing it - best for faces, products and real footage.\n- `prompt` (optional): describes the clip to steer the enhanced detail. Leave empty for a neutral upscale.\n- Output is rendered at 24 fps and capped at about 14.4 megapixels per frame; sources above 2560x1440 (or above 2/3 of the target) are downscaled first while `auto_downscale` is on.\n- Source clips must be 1 to 20 seconds with an aspect ratio between 1:4 and 4:1.\n\n## Input Asset\n\n- [neon_noodle_stall.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/neon_noodle_stall.mp4)\n\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+   },
+   "color": "#222",
+   "bgcolor": "#000"
+  }
+ ],
+ "links": [
+  [
+   5,
+   7,
+   0,
+   6,
+   0,
+   "VIDEO"
+  ],
+  [
+   6,
+   2,
+   0,
+   7,
+   0,
+   "VIDEO"
+  ]
+ ],
+ "groups": [],
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.9,
+   "offset": [
+    420,
+    620
+   ]
+  },
+  "frontendVersion": "1.51.10"
+ },
+ "version": 0.4
+}

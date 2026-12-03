@@ -1581,6 +1581,28 @@
         "thumbnail": ["output/api_openai_gpt_image_26_flare_t2i.png"]
       },
       {
+        "name": "api_openai_gpt_image_26_flare_gif",
+        "title": "GPT Image 2.6 Flare: Bucle de GIF Animado",
+        "description": "Un solo prompt devuelve una animación en bucle terminada. GPT Image 2.6 Flare renderiza todos los fotogramas en una sola pasada, así que la iluminación, el estilo y el sujeto se mantienen coherentes en todo el bucle en lugar de parpadear entre fotogramas. Define el número de fotogramas y la duración de cada uno y guárdalo como WebP animado, que se reproduce donde se vería una imagen fija.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Imagen"],
+        "models": ["GPT Image 2.6"],
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "minComfyUIVersion": "0.45.0",
+        "date": "2026-11-29",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_openai_gpt_image_26_flare_gif.webp"]
+      },
+      {
         "name": "api_grok_imagine_image_2_image_edit",
         "title": "Grok Imagine Imagen 2.0: Edición de imagen",
         "description": "Grok Imagine Image 2.0 realiza edición de imágenes precisa y renderizado de texto utilizando el motor Aurora de xAI, lo que le permite modificar elementos específicos, cambiar fondos o reestilizar escenas mediante lenguaje natural con una salida de texto corto nítida. Acepta hasta 3 imágenes de referencia y genera en resoluciones de 1K o 2K en 14 relaciones de aspecto, con una fuerte consistencia de personajes entre escenas. Ideal para diseño de carteles y portadas, visuales de productos y marcas, o flujos de trabajo de personajes en múltiples escenas.",
@@ -6218,7 +6240,7 @@
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Edición de imagen"],
-        "models": ["FLUX.2 Dev","FLUX.2 Klein","GPT-Image-1.5","Grok","Nano Banana Pro","Qwen-Image-Edit","Seedream"],
+        "models": ["FLUX.2 Dev","FLUX.2 Klein","GPT-Image-2.6","Grok","Nano Banana Pro","Qwen-Image-Edit","Seedream"],
         "logos": [
           {
             "provider": ["Google","WAN","OpenAI","ByteDance","Grok"],
@@ -6242,7 +6264,7 @@
         },
         "username": "hellorob",
         "thumbnail": ["thumbnail/templates-all_in_one-image_edit_models.mp4"],
-        "minComfyUIVersion": "0.34.0"
+        "minComfyUIVersion": "0.44.1"
       },
       {
         "name": "hidream_i1_dev",
@@ -6423,7 +6445,7 @@
         },
         "username": "hellorob",
         "thumbnail": ["thumbnail/templates_all_in_one_image_edit_models_app.mp4"],
-        "minComfyUIVersion": "0.34.0"
+        "minComfyUIVersion": "0.44.1"
       },
       {
         "name": "image_pixeldit_t2i",
@@ -7283,53 +7305,6 @@
           ]
         },
         "thumbnail": ["input/red_bowler_hat_portrait.png","output/image_fibo2_edit_dev_pe.png"]
-      },
-      {
-        "name": "api_bria_product_holding",
-        "title": "Bria: Tenencia de producto",
-        "description": "Coloca un producto en las manos de la persona de una foto con Bria. Una foto de una persona y de una a tres imágenes del producto bastan para crear una imagen de estilo de vida en la que el rostro, la pose y el fondo permanecen intactos y el producto se sostiene de forma natural. Ideal para contenido de comercio electrónico y redes sociales que de otro modo requeriría una sesión de fotos.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","Imagen","Edición de imagen"],
-        "models": ["BRIA"],
-        "logos": [
-          {
-            "provider": "BRIA"
-          }
-        ],
-        "minComfyUIVersion": "0.42.5",
-        "date": "2026-10-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["input/bria_holding_person.png","input/bria_holding_product.png"],
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "bria_holding_person.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "bria_holding_product.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 5,
-              "nodeType": "SaveImage",
-              "file": "api_bria_product_holding.png",
-              "mediaType": "image"
-            }
-          ]
-        }
       },
       {
         "name": "template_qwen_image_edit_2511_systms_action",
@@ -8511,6 +8486,47 @@
         },
         "minComfyUIVersion": "0.34.0",
         "thumbnail": ["input/orange_suit_golden_pour.png"]
+      },
+      {
+        "name": "utility_bria_upscale_exact",
+        "title": "Ampliación de imagen: Bria Upscale Exact",
+        "description": "Amplía cualquier imagen hasta 4× con Bria Upscale Exact, que reconstruye texturas finas y bordes duros sin inventar contenido nuevo, de modo que el fotograma ampliado sigue siendo fiel a la fotografía original. El flujo de trabajo toma una imagen de al menos 256x256 píxeles y como máximo 16,8 megapíxeles, multiplica el ancho y el alto por cualquier factor de 1 a 4 y devuelve una sola imagen ampliada con un tope de 70 megapíxeles. Activa Auto Downscale para que el nodo reduzca el factor, o encoja una entrada demasiado grande, en lugar de fallar, y mantén una semilla fija cuando quieras recuperar el mismo detalle en cada ejecución. La moderación de contenido se puede activar por separado para la entrada y el resultado, y el nodo Image Compare permite deslizarse entre el original y la salida ampliada. Ideal para preparar una foto de baja resolución para impresión, ampliar una foto de producto para una tienda o dar a un fotograma pequeño resolución suficiente para seguir editándolo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","Mejora de imagen"],
+        "models": ["BRIA"],
+        "logos": [
+          {
+            "provider": "BRIA"
+          }
+        ],
+        "date": "2026-12-01",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "pocket_watch_on_linen.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveImageAdvanced",
+              "file": "utility_bria_upscale_exact.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.47.1",
+        "thumbnail": ["input/pocket_watch_on_linen.png","output/utility_bria_upscale_exact.png"]
       },
       {
         "name": "utility_bria_remove_image_background",
@@ -9877,6 +9893,71 @@
         "minComfyUIVersion": "0.33.2"
       },
       {
+        "name": "api_seedance2_5_blockout_to_video",
+        "title": "Seedance 2.5: de blockout a vídeo",
+        "description": "Carga un blockout 3D en gris y referencias del reparto, los objetos y el decorado. Seedance 2.5 genera el plano final y conserva el movimiento de cámara, el bloqueo y el tiempo del blockout, de 4 a 30 segundos.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Generación de vídeo con referencias"],
+        "models": ["Seedance 2.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "date": "2026-12-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.33.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 25,
+              "nodeType": "LoadVideo",
+              "file": "subway_blockout.mp4",
+              "mediaType": "video"
+            },
+            {
+              "nodeId": 26,
+              "nodeType": "LoadImage",
+              "file": "subway_pov_woman.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 32,
+              "nodeType": "LoadImage",
+              "file": "subway_interior.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 36,
+              "nodeType": "LoadImage",
+              "file": "subway_eyeless_woman.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 37,
+              "nodeType": "LoadImage",
+              "file": "subway_passengers.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "SaveVideo",
+              "file": "api_seedance2_5_blockout_to_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["input/subway_blockout.mp4","output/api_seedance2_5_blockout_to_video.mp4"]
+      },
+      {
         "name": "api_seedance2_5_i2v_1080p",
         "title": "Seedance2.5 1080P: imagen a vídeo",
         "description": "Genera clips de vídeo cinematográficos en 1080P a partir de una sola imagen con Seedance 2.5, animando la imagen fija en una escena en movimiento con sonido, música y diálogo sincronizados para clips de hasta 30 segundos en cualquier relación de aspecto. Ideal para dar vida a fotografías de productos, extender el arte conceptual al movimiento y crear contenido atractivo para redes sociales a partir de fotografías.",
@@ -10350,6 +10431,51 @@
         "searchRank": 0,
         "username": "ComfyUI",
         "minComfyUIVersion": "0.34.0"
+      },
+      {
+        "name": "api_bytedance_omnihuman_2_0",
+        "title": "ByteDance OmniHuman 2.0: Avatar parlante",
+        "description": "Convierte un retrato y una pista de audio en un vídeo de esa persona hablando o cantando con ByteDance OmniHuman 2.0. El modelo impulsa la sincronía labial, los parpadeos y el movimiento natural de la cabeza desde una sola imagen; un prompt breve añade gestos, emoción y dirección de cámara, y con varias personas en el encuadre indicas quién habla. El clip mantiene el encuadre del retrato y dura lo mismo que el audio, de 4 a 300 segundos: ideal para avatares narrados, presentadores de producto, diálogos de personajes y vídeos localizados de portavoz.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Imagen a Video","Sincronización de labios"],
+        "models": ["OmniHuman 2.0","ByteDance"],
+        "date": "2026-12-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "curly_hair_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadAudio",
+              "file": "window_notes_narration.mp3",
+              "mediaType": "audio"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveVideo",
+              "file": "api_bytedance_omnihuman_2_0.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.47.1"
       },
       {
         "name": "api_seedance2_0_r2v",
@@ -12622,6 +12748,58 @@
           ]
         },
         "thumbnail": ["output/api_pruna_p_video_i2v.mp4"]
+      },
+      {
+        "name": "api_pruna_p_video_2_pro_reference",
+        "title": "Pruna P-Video-2 Pro Reference: pon un sujeto en otro mundo",
+        "description": "Genera un clip a partir de un prompt más referencias con Pruna P-Video-2 Pro Reference to Video. Hasta nueve imágenes, tres vídeos y tres clips de audio se abordan como @Image1, @Video1 y @Audio1 en el prompt, de modo que un personaje de una imagen puede caminar por el lugar de otra manteniendo su rostro, vestuario y estilo. De 5 a 14 segundos a 480p hasta 4K, con anclaje de primer/último fotograma y un modo de coste o de velocidad. Ideal para personajes coherentes entre planos sin una GPU local.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Imagen a Video"],
+        "models": ["P-Video-2"],
+        "logos": [
+          {
+            "provider": "Pruna"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "api_pruna_p_video_2_pro_reference_input_1_giant_robot.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_pruna_p_video_2_pro_reference_input_2_porter_boy.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "api_pruna_p_video_2_pro_reference_input_3_forest_climb_face.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveVideo",
+              "file": "api_pruna_p_video_2_pro_reference.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_pruna_p_video_2_pro_reference.mp4"]
       },
       {
         "name": "api_minimax_h3_max_turbo_i2v",
@@ -18791,8 +18969,8 @@
       },
       {
         "name": "api_ltx_video_reframe",
-        "title": "Reframe: LTX VFX",
-        "description": "Reframe a finished clip to a different aspect ratio with LTX VFX through the partner API. Pick a target preset such as 720p 16:9 and the crop anchor, and the model rebuilds the framing inside the new canvas instead of simply cutting the edges, so the action stays in shot. Ideal for turning a vertical clip into a widescreen cut or reshaping footage for another platform.",
+        "title": "Reencuadre: LTX VFX",
+        "description": "Reencuadra un clip terminado a otra relación de aspecto con LTX VFX a través de la API de socio. Elige un preajuste de destino como 720p 16:9 y el ancla de recorte, y el modelo reconstruye el encuadre dentro del nuevo lienzo en lugar de limitarse a cortar los bordes, de modo que la acción permanece en plano. Ideal para convertir un clip vertical en una versión panorámica o adaptar el metraje a otra plataforma.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Expansión de imagen","Video"],
@@ -18831,8 +19009,8 @@
       },
       {
         "name": "api_ltx_video_upscale",
-        "title": "Upscale: LTX VFX",
-        "description": "Upscale a finished clip with LTX VFX through the partner API. Pick a target preset such as 1080p and the model rebuilds the frame at the higher resolution instead of stretching the source, so edges, grain and small detail come back sharper. Ideal for finishing a low-resolution take or matching a shot to a higher-resolution timeline.",
+        "title": "Escalado: LTX VFX",
+        "description": "Escala un clip terminado con LTX VFX a través de la API de socio. Elige un preajuste de destino como 1080p y el modelo reconstruye el fotograma a mayor resolución en lugar de estirar el original, así que los bordes, el grano y los detalles pequeños vuelven a verse nítidos. Ideal para terminar una toma de baja resolución o igualar un plano a una línea de tiempo de mayor resolución.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Upscale","Video"],
@@ -18871,8 +19049,8 @@
       },
       {
         "name": "api_ltx_video_sdr2hdr",
-        "title": "SDR to HDR: LTX VFX",
-        "description": "Convert a standard-dynamic-range clip to HDR with LTX VFX through the partner API. Load the finished shot, run it once and the model rebuilds the highlights, shadows and colour volume in an HDR deliverable instead of applying a LUT. Ideal for finishing broadcast and streaming masters, or for matching an SDR shot to an HDR timeline.",
+        "title": "SDR a HDR: LTX VFX",
+        "description": "Convierte un clip de rango dinámico estándar a HDR con LTX VFX a través de la API de socio. Carga la toma terminada, ejecútala una vez y el modelo reconstruye las luces altas, las sombras y el volumen de color en una entrega HDR en lugar de aplicar un LUT. Ideal para finalizar másteres de emisión y streaming, o para igualar un plano SDR a una línea de tiempo HDR.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Color","Video"],
@@ -18909,6 +19087,46 @@
         "minComfyUIVersion": "0.45.1",
         "thumbnailVariant": "compareSlider",
         "thumbnail": ["input/sky_citadel_ring_collapse.mp4","output/api_ltx_video_sdr2hdr.mp4"]
+      },
+      {
+        "name": "api_flux_video_upscale",
+        "title": "Escalado de vídeo Flux",
+        "description": "Aumenta la resolución de un clip terminado con la superresolución de FLUX: elige 1080p, 2K o 4K, o un factor de 1,5x a 3x, y el modelo reconstruye cada fotograma en lugar de estirar píxeles. creative restaura e inventa detalle fino para metraje generado y paisajes; precise enfoca metraje real, rostros y productos sin cambiarlos. Acepta clips de 1 a 20 segundos y los devuelve a 24 fps.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Upscale","Video"],
+        "models": ["FLUX"],
+        "logos": [
+          {
+            "provider": "Black Forest Labs"
+          }
+        ],
+        "date": "2026-12-03",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadVideo",
+              "file": "neon_noodle_stall.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "SaveVideo",
+              "file": "api_flux_video_upscale.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/video_ltx_guidance_thumbnail.mp4"],
+        "minComfyUIVersion": "0.44.0"
       }
     ]
   },
@@ -20204,6 +20422,178 @@
         "minComfyUIVersion": "0.27.1"
       },
       {
+        "name": "api_bytedance_seed_audio1_5_t2a",
+        "title": "Seed Audio 1.5: Texto a audio",
+        "description": "Con Seed Audio 1.5, convierte una escena escrita en voz, ambiente, efectos de sonido y música dentro de un único archivo de audio. Elige una voz predefinida o clona hasta seis a partir de clips, y genera hasta seis minutos en 30 idiomas.",
+        "tags": ["Texto a Audio","API","Audio"],
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-11-30",
+        "minComfyUIVersion": "0.46.5",
+        "models": ["Seed Audio 1.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_t2a-1.png"]
+      },
+      {
+        "name": "api_bytedance_seed_audio1_5_ta2a",
+        "title": "Seed Audio 1.5: Texto + audio a audio",
+        "description": "Clona las voces de los clips que cargues y escribe la escena que deben interpretar. Seed Audio 1.5 acepta hasta seis referencias de voz, invocadas como @Audio1, @Audio2 en el prompt, y devuelve voz, ambiente y música en un solo archivo.",
+        "tags": ["API","Audio","Edición de Audio"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadAudio",
+              "file": "seed_audio_1_5_voice_ref_woman.mp3",
+              "mediaType": "audio"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadAudio",
+              "file": "seed_audio_1_5_voice_ref_man.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-11-30",
+        "minComfyUIVersion": "0.46.5",
+        "models": ["Seed Audio 1.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_ta2a-1.png"]
+      },
+      {
+        "name": "api_bytedance_seed_audio1_5_video_dubbing",
+        "title": "Seed Audio 1.5: Doblaje de vídeo",
+        "description": "Vuelve a poner voz a un clip sin tocar la imagen: escribe las líneas nuevas y Seed Audio 1.5 conserva los efectos de sonido y la música originales mientras el hablante mantiene su propia voz. Devuelve el vídeo doblado, la pista de audio y un SRT.",
+        "tags": ["Video","Audio","API"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadVideo",
+              "file": "seed_audio_1_5_dubbing_input.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveVideo",
+              "file": "api_bytedance_seed_audio1_5_video_dubbing.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-11-30",
+        "minComfyUIVersion": "0.46.5",
+        "models": ["Seed Audio 1.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_video_dubbing-1.png"]
+      },
+      {
+        "name": "api_bytedance_seed_audio1_5_video_translation",
+        "title": "Seed Audio 1.5: Traducción de vídeo",
+        "description": "Traduce el habla de un clip a 30 idiomas mientras los efectos de sonido, la música y el ritmo originales se mantienen. El hablante conserva su propia voz; obtienes el vídeo traducido, la pista de audio y ambas pistas de subtítulos.",
+        "tags": ["Video","Audio","API"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadVideo",
+              "file": "seed_audio_1_5_dubbing_input.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveVideo",
+              "file": "api_bytedance_seed_audio1_5_video_translation.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-11-30",
+        "minComfyUIVersion": "0.46.5",
+        "models": ["Seed Audio 1.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_video_translation-1.png"]
+      },
+      {
+        "name": "api_bytedance_seed_audio1_5_stem_separation",
+        "title": "Seed Audio 1.5: Separación de pistas",
+        "description": "Divide una pista terminada en voces, efectos de sonido y música con Seed Audio 1.5, para poder remezclar, volver a doblar o eliminar el diálogo sin tocar la partitura.",
+        "tags": ["Audio","API","Edición de Audio"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadAudio",
+              "file": "seed_audio_1_5_stem_input.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-11-30",
+        "minComfyUIVersion": "0.46.5",
+        "models": ["Seed Audio 1.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_stem_separation-1.png"]
+      },
+      {
         "name": "api_elevenLabs_speech_to_text",
         "title": "ElevenLabs: Voz a texto",
         "description": "Sube un archivo de audio o video para transcribir su voz en texto preciso y editable.",
@@ -20468,6 +20858,51 @@
         "minComfyUIVersion": "0.35.1"
       },
       {
+        "name": "api_tripo3_5_image_to_model",
+        "title": "Tripo H3.5: De imagen a modelo",
+        "description": "Sube una imagen de referencia para generar un modelo 3D listo para producción con Tripo H3.5, con geometría de alta densidad y materiales PBR. El paso opcional de upscale conserva el detalle de las imágenes de origen pequeñas.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Imagen a 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_image_to_model_input.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
         "name": "utility_sam3d_body",
         "title": "SAM 3D Body: Extracción de malla humana 3D a partir de vídeo",
         "description": "Extraiga una malla 3D completa del cuerpo humano a partir de un solo fotograma de vídeo utilizando SAM 3D Body, guiado por un prompt para refinar la estimación de pose y forma. El flujo de trabajo carga un vídeo y un prompt, y luego genera un vídeo reconstruido que muestra el rig humano recuperado. Ideal para la creación de prototipos de captura de movimiento, análisis biomecánico y previsualización de animación de personajes.",
@@ -20495,10 +20930,10 @@
       },
       {
         "name": "3d_hunyuan3d-v2.1",
-        "title": "Hunyuan3D 2.1",
+        "title": "Hunyuan3D 2.1: modelo 3D a partir de una sola vista",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "Genera modelos 3D a partir de imágenes individuales usando Hunyuan3D 2.0.",
+        "description": "Reconstruye un modelo 3D a partir de una sola foto con Hunyuan3D 2.1: convierte una imagen de entrada en una malla blanca sin texturas ni materiales. Ideal para conceptos 3D rápidos, prototipos de bloqueo y preparar assets antes de aplicar texturas o retopología.",
         "tags": ["Imagen a 3D","3D"],
         "models": ["Hunyuan3D","Tencent"],
         "date": "2025-03-01",
@@ -20569,7 +21004,7 @@
         "title": "Hunyuan3D 2.0",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "Generar modelos 3D a partir de imágenes individuales usando Hunyuan3D 2.0.",
+        "description": "Genera una malla 3D lista para texturizar a partir de una sola imagen con el pipeline de difusión de forma de Hunyuan3D 2.0, que alinea la geometría con la imagen dada y devuelve una malla blanca sin texturas. Ideal para prototipar assets 3D, preparar contenido para juegos y AR, y como base para pintar texturas o detallar a mano más tarde.",
         "tags": ["Imagen a 3D","3D"],
         "models": ["Hunyuan3D","Tencent"],
         "date": "2025-03-01",
@@ -20777,6 +21212,69 @@
         "minComfyUIVersion": "0.35.1"
       },
       {
+        "name": "api_tripo3_5_multiview_to_model",
+        "title": "Tripo H3.5: Multivista a Modelo",
+        "description": "Sube hasta cuatro vistas del mismo objeto para generar un modelo 3D listo para producción con Tripo H3.5. Las vistas adicionales cubren la forma de manera más completa, incluidas las zonas hundidas y ocultas.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Imagen a 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
         "name": "api_tripo3_0_image_to_model",
         "title": "Tripo3.0: Imagen a Modelo",
         "description": "Convierte imágenes o bocetos en modelos 3D con la geometría precisa y texturas PBR listas para producción de Tripo 3.0.",
@@ -20872,7 +21370,7 @@
       },
       {
         "name": "api_hunyuan3d_image_to_model",
-        "title": "Hunyuan3D: De imagen a modelo",
+        "title": "Hy3D: De imagen a modelo",
         "description": "Sube una imagen para generar un modelo 3D con geometría y texturas PBR.",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -20901,6 +21399,223 @@
         "size": 0,
         "searchRank": 0,
         "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_hunyuan3d_3_6_image_to_model",
+        "title": "Hy3D 3.6: De imagen a modelo",
+        "description": "Sube una imagen de vista frontal para reconstruir un modelo 3D con texturas usando Hy3D 3.6. Las vistas izquierda, derecha y trasera opcionales mejoran la cobertura. Genera una malla GLB, un OBJ con su textura y el mapa de textura.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Imagen a 3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_hunyuan3d_3_6_image_to_model_input.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_image_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_image_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_i2m_texture.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_i2m_metallic.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_i2m_roughness.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 9,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_i2m_normal.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_3_6_multiview_to_model",
+        "title": "Hy3D 3.6: De múltiples vistas a modelo",
+        "description": "Sube hasta cuatro vistas del mismo objeto para reconstruir un modelo 3D con texturas usando Hy3D 3.6. Las vistas adicionales mejoran la cobertura de formas cóncavas. Genera una malla GLB, un OBJ con su textura y el mapa de textura.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Imagen a 3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_hunyuan3d_3_6_multiview_to_model_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "api_hunyuan3d_3_6_multiview_to_model_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "api_hunyuan3d_3_6_multiview_to_model_right.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "api_hunyuan3d_3_6_multiview_to_model_back.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_multiview_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_multiview_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 10,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_mv2m_roughness.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_mv2m_normal.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 12,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_mv2m_texture.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 13,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_mv2m_metallic.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_3_6_text_to_model",
+        "title": "Hy3D 3.6: De texto a modelo",
+        "description": "Describe un objeto con un prompt de texto para generar un modelo 3D con texturas usando Hy3D 3.6. Genera una malla GLB, un OBJ con su textura y el mapa de textura.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","texto a 3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_texture.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_metallic.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_normal.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_roughness.png",
+              "mediaType": "image"
+            }
+          ]
+        }
       },
       {
         "name": "3d_hunyuan3d_multiview_to_model_turbo",
@@ -20948,7 +21663,7 @@
       },
       {
         "name": "api_hunyuan3d_smart_topology",
-        "title": "Hunyuan3D: Topología Inteligente",
+        "title": "Hy3D: Topología Inteligente",
         "description": "Sube un archivo de modelo 3D de alta poligonización. Genera un modelo 3D de baja poligonización y topológicamente optimizado con un nivel de reducción especificado.",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -21571,6 +22286,37 @@
         "minComfyUIVersion": "0.35.1"
       },
       {
+        "name": "api_tripo3_5_text_to_model",
+        "title": "Tripo H3.5: Texto a Modelo",
+        "description": "Genera un modelo 3D listo para producción a partir de un prompt de texto con Tripo H3.5, con geometría de alta densidad y materiales PBR. El paso opcional de upscale mejora la nitidez de la imagen conceptual generada antes de modelarla.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","texto a 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_t2m.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
         "name": "api_tripo3_0_text_to_model",
         "title": "Tripo3.0: Texto a Modelo",
         "description": "Genera modelos 3D precisos desde texto, con geometría de alta resolución y materiales PBR realistas.",
@@ -21603,7 +22349,7 @@
       },
       {
         "name": "api_hunyuan3d_retopo_uv",
-        "title": "Huyuan3D: Retopología de Modelos y Despliegue UV",
+        "title": "Hy3D: Retopología de Modelos y Despliegue UV",
         "description": "Introduce una malla densa (de generación por IA o escaneos de fotogrametría) y crea un modelo ligero con buena topología y UV desplegados. Ideal para la optimización de activos de juegos 3D.",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -21635,7 +22381,7 @@
       },
       {
         "name": "api_hunyuan3d_text_to_model",
-        "title": "Hunyuan3D: Texto a Modelo",
+        "title": "Hy3D: Texto a Modelo",
         "description": "Ingrese un prompt de texto o suba una imagen de referencia para generar un modelo 3D detallado.",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -21649,7 +22395,7 @@
       },
       {
         "name": "api_hunyuan3d_part",
-        "title": "HY 3D: Descomposición de Piezas 3D",
+        "title": "Hy3D: Descomposición de Piezas 3D",
         "description": "Sube un modelo 3D para segmentarlo automáticamente en sus partes constituyentes, generando un activo 3D completamente descompuesto para reutilización y edición.",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -21680,7 +22426,7 @@
       },
       {
         "name": "api_hunyuan3d_model2uv",
-        "title": "Hunyuan3D: Despliegue UV",
+        "title": "Hy3D: Despliegue UV",
         "description": "Sube un modelo 3D para realizar el desplegado UV. Genera un modelo procesado con un diseño UV optimizado para texturizado.",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -22149,6 +22895,38 @@
               "nodeId": 8,
               "nodeType": "LoadImage",
               "file": "academic-svg.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_openai_gpt_image_26_sunburst_svg",
+        "title": "GPT Image 2.6 Sunburst: SVG Vectorial",
+        "description": "Devuelve un documento SVG real en lugar de píxeles. GPT Image 2.6 Sunburst planifica un render de referencia detallado y después lo dibuja como trazados, así que el resultado se mantiene nítido a cualquier tamaño y se abre en cualquier editor vectorial. Ideal para gráficos planos —iconos, emblemas e ilustración editorial— donde los bordes tienen que aguantar al escalar.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Vector"],
+        "models": ["GPT Image 2.6"],
+        "logos": [
+          {
+            "provider": "OpenAI"
+          }
+        ],
+        "minComfyUIVersion": "0.45.0",
+        "date": "2026-11-29",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["output/api_openai_gpt_image_26_sunburst_svg.svg"],
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveSVGNode",
+              "file": "api_openai_gpt_image_26_sunburst_svg.svg",
               "mediaType": "image"
             }
           ]
@@ -23467,6 +24245,86 @@
         "minComfyUIVersion": "0.34.0"
       },
       {
+        "name": "templates-fashion_shoot_vton",
+        "title": "Personaje + ropa (OOTD) flat lay a sesión de estudio",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Sube una imagen de tu personaje y una imagen plana de tus prendas de vestir. Genera 4 fotografías editoriales de moda de tu personaje con el atuendo. Selecciona qué imagen ampliar y agregar detalles.",
+        "tags": ["API","Edición de imagen"],
+        "models": ["Google Gemini Image","Nano Banana Pro","Google","Gemini3 Pro Image Preview"],
+        "openSource": false,
+        "date": "2025-12-15",
+        "searchRank": 8,
+        "size": 0,
+        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
+        "usage": 63,
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "subject.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 35,
+              "nodeType": "LoadImage",
+              "file": "outfit.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["thumbnail/templates-fashion_shoot_vton.png"],
+        "minComfyUIVersion": "0.15.0"
+      },
+      {
+        "name": "templates_rob_fashion_shoot_vton-4in1.app",
+        "title": "Prueba Virtual con Personaje - 4 en 1",
+        "description": "Sube una imagen de tu personaje y una composición plana de una prenda para probártela. Genera 4 imágenes en 1 prompt de Nano Banana.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Edición de imagen","Prueba virtual"],
+        "models": ["Nano Banana Pro"],
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
+        "date": "2026-03-09",
+        "openSource": false,
+        "includeOnDistributions": ["cloud"],
+        "size": 0,
+        "usage": 39,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "subject-templates_rob_fashion_shoot_vton-4in1.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 35,
+              "nodeType": "LoadImage",
+              "file": "outfit-templates_rob_fashion_shoot_vton-4in1.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["thumbnail/templates_rob_fashion_shoot_vton-4in1_app.png"],
+        "isApp": true,
+        "minComfyUIVersion": "0.15.0"
+      },
+      {
         "name": "template_image_speech_to_video",
         "title": "Generar video UGC con clon de voz",
         "description": "Sube una imagen para generar indicaciones de IA y sintetizar voz. Crea un video final con sincronización labial precisa usando ElevenLabs y LTX Video.",
@@ -23647,6 +24505,53 @@
         "minComfyUIVersion": "0.36.0"
       },
       {
+        "name": "api_bria_product_holding",
+        "title": "Bria: Tenencia de producto",
+        "description": "Coloca un producto en las manos de la persona de una foto con Bria. Una foto de una persona y de una a tres imágenes del producto bastan para crear una imagen de estilo de vida en la que el rostro, la pose y el fondo permanecen intactos y el producto se sostiene de forma natural. Ideal para contenido de comercio electrónico y redes sociales que de otro modo requeriría una sesión de fotos.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","Imagen","Edición de imagen"],
+        "models": ["BRIA"],
+        "logos": [
+          {
+            "provider": "BRIA"
+          }
+        ],
+        "minComfyUIVersion": "0.42.5",
+        "date": "2026-10-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["input/bria_holding_person.png","input/bria_holding_product.png"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "bria_holding_person.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "bria_holding_product.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "api_bria_product_holding.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
         "name": "templates-subject_holding_product.app",
         "title": "Modelo sosteniendo el producto",
         "mediaType": "image",
@@ -23808,6 +24713,224 @@
         "thumbnail": ["thumbnail/template_sferro21_product_ad.png"],
         "isApp": true,
         "minComfyUIVersion": "0.8.0"
+      },
+      {
+        "name": "api_flux_vto",
+        "title": "Prueba virtual: Flux",
+        "description": "Sube una foto de una persona y una imagen de una prenda. Genera un resultado de Prueba virtual con la prenda aplicada a la persona, preservando el rostro y la pose.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","Prueba virtual"],
+        "models": ["FLUX"],
+        "logos": [
+          {
+            "provider": "Black Forest Labs"
+          }
+        ],
+        "date": "2026-06-04",
+        "openSource": false,
+        "size": 0,
+        "usage": 29,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "portrait_floral_headshot.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "green_chiffon_short_dress.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "template_eric_seedance_5_subject_and_outfit_combine",
+        "title": "Aplicación de vestimenta para retratos de personajes",
+        "description": "Sube tu retrato de personaje y referencia de vestimenta. Genera un nuevo retrato con la vestimenta específica aplicada para un control de vestuario consistente. Una alternativa asequible a Nano Banana Pro y Nano Banana 2.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Prueba virtual"],
+        "models": ["Seedream 4.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "date": "2026-03-08",
+        "openSource": false,
+        "size": 0,
+        "usage": 27,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "subject_far.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 26,
+              "nodeType": "LoadImage",
+              "file": "clothing.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 226,
+              "nodeType": "LoadImage",
+              "file": "subject_close.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "SaveImage",
+              "file": "template_eric_seedance_5_subject_and_outfit_combine-2.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 258,
+              "nodeType": "SaveImage",
+              "file": "template_eric_seedance_5_subject_and_outfit_combine-1.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "enigmatic_e",
+        "thumbnail": ["thumbnail/template_eric_seedance_5_subject_and_outfit_combine.png"],
+        "minComfyUIVersion": "0.34.0"
+      },
+      {
+        "name": "templates-stitched_vid_contact_sheet",
+        "title": "De personaje y accesorios a video de moda",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Sube personaje y ropa, genera foto y video en cuadrícula 8x.",
+        "tags": ["Imagen a Video","Video de marco inicial-final","API"],
+        "models": ["Google Gemini Image","Nano Banana Pro","Google","Kling","Kling O1","OpenAI"],
+        "openSource": false,
+        "date": "2025-12-18",
+        "searchRank": 8,
+        "size": 0,
+        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
+        "usage": 9,
+        "logos": [
+          {
+            "provider": ["Google","Kling","OpenAI"],
+            "label": "Multi-Provider"
+          }
+        ],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "subject_leopard_hair_croc_jacket.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 26,
+              "nodeType": "LoadImage",
+              "file": "cartier-glasses-1.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 27,
+              "nodeType": "LoadImage",
+              "file": "outfit_image-2.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["thumbnail/templates-stitched_vid_contact_sheet.mp4"],
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "templates-2x2_grid-character_bg_product",
+        "title": "Tomas editoriales de moda",
+        "description": "Sube tu personaje, fondo de escena y producto. Genera una cuadrícula de 2x2, selecciona la imagen deseada y amplíala",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Edición de imagen"],
+        "models": ["Nano Banana Pro","Google","Google Gemini Image"],
+        "date": "2026-01-13",
+        "openSource": false,
+        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
+        "usage": 2,
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "snake_on_jacket.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "forest_background.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "brown_moisturizer_bottle.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["thumbnail/templates-2x2_grid-character_bg_product.png"],
+        "minComfyUIVersion": "0.15.0"
+      },
+      {
+        "name": "templates-fashion_shoot_prompt_doodle",
+        "title": "Selfie + Prompt de texto a garabato de sesión de fotos de estudio",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Sube una selfie y describe tu atuendo en el prompt. Genera 4 fotografías editoriales de moda con divertidas ilustraciones de doodles. Selecciona qué imagen ampliar y añadir detalles faciales.",
+        "tags": ["API","Edición de imagen"],
+        "models": ["Google Gemini Image","Nano Banana Pro","Google","Gemini3 Pro Image Preview"],
+        "openSource": false,
+        "date": "2025-12-15",
+        "searchRank": 8,
+        "size": 0,
+        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
+        "usage": 2,
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "character-1.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["thumbnail/templates-fashion_shoot_prompt_doodle.png"],
+        "minComfyUIVersion": "0.15.0"
       }
     ]
   },
@@ -23817,49 +24940,49 @@
     "isEssential": true,
     "category": "Aplicado",
     "icon": "icon-[lucide--user]",
-    "title": "Personaje y moda",
+    "title": "Personajes y avatares",
     "templates": [
       {
-        "name": "templates-wan2_1_infinitetalk_music",
-        "title": "Video de sincronización labial de personajes impulsado por audio",
-        "description": "Sube una imagen de un personaje y un archivo de audio. Genera un video de sincronización labial donde los movimientos de la boca del personaje coincidan con la pista de audio proporcionada.",
+        "name": "image_minimax_h3_image_character_swap",
+        "title": "MiniMax-H3-Image: Intercambio de personaje",
+        "description": "Cambia a la persona de una foto por un personaje de una imagen de referencia. El adaptador lee la foto como <Picture 1> y el personaje como <Picture 2>, mantiene la pose, el encuadre y la iluminación de la toma y traslada la cara, el vestuario y los materiales del personaje de referencia. Basado en MiniMax-H3-Image con el LoRA h3_image_character_swap_v1 a intensidad 1.0.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["Audio a video","Sincronización de labios","Video"],
-        "models": ["Wan2.1 InfiniteTalk"],
-        "requiresCustomNodes": ["ComfyUI-WanVideoWrapper","audio-separation-nodes-comfyui","comfyui-kjnodes"],
-        "date": "2026-02-19",
+        "tags": ["Reemplazo de personajes","Imagen","Edición de imagen"],
+        "models": ["MiniMax H3 Image"],
+        "minComfyUIVersion": "0.45.0",
+        "date": "2026-11-10",
         "openSource": true,
-        "size": 10737418240,
-        "usage": 300,
+        "usage": 1226,
         "searchRank": 0,
+        "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 125,
-              "nodeType": "LoadAudio",
-              "file": "wan2_1_infinitetalk_audio.mp3",
-              "mediaType": "audio"
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "h3_char_swap_source.png",
+              "mediaType": "image"
             },
             {
-              "nodeId": 284,
+              "nodeId": 64,
               "nodeType": "LoadImage",
-              "file": "wan2_1_infinitetalk_first_frame.png",
+              "file": "h3_char_swap_reference.png",
               "mediaType": "image"
             }
           ],
           "outputs": [
             {
-              "nodeId": 325,
-              "nodeType": "SaveVideo",
-              "file": "templates-wan2_1_infinitetalk_music.mp4",
-              "mediaType": "video"
+              "nodeId": 9,
+              "nodeType": "SaveImage",
+              "file": "image_minimax_h3_image_character_swap.png",
+              "mediaType": "image"
             }
           ]
         },
-        "username": "hellorob",
-        "thumbnail": ["output/templates-wan2_1_infinitetalk_music.mp4"],
-        "minComfyUIVersion": "0.11.0"
+        "size": 66679367270,
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["input/h3_char_swap_source.png","output/image_minimax_h3_image_character_swap.png"]
       },
       {
         "name": "template_purz_wan22_animate_auto_character_replace",
@@ -23905,6 +25028,94 @@
         "minComfyUIVersion": "0.3.60"
       },
       {
+        "name": "templates-wan2_1_infinitetalk_music",
+        "title": "Video de sincronización labial de personajes impulsado por audio",
+        "description": "Sube una imagen de un personaje y un archivo de audio. Genera un video de sincronización labial donde los movimientos de la boca del personaje coincidan con la pista de audio proporcionada.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Audio a video","Sincronización de labios","Video"],
+        "models": ["Wan2.1 InfiniteTalk"],
+        "requiresCustomNodes": ["ComfyUI-WanVideoWrapper","audio-separation-nodes-comfyui","comfyui-kjnodes"],
+        "date": "2026-02-19",
+        "openSource": true,
+        "size": 10737418240,
+        "usage": 300,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 125,
+              "nodeType": "LoadAudio",
+              "file": "wan2_1_infinitetalk_audio.mp3",
+              "mediaType": "audio"
+            },
+            {
+              "nodeId": 284,
+              "nodeType": "LoadImage",
+              "file": "wan2_1_infinitetalk_first_frame.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 325,
+              "nodeType": "SaveVideo",
+              "file": "templates-wan2_1_infinitetalk_music.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["output/templates-wan2_1_infinitetalk_music.mp4"],
+        "minComfyUIVersion": "0.11.0"
+      },
+      {
+        "name": "api_heygen_avatar_6_i2v",
+        "title": "HeyGen Avatar 6: de foto a vídeo",
+        "description": "Convierte una foto y una pista de voz en un clip que habla. HeyGen Avatar 6 conserva la identidad y la escena de la foto, sincroniza los labios con tu audio y sigue un motion prompt para gestos, expresión, postura y cámara. El clip dura lo que el audio, se renderiza en 1080p o 2K y admite Avatar 6 o el más económico Avatar 6 Turbo. Ideal para dar voz a un retrato, crear clips de presentador sin rodaje y animar ilustraciones de personajes.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Imagen a Video"],
+        "models": ["HeyGen Avatar 6"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "minComfyUIVersion": "0.46.0",
+        "date": "2026-11-17",
+        "openSource": false,
+        "size": 0,
+        "usage": 295,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "pink_hair_portrait.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 2,
+              "nodeType": "LoadAudio",
+              "file": "avatar6_narration.mp3",
+              "mediaType": "audio"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_avatar_6_i2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_heygen_avatar_6_i2v.mp4"]
+      },
+      {
         "name": "templates-1_click_multiple_character_angles-v1.0",
         "title": "Múltiples ángulos personaje",
         "mediaType": "image",
@@ -23930,6 +25141,45 @@
         "thumbnail": ["thumbnail/templates-1_click_multiple_character_angles-v1_0.png"],
         "openSource": true,
         "minComfyUIVersion": "0.5.0"
+      },
+      {
+        "name": "api_heygen_video_1_i2v",
+        "title": "HeyGen Video 1.0: imagen a vídeo",
+        "description": "Generar un clip de 5 a 15 segundos con diálogo y sonido sincronizados a partir de una sola imagen usando HeyGen Video 1.0, que comienza en ese fotograma exacto y mantiene la relación de aspecto de la imagen, a 480p o 768p. El prompt controla tanto la acción como la línea hablada, y se genera un vídeo. Ideal para dar voz a un retrato o foto de producto, producir clips de talking-head sin rodaje y dar vida a imágenes fijas.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Imagen a Video"],
+        "models": ["HeyGen"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "minComfyUIVersion": "0.38.1",
+        "date": "2026-09-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 210,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "model_red_curls_ring.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_video_1_i2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        }
       },
       {
         "name": "templates-character_sheet",
@@ -23964,43 +25214,115 @@
         "minComfyUIVersion": "0.3.71"
       },
       {
-        "name": "templates-fashion_shoot_vton",
-        "title": "Personaje + ropa (OOTD) flat lay a sesión de estudio",
+        "name": "template_3x3_contact_sheet",
+        "title": "Hoja de contactos 3x3",
+        "description": "Genera una cuadrícula de 3x3 de variaciones de imagen a partir de un prompt simple y una imagen de referencia usando Nano Banana. Elige tu frame favorito de la cuadrícula, luego recréalo como una imagen independiente de alta calidad manteniendo la consistencia del personaje y el atuendo. Ideal para exploración de conceptos, variaciones de pose, ángulos de cámara, ideas de atuendos e inspiración visual rápida sin generar cada imagen individualmente.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "Sube una imagen de tu personaje y una imagen plana de tus prendas de vestir. Genera 4 fotografías editoriales de moda de tu personaje con el atuendo. Selecciona qué imagen ampliar y agregar detalles.",
-        "tags": ["API","Edición de imagen"],
-        "models": ["Google Gemini Image","Nano Banana Pro","Google","Gemini3 Pro Image Preview"],
+        "tags": ["API","Imagen","Edición de imagen"],
+        "models": ["Nano Banana 2"],
+        "date": "2026-05-21",
         "openSource": false,
-        "date": "2025-12-15",
-        "searchRank": 8,
+        "includeOnDistributions": ["cloud"],
         "size": 0,
-        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
-        "usage": 63,
-        "logos": [
-          {
-            "provider": "Google"
-          }
-        ],
+        "usage": 76,
+        "searchRank": 0,
+        "username": "enigmatic_e",
         "io": {
           "inputs": [
             {
-              "nodeId": 1,
+              "nodeId": 86,
               "nodeType": "LoadImage",
-              "file": "subject.png",
+              "file": "man_3x3_contact_sheet.png",
               "mediaType": "image"
             },
             {
-              "nodeId": 35,
+              "nodeId": 88,
               "nodeType": "LoadImage",
-              "file": "outfit.png",
+              "file": "input_3x3_contact_sheet.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 89,
+              "nodeType": "LoadImage",
+              "file": "suit_3x3_contact_sheet.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.20.3"
+      },
+      {
+        "name": "api_heygen_video_1_r2v",
+        "title": "HeyGen Video 1.0: referencia a vídeo",
+        "description": "Generar un VÍDEO de 5 a 15 segundos con diálogo y sonido a partir de un prompt más hasta nueve Imágenes, tres VÍDEOS y tres clips de audio usando HeyGen Video 1.0, referenciados en el prompt como @Image1, @Video1 y @Audio1. Se genera una Salida de VÍDEO, con las personas, productos y lugares que proporciones impulsando la Escena. Ideal para demos de productos, clips estilo UGC que mantienen la consistencia de un presentador o producto, y para colocar tu producto en una Escena propia.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Generación de vídeo con referencias"],
+        "models": ["HeyGen"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "minComfyUIVersion": "0.38.1",
+        "date": "2026-09-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 74,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "model_black_blazer_red_earrings.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "cognac_leather_handbag.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_video_1_r2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_heygen_video_1_r2v.mp4"]
+      },
+      {
+        "name": "templates-1_click_multiple_scene_angles-v1.0",
+        "title": "Escena multiángulo 1 clic",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Sube tu escena y genera varias vistas con un clic.",
+        "tags": ["Edición de imagen"],
+        "models": ["Qwen-Image-Edit"],
+        "date": "2025-12-08",
+        "searchRank": 8,
+        "size": 31198642438,
+        "usage": 63,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 25,
+              "nodeType": "LoadImage",
+              "file": "comfy_billboard.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "hellorob",
-        "thumbnail": ["thumbnail/templates-fashion_shoot_vton.png"],
-        "minComfyUIVersion": "0.15.0"
+        "thumbnail": ["thumbnail/templates-1_click_multiple_scene_angles-v1_0.png"],
+        "minComfyUIVersion": "0.3.60"
       },
       {
         "name": "template_ltx2_3_ic_lora_ingredients",
@@ -24037,134 +25359,49 @@
         "minComfyUIVersion": "0.22.0"
       },
       {
-        "name": "templates-1_click_multiple_scene_angles-v1.0",
-        "title": "Escena multiángulo 1 clic",
+        "name": "api_heygen_avatar_6_id2v",
+        "title": "HeyGen Avatar 6: de identidad a vídeo",
+        "description": "Escribe un texto y elige un presentador: HeyGen Avatar 6 hace que un avatar del catálogo, o tu propio gemelo digital, diga el guion con la voz elegida, y un motion prompt dirige gestos, expresión, postura y cámara. No hace falta foto ni audio: la voz la sintetiza el nodo y el encuadre sale del propio avatar, a 1080p o 2K en 16:9, 9:16, 1:1, 4:5, 5:4 o la forma original. Con Avatar 6 o el más económico Avatar 6 Turbo. Ideal para clips de presentador y explicativos, novedades de producto y cualquier plano a cámara que normalmente habría que grabar.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "Sube tu escena y genera varias vistas con un clic.",
-        "tags": ["Edición de imagen"],
-        "models": ["Qwen-Image-Edit"],
-        "date": "2025-12-08",
-        "searchRank": 8,
-        "size": 31198642438,
-        "usage": 63,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 25,
-              "nodeType": "LoadImage",
-              "file": "comfy_billboard.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["thumbnail/templates-1_click_multiple_scene_angles-v1_0.png"],
-        "minComfyUIVersion": "0.3.60"
-      },
-      {
-        "name": "templates_rob_portrait_light_migration.app",
-        "title": "Reiluminación de Retrato",
-        "description": "Suba su imagen objetivo y una imagen de iluminación de referencia. Reilumina su imagen objetivo.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["Edición de imagen","LoRA","Reiluminación"],
-        "models": ["Qwen-Image-Edit"],
-        "date": "2026-03-09",
-        "openSource": true,
-        "size": 31138512896,
-        "usage": 31,
+        "tags": ["API","Sincronización de labios","Texto a Video"],
+        "models": ["HeyGen Avatar 6"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "minComfyUIVersion": "0.46.0",
+        "date": "2026-11-17",
+        "openSource": false,
+        "size": 0,
+        "usage": 45,
         "searchRank": 0,
+        "username": "ComfyUI",
         "io": {
           "inputs": [
-            {
-              "nodeId": 6,
-              "nodeType": "LoadImage",
-              "file": "input_2-relight.png",
-              "mediaType": "image"
-            },
             {
               "nodeId": 7,
               "nodeType": "LoadImage",
-              "file": "input_1-relight.png",
+              "file": "pink_hair_portrait.png",
               "mediaType": "image"
+            },
+            {
+              "nodeId": 13,
+              "nodeType": "LoadAudio",
+              "file": "avatar6_voice_sample.mp3",
+              "mediaType": "audio"
             }
           ],
           "outputs": [
             {
-              "nodeId": 5,
-              "nodeType": "SaveImage",
-              "file": "templates_rob_portrait_light_migration_app.png",
-              "mediaType": "image"
+              "nodeId": 2,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_avatar_6_id2v.mp4",
+              "mediaType": "video"
             }
           ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["input/input_1-relight.png","output/templates_rob_portrait_light_migration_app.png"],
-        "isApp": true,
-        "minComfyUIVersion": "0.4.0"
-      },
-      {
-        "name": "template_rob_split_stack_qwen_multi_wan22",
-        "title": "1 entrada de imagen Pila dividida - Qwen Multiángulo + Wan 2.2",
-        "description": "Sube 1 imagen de entrada y Genera 5 ángulos alternativos para usar como fotogramas de inicio con Wan2.2. Cada VÍDEO se apila horizontalmente en un VÍDEO final 9x16.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Video","Imagen a Video"],
-        "models": ["Qwen-Image-Edit","Wan2.2"],
-        "requiresCustomNodes": ["comfyui-frame-interpolation","comfyui-kjnodes","comfyui-qwenmultiangle","comfyui_essentials","masquerade-nodes-comfyui"],
-        "date": "2026-03-18",
-        "openSource": true,
-        "size": 21474836480,
-        "usage": 37,
-        "searchRank": 0,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 41,
-              "nodeType": "LoadImage",
-              "file": "projection_light_portrait.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["output/template_rob_split_stack_qwen_multi_wan22.mp4"],
-        "minComfyUIVersion": "0.8.0"
-      },
-      {
-        "name": "templates-multiple_consistent_shots-nb_pro",
-        "title": "De una sola imagen a múltiples tomas consistentes",
-        "description": "Sube una imagen de entrada y genera automáticamente X indicaciones para el ángulo de la cámara y el tipo de toma.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Edición de imagen","Referencia de Personaje"],
-        "models": ["Nano Banana Pro"],
-        "date": "2026-01-26",
-        "openSource": false,
-        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
-        "usage": 38,
-        "size": 0,
-        "searchRank": 0,
-        "logos": [
-          {
-            "provider": "Google"
-          }
-        ],
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 6,
-              "nodeType": "LoadImage",
-              "file": "sportbike_rider.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["thumbnail/templates-multiple_consistent_shots-nb_pro.mp4"],
-        "minComfyUIVersion": "0.36.0"
+        }
       },
       {
         "name": "template_contact_sheet-step_1.app",
@@ -24212,45 +25449,148 @@
         "minComfyUIVersion": "0.8.0"
       },
       {
-        "name": "templates_rob_fashion_shoot_vton-4in1.app",
-        "title": "Prueba Virtual con Personaje - 4 en 1",
-        "description": "Sube una imagen de tu personaje y una composición plana de una prenda para probártela. Genera 4 imágenes en 1 prompt de Nano Banana.",
+        "name": "templates-multiple_consistent_shots-nb_pro",
+        "title": "De una sola imagen a múltiples tomas consistentes",
+        "description": "Sube una imagen de entrada y genera automáticamente X indicaciones para el ángulo de la cámara y el tipo de toma.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["API","Edición de imagen","Prueba virtual"],
+        "tags": ["API","Edición de imagen","Referencia de Personaje"],
         "models": ["Nano Banana Pro"],
+        "date": "2026-01-26",
+        "openSource": false,
+        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
+        "usage": 38,
+        "size": 0,
+        "searchRank": 0,
         "logos": [
           {
             "provider": "Google"
           }
         ],
-        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
-        "date": "2026-03-09",
-        "openSource": false,
-        "includeOnDistributions": ["cloud"],
-        "size": 0,
-        "usage": 39,
-        "searchRank": 0,
         "io": {
           "inputs": [
             {
-              "nodeId": 1,
+              "nodeId": 6,
               "nodeType": "LoadImage",
-              "file": "subject-templates_rob_fashion_shoot_vton-4in1.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 35,
-              "nodeType": "LoadImage",
-              "file": "outfit-templates_rob_fashion_shoot_vton-4in1.png",
+              "file": "sportbike_rider.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "hellorob",
-        "thumbnail": ["thumbnail/templates_rob_fashion_shoot_vton-4in1_app.png"],
+        "thumbnail": ["thumbnail/templates-multiple_consistent_shots-nb_pro.mp4"],
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "template_rob_split_stack_qwen_multi_wan22",
+        "title": "1 entrada de imagen Pila dividida - Qwen Multiángulo + Wan 2.2",
+        "description": "Sube 1 imagen de entrada y Genera 5 ángulos alternativos para usar como fotogramas de inicio con Wan2.2. Cada VÍDEO se apila horizontalmente en un VÍDEO final 9x16.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Video","Imagen a Video"],
+        "models": ["Qwen-Image-Edit","Wan2.2"],
+        "requiresCustomNodes": ["comfyui-frame-interpolation","comfyui-kjnodes","comfyui-qwenmultiangle","comfyui_essentials","masquerade-nodes-comfyui"],
+        "date": "2026-03-18",
+        "openSource": true,
+        "size": 21474836480,
+        "usage": 37,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 41,
+              "nodeType": "LoadImage",
+              "file": "projection_light_portrait.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["output/template_rob_split_stack_qwen_multi_wan22.mp4"],
+        "minComfyUIVersion": "0.8.0"
+      },
+      {
+        "name": "templates_rob_portrait_light_migration.app",
+        "title": "Reiluminación de Retrato",
+        "description": "Suba su imagen objetivo y una imagen de iluminación de referencia. Reilumina su imagen objetivo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Edición de imagen","LoRA","Reiluminación"],
+        "models": ["Qwen-Image-Edit"],
+        "date": "2026-03-09",
+        "openSource": true,
+        "size": 31138512896,
+        "usage": 31,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "input_2-relight.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "input_1-relight.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "templates_rob_portrait_light_migration_app.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "hellorob",
+        "thumbnail": ["input/input_1-relight.png","output/templates_rob_portrait_light_migration_app.png"],
         "isApp": true,
-        "minComfyUIVersion": "0.15.0"
+        "minComfyUIVersion": "0.4.0"
+      },
+      {
+        "name": "api_heygen_talking_photo",
+        "title": "HeyGen: Foto parlante",
+        "description": "Genere un vídeo de cabeza parlante a partir de una sola fotografía utilizando el motor Avatar IV de HeyGen, que produce un vídeo completamente animado con voz sincronizada con los labios, expresiones faciales, movimientos de cabeza y gestos automáticos. Ideal para crear avatares digitales para presentaciones, personajes virtuales para contenido interactivo y mensajes de vídeo personalizados a partir de una sola imagen.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Imagen a Video","Sincronización de labios"],
+        "models": ["HeyGen"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "date": "2026-07-21",
+        "openSource": false,
+        "size": 0,
+        "usage": 30,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 14,
+              "nodeType": "LoadImage",
+              "file": "yellow_lens_girl.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 15,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_talking_photo.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_heygen_talking_photo.mp4"],
+        "minComfyUIVersion": "0.28.1"
       },
       {
         "name": "template_character_portrait_relighting",
@@ -24282,6 +25622,42 @@
           ]
         },
         "minComfyUIVersion": "0.16.0"
+      },
+      {
+        "name": "templates_liveportrait.app",
+        "title": "LivePortrait para Expresión Facial",
+        "description": "Sube una imagen de retrato y un video de expresión de referencia. Genera un video del retrato con las expresiones faciales de la referencia.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Video","Sincronización de labios"],
+        "models": ["LivePortrait"],
+        "requiresCustomNodes": ["comfyui-kjnodes","comfyui-liveportraitkj","comfyui-videohelpersuite"],
+        "date": "2026-03-06",
+        "openSource": true,
+        "size": 21474836480,
+        "usage": 26,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "live_portrait_character.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 44,
+              "nodeType": "VHS_LoadVideo",
+              "file": "live_portrait_expression.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "username": "shane",
+        "thumbnail": ["input/live_portrait_expression.mp4","output/templates_liveportrait.mp4"],
+        "isApp": true,
+        "minComfyUIVersion": "0.0.1"
       },
       {
         "name": "template_seedance2_0_viral_videos_character_swap",
@@ -24371,157 +25747,35 @@
         "minComfyUIVersion": "0.20.3"
       },
       {
-        "name": "templates_liveportrait.app",
-        "title": "LivePortrait para Expresión Facial",
-        "description": "Sube una imagen de retrato y un video de expresión de referencia. Genera un video del retrato con las expresiones faciales de la referencia.",
+        "name": "api_heygen_video_1_t2v",
+        "title": "HeyGen Video 1.0: texto a vídeo",
+        "description": "Generar un clip de 5 a 15 segundos con diálogo y sonido sincronizados a partir de un prompt de texto usando HeyGen Video 1.0, en 480p o 768p en cualquiera de seis relaciones de aspecto, sin necesidad de archivos de entrada. Se genera un VÍDEO. Ideal para clips hablados estilo UGC, explicaciones de productos y anuncios sociales cortos donde la línea hablada y el ambiente deben coincidir con la escena.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["Video","Sincronización de labios"],
-        "models": ["LivePortrait"],
-        "requiresCustomNodes": ["comfyui-kjnodes","comfyui-liveportraitkj","comfyui-videohelpersuite"],
-        "date": "2026-03-06",
-        "openSource": true,
-        "size": 21474836480,
-        "usage": 26,
-        "searchRank": 0,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "live_portrait_character.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 44,
-              "nodeType": "VHS_LoadVideo",
-              "file": "live_portrait_expression.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "username": "shane",
-        "thumbnail": ["input/live_portrait_expression.mp4","output/templates_liveportrait.mp4"],
-        "isApp": true,
-        "minComfyUIVersion": "0.0.1"
-      },
-      {
-        "name": "api_flux_vto",
-        "title": "Prueba virtual: Flux",
-        "description": "Sube una foto de una persona y una imagen de una prenda. Genera un resultado de Prueba virtual con la prenda aplicada a la persona, preservando el rostro y la pose.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","Prueba virtual"],
-        "models": ["FLUX"],
+        "tags": ["API","Texto a Video"],
+        "models": ["HeyGen"],
         "logos": [
           {
-            "provider": "Black Forest Labs"
+            "provider": "HeyGen"
           }
         ],
-        "date": "2026-06-04",
+        "minComfyUIVersion": "0.38.1",
+        "date": "2026-09-30",
         "openSource": false,
         "size": 0,
-        "usage": 29,
+        "usage": 17,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
-          "inputs": [
+          "outputs": [
             {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "portrait_floral_headshot.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "LoadImage",
-              "file": "green_chiffon_short_dress.png",
-              "mediaType": "image"
+              "nodeId": 3,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_video_1_t2v.mp4",
+              "mediaType": "video"
             }
           ]
-        },
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "template_3x3_contact_sheet",
-        "title": "Hoja de contactos 3x3",
-        "description": "Genera una cuadrícula de 3x3 de variaciones de imagen a partir de un prompt simple y una imagen de referencia usando Nano Banana. Elige tu frame favorito de la cuadrícula, luego recréalo como una imagen independiente de alta calidad manteniendo la consistencia del personaje y el atuendo. Ideal para exploración de conceptos, variaciones de pose, ángulos de cámara, ideas de atuendos e inspiración visual rápida sin generar cada imagen individualmente.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Imagen","Edición de imagen"],
-        "models": ["Nano Banana 2"],
-        "date": "2026-05-21",
-        "openSource": false,
-        "includeOnDistributions": ["cloud"],
-        "size": 0,
-        "usage": 76,
-        "searchRank": 0,
-        "username": "enigmatic_e",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 86,
-              "nodeType": "LoadImage",
-              "file": "man_3x3_contact_sheet.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 88,
-              "nodeType": "LoadImage",
-              "file": "input_3x3_contact_sheet.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 89,
-              "nodeType": "LoadImage",
-              "file": "suit_3x3_contact_sheet.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.20.3"
-      },
-      {
-        "name": "template_contact_sheet-step_2.app",
-        "title": "Paso 2: Flujo de trabajo de la hoja de contactos",
-        "description": "Sube el editorial de moda y la imagen del producto. Genera 8 variaciones de ángulo distintas con consistencia del producto a partir de solo 2 generaciones de Nano Banana.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Video","Edición de imagen"],
-        "models": ["Nano Banana Pro"],
-        "logos": [
-          {
-            "provider": "Google"
-          }
-        ],
-        "requiresCustomNodes": ["comfyui_essentials"],
-        "date": "2026-03-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "searchRank": 0,
-        "username": "hellorob",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "contact_sheet_app_input_1.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 26,
-              "nodeType": "LoadImage",
-              "file": "brown_moisturizer_bottle.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/template_contact_sheet-step_2.png"],
-        "isApp": true,
-        "minComfyUIVersion": "0.8.0"
+        }
       },
       {
         "name": "templates-portrait_light_migration",
@@ -24586,6 +25840,38 @@
         "username": "hellorob",
         "thumbnail": ["thumbnail/templates-split_stack.mp4"],
         "minComfyUIVersion": "0.15.0"
+      },
+      {
+        "name": "api_heygen_avatar_video",
+        "title": "HeyGen: VÍDEO de Avatar",
+        "description": "Crea un VÍDEO de avatar con IA a partir de un prompt de texto o una Imagen subida utilizando la tecnología de generación de avatares de HeyGen, generando un único VÍDEO de persona hablando. Puedes guardar el ID del avatar para reutilizarlo en futuros VÍDEOS. Ideal para presentadores digitales personalizados, creación de contenido en Redes sociales y producción de VÍDEO multilingüe sin necesidad de Grabar talento.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Sincronización de labios","Video"],
+        "models": ["HeyGen"],
+        "logos": [
+          {
+            "provider": "HeyGen"
+          }
+        ],
+        "date": "2026-07-21",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 21,
+              "nodeType": "SaveVideo",
+              "file": "api_heygen_avatar_video.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_heygen_avatar_video.mp4"],
+        "minComfyUIVersion": "0.28.1"
       },
       {
         "name": "template_contact_sheet-step_3.app",
@@ -24657,108 +25943,44 @@
         "minComfyUIVersion": "0.36.0"
       },
       {
-        "name": "templates-stitched_vid_contact_sheet",
-        "title": "De personaje y accesorios a video de moda",
+        "name": "template_contact_sheet-step_2.app",
+        "title": "Paso 2: Flujo de trabajo de la hoja de contactos",
+        "description": "Sube el editorial de moda y la imagen del producto. Genera 8 variaciones de ángulo distintas con consistencia del producto a partir de solo 2 generaciones de Nano Banana.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "Sube personaje y ropa, genera foto y video en cuadrícula 8x.",
-        "tags": ["Imagen a Video","Video de marco inicial-final","API"],
-        "models": ["Google Gemini Image","Nano Banana Pro","Google","Kling","Kling O1","OpenAI"],
-        "openSource": false,
-        "date": "2025-12-18",
-        "searchRank": 8,
-        "size": 0,
-        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
-        "usage": 9,
+        "tags": ["API","Video","Edición de imagen"],
+        "models": ["Nano Banana Pro"],
         "logos": [
           {
-            "provider": ["Google","Kling","OpenAI"],
-            "label": "Multi-Provider"
+            "provider": "Google"
           }
         ],
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "subject_leopard_hair_croc_jacket.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 26,
-              "nodeType": "LoadImage",
-              "file": "cartier-glasses-1.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 27,
-              "nodeType": "LoadImage",
-              "file": "outfit_image-2.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["thumbnail/templates-stitched_vid_contact_sheet.mp4"],
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "template_eric_seedance_5_subject_and_outfit_combine",
-        "title": "Aplicación de vestimenta para retratos de personajes",
-        "description": "Sube tu retrato de personaje y referencia de vestimenta. Genera un nuevo retrato con la vestimenta específica aplicada para un control de vestuario consistente. Una alternativa asequible a Nano Banana Pro y Nano Banana 2.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Prueba virtual"],
-        "models": ["Seedream 4.5"],
-        "logos": [
-          {
-            "provider": "ByteDance"
-          }
-        ],
-        "date": "2026-03-08",
+        "requiresCustomNodes": ["comfyui_essentials"],
+        "date": "2026-03-30",
         "openSource": false,
         "size": 0,
-        "usage": 27,
+        "usage": 8,
         "searchRank": 0,
+        "username": "hellorob",
         "io": {
           "inputs": [
             {
               "nodeId": 16,
               "nodeType": "LoadImage",
-              "file": "subject_far.png",
+              "file": "contact_sheet_app_input_1.png",
               "mediaType": "image"
             },
             {
               "nodeId": 26,
               "nodeType": "LoadImage",
-              "file": "clothing.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 226,
-              "nodeType": "LoadImage",
-              "file": "subject_close.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "SaveImage",
-              "file": "template_eric_seedance_5_subject_and_outfit_combine-2.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 258,
-              "nodeType": "SaveImage",
-              "file": "template_eric_seedance_5_subject_and_outfit_combine-1.png",
+              "file": "brown_moisturizer_bottle.jpg",
               "mediaType": "image"
             }
           ]
         },
-        "username": "enigmatic_e",
-        "thumbnail": ["thumbnail/template_eric_seedance_5_subject_and_outfit_combine.png"],
-        "minComfyUIVersion": "0.34.0"
+        "thumbnail": ["thumbnail/template_contact_sheet-step_2.png"],
+        "isApp": true,
+        "minComfyUIVersion": "0.8.0"
       },
       {
         "name": "templates-2x2_grid-iso_miniatures",
@@ -24789,82 +26011,6 @@
         },
         "username": "hellorob",
         "thumbnail": ["thumbnail/templates-2x2_grid-iso_miniatures.mp4"],
-        "minComfyUIVersion": "0.15.0"
-      },
-      {
-        "name": "templates-2x2_grid-character_bg_product",
-        "title": "Tomas editoriales de moda",
-        "description": "Sube tu personaje, fondo de escena y producto. Genera una cuadrícula de 2x2, selecciona la imagen deseada y amplíala",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Edición de imagen"],
-        "models": ["Nano Banana Pro","Google","Google Gemini Image"],
-        "date": "2026-01-13",
-        "openSource": false,
-        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
-        "usage": 2,
-        "logos": [
-          {
-            "provider": "Google"
-          }
-        ],
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "snake_on_jacket.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "forest_background.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "LoadImage",
-              "file": "brown_moisturizer_bottle.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["thumbnail/templates-2x2_grid-character_bg_product.png"],
-        "minComfyUIVersion": "0.15.0"
-      },
-      {
-        "name": "templates-fashion_shoot_prompt_doodle",
-        "title": "Selfie + Prompt de texto a garabato de sesión de fotos de estudio",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Sube una selfie y describe tu atuendo en el prompt. Genera 4 fotografías editoriales de moda con divertidas ilustraciones de doodles. Selecciona qué imagen ampliar y añadir detalles faciales.",
-        "tags": ["API","Edición de imagen"],
-        "models": ["Google Gemini Image","Nano Banana Pro","Google","Gemini3 Pro Image Preview"],
-        "openSource": false,
-        "date": "2025-12-15",
-        "searchRank": 8,
-        "size": 0,
-        "requiresCustomNodes": ["comfyui-kjnodes","comfyui_essentials"],
-        "usage": 2,
-        "logos": [
-          {
-            "provider": "Google"
-          }
-        ],
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "character-1.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "hellorob",
-        "thumbnail": ["thumbnail/templates-fashion_shoot_prompt_doodle.png"],
         "minComfyUIVersion": "0.15.0"
       },
       {
@@ -24901,137 +26047,50 @@
         "minComfyUIVersion": "0.15.0"
       },
       {
-        "name": "image_minimax_h3_image_character_swap",
-        "title": "MiniMax-H3-Image: Intercambio de personaje",
-        "description": "Cambia a la persona de una foto por un personaje de una imagen de referencia. El adaptador lee la foto como <Picture 1> y el personaje como <Picture 2>, mantiene la pose, el encuadre y la iluminación de la toma y traslada la cara, el vestuario y los materiales del personaje de referencia. Basado en MiniMax-H3-Image con el LoRA h3_image_character_swap_v1 a intensidad 1.0.",
+        "name": "api_veed_fabric_h3",
+        "title": "VEED Fabric H3: Foto parlante",
+        "description": "Convierte una foto fija y una pista de voz en un vídeo con lip sync y habla con VEED Fabric H3. Un prompt opcional dirige gestos, manejo de objetos, emoción y movimiento de cámara, así la actuación sigue tu guion además del audio. El clip mantiene la proporción de la imagen y dura lo mismo que el audio, hasta 14 segundos en 768p: ideal para respuestas cortas de avatar, explicaciones de producto y vídeos localizados de portavoz.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["Reemplazo de personajes","Imagen","Edición de imagen"],
-        "models": ["MiniMax H3 Image"],
-        "minComfyUIVersion": "0.45.0",
-        "date": "2026-11-10",
-        "openSource": true,
-        "usage": 1226,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "h3_char_swap_source.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 64,
-              "nodeType": "LoadImage",
-              "file": "h3_char_swap_reference.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 9,
-              "nodeType": "SaveImage",
-              "file": "image_minimax_h3_image_character_swap.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "size": 66679367270,
-        "thumbnailVariant": "compareSlider",
-        "thumbnail": ["input/h3_char_swap_source.png","output/image_minimax_h3_image_character_swap.png"]
-      },
-      {
-        "name": "api_heygen_avatar_6_id2v",
-        "title": "HeyGen Avatar 6: de identidad a vídeo",
-        "description": "Escribe un texto y elige un presentador: HeyGen Avatar 6 hace que un avatar del catálogo, o tu propio gemelo digital, diga el guion con la voz elegida, y un motion prompt dirige gestos, expresión, postura y cámara. No hace falta foto ni audio: la voz la sintetiza el nodo y el encuadre sale del propio avatar, a 1080p o 2K en 16:9, 9:16, 1:1, 4:5, 5:4 o la forma original. Con Avatar 6 o el más económico Avatar 6 Turbo. Ideal para clips de presentador y explicativos, novedades de producto y cualquier plano a cámara que normalmente habría que grabar.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Sincronización de labios","Texto a Video"],
-        "models": ["HeyGen Avatar 6"],
+        "tags": ["API","Imagen a Video","Sincronización de labios"],
+        "models": ["VEED"],
         "logos": [
           {
-            "provider": "HeyGen"
+            "provider": "VEED"
           }
         ],
-        "minComfyUIVersion": "0.46.0",
-        "date": "2026-11-17",
+        "date": "2026-12-01",
         "openSource": false,
         "size": 0,
-        "usage": 45,
+        "usage": 0,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 7,
+              "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "pink_hair_portrait.png",
+              "file": "woman_with_hawk_portrait.png",
               "mediaType": "image"
             },
             {
-              "nodeId": 13,
+              "nodeId": 3,
               "nodeType": "LoadAudio",
-              "file": "avatar6_voice_sample.mp3",
+              "file": "hawk_portrait_narration.mp3",
               "mediaType": "audio"
             }
           ],
           "outputs": [
             {
-              "nodeId": 2,
+              "nodeId": 5,
               "nodeType": "SaveVideo",
-              "file": "api_heygen_avatar_6_id2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_heygen_avatar_6_i2v",
-        "title": "HeyGen Avatar 6: de foto a vídeo",
-        "description": "Convierte una foto y una pista de voz en un clip que habla. HeyGen Avatar 6 conserva la identidad y la escena de la foto, sincroniza los labios con tu audio y sigue un motion prompt para gestos, expresión, postura y cámara. El clip dura lo que el audio, se renderiza en 1080p o 2K y admite Avatar 6 o el más económico Avatar 6 Turbo. Ideal para dar voz a un retrato, crear clips de presentador sin rodaje y animar ilustraciones de personajes.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Imagen a Video"],
-        "models": ["HeyGen Avatar 6"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "minComfyUIVersion": "0.46.0",
-        "date": "2026-11-17",
-        "openSource": false,
-        "size": 0,
-        "usage": 295,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "pink_hair_portrait.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 2,
-              "nodeType": "LoadAudio",
-              "file": "avatar6_narration.mp3",
-              "mediaType": "audio"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 4,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_avatar_6_i2v.mp4",
+              "file": "api_veed_fabric_h3.mp4",
               "mediaType": "video"
             }
           ]
         },
-        "thumbnail": ["output/api_heygen_avatar_6_i2v.mp4"]
+        "minComfyUIVersion": "0.47.1",
+        "thumbnail": ["output/api_veed_fabric_h3.mp4"]
       },
       {
         "name": "api_creatify_aurora_2_avatar",
@@ -25079,180 +26138,31 @@
         }
       },
       {
-        "name": "api_heygen_avatar_video",
-        "title": "HeyGen: VÍDEO de Avatar",
-        "description": "Crea un VÍDEO de avatar con IA a partir de un prompt de texto o una Imagen subida utilizando la tecnología de generación de avatares de HeyGen, generando un único VÍDEO de persona hablando. Puedes guardar el ID del avatar para reutilizarlo en futuros VÍDEOS. Ideal para presentadores digitales personalizados, creación de contenido en Redes sociales y producción de VÍDEO multilingüe sin necesidad de Grabar talento.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Sincronización de labios","Video"],
-        "models": ["HeyGen"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "date": "2026-07-21",
-        "openSource": false,
-        "size": 0,
-        "usage": 11,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 21,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_avatar_video.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_heygen_avatar_video.mp4"],
-        "minComfyUIVersion": "0.28.1"
-      },
-      {
-        "name": "api_heygen_talking_photo",
-        "title": "HeyGen: Foto parlante",
-        "description": "Genere un vídeo de cabeza parlante a partir de una sola fotografía utilizando el motor Avatar IV de HeyGen, que produce un vídeo completamente animado con voz sincronizada con los labios, expresiones faciales, movimientos de cabeza y gestos automáticos. Ideal para crear avatares digitales para presentaciones, personajes virtuales para contenido interactivo y mensajes de vídeo personalizados a partir de una sola imagen.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Imagen a Video","Sincronización de labios"],
-        "models": ["HeyGen"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "date": "2026-07-21",
-        "openSource": false,
-        "size": 0,
-        "usage": 30,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 14,
-              "nodeType": "LoadImage",
-              "file": "yellow_lens_girl.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 15,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_talking_photo.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_heygen_talking_photo.mp4"],
-        "minComfyUIVersion": "0.28.1"
-      },
-      {
-        "name": "api_heygen_video_1_t2v",
-        "title": "HeyGen Video 1.0: texto a vídeo",
-        "description": "Generar un clip de 5 a 15 segundos con diálogo y sonido sincronizados a partir de un prompt de texto usando HeyGen Video 1.0, en 480p o 768p en cualquiera de seis relaciones de aspecto, sin necesidad de archivos de entrada. Se genera un VÍDEO. Ideal para clips hablados estilo UGC, explicaciones de productos y anuncios sociales cortos donde la línea hablada y el ambiente deben coincidir con la escena.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Texto a Video"],
-        "models": ["HeyGen"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "minComfyUIVersion": "0.38.1",
-        "date": "2026-09-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 17,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_video_1_t2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_heygen_video_1_r2v",
-        "title": "HeyGen Video 1.0: referencia a vídeo",
-        "description": "Generar un VÍDEO de 5 a 15 segundos con diálogo y sonido a partir de un prompt más hasta nueve Imágenes, tres VÍDEOS y tres clips de audio usando HeyGen Video 1.0, referenciados en el prompt como @Image1, @Video1 y @Audio1. Se genera una Salida de VÍDEO, con las personas, productos y lugares que proporciones impulsando la Escena. Ideal para demos de productos, clips estilo UGC que mantienen la consistencia de un presentador o producto, y para colocar tu producto en una Escena propia.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Generación de vídeo con referencias"],
-        "models": ["HeyGen"],
-        "logos": [
-          {
-            "provider": "HeyGen"
-          }
-        ],
-        "minComfyUIVersion": "0.38.1",
-        "date": "2026-09-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 74,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 5,
-              "nodeType": "LoadImage",
-              "file": "model_black_blazer_red_earrings.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 6,
-              "nodeType": "LoadImage",
-              "file": "cognac_leather_handbag.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveVideo",
-              "file": "api_heygen_video_1_r2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_heygen_video_1_r2v.mp4"]
-      },
-      {
-        "name": "api_heygen_video_1_i2v",
-        "title": "HeyGen Video 1.0: imagen a vídeo",
-        "description": "Generar un clip de 5 a 15 segundos con diálogo y sonido sincronizados a partir de una sola imagen usando HeyGen Video 1.0, que comienza en ese fotograma exacto y mantiene la relación de aspecto de la imagen, a 480p o 768p. El prompt controla tanto la acción como la línea hablada, y se genera un vídeo. Ideal para dar voz a un retrato o foto de producto, producir clips de talking-head sin rodaje y dar vida a imágenes fijas.",
+        "name": "api_pruna_p_video_2_pro_avatar",
+        "title": "Pruna P-Video-2 Pro Avatar: de retrato a vídeo parlante",
+        "description": "Convierte un retrato en un clip parlante con Pruna P-Video-2 Pro Avatar. Tu propio guion lo dice la síntesis de voz en una de 30 voces y 10 idiomas, o conecta un clip de audio y la persona lo sincroniza con los labios mientras la duración del clip fija la duración del render. El retrato conserva su encuadre y su escena, se genera a 768p y 1080p, 2k o 4k lo amplían. Ideal para clips de portavoz, explicaciones de producto y diálogo de personajes sin una GPU local.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Imagen a Video"],
-        "models": ["HeyGen"],
+        "models": ["P-Video-2"],
         "logos": [
           {
-            "provider": "HeyGen"
+            "provider": "Pruna"
           }
         ],
-        "minComfyUIVersion": "0.38.1",
-        "date": "2026-09-30",
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
         "openSource": false,
         "size": 0,
-        "usage": 210,
+        "usage": 0,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 5,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "model_red_curls_ring.png",
+              "file": "api_pruna_p_video_2_pro_avatar_input_female_warrior.png",
               "mediaType": "image"
             }
           ],
@@ -25260,11 +26170,12 @@
             {
               "nodeId": 3,
               "nodeType": "SaveVideo",
-              "file": "api_heygen_video_1_i2v.mp4",
+              "file": "api_pruna_p_video_2_pro_avatar.mp4",
               "mediaType": "video"
             }
           ]
-        }
+        },
+        "thumbnail": ["thumbnail/api_pruna_p_video_2_pro_avatar.mp4"]
       }
     ]
   },

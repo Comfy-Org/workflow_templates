@@ -1,0 +1,245 @@
+{
+  "id": "9f4794b3-1da8-4334-8f94-89baaa6bc349",
+  "revision": 0,
+  "last_node_id": 9,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "BriaUpscaleExact",
+      "pos": [
+        -3120,
+        4330
+      ],
+      "size": [
+        270,
+        206
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BriaUpscaleExact"
+      },
+      "widgets_values": [
+        4,
+        42,
+        "fixed",
+        false,
+        "false"
+      ],
+      "widgets_values_named": {
+        "upscale_factor": 4,
+        "seed": 42,
+        "control_after_generate": "fixed",
+        "auto_downscale": false,
+        "moderation": "false"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        -3450,
+        4330
+      ],
+      "size": [
+        290,
+        350
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            3
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "pocket_watch_on_linen.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "pocket_watch_on_linen.png"
+      }
+    },
+    {
+      "id": 3,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        -2810,
+        4330
+      ],
+      "size": [
+        630,
+        378
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "utility_bria_upscale_exact",
+        "png",
+        "8-bit",
+        "sRGB"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "ImageCompare",
+      "pos": [
+        -2130,
+        4330
+      ],
+      "size": [
+        450,
+        380
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image_a",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "image_b",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "ImageCompare"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 9,
+      "type": "MarkdownNote",
+      "pos": [
+        -3820,
+        4330
+      ],
+      "size": [
+        350,
+        550
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Bria Upscale Exact",
+      "properties": {},
+      "widgets_values": [
+        "## Input Asset\n\n- [pocket_watch_on_linen.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/pocket_watch_on_linen.png) — 512x512 low-resolution source, upscaled 4x to 2048x2048.\n\n## How to use\n\n- `upscale_factor` takes any value from 1 to 4 in steps of 0.1 and multiplies both sides. The result is capped at 70 megapixels, so a large input needs a smaller factor.\n- With `auto_downscale` off, an image that would exceed the cap stops with an error that names the largest factor it supports. Turn it on to let the node pick that factor, or to shrink an input over 16.8 megapixels.\n- The input must be at least 256x256 pixels, at most 4096x4096, and its aspect ratio must stay under 15.9:1.\n- `seed` only changes the fine detail the model adds; the same seed and the same image give the same result.\n- There is no text prompt: this node reconstructs detail, it does not regenerate the picture.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "## Input Asset\n\n- [pocket_watch_on_linen.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/pocket_watch_on_linen.png) — 512x512 low-resolution source, upscaled 4x to 2048x2048.\n\n## How to use\n\n- `upscale_factor` takes any value from 1 to 4 in steps of 0.1 and multiplies both sides. The result is capped at 70 megapixels, so a large input needs a smaller factor.\n- With `auto_downscale` off, an image that would exceed the cap stops with an error that names the largest factor it supports. Turn it on to let the node pick that factor, or to shrink an input over 16.8 megapixels.\n- The input must be at least 256x256 pixels, at most 4096x4096, and its aspect ratio must stay under 15.9:1.\n- `seed` only changes the fine detail the model adds; the same seed and the same image give the same result.\n- There is no text prompt: this node reconstructs detail, it does not regenerate the picture.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      1,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      1,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6878972161644376,
+      "offset": [
+        4401.339730530629,
+        -3732.0645996397166
+      ]
+    },
+    "frontendVersion": "1.48.7"
+  },
+  "version": 0.4
+}

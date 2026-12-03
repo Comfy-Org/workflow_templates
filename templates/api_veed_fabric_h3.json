@@ -1,0 +1,355 @@
+{
+  "id": "cb397bdf-c69e-4148-814b-fb504a2d7c49",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -1040,
+        -420
+      ],
+      "size": [
+        520,
+        940
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "# VEED Fabric H3 — Talking Photo\n\n## Input Assets\n- [woman_with_hawk_portrait.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/woman_with_hawk_portrait.png)\n- [hawk_portrait_narration.mp3](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/hawk_portrait_narration.mp3)\n\n## What it does\nOne still image plus one speech track, and the person in the photo says those words in a lip-synced video. VEED Fabric H3 is the VEED avatar model, built for precise lip sync: the face keeps its expression and framing while the mouth follows the audio, and a short prompt can direct the rest of the performance.\n\n## What the model does well\n- **Precise lip sync** for a single speaker, from a still photo, with no footage to shoot.\n- **Prompt-directed performance**: gestures, object handling, emotion and one camera move (a push-in, a pan), for example \"Lifts the mug, takes a sip, then keeps talking. Static camera.\" Do not write the spoken words: the audio carries them.\n- **Length follows the audio**, so the timing is exactly your narration: 0.25 s to 14 s per run.\n- **Keeps the image's aspect ratio**. `resolution` sets the short side: 768p is the native render, 1080p and 2k are upscaled from it.\n- **One face per run**: the clearest, most front-facing face is the one that talks.\n\n## How the graph is wired\n`Load Image` (the face) and `Load Audio` (the speech) feed `VEED Fabric H3`, which also takes the prompt, a seed and the output `resolution`; the returned video goes straight into `Save Video`.\n\n- Change the performance in the node's **prompt**; leave it empty to let the audio alone drive the shot.\n- The **seed** only decides whether the node re-runs: results are non-deterministic, so a repeat is a new take, not a copy.\n\n## How to Use\n1. Load a photo with one clear, front-facing face. The video keeps the image's aspect ratio.\n2. Load the speech: it sets the lip movement and the clip length.\n3. Optionally describe the performance in the prompt.\n\n## Tips\n- Front-facing portraits with an unobstructed mouth lip-sync best.\n- Keep the prompt to one or two actions; the audio sets the timing.\n- For speech longer than 14 seconds, split the audio and run the parts separately.\n\n## Limits\n- Audio 0.25 to 14 seconds; the video is as long as the audio.\n- The image must be at least 128 px on its shorter side.\n- Short side: 768p native; 1080p and 2k are upscaled from that render.\n"
+      ],
+      "widgets_values_named": {
+        "text": "# VEED Fabric H3 — Talking Photo\n\n## Input Assets\n- [woman_with_hawk_portrait.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/woman_with_hawk_portrait.png)\n- [hawk_portrait_narration.mp3](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/hawk_portrait_narration.mp3)\n\n## What it does\nOne still image plus one speech track, and the person in the photo says those words in a lip-synced video. VEED Fabric H3 is the VEED avatar model, built for precise lip sync: the face keeps its expression and framing while the mouth follows the audio, and a short prompt can direct the rest of the performance.\n\n## What the model does well\n- **Precise lip sync** for a single speaker, from a still photo, with no footage to shoot.\n- **Prompt-directed performance**: gestures, object handling, emotion and one camera move (a push-in, a pan), for example \"Lifts the mug, takes a sip, then keeps talking. Static camera.\" Do not write the spoken words: the audio carries them.\n- **Length follows the audio**, so the timing is exactly your narration: 0.25 s to 14 s per run.\n- **Keeps the image's aspect ratio**. `resolution` sets the short side: 768p is the native render, 1080p and 2k are upscaled from it.\n- **One face per run**: the clearest, most front-facing face is the one that talks.\n\n## How the graph is wired\n`Load Image` (the face) and `Load Audio` (the speech) feed `VEED Fabric H3`, which also takes the prompt, a seed and the output `resolution`; the returned video goes straight into `Save Video`.\n\n- Change the performance in the node's **prompt**; leave it empty to let the audio alone drive the shot.\n- The **seed** only decides whether the node re-runs: results are non-deterministic, so a repeat is a new take, not a copy.\n\n## How to Use\n1. Load a photo with one clear, front-facing face. The video keeps the image's aspect ratio.\n2. Load the speech: it sets the lip movement and the clip length.\n3. Optionally describe the performance in the prompt.\n\n## Tips\n- Front-facing portraits with an unobstructed mouth lip-sync best.\n- Keep the prompt to one or two actions; the audio sets the timing.\n- For speech longer than 14 seconds, split the audio and run the parts separately.\n\n## Limits\n- Audio 0.25 to 14 seconds; the video is as long as the audio.\n- The image must be at least 128 px on its shorter side.\n- Short side: 768p native; 1080p and 2k are upscaled from that render.\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Note: Model & Workflow"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        -440,
+        -420
+      ],
+      "size": [
+        420,
+        470
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "woman_with_hawk_portrait.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "woman_with_hawk_portrait.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "LoadAudio",
+      "pos": [
+        -440,
+        110
+      ],
+      "size": [
+        420,
+        170
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "COMBO",
+          "widget": {
+            "name": "audio"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audioUI",
+          "name": "audioUI",
+          "type": "AUDIO_UI",
+          "widget": {
+            "name": "audioUI"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "AUDIOUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "AUDIO",
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadAudio"
+      },
+      "widgets_values": [
+        "hawk_portrait_narration.mp3",
+        ""
+      ],
+      "widgets_values_named": {
+        "audio": "hawk_portrait_narration.mp3",
+        "upload": ""
+      }
+    },
+    {
+      "id": 4,
+      "type": "VeedFabricH3Node",
+      "pos": [
+        60,
+        -420
+      ],
+      "size": [
+        400,
+        420
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 2
+        },
+        {
+          "localized_name": "prompt",
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "VIDEO",
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VeedFabricH3Node"
+      },
+      "widgets_values": [
+        "She looks into the camera and keeps talking, one hand steadying the hawk. Slow push in.",
+        42,
+        "fixed",
+        "768p"
+      ],
+      "widgets_values_named": {
+        "prompt": "She looks into the camera and keeps talking, one hand steadying the hawk. Slow push in.",
+        "seed": 42,
+        "control_after_generate": "fixed",
+        "resolution": "768p"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 5,
+      "type": "SaveVideo",
+      "pos": [
+        540,
+        -420
+      ],
+      "size": [
+        560,
+        540
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "link": 3
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "format.codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format.codec"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "shape": 7,
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "video/VEED_Fabric_H3",
+        "auto",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/VEED_Fabric_H3",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      1,
+      "AUDIO"
+    ],
+    [
+      3,
+      4,
+      0,
+      5,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5514,
+      "offset": [
+        1239.5,
+        619.5
+      ]
+    }
+  },
+  "version": 0.4
+}
