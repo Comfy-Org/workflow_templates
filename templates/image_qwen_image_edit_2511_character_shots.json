@@ -28,7 +28,7 @@
         "widget_ue_connectable": {}
       },
       "widgets_values": [
-        "## How to use\n\n1. **Load a character**: any clear full body or half body photo of the person you want to keep. The template scales it to 1 megapixel, so a phone photo is enough.\n2. **Write the shots**: every Shot group has its own prompt. Shot 1 builds the first frame from the character photo. Shot 2 and Shot 3 also take Shot 1 as a second reference, so the face, hair and outfit carry over while the camera moves.\n3. **Run**: the Lightning LoRA samples in 4 steps at cfg 1.0. Each group saves its own image, so one run gives you three keyframes of the same person in the same place.\n4. **Animate**: drop any of the three frames into an image to video template to build the sequence.\n\nTips\n\n- Say the framing out loud in the prompt (medium shot, close-up, low angle full body) and repeat the outfit, otherwise the model starts redesigning the costume.\n- Shot 2 and Shot 3 reuse Shot 1 as a reference: if the character drifts in Shot 1, fix that prompt first, every later shot inherits it.\n- Keep the character photo free of other people, the edit model copies everyone it can see.\n- For maximum detail, turn Steps up and bypass the Lightning LoRA.\n"
+        "## How to use\n\n1. **Load a character**: any clear full body or half body photo of the person you want to keep. The template scales it to 1 megapixel, so a phone photo is enough.\n2. **Write the shots**: every Shot group has its own prompt. Shot 1 builds the first frame from the character photo. Shot 2 and Shot 3 also take Shot 1 as a second reference, so the face, hair and outfit carry over while the camera moves.\n3. **Run**: the Lightning LoRA samples in 8 steps at cfg 1.0 with strength 0.7. Each group saves its own image, so one run gives you three frames of the same person in the same room.\n4. **Animate**: drop any of the three frames into an image to video template to build the sequence.\n\nTips\n\n- Keep the location words identical between the three prompts (same room, same window, same light). Changing them is the fastest way to make the model redesign the set.\n- Say the framing out loud in the prompt (medium shot waist up, close-up at the chest, full body head to shoes) and repeat the outfit, otherwise the model starts redesigning the costume.\n- Shot 2 and Shot 3 reuse Shot 1 as a reference: if the character drifts in Shot 1, fix that prompt first, every later shot inherits it.\n- Keep the character photo free of other people, the edit model copies everyone it can see.\n- For even more detail, raise Steps to 12 and lower the LoRA strength to 0.5."
       ]
     },
     {
@@ -279,7 +279,7 @@
           "slot_index": 0
         }
       ],
-      "title": "Lightning 4 steps",
+      "title": "Lightning 8 steps, strength 0.7",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.47.0",
@@ -297,7 +297,7 @@
       },
       "widgets_values": [
         "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
-        1
+        0.7
       ]
     },
     {
@@ -484,7 +484,7 @@
           "slot_index": 0
         }
       ],
-      "title": "Medium shot, raining alley prompt",
+      "title": "Medium shot, window light prompt",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.47.0",
@@ -492,7 +492,7 @@
         "widget_ue_connectable": {}
       },
       "widgets_values": [
-        "Keep the woman from image 1 exactly as she is: same face, same black bob haircut, same mustard yellow raincoat and dark jeans. Shoot her as a medium shot standing in a narrow rainy city alley at night, wet asphalt reflecting cyan and magenta neon signs, steam rising from a vent, shallow depth of field, cinematic 35mm film still."
+        "Keep the woman from image 1 exactly as she is: same face, same black bob haircut, same mustard yellow raincoat and dark jeans. Frame her from the waist up only, medium shot, her waist sits at the bottom edge of the image, standing relaxed and facing the camera in a quiet room with a large window, soft overcast daylight, plain warm grey wall, shallow depth of field, 50mm lens, natural skin texture, editorial portrait photography."
       ]
     },
     {
@@ -593,7 +593,7 @@
       "widgets_values": [
         771201,
         "fixed",
-        4,
+        8,
         1,
         "euler",
         "simple",
@@ -739,7 +739,7 @@
           "slot_index": 0
         }
       ],
-      "title": "Close-up under the neon sign prompt",
+      "title": "Chest-up close-up, same window light prompt",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.47.0",
@@ -747,7 +747,7 @@
         "widget_ue_connectable": {}
       },
       "widgets_values": [
-        "Keep the same woman from image 1 and keep the rainy alley, the mustard raincoat and the neon colors from image 2. Move the camera in to a close-up on her face, raindrops running through her hair, a pink neon sign glowing behind her shoulder, eyes looking slightly off camera, cinematic 85mm film still."
+        "Keep the same woman from image 1 and the same room, window and mustard yellow raincoat from image 2. Tight close-up portrait cropped at the chest, only her head, shoulders and upper chest are in frame, the bottom edge of the image cuts across her chest, soft overcast window light from her left, plain warm grey wall behind her, calm expression looking into the lens, 85mm lens, natural skin texture, editorial portrait photography."
       ]
     },
     {
@@ -848,7 +848,7 @@
       "widgets_values": [
         771202,
         "fixed",
-        4,
+        8,
         1,
         "euler",
         "simple",
@@ -989,7 +989,7 @@
           "slot_index": 0
         }
       ],
-      "title": "Low angle full body, walking away prompt",
+      "title": "Full body, same window light prompt",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.47.0",
@@ -997,7 +997,7 @@
         "widget_ue_connectable": {}
       },
       "widgets_values": [
-        "Keep the same woman from image 1 and the same mustard yellow raincoat, dark jeans and rainy neon street from image 2. Shoot her from a low angle in a full body frame about three metres away, standing half turned away and looking back over her shoulder toward the camera, rain splashing on the wet asphalt, distant streetlights blooming in the mist, cinematic 24mm film still."
+        "Keep the same woman from image 1 and the same room, window, outfit and soft daylight from image 2. Step back to a straight-on full body frame at eye level, head to shoes fully in frame with a little space above her head and below her shoes, standing relaxed with both feet flat on the floor, plain warm grey wall, 35mm lens, natural proportions, editorial portrait photography."
       ]
     },
     {
@@ -1098,7 +1098,7 @@
       "widgets_values": [
         771203,
         "fixed",
-        4,
+        8,
         1,
         "euler",
         "simple",
