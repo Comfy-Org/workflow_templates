@@ -159,6 +159,32 @@ def works_on_cloud_for(entry: dict | None, ledger=None) -> bool:
     return True
 
 
+def available_surfaces_for(entry: dict | None) -> list[str]:
+    """Catalog surfaces a template should appear on (policy 2026-12-04).
+
+    Base is `["hub"]`. `desktop_starters` — the only value the website and the admin read as
+    "Desktop": `entry-places.ts` maps the Desktop place to `desktop_starters`, and the admin's
+    Shows-in checkbox writes the same value. `local_templates` / `cloud_templates` are in the
+    enum but nothing consumes them, so they are never written.
+
+    Desktop is added by default unless the template needs custom nodes (`requiresCustomNodes`
+    is true or a non-empty list, or `customNodes` is a non-empty list — a custom-node template
+    cannot run in Comfy Desktop) or is cloud-only (`includeOnDistributions == ["cloud"]`).
+    Pure function of the index entry; no I/O.
+    """
+    entry = entry or {}
+    requires = entry.get("requiresCustomNodes")
+    custom = entry.get("customNodes")
+    needs_custom = (
+        requires is True
+        or (isinstance(requires, (list, tuple)) and len(requires) > 0)
+        or (isinstance(custom, (list, tuple)) and len(custom) > 0)
+    )
+    if needs_custom or entry.get("includeOnDistributions") == ["cloud"]:
+        return ["hub"]
+    return ["hub", "desktop_starters"]
+
+
 def sha8(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -168,10 +194,33 @@ def sha8(path: Path) -> str:
 
 
 # ----------------------------------------------------------------------------- client
+# Opaque list cursors die when someone publishes mid-sweep. Cap restarts so a flapping
+# catalog cannot loop the pager forever.
+STALE_CURSOR_RESTARTS = 3
+
+
+def is_stale_cursor(status: int, detail: str = "", *, allow_empty: bool = False) -> bool:
+    """True when a paged list response says the opaque cursor was invalidated mid-sweep.
+
+    Live `/items` returns JSON `{"code":"STALE_CURSOR",...}`. The draft `/draft/staging`
+    pager has been observed to answer the same condition with an empty 409 body — pass
+    `allow_empty=True` only for that sweep. Other 409s (CAS, lock, idempotency) stay false.
+    """
+    if status != 409:
+        return False
+    text = detail or ""
+    if "STALE_CURSOR" in text:
+        return True
+    return allow_empty and not text.strip()
+
+
 class CatalogError(RuntimeError):
     def __init__(self, method: str, path: str, status: int, detail: str = ""):
         super().__init__(f"{method} {path} -> {status} {detail}"[:400])
+        self.method = method
+        self.path = path
         self.status = status
+        self.detail = detail
 
 
 class Client:
@@ -226,15 +275,39 @@ class Client:
 
     # --- higher-level reads
     def live(self):
-        """Every live WORKFLOW record, one page at a time."""
-        out, cursor = [], None
+        """Every live WORKFLOW record, one page at a time.
+
+        A publish mid-sweep invalidates the opaque cursor (`409 STALE_CURSOR`). Discard the
+        partial list, restart from page 1, and cap restarts so a flapping catalog fails clear.
+        """
+        endpoint = "/items?kind=WORKFLOW"
+        restarts = 0
         while True:
-            path = "/items?kind=WORKFLOW&limit=100" + (f"&cursor={cursor}" if cursor else "")
-            d = self.get(path)
-            out += d.get("items", [])
-            if not d.get("has_more") or not d.get("next_cursor"):
-                return out
-            cursor = d["next_cursor"]
+            out, cursor = [], None
+            try:
+                while True:
+                    path = (
+                        "/items?kind=WORKFLOW&limit=100"
+                        + (f"&cursor={cursor}" if cursor else "")
+                    )
+                    d = self.get(path)
+                    out += d.get("items", [])
+                    if not d.get("has_more") or not d.get("next_cursor"):
+                        return out
+                    cursor = d["next_cursor"]
+            except CatalogError as exc:
+                if not is_stale_cursor(exc.status, exc.detail):
+                    raise
+                restarts += 1
+                if restarts > STALE_CURSOR_RESTARTS:
+                    raise CatalogError(
+                        "GET",
+                        endpoint,
+                        409,
+                        f"catalog changed mid-sweep on {endpoint}; "
+                        f"abort after {STALE_CURSOR_RESTARTS} restarts",
+                    ) from exc
+                print("live sweep restarted (publication changed)", flush=True)
 
     def record(self, uid: str) -> dict:
         """The full record document for one uid (`data` when the API wraps it)."""
