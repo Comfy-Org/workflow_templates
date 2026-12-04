@@ -91,11 +91,20 @@ MANAGED_FIELDS = frozenset({
     "date", "size", "open_source", "requires_custom_nodes", "search_rank", "usage", "is_app",
     "include_on_distributions", "media_subtype", "thumbnail_variant", "logos",
     "meta_description", "how_to_use", "suggested_use_cases", "min_comfyui_version",
-    "works_on_cloud",
+    "works_on_cloud", "available_surfaces",
 })
 
 
 # ----------------------------------------------------------------------------- catalog client
+class StaleCursorError(RuntimeError):
+    """Paged GET got 409 because the catalog publication/cursor changed mid-sweep."""
+
+    def __init__(self, path: str, detail: str = ""):
+        self.path = path
+        self.detail = detail
+        super().__init__(f"GET {path} -> 409 {detail}"[:400])
+
+
 class Catalog:
     def __init__(self, base_url: str, key: str, dry_run: bool = False):
         self.root = base_url.rstrip("/")
@@ -135,7 +144,25 @@ class Catalog:
                     raise SystemExit(f"{method} {path} transport error: {exc}")
                 time.sleep(3 * (attempt + 1))
                 continue
-            if r.status_code in (409, 429, 502, 503, 504):
+            if r.status_code == 409:
+                body = r.text or ""
+                # GET list cursors: never retry the same stale cursor — the pager restarts.
+                # Empty-body 409 is only treated as stale on the draft staging cursor pages
+                # (observed there); live `/items` always carries `STALE_CURSOR` in the body.
+                # Write 409s (CAS / lock / idempotency) still back off below.
+                if method == "GET":
+                    allow_empty = (
+                        path.startswith("/draft/staging") and "cursor=" in path
+                    )
+                    if common.is_stale_cursor(409, body, allow_empty=allow_empty):
+                        detail = body[:400] if body.strip() else "STALE_CURSOR"
+                        raise StaleCursorError(path, detail)
+                    raise SystemExit(f"{method} {path} -> 409: {body[:400]}")
+                if attempt == retries - 1:
+                    raise SystemExit(f"{method} {path} -> 409: {body[:400]}")
+                time.sleep(min(30, 4 * (attempt + 1)))
+                continue
+            if r.status_code in (429, 502, 503, 504):
                 if attempt == retries - 1:
                     raise SystemExit(f"{method} {path} -> {r.status_code}: {r.text[:400]}")
                 time.sleep(min(30, 4 * (attempt + 1)))
@@ -156,20 +183,35 @@ class Catalog:
         return self.call("GET", "/authoring-context")
 
     def live_workflows(self):
-        out, cursor = [], None
-        page = 0
+        """Every live WORKFLOW record. Restarts from page 1 on `409 STALE_CURSOR`."""
+        endpoint = "/items?kind=WORKFLOW"
+        restarts = 0
         while True:
-            page += 1
-            path = "/items?kind=WORKFLOW&limit=100" + (f"&cursor={cursor}" if cursor else "")
-            d = self.call("GET", path)
-            print(f"  · live page {page}: {len(d.get('items', []))} records")
-            out += d.get("items", [])
-            if not d.get("has_more"):
-                break
-            cursor = d.get("next_cursor")
-            if not cursor:
-                break
-        return out
+            out, cursor = [], None
+            page = 0
+            try:
+                while True:
+                    page += 1
+                    path = (
+                        "/items?kind=WORKFLOW&limit=100"
+                        + (f"&cursor={cursor}" if cursor else "")
+                    )
+                    d = self.call("GET", path)
+                    print(f"  · live page {page}: {len(d.get('items', []))} records")
+                    out += d.get("items", [])
+                    if not d.get("has_more"):
+                        return out
+                    cursor = d.get("next_cursor")
+                    if not cursor:
+                        return out
+            except StaleCursorError:
+                restarts += 1
+                if restarts > common.STALE_CURSOR_RESTARTS:
+                    raise SystemExit(
+                        f"catalog changed mid-sweep on {endpoint}; "
+                        f"abort after {common.STALE_CURSOR_RESTARTS} restarts"
+                    )
+                print("live sweep restarted (publication changed)", flush=True)
 
     def live_search(self, term: str, limit: int = 50):
         """Cheap live lookup; the list payload already carries template_name when set."""
@@ -196,25 +238,40 @@ class Catalog:
             return self._search_cache[term]
         try:
             d = self.call("GET", f"/draft/staging?representation=page&limit={limit}&search={term}")
-        except SystemExit:
+        except (SystemExit, StaleCursorError):
             return []
         rows = d.get("items", [])
         self._search_cache[term] = rows
         return rows
 
     def draft_rows(self):
-        out, cursor = [], None
-        page = 0
+        """Every staging-view row. Restarts from page 1 on stale-cursor 409 (incl. empty body)."""
+        endpoint = "/draft/staging"
+        restarts = 0
         while True:
-            page += 1
-            path = "/draft/staging?representation=page&limit=100" + (f"&cursor={cursor}" if cursor else "")
-            d = self.call("GET", path)
-            print(f"  · draft page {page}: {len(d.get('items', []))} rows")
-            out += d.get("items", [])
-            cursor = (d.get("page") or {}).get("next_cursor")
-            if not cursor:
-                break
-        return out
+            out, cursor = [], None
+            page = 0
+            try:
+                while True:
+                    page += 1
+                    path = (
+                        "/draft/staging?representation=page&limit=100"
+                        + (f"&cursor={cursor}" if cursor else "")
+                    )
+                    d = self.call("GET", path)
+                    print(f"  · draft page {page}: {len(d.get('items', []))} rows")
+                    out += d.get("items", [])
+                    cursor = (d.get("page") or {}).get("next_cursor")
+                    if not cursor:
+                        return out
+            except StaleCursorError:
+                restarts += 1
+                if restarts > common.STALE_CURSOR_RESTARTS:
+                    raise SystemExit(
+                        f"catalog changed mid-sweep on {endpoint}; "
+                        f"abort after {common.STALE_CURSOR_RESTARTS} restarts"
+                    )
+                print("draft sweep restarted (publication changed)", flush=True)
 
     def draft_record(self, uid):
         return self.call("GET", f"/draft/items/{uid}")
@@ -396,8 +453,7 @@ def convert_to_api(repo: Path, stem: str, work: Path, oi=None) -> Path | None:
     return out
 
 
-def make_cover(src: Path, dst: Path) -> Path | None:
-    """WebP <=960 px a side and <=160 KiB, which is what the publication rules enforce."""
+def _require_pillow():
     try:
         from PIL import Image  # local: keep module importable without Pillow for read-only callers
     except ImportError as exc:
@@ -407,22 +463,68 @@ def make_cover(src: Path, dst: Path) -> Path | None:
             "Re-run with an interpreter that has it, e.g. "
             "~/.hermes/venvs/comfy-cli/bin/python3"
         ) from exc
+    return Image
+
+
+def webp_meta(src: Path) -> tuple[int, int]:
+    """`(frame_count, size_bytes)` for a readable WebP. Raises ValueError otherwise.
+
+    Used to gate as-is cover uploads: a non-WebP or unreadable file must fail the stem
+    loudly, never fall through to a silent re-encode.
+    """
+    Image = _require_pillow()
     try:
-        img = Image.open(src).convert("RGBA")
-    except Exception:
-        return None
+        img = Image.open(src)
+        img.load()
+    except Exception as exc:
+        raise ValueError(f"unreadable cover image: {src.name}: {exc}") from exc
+    if (img.format or "").upper() != "WEBP":
+        raise ValueError(f"cover is not WebP ({img.format or 'unknown'}): {src.name}")
+    frames = int(getattr(img, "n_frames", 1) or 1)
+    return frames, src.stat().st_size
+
+
+def make_static_thumb(src: Path, dst: Path) -> Path:
+    """Card no-motion fallback from `templates/<stem>-1.webp`.
+
+    Still source: return the repo file as-is (byte-identical). Animated source: encode a
+    single middle frame into `dst`, kept ≤960 px / ≤160 KiB like today's publication ceiling.
+    Raises ValueError on unreadable input or when the still cannot be fit under the ceiling.
+    """
+    Image = _require_pillow()
+    try:
+        img = Image.open(src)
+        img.load()
+    except Exception as exc:
+        raise ValueError(f"unreadable cover image: {src.name}: {exc}") from exc
+    if (img.format or "").upper() != "WEBP":
+        raise ValueError(f"cover is not WebP ({img.format or 'unknown'}): {src.name}")
+    frames = int(getattr(img, "n_frames", 1) or 1)
+    animated = bool(getattr(img, "is_animated", False)) and frames > 1
+    if animated:
+        img.seek(frames // 2)
+        frame = img.convert("RGBA")
+    else:
+        # A still that already satisfies the static_thumb rules (WebP, ≤960 px a side, ≤160 KiB)
+        # goes up byte-identically; one that does not must be re-encoded, because the API rejects
+        # an oversized static thumbnail outright even though the hero has no such ceiling.
+        if max(img.size) <= MAX_THUMB_SIDE and src.stat().st_size <= MAX_THUMB_BYTES:
+            return src
+        frame = img.convert("RGBA")
     try:
         resample = Image.Resampling.LANCZOS
     except AttributeError:  # Pillow < 9.1
         resample = Image.LANCZOS
-    img.thumbnail((MAX_THUMB_SIDE, MAX_THUMB_SIDE), resample)
+    frame.thumbnail((MAX_THUMB_SIDE, MAX_THUMB_SIDE), resample)
     for quality in (85, 78, 70, 62, 55, 45):
         buf = io.BytesIO()
-        img.save(buf, "WEBP", quality=quality, method=6)
+        frame.save(buf, "WEBP", quality=quality, method=6)
         if buf.tell() <= MAX_THUMB_BYTES:
             dst.write_bytes(buf.getvalue())
             return dst
-    return None
+    raise ValueError(
+        f"static_thumb for {src.name} exceeds {MAX_THUMB_BYTES} bytes even at lowest quality"
+    )
 
 
 def wants_comparison_cover(entry: dict) -> bool:
@@ -434,15 +536,27 @@ def wants_comparison_cover(entry: dict) -> bool:
 
 
 def derived_types(io_block):
+    """Map the declared outputs to `output_type`/`generation_type`.
+
+    The API requires `output_type` to agree with the declared outputs: one media kind maps to
+    that kind, two or more map to `mixed`. Reading only the first output (and inheriting a stale
+    snapshot value) produced `mixed` documents with a single declared output, which the API
+    rejects with `output type must agree with declared outputs`.
+    """
     if not io_block:
         return None, None
+    kinds = []
     for out in io_block.get("outputs") or []:
         kind = MEDIA_KIND.get((out or {}).get("mediaType", ""))
-        if kind:
-            return kind, {"image": "generate-images", "video": "generate-videos",
-                          "audio": "audio", "text": "text",
-                          "3d": "3d"}.get(kind)
-    return None, None
+        if kind and kind not in kinds:
+            kinds.append(kind)
+    if not kinds:
+        return None, None
+    generation = {"image": "generate-images", "video": "generate-videos",
+                  "audio": "audio", "text": "text", "3d": "3d"}.get(kinds[0])
+    if len(kinds) > 1:
+        return "mixed", generation
+    return kinds[0], generation
 
 
 def trim(text: str, limit: int) -> str:
@@ -669,6 +783,10 @@ class Syncer:
         itself. Repo-authoritative fields (`min_comfyui_version`, `include_on_distributions`)
         always take the index value when present. `works_on_cloud` is derived
         (see `common.works_on_cloud_for`); a ledger `works_on_cloud` override wins.
+        `available_surfaces` is derived (see `common.available_surfaces_for`): on create the
+        full list is written; on update only `local_templates` is ever added when the rule
+        says it belongs and the record lacks it — never removing hub, desktop_starters, or
+        any surface a person set by hand.
 
         A map entry may additionally say `catalog_owned: [...]`: those fields are authored on
         comfy.org and are dropped here, so the sync can never replace them with older repo text.
@@ -705,7 +823,18 @@ class Syncer:
             fields["io"] = entry["io"]
         elif snapshot.get("io") is not None:
             fields["io"] = snapshot["io"]
-        if output_type or snapshot.get("output_type") is not None:
+        # `output_type` must agree with the outputs actually being written: when io comes from the
+        # index, derive from that io and never inherit a stale snapshot value (which produced
+        # "mixed" documents with a single declared output, rejected by the API).
+        if fields.get("io"):
+            io_output_type, io_generation_type = derived_types(fields["io"])
+            if io_output_type:
+                fields["output_type"] = io_output_type
+            elif output_type or snapshot.get("output_type") is not None:
+                fields["output_type"] = output_type or snapshot["output_type"]
+            if io_generation_type:
+                fields["generation_type"] = io_generation_type
+        elif output_type or snapshot.get("output_type") is not None:
             fields["output_type"] = output_type or snapshot["output_type"]
         if generation_type or snapshot.get("generation_type") is not None:
             fields["generation_type"] = generation_type or snapshot["generation_type"]
@@ -727,6 +856,17 @@ class Syncer:
                 fields[catalog_key] = entry[index_key]
         ledger = (getattr(self, "template_map", None) or {}).get(stem)
         fields["works_on_cloud"] = common.works_on_cloud_for(entry, ledger)
+        want_surfaces = common.available_surfaces_for(entry)
+        if record is None:
+            fields["available_surfaces"] = want_surfaces
+        else:
+            existing_surfaces = list((record or {}).get("available_surfaces") or [])
+            missing = [s for s in want_surfaces if s not in existing_surfaces]
+            if not existing_surfaces:
+                fields["available_surfaces"] = want_surfaces
+            elif missing:
+                # only ever add: a hand-ticked surface (desktop_starters, nvidia_…) stays
+                fields["available_surfaces"] = existing_surfaces + missing
         held = sorted(f for f in ((getattr(self, "owned", None) or {}).get(stem) or ())
                       if f != "template_name")
         for field in held:
@@ -864,21 +1004,30 @@ class Syncer:
         graph_owned = "graph" in (self.owned.get(stem) or ())
         held = self.held.get(stem) or []
         # an unchanged document is left alone; media is only re-uploaded on a real change, on
-        # create, when the record has no pins yet, or when the caller says the file changed
+        # create, when the record has no pins yet, when covers are being refreshed, or when the
+        # caller says the file changed
         pinned = self._pinned(doc)
         if graph_owned:
             # the workflow pair belongs to the catalog, so only copy/covers can justify a write
             pinned = bool(doc.get("static_thumb") and doc.get("thumbnail"))
         write = (uid is None or bool(changed) or not pinned
+                 or self.refresh_covers
                  or (self.force_media and not graph_owned))
         note = f" · held {','.join(held)}" if held else ""
         if graph_owned:
             note += " · graph=catalog"
+        if not write:
+            action = "unchanged"
+        elif changed:
+            action = "update " + ",".join(changed)
+        elif self.refresh_covers:
+            action = "refresh covers"
+        else:
+            action = "refresh media"
         self.print(f"  · {stem}: {'api ok' if api_path else 'no api graph'} "
                    f"{converted * 1000:.0f} ms · "
                    f"{'new record' if uid is None else f'{kind} {slug}'} · "
-                   f"{'unchanged' if not write else ('update ' + ','.join(changed) if changed else 'refresh media')}"
-                   f"{note}")
+                   f"{action}{note}")
         return {"stem": stem, "api_path": api_path, "kind": kind, "uid": uid, "doc": doc,
                 "via": via, "fields": fields, "slug": slug, "changed": changed,
                 "held": held, "graph_owned": graph_owned,
@@ -910,7 +1059,8 @@ class Syncer:
                 "visibility": "public",
                 "enabled": True,
                 "source_locale": "en",
-                "available_surfaces": ["hub"],
+                "available_surfaces": fields.get("available_surfaces")
+                or common.available_surfaces_for(self.index.get(stem)),
                 "change_id": self.change_id,
                 "expected_draft_rev": self.cat.state()["draft_rev"],
                 **fields,  # full authored document (same fields the update path PUTs)
@@ -918,7 +1068,8 @@ class Syncer:
             if self.dry_run:
                 return {"stem": stem, "status": "dry-run-create", "slug": body["slug"],
                         "api": bool(api_path), "changed": plan["changed"],
-                        "held": plan.get("held") or []}
+                        "held": plan.get("held") or [],
+                        "available_surfaces": body.get("available_surfaces")}
             idem = "ccc-create-" + hashlib.sha256(
                 (stem + sha256_file(ui) + self.change_id).encode()).hexdigest()[:32]
             resp = self.cat.create(body, idem)
@@ -930,10 +1081,58 @@ class Syncer:
             doc = doc.get("data") or doc
             slug = doc.get("slug") or body["slug"]
 
+        # Covers are prepared even on dry-run so invalid WebP fails loudly and the
+        # "cover as-is" line shows what would be uploaded. Uploads / PUT stay below.
+        no_primary = any(not doc.get(f) for f in PRIMARY_COVER_FIELDS)
+        need_primary = no_primary or self.refresh_covers
+        wants_comparison = plan.get("wants_comparison")
+        if wants_comparison is None:
+            wants_comparison = wants_comparison_cover(self.index.get(stem) or {})
+        comparison_src = self.repo / "templates" / f"{stem}-2.webp"
+        need_comparison = (
+            wants_comparison and comparison_src.exists()
+            and (not doc.get("thumbnail_comparison") or self.refresh_covers)
+        )
+        # hero / thumbnail / thumbnail_comparison = repo WebP as-is (byte-identical).
+        # static_thumb = still as-is, or one middle frame kept small when animated.
+        # Never silently re-encode an as-is slot.
+        cover_uploads: list[tuple[str, str, Path]] = []  # (field, role, path)
+        if need_primary:
+            primary_src = self.repo / "templates" / f"{stem}-1.webp"
+            if not primary_src.exists():
+                return {"stem": stem, "status": "failed", "uid": uid, "slug": slug,
+                        "reason": f"missing cover {primary_src.name}"}
+            try:
+                frames, size_b = webp_meta(primary_src)
+                static = make_static_thumb(
+                    primary_src, self.work / f"{stem}-static_thumb.webp")
+            except ValueError as exc:
+                return {"stem": stem, "status": "failed", "uid": uid, "slug": slug,
+                        "reason": str(exc)}
+            self.print(f"  · {stem}: cover as-is: {frames} frames, "
+                       f"{size_b // 1024} KB")
+            for field, role, suffix in COVER_FIELDS:
+                if suffix != "-1.webp":
+                    continue
+                path = static if field == "static_thumb" else primary_src
+                cover_uploads.append((field, role, path))
+        if need_comparison:
+            try:
+                webp_meta(comparison_src)
+            except ValueError as exc:
+                return {"stem": stem, "status": "failed", "uid": uid, "slug": slug,
+                        "reason": str(exc)}
+            cover_uploads.append(
+                ("thumbnail_comparison", "thumbnail_comparison", comparison_src))
+
         if self.dry_run:
-            return {"stem": stem, "status": "dry-run-update", "uid": uid, "slug": slug,
-                    "api": bool(api_path), "changed": plan["changed"],
-                    "held": plan.get("held") or []}
+            dry = {"stem": stem, "status": "dry-run-update", "uid": uid, "slug": slug,
+                   "api": bool(api_path), "changed": plan["changed"],
+                   "held": plan.get("held") or [],
+                   "covers": bool(cover_uploads)}
+            if "available_surfaces" in fields:
+                dry["available_surfaces"] = fields["available_surfaces"]
+            return dry
 
         # media: graph pair (r2) + covers (media), one uid and one name per field.
         # A record whose entry says `catalog_owned: [graph]` keeps its published pair: the repo
@@ -944,48 +1143,13 @@ class Syncer:
             uploads.append(("workflow_graph", "r2", f"{slug}/workflow-ui-v1.json", ui))
             if api_path:
                 uploads.append(("api_workflow", "r2", f"{slug}/workflow-api-v1.json", api_path))
-        no_primary = any(not doc.get(f) for f in PRIMARY_COVER_FIELDS)
-        wants_comparison = plan.get("wants_comparison")
-        if wants_comparison is None:
-            wants_comparison = wants_comparison_cover(self.index.get(stem) or {})
-        comparison_src = self.repo / "templates" / f"{stem}-2.webp"
-        need_comparison = (
-            wants_comparison and comparison_src.exists()
-            and (not doc.get("thumbnail_comparison") or self.refresh_covers)
-        )
-        # Prepare one downscaled cover per source suffix (-1 / -2), then upload by role.
-        cover_files: dict[str, Path] = {}
-        for _field, _role, suffix in COVER_FIELDS:
-            if suffix in cover_files:
-                continue
-            if suffix == "-2.webp":
-                if not need_comparison:
-                    continue
-            elif not (no_primary or self.refresh_covers):
-                continue
-            src = self.repo / "templates" / f"{stem}{suffix}"
-            if not src.exists():
-                continue
-            # Distinct work files so -2.webp never overwrites the primary cover.
-            work_name = f"{stem}-cover.webp" if suffix == "-1.webp" else f"{stem}-cover{suffix}"
-            made = make_cover(src, self.work / work_name)
-            if made:
-                cover_files[suffix] = made
         for role, src, name, path in uploads:
             idem = "ccc-media-" + hashlib.sha256(
                 (uid + role + name + sha256_file(path)).encode()).hexdigest()[:32]
             resp = self.cat.upload(uid, role, name, path, self.change_id, idem)
             refs[role] = {"src": src, "id": resp["uid"],
                           "file_version_uid": resp["revision_uid"], "name": resp["name"]}
-        for field, role, suffix in COVER_FIELDS:
-            if suffix == "-2.webp":
-                if not need_comparison:
-                    continue
-            elif not (no_primary or self.refresh_covers):
-                continue
-            cover = cover_files.get(suffix)
-            if not cover:
-                continue
+        for field, role, cover in cover_uploads:
             name = f"{slug}/{role}-{cover.name}"
             idem = "ccc-media-" + hashlib.sha256(
                 (uid + role + name + sha256_file(cover)).encode()).hexdigest()[:32]
@@ -1021,7 +1185,34 @@ class Syncer:
         out["expected_revision_uid"] = fresh["expected_revision_uid"]
         idem = "ccc-put-" + hashlib.sha256(
             (uid + str(fresh.get("revision_uid")) + json.dumps(out, sort_keys=True)).encode()).hexdigest()[:32]
-        self.cat.put(uid, out, idem)
+        try:
+            self.cat.put(uid, out, idem)
+        except SystemExit as exc:
+            # `output_type` is validated against the outputs the server derives from the graph, not
+            # against `io.outputs`, so a value derived from the index can still be refused (a
+            # single declared video output with speech + image inputs must stay `mixed`). Keep the
+            # record's own value, then fall back to `mixed`, before giving up.
+            if "output_type" not in str(exc):
+                raise
+            for candidate in (fresh.get("output_type"), "mixed"):
+                if not candidate or candidate == out.get("output_type"):
+                    continue
+                retry = dict(out)
+                retry["output_type"] = candidate
+                current = self.cat.draft_record(uid)
+                current = current.get("data") or current
+                retry["expected_revision_uid"] = current.get("revision_uid")
+                retry["expected_draft_rev"] = self.cat.state()["draft_rev"]
+                try:
+                    self.cat.put(uid, retry, idem + "-ot-" + candidate)
+                except SystemExit as exc2:
+                    if "output_type" not in str(exc2):
+                        raise
+                    continue
+                out = retry
+                break
+            else:
+                raise
 
         # verify: every pinned ref must serve bytes
         after = self.cat.draft_record(uid)
