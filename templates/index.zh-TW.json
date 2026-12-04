@@ -19338,39 +19338,66 @@
     "title": "語音與配音",
     "templates": [
       {
-        "name": "api_heygen_voice_1_instant_clone",
-        "title": "HeyGen Voice 1.0：即時克隆朗讀",
-        "description": "用一段錄音複製聲音，再用這個聲音朗讀任意文稿，全部在一個節點裡完成：請求會把克隆、朗讀、刪除一次做完，不留下殘留，也不需要到 HeyGen 做任何設定。可以直接附上參考錄音，也可以在瀏覽器裡錄一段；同一套輸入同時支援高品質引擎和便宜約 4 倍的 Turbo 引擎。",
-        "tags": ["API","文字轉語音","語音克隆"],
-        "models": ["HeyGen Voice 1.0"],
-        "minComfyUIVersion": "0.46.3",
-        "date": "2026-11-24",
+        "name": "api_fishaudio_text_to_speech",
+        "title": "Fish Audio：文字轉語音",
+        "description": "使用Fish Audio S2 Pro從文字產生自然、富有表現力的語音，這是一款支援80多種語言的文字轉語音模型，可透過[whisper]或[excited]等內聯標籤精細控制情感、語調和節奏。輸入文字即可獲得一個高品質的音訊輸出，並可將可選風格標籤直接編織到腳本中。非常適合配音製作、多語言內容創作以及遊戲或動畫中的角色對話。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","TTS"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-08-31",
         "openSource": false,
         "size": 0,
-        "usage": 0,
+        "usage": 74,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 1,
+              "nodeId": 11,
               "nodeType": "LoadAudio",
-              "file": "casual_voice_reference.wav",
-              "mediaType": "audio"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveAudioAdvanced",
-              "file": "api_heygen_voice_1_instant_clone.mp3",
+              "file": "fish_audio_example.mp3",
               "mediaType": "audio"
             }
           ]
         },
+        "minComfyUIVersion": "0.33.2"
+      },
+      {
+        "name": "api_fishaudio_voice_clone_tts",
+        "title": "Fish Audio：語音複製轉語音",
+        "description": "從短錄音中複製任何聲音，然後用它透過Fish Audio朗讀任何腳本。錄製2-3段15-20秒的片段，將它們連接到立即語音複製節點，複製的聲音直接輸入文字轉語音，無需等待訓練。添加情感標籤來控制複製聲音如何傳遞每一行。非常適合個人化旁白、角色聲音以及用您自己的聲音製作的內容。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
+        "tags": ["API","TTS","語音克隆"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-08-31",
+        "openSource": false,
+        "size": 107374182,
+        "usage": 496,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_fishaudio_voice_clone_tts_fish_audio_example.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.34.0"
       },
       {
         "name": "api_elevenlabs_v4_text_to_speech",
@@ -19390,6 +19417,37 @@
         "openSource": false,
         "size": 0,
         "usage": 439,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 210,
+              "nodeType": "LoadAudio",
+              "file": "long_demo.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_elevenlabs_v4_text_to_dialogue",
+        "title": "Eleven v4：文字轉對話",
+        "description": "使用 Eleven v4 從文字產生多說話人對話：為每個項目分配獨立的一行和獨立的聲音，透過 [quietly] 或 [laughs] 等音訊標籤指導表達方式，或從樣本中複製聲音並讓它參與對話。輸出為一個音訊檔案。非常適合播客、遊戲對話和角色對話。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文字轉語音","音訊","API"],
+        "models": ["ElevenLabs"],
+        "logos": [
+          {
+            "provider": "ElevenLabs"
+          }
+        ],
+        "minComfyUIVersion": "0.39.0",
+        "date": "2026-10-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 30,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -19434,37 +19492,6 @@
         },
         "minComfyUIVersion": "0.45.4",
         "thumbnail": ["thumbnail/breeze_tts2_tts.jpg"]
-      },
-      {
-        "name": "api_fishaudio_voice_clone_tts",
-        "title": "Fish Audio：語音複製轉語音",
-        "description": "從短錄音中複製任何聲音，然後用它透過Fish Audio朗讀任何腳本。錄製2-3段15-20秒的片段，將它們連接到立即語音複製節點，複製的聲音直接輸入文字轉語音，無需等待訓練。添加情感標籤來控制複製聲音如何傳遞每一行。非常適合個人化旁白、角色聲音以及用您自己的聲音製作的內容。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS","語音克隆"],
-        "models": ["Fish Audio"],
-        "logos": [
-          {
-            "provider": "Fish Audio"
-          }
-        ],
-        "date": "2026-08-31",
-        "openSource": false,
-        "size": 107374182,
-        "usage": 496,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "LoadAudio",
-              "file": "api_fishaudio_voice_clone_tts_fish_audio_example.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.34.0"
       },
       {
         "name": "api_bytedance_seed_audio1_5_video_dubbing",
@@ -19641,37 +19668,6 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
-        "name": "api_fishaudio_text_to_speech",
-        "title": "Fish Audio：文字轉語音",
-        "description": "使用Fish Audio S2 Pro從文字產生自然、富有表現力的語音，這是一款支援80多種語言的文字轉語音模型，可透過[whisper]或[excited]等內聯標籤精細控制情感、語調和節奏。輸入文字即可獲得一個高品質的音訊輸出，並可將可選風格標籤直接編織到腳本中。非常適合配音製作、多語言內容創作以及遊戲或動畫中的角色對話。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS"],
-        "models": ["Fish Audio"],
-        "logos": [
-          {
-            "provider": "Fish Audio"
-          }
-        ],
-        "date": "2026-08-31",
-        "openSource": false,
-        "size": 0,
-        "usage": 74,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "LoadAudio",
-              "file": "fish_audio_example.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.33.2"
-      },
-      {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro：文字轉語音",
         "description": "使用 Fish Audio 旗艦文字轉語音模型 S3 Pro 生成語音，上線首日即可在 ComfyUI 中使用。本工作流會先從一段短音訊裡複製音色，再用它朗讀：Load Audio 接入 Instant Voice Clone，音色選擇器在 custom 模式下把這個音色 ID 傳給模型，腳本可用 [方向描述] 與 <whisper> 詞級標籤塑造語氣。也可以旁路複製分支，改用預設音色。可調速度、音量與文字正規化；取樣參數在同一個節點的 Drama 3 與 s2.1-pro 檔位上。本模板是單人朗讀——要做對話場景，就給每位說話者各接一個音色選擇器，並用 @Voice1 / @Voice2 標註台詞，具體見說明。",
@@ -19828,37 +19824,6 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
-        "name": "api_elevenlabs_v4_text_to_dialogue",
-        "title": "Eleven v4：文字轉對話",
-        "description": "使用 Eleven v4 從文字產生多說話人對話：為每個項目分配獨立的一行和獨立的聲音，透過 [quietly] 或 [laughs] 等音訊標籤指導表達方式，或從樣本中複製聲音並讓它參與對話。輸出為一個音訊檔案。非常適合播客、遊戲對話和角色對話。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["文字轉語音","音訊","API"],
-        "models": ["ElevenLabs"],
-        "logos": [
-          {
-            "provider": "ElevenLabs"
-          }
-        ],
-        "minComfyUIVersion": "0.39.0",
-        "date": "2026-10-02",
-        "openSource": false,
-        "size": 0,
-        "usage": 30,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 210,
-              "nodeType": "LoadAudio",
-              "file": "long_demo.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        }
-      },
-      {
         "name": "api_elevenlabs_speech_to_speech",
         "title": "ElevenLabs：語音轉語音",
         "description": "上傳源音訊檔案以應用新的語音語調或克隆不同的聲音，產生修改後的音訊輸出。",
@@ -19895,6 +19860,33 @@
         "username": "ComfyUI",
         "thumbnail": ["thumbnail/api_elevenlabs_speech_to_speech.png"],
         "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "api_heygen_voice_1_instant_clone",
+        "title": "HeyGen Voice 1.0：即時克隆朗讀",
+        "description": "用一段錄音複製聲音，再用這個聲音朗讀任意文稿，全部在一個節點裡完成：請求會把克隆、朗讀、刪除一次做完，不留下殘留，也不需要到 HeyGen 做任何設定。可以直接附上參考錄音，也可以在瀏覽器裡錄一段；同一套輸入同時支援高品質引擎和便宜約 4 倍的 Turbo 引擎。",
+        "tags": ["API","文字轉語音","語音克隆"],
+        "models": ["HeyGen Voice 1.0"],
+        "minComfyUIVersion": "0.46.3",
+        "date": "2026-11-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadAudio",
+              "file": "casual_voice_reference.wav",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
       },
       {
         "name": "api_elevenlabs_voice_isolation",

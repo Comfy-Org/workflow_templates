@@ -19338,39 +19338,66 @@
     "title": "음성 및 보이스",
     "templates": [
       {
-        "name": "api_heygen_voice_1_instant_clone",
-        "title": "HeyGen Voice 1.0: 인스턴트 클론 TTS",
-        "description": "녹음 한 개로 목소리를 복제하고 그 목소리로 원하는 대본을 읽습니다. 복제·낭독·삭제를 한 번의 요청으로 처리하므로 아무것도 남지 않고 HeyGen 설정도 필요 없습니다. 참조 녹음을 함께 넣거나 브라우저에서 녹음할 수 있고, 같은 입력으로 고품질 엔진과 약 4배 저렴한 Turbo 엔진을 모두 씁니다.",
-        "tags": ["API","텍스트 음성 변환","음성 복제"],
-        "models": ["HeyGen Voice 1.0"],
-        "minComfyUIVersion": "0.46.3",
-        "date": "2026-11-24",
+        "name": "api_fishaudio_text_to_speech",
+        "title": "Fish Audio: 텍스트 음성 변환",
+        "description": "Fish Audio S2 Pro는 80개 이상의 언어를 지원하는 텍스트 음성 변환 모델로, [whisper] 또는 [excited]와 같은 인라인 태그를 사용하여 감정, 어조, 속도를 세밀하게 제어하면서 텍스트에서 자연스럽고 표현력 있는 음성을 생성합니다. 텍스트를 입력하면 고품질 오디오 출력 하나를 받을 수 있으며, 선택적 스타일 태그를 스크립트에 직접 포함할 수 있습니다. 음성 해설 제작, 다국어 콘텐츠 제작, 게임이나 애니메이션의 캐릭터 대화에 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","TTS"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-08-31",
         "openSource": false,
         "size": 0,
-        "usage": 0,
+        "usage": 74,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 1,
+              "nodeId": 11,
               "nodeType": "LoadAudio",
-              "file": "casual_voice_reference.wav",
-              "mediaType": "audio"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveAudioAdvanced",
-              "file": "api_heygen_voice_1_instant_clone.mp3",
+              "file": "fish_audio_example.mp3",
               "mediaType": "audio"
             }
           ]
         },
+        "minComfyUIVersion": "0.33.2"
+      },
+      {
+        "name": "api_fishaudio_voice_clone_tts",
+        "title": "Fish Audio: 음성 복제를 음성으로",
+        "description": "짧은 녹화에서 어떤 목소리든 복제하고, Fish Audio로 어떤 대본이든 말하게 하세요. 15-20초 분량의 클립 2-3개를 녹화하여 즉시 음성 복제 노드에 연결하면, 복제된 목소리가 학습 대기 없이 텍스트 음성 변환에 직접 공급됩니다. 감정 태그를 추가하여 복제된 목소리가 각 줄을 전달하는 방식을 제어하세요. 개인화된 내레이션, 캐릭터 음성, 자신의 목소리로 만든 콘텐츠에 적합합니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
+        "tags": ["API","TTS","음성 복제"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-08-31",
+        "openSource": false,
+        "size": 107374182,
+        "usage": 496,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_fishaudio_voice_clone_tts_fish_audio_example.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.34.0"
       },
       {
         "name": "api_elevenlabs_v4_text_to_speech",
@@ -19390,6 +19417,37 @@
         "openSource": false,
         "size": 0,
         "usage": 439,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 210,
+              "nodeType": "LoadAudio",
+              "file": "long_demo.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_elevenlabs_v4_text_to_dialogue",
+        "title": "Eleven v4: 텍스트를 대화로",
+        "description": "Eleven v4로 텍스트에서 다중 화자 대화를 생성하세요: 각 항목에 고유한 줄과 고유한 목소리를 부여하고, [quietly] 또는 [laughs] 같은 오디오 태그로 전달 방식을 지시하거나, 샘플에서 목소리를 복제하여 대화에 참여시키세요. 출력은 하나의 오디오 파일입니다. 팟캐스트, 게임 대화, 캐릭터 간 대화에 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["텍스트 음성 변환","오디오","API"],
+        "models": ["ElevenLabs"],
+        "logos": [
+          {
+            "provider": "ElevenLabs"
+          }
+        ],
+        "minComfyUIVersion": "0.39.0",
+        "date": "2026-10-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 30,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -19434,37 +19492,6 @@
         },
         "minComfyUIVersion": "0.45.4",
         "thumbnail": ["thumbnail/breeze_tts2_tts.jpg"]
-      },
-      {
-        "name": "api_fishaudio_voice_clone_tts",
-        "title": "Fish Audio: 음성 복제를 음성으로",
-        "description": "짧은 녹화에서 어떤 목소리든 복제하고, Fish Audio로 어떤 대본이든 말하게 하세요. 15-20초 분량의 클립 2-3개를 녹화하여 즉시 음성 복제 노드에 연결하면, 복제된 목소리가 학습 대기 없이 텍스트 음성 변환에 직접 공급됩니다. 감정 태그를 추가하여 복제된 목소리가 각 줄을 전달하는 방식을 제어하세요. 개인화된 내레이션, 캐릭터 음성, 자신의 목소리로 만든 콘텐츠에 적합합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS","음성 복제"],
-        "models": ["Fish Audio"],
-        "logos": [
-          {
-            "provider": "Fish Audio"
-          }
-        ],
-        "date": "2026-08-31",
-        "openSource": false,
-        "size": 107374182,
-        "usage": 496,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "LoadAudio",
-              "file": "api_fishaudio_voice_clone_tts_fish_audio_example.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.34.0"
       },
       {
         "name": "api_bytedance_seed_audio1_5_video_dubbing",
@@ -19641,37 +19668,6 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
-        "name": "api_fishaudio_text_to_speech",
-        "title": "Fish Audio: 텍스트 음성 변환",
-        "description": "Fish Audio S2 Pro는 80개 이상의 언어를 지원하는 텍스트 음성 변환 모델로, [whisper] 또는 [excited]와 같은 인라인 태그를 사용하여 감정, 어조, 속도를 세밀하게 제어하면서 텍스트에서 자연스럽고 표현력 있는 음성을 생성합니다. 텍스트를 입력하면 고품질 오디오 출력 하나를 받을 수 있으며, 선택적 스타일 태그를 스크립트에 직접 포함할 수 있습니다. 음성 해설 제작, 다국어 콘텐츠 제작, 게임이나 애니메이션의 캐릭터 대화에 이상적입니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS"],
-        "models": ["Fish Audio"],
-        "logos": [
-          {
-            "provider": "Fish Audio"
-          }
-        ],
-        "date": "2026-08-31",
-        "openSource": false,
-        "size": 0,
-        "usage": 74,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "LoadAudio",
-              "file": "fish_audio_example.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.33.2"
-      },
-      {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro: 텍스트 음성 변환",
         "description": "Generate speech with Fish Audio S3 Pro, the flagship text-to-speech model, in ComfyUI on day one. This graph clones a voice from a short clip and speaks with it: Load Audio feeds Instant Voice Clone, the Voice Selector in custom mode passes that voice ID to the model, and the script is shaped with plain-language [directions] and <whisper> word tags. Bypass the clone branch to use a preset voice instead. Speed, volume and text normalization are exposed; sampling controls live on the Drama 3 and s2.1-pro options of the same node. This template ships a single speaker — connect one Voice Selector per speaker and mark lines @Voice1 / @Voice2 to stage a scene, as described in the note.",
@@ -19828,37 +19824,6 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
-        "name": "api_elevenlabs_v4_text_to_dialogue",
-        "title": "Eleven v4: 텍스트를 대화로",
-        "description": "Eleven v4로 텍스트에서 다중 화자 대화를 생성하세요: 각 항목에 고유한 줄과 고유한 목소리를 부여하고, [quietly] 또는 [laughs] 같은 오디오 태그로 전달 방식을 지시하거나, 샘플에서 목소리를 복제하여 대화에 참여시키세요. 출력은 하나의 오디오 파일입니다. 팟캐스트, 게임 대화, 캐릭터 간 대화에 이상적입니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["텍스트 음성 변환","오디오","API"],
-        "models": ["ElevenLabs"],
-        "logos": [
-          {
-            "provider": "ElevenLabs"
-          }
-        ],
-        "minComfyUIVersion": "0.39.0",
-        "date": "2026-10-02",
-        "openSource": false,
-        "size": 0,
-        "usage": 30,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 210,
-              "nodeType": "LoadAudio",
-              "file": "long_demo.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        }
-      },
-      {
         "name": "api_elevenlabs_speech_to_speech",
         "title": "ElevenLabs: 음성 대 음성",
         "description": "새로운 음성 톤을 적용하거나 다른 음성을 복제하기 위해 소스 오디오 파일을 업로드하여 수정된 오디오 출력을 생성합니다.",
@@ -19895,6 +19860,33 @@
         "username": "ComfyUI",
         "thumbnail": ["thumbnail/api_elevenlabs_speech_to_speech.png"],
         "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "api_heygen_voice_1_instant_clone",
+        "title": "HeyGen Voice 1.0: 인스턴트 클론 TTS",
+        "description": "녹음 한 개로 목소리를 복제하고 그 목소리로 원하는 대본을 읽습니다. 복제·낭독·삭제를 한 번의 요청으로 처리하므로 아무것도 남지 않고 HeyGen 설정도 필요 없습니다. 참조 녹음을 함께 넣거나 브라우저에서 녹음할 수 있고, 같은 입력으로 고품질 엔진과 약 4배 저렴한 Turbo 엔진을 모두 씁니다.",
+        "tags": ["API","텍스트 음성 변환","음성 복제"],
+        "models": ["HeyGen Voice 1.0"],
+        "minComfyUIVersion": "0.46.3",
+        "date": "2026-11-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadAudio",
+              "file": "casual_voice_reference.wav",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
       },
       {
         "name": "api_elevenlabs_voice_isolation",

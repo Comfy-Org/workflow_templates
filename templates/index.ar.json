@@ -19338,39 +19338,66 @@
     "title": "الكلام والصوت",
     "templates": [
       {
-        "name": "api_heygen_voice_1_instant_clone",
-        "title": "HeyGen Voice 1.0: استنساخ فوري TTS",
-        "description": "يستنسخ صوتًا من تسجيل واحد ويقرأ به أي نص في عقدة واحدة: الطلب يستنسخ ثم يتحدث ثم يحذف النسخة، فلا يبقى أثر ولا حاجة إلى أي إعداد في HeyGen. يمكنك إرفاق التسجيل المرجعي أو تسجيل سطر في المتصفح، والمدخلات نفسها تخدم المحرك عالي الجودة ومحرك Turbo الأرخص بنحو 4 أضعاف.",
-        "tags": ["API","تحويل النص إلى كلام","استنساخ الصوت"],
-        "models": ["HeyGen Voice 1.0"],
-        "minComfyUIVersion": "0.46.3",
-        "date": "2026-11-24",
+        "name": "api_fishaudio_text_to_speech",
+        "title": "Fish Audio: تحويل النص إلى كلام",
+        "description": "قم بتوليد كلام طبيعي ومعبّر من النص باستخدام Fish Audio S2 Pro، وهو نموذج تحويل نص إلى كلام يدعم أكثر من 80 لغة ويتيح تحكماً دقيقاً في العاطفة والنبرة والإيقاع باستخدام وسوم داخلية مثل [whisper] أو [excited]. أدخل نصك واحصل على مخرج صوتي واحد عالي الجودة، مع إمكانية دمج وسوم الأنماط الاختيارية مباشرة في النص. مثالي لإنتاج التعليق الصوتي، وإنشاء المحتوى متعدد اللغات، وحوارات الشخصيات في الألعاب أو الرسوم المتحركة.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","TTS"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-08-31",
         "openSource": false,
         "size": 0,
-        "usage": 0,
+        "usage": 74,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 1,
+              "nodeId": 11,
               "nodeType": "LoadAudio",
-              "file": "casual_voice_reference.wav",
-              "mediaType": "audio"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveAudioAdvanced",
-              "file": "api_heygen_voice_1_instant_clone.mp3",
+              "file": "fish_audio_example.mp3",
               "mediaType": "audio"
             }
           ]
         },
+        "minComfyUIVersion": "0.33.2"
+      },
+      {
+        "name": "api_fishaudio_voice_clone_tts",
+        "title": "Fish Audio: نسخ الصوت إلى كلام",
+        "description": "انسخ أي صوت من تسجيل قصير، ثم استخدمه للتحدث بأي نص مع Fish Audio. سجّل 2-3 مقاطع مدة كل منها 15-20 ثانية، واربطها بعقدة نسخ الصوت الفوري، ويتم تغذية الصوت المنسوخ مباشرة إلى تحويل النص إلى كلام دون انتظار التدريب. أضف وسوم المشاعر للتحكم في كيفية إلقاء صوتك المنسوخ لكل سطر. مثالي للسرد المخصص، وأصوات الشخصيات، والمحتوى بصوتك الخاص.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
+        "tags": ["API","TTS","استنساخ الصوت"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-08-31",
+        "openSource": false,
+        "size": 107374182,
+        "usage": 496,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_fishaudio_voice_clone_tts_fish_audio_example.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.34.0"
       },
       {
         "name": "api_elevenlabs_v4_text_to_speech",
@@ -19390,6 +19417,37 @@
         "openSource": false,
         "size": 0,
         "usage": 439,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 210,
+              "nodeType": "LoadAudio",
+              "file": "long_demo.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_elevenlabs_v4_text_to_dialogue",
+        "title": "Eleven v4: تحويل النص إلى حوار",
+        "description": "توليد حوار متعدد المتحدثين من النص باستخدام Eleven v4: امنح كل مدخل سطره الخاص وصوته الخاص، ووجّه الأداء باستخدام الوسوم الصوتية مثل [quietly] أو [laughs]، أو انسخ صوتًا من عينة ودعه يأخذ دوره. يتم إخراج ملف صوتي واحد. مثالي للبودكاست وحوارات الألعاب ومحادثات الشخصيات.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["تحويل النص إلى كلام","صوت","API"],
+        "models": ["ElevenLabs"],
+        "logos": [
+          {
+            "provider": "ElevenLabs"
+          }
+        ],
+        "minComfyUIVersion": "0.39.0",
+        "date": "2026-10-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 30,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -19434,37 +19492,6 @@
         },
         "minComfyUIVersion": "0.45.4",
         "thumbnail": ["thumbnail/breeze_tts2_tts.jpg"]
-      },
-      {
-        "name": "api_fishaudio_voice_clone_tts",
-        "title": "Fish Audio: نسخ الصوت إلى كلام",
-        "description": "انسخ أي صوت من تسجيل قصير، ثم استخدمه للتحدث بأي نص مع Fish Audio. سجّل 2-3 مقاطع مدة كل منها 15-20 ثانية، واربطها بعقدة نسخ الصوت الفوري، ويتم تغذية الصوت المنسوخ مباشرة إلى تحويل النص إلى كلام دون انتظار التدريب. أضف وسوم المشاعر للتحكم في كيفية إلقاء صوتك المنسوخ لكل سطر. مثالي للسرد المخصص، وأصوات الشخصيات، والمحتوى بصوتك الخاص.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS","استنساخ الصوت"],
-        "models": ["Fish Audio"],
-        "logos": [
-          {
-            "provider": "Fish Audio"
-          }
-        ],
-        "date": "2026-08-31",
-        "openSource": false,
-        "size": 107374182,
-        "usage": 496,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "LoadAudio",
-              "file": "api_fishaudio_voice_clone_tts_fish_audio_example.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.34.0"
       },
       {
         "name": "api_bytedance_seed_audio1_5_video_dubbing",
@@ -19641,37 +19668,6 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
-        "name": "api_fishaudio_text_to_speech",
-        "title": "Fish Audio: تحويل النص إلى كلام",
-        "description": "قم بتوليد كلام طبيعي ومعبّر من النص باستخدام Fish Audio S2 Pro، وهو نموذج تحويل نص إلى كلام يدعم أكثر من 80 لغة ويتيح تحكماً دقيقاً في العاطفة والنبرة والإيقاع باستخدام وسوم داخلية مثل [whisper] أو [excited]. أدخل نصك واحصل على مخرج صوتي واحد عالي الجودة، مع إمكانية دمج وسوم الأنماط الاختيارية مباشرة في النص. مثالي لإنتاج التعليق الصوتي، وإنشاء المحتوى متعدد اللغات، وحوارات الشخصيات في الألعاب أو الرسوم المتحركة.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS"],
-        "models": ["Fish Audio"],
-        "logos": [
-          {
-            "provider": "Fish Audio"
-          }
-        ],
-        "date": "2026-08-31",
-        "openSource": false,
-        "size": 0,
-        "usage": 74,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "LoadAudio",
-              "file": "fish_audio_example.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.33.2"
-      },
-      {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro: تحويل النص إلى كلام",
         "description": "Generate speech with Fish Audio S3 Pro, the flagship text-to-speech model, in ComfyUI on day one. This graph clones a voice from a short clip and speaks with it: Load Audio feeds Instant Voice Clone, the Voice Selector in custom mode passes that voice ID to the model, and the script is shaped with plain-language [directions] and <whisper> word tags. Bypass the clone branch to use a preset voice instead. Speed, volume and text normalization are exposed; sampling controls live on the Drama 3 and s2.1-pro options of the same node. This template ships a single speaker — connect one Voice Selector per speaker and mark lines @Voice1 / @Voice2 to stage a scene, as described in the note.",
@@ -19828,37 +19824,6 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
-        "name": "api_elevenlabs_v4_text_to_dialogue",
-        "title": "Eleven v4: تحويل النص إلى حوار",
-        "description": "توليد حوار متعدد المتحدثين من النص باستخدام Eleven v4: امنح كل مدخل سطره الخاص وصوته الخاص، ووجّه الأداء باستخدام الوسوم الصوتية مثل [quietly] أو [laughs]، أو انسخ صوتًا من عينة ودعه يأخذ دوره. يتم إخراج ملف صوتي واحد. مثالي للبودكاست وحوارات الألعاب ومحادثات الشخصيات.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["تحويل النص إلى كلام","صوت","API"],
-        "models": ["ElevenLabs"],
-        "logos": [
-          {
-            "provider": "ElevenLabs"
-          }
-        ],
-        "minComfyUIVersion": "0.39.0",
-        "date": "2026-10-02",
-        "openSource": false,
-        "size": 0,
-        "usage": 30,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 210,
-              "nodeType": "LoadAudio",
-              "file": "long_demo.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        }
-      },
-      {
         "name": "api_elevenlabs_speech_to_speech",
         "title": "ElevenLabs: تحويل الكلام إلى كلام",
         "description": "قم بتحميل ملف صوتي مصدري لتطبيق نبرة صوت جديدة أو استنساخ صوت مختلف، مما يولد مخرجات صوتية معدلة.",
@@ -19895,6 +19860,33 @@
         "username": "ComfyUI",
         "thumbnail": ["thumbnail/api_elevenlabs_speech_to_speech.png"],
         "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "api_heygen_voice_1_instant_clone",
+        "title": "HeyGen Voice 1.0: استنساخ فوري TTS",
+        "description": "يستنسخ صوتًا من تسجيل واحد ويقرأ به أي نص في عقدة واحدة: الطلب يستنسخ ثم يتحدث ثم يحذف النسخة، فلا يبقى أثر ولا حاجة إلى أي إعداد في HeyGen. يمكنك إرفاق التسجيل المرجعي أو تسجيل سطر في المتصفح، والمدخلات نفسها تخدم المحرك عالي الجودة ومحرك Turbo الأرخص بنحو 4 أضعاف.",
+        "tags": ["API","تحويل النص إلى كلام","استنساخ الصوت"],
+        "models": ["HeyGen Voice 1.0"],
+        "minComfyUIVersion": "0.46.3",
+        "date": "2026-11-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadAudio",
+              "file": "casual_voice_reference.wav",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
       },
       {
         "name": "api_elevenlabs_voice_isolation",

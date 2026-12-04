@@ -19338,39 +19338,66 @@
     "title": "音声とボイス",
     "templates": [
       {
-        "name": "api_heygen_voice_1_instant_clone",
-        "title": "HeyGen Voice 1.0: インスタントクローン TTS",
-        "description": "1 本の録音から声をクローンし、その声で任意の台本を読み上げます。クローン・読み上げ・削除を 1 回のリクエストで行うため、何も残らず HeyGen 側の設定も不要です。参照音声を同梱しても、ブラウザで録音してもよく、同じ入力で高品質エンジンと約 4 倍安い Turbo エンジンを切り替えられます。",
-        "tags": ["API","テキスト読み上げ","音声クローニング"],
-        "models": ["HeyGen Voice 1.0"],
-        "minComfyUIVersion": "0.46.3",
-        "date": "2026-11-24",
+        "name": "api_fishaudio_text_to_speech",
+        "title": "Fish Audio: テキスト読み上げ",
+        "description": "Fish Audio S2 Proは、80以上の言語をサポートするテキスト読み上げモデルで、[whisper]や[excited]などのインラインタグを使用して、感情、トーン、ペースを細かく制御しながら、テキストから自然で表現力豊かな音声を生成します。テキストを入力すると、高品質のオーディオ出力が1つ得られ、オプションのスタイルタグをスクリプトに直接組み込むこともできます。ナレーション制作、多言語コンテンツ作成、ゲームやアニメーションのキャラクター対話に最適です。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","TTS"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-08-31",
         "openSource": false,
         "size": 0,
-        "usage": 0,
+        "usage": 74,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 1,
+              "nodeId": 11,
               "nodeType": "LoadAudio",
-              "file": "casual_voice_reference.wav",
-              "mediaType": "audio"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveAudioAdvanced",
-              "file": "api_heygen_voice_1_instant_clone.mp3",
+              "file": "fish_audio_example.mp3",
               "mediaType": "audio"
             }
           ]
         },
+        "minComfyUIVersion": "0.33.2"
+      },
+      {
+        "name": "api_fishaudio_voice_clone_tts",
+        "title": "Fish Audio: 音声クローンから音声へ",
+        "description": "短い録画から任意の声をクローンし、Fish Audioで任意のスクリプトを話すために使用します。15〜20秒のクリップを2〜3個録画し、即時音声クローンノードに接続すると、クローンされた声はトレーニング待ちなしでテキスト読み上げに直接供給されます。感情タグを追加して、クローンされた声が各行をどのように伝えるかを制御します。パーソナライズされたナレーション、キャラクターボイス、自分の声でのコンテンツに最適です。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
+        "tags": ["API","TTS","音声クローニング"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-08-31",
+        "openSource": false,
+        "size": 107374182,
+        "usage": 496,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "api_fishaudio_voice_clone_tts_fish_audio_example.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.34.0"
       },
       {
         "name": "api_elevenlabs_v4_text_to_speech",
@@ -19390,6 +19417,37 @@
         "openSource": false,
         "size": 0,
         "usage": 439,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 210,
+              "nodeType": "LoadAudio",
+              "file": "long_demo.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_elevenlabs_v4_text_to_dialogue",
+        "title": "Eleven v4：テキストから対話へ",
+        "description": "Eleven v4 でテキストからマルチスピーカー対話を生成：[quietly] や [laughs] などのオーディオタグで話し方を指示したり、サンプルからボイスをクローンして会話に参加させたり、各エントリに独自の行と独自のボイスを割り当てます。出力は1つのオーディオファイルです。ポッドキャスト、ゲームの対話、キャラクター同士の会話に最適です。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["テキスト読み上げ","オーディオ","API"],
+        "models": ["ElevenLabs"],
+        "logos": [
+          {
+            "provider": "ElevenLabs"
+          }
+        ],
+        "minComfyUIVersion": "0.39.0",
+        "date": "2026-10-02",
+        "openSource": false,
+        "size": 0,
+        "usage": 30,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -19434,37 +19492,6 @@
         },
         "minComfyUIVersion": "0.45.4",
         "thumbnail": ["thumbnail/breeze_tts2_tts.jpg"]
-      },
-      {
-        "name": "api_fishaudio_voice_clone_tts",
-        "title": "Fish Audio: 音声クローンから音声へ",
-        "description": "短い録画から任意の声をクローンし、Fish Audioで任意のスクリプトを話すために使用します。15〜20秒のクリップを2〜3個録画し、即時音声クローンノードに接続すると、クローンされた声はトレーニング待ちなしでテキスト読み上げに直接供給されます。感情タグを追加して、クローンされた声が各行をどのように伝えるかを制御します。パーソナライズされたナレーション、キャラクターボイス、自分の声でのコンテンツに最適です。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS","音声クローニング"],
-        "models": ["Fish Audio"],
-        "logos": [
-          {
-            "provider": "Fish Audio"
-          }
-        ],
-        "date": "2026-08-31",
-        "openSource": false,
-        "size": 107374182,
-        "usage": 496,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "LoadAudio",
-              "file": "api_fishaudio_voice_clone_tts_fish_audio_example.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.34.0"
       },
       {
         "name": "api_bytedance_seed_audio1_5_video_dubbing",
@@ -19641,37 +19668,6 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
-        "name": "api_fishaudio_text_to_speech",
-        "title": "Fish Audio: テキスト読み上げ",
-        "description": "Fish Audio S2 Proは、80以上の言語をサポートするテキスト読み上げモデルで、[whisper]や[excited]などのインラインタグを使用して、感情、トーン、ペースを細かく制御しながら、テキストから自然で表現力豊かな音声を生成します。テキストを入力すると、高品質のオーディオ出力が1つ得られ、オプションのスタイルタグをスクリプトに直接組み込むこともできます。ナレーション制作、多言語コンテンツ作成、ゲームやアニメーションのキャラクター対話に最適です。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS"],
-        "models": ["Fish Audio"],
-        "logos": [
-          {
-            "provider": "Fish Audio"
-          }
-        ],
-        "date": "2026-08-31",
-        "openSource": false,
-        "size": 0,
-        "usage": 74,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "LoadAudio",
-              "file": "fish_audio_example.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.33.2"
-      },
-      {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro: テキスト読み上げ",
         "description": "Generate speech with Fish Audio S3 Pro, the flagship text-to-speech model, in ComfyUI on day one. This graph clones a voice from a short clip and speaks with it: Load Audio feeds Instant Voice Clone, the Voice Selector in custom mode passes that voice ID to the model, and the script is shaped with plain-language [directions] and <whisper> word tags. Bypass the clone branch to use a preset voice instead. Speed, volume and text normalization are exposed; sampling controls live on the Drama 3 and s2.1-pro options of the same node. This template ships a single speaker — connect one Voice Selector per speaker and mark lines @Voice1 / @Voice2 to stage a scene, as described in the note.",
@@ -19828,37 +19824,6 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
-        "name": "api_elevenlabs_v4_text_to_dialogue",
-        "title": "Eleven v4：テキストから対話へ",
-        "description": "Eleven v4 でテキストからマルチスピーカー対話を生成：[quietly] や [laughs] などのオーディオタグで話し方を指示したり、サンプルからボイスをクローンして会話に参加させたり、各エントリに独自の行と独自のボイスを割り当てます。出力は1つのオーディオファイルです。ポッドキャスト、ゲームの対話、キャラクター同士の会話に最適です。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["テキスト読み上げ","オーディオ","API"],
-        "models": ["ElevenLabs"],
-        "logos": [
-          {
-            "provider": "ElevenLabs"
-          }
-        ],
-        "minComfyUIVersion": "0.39.0",
-        "date": "2026-10-02",
-        "openSource": false,
-        "size": 0,
-        "usage": 30,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 210,
-              "nodeType": "LoadAudio",
-              "file": "long_demo.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        }
-      },
-      {
         "name": "api_elevenlabs_speech_to_speech",
         "title": "ElevenLabs：音声から音声へ",
         "description": "新しい声のトーンを適用したり、別の声をクローンしたりするためにソースオーディオファイルをアップロードし、変更されたオーディオ出力を生成します。",
@@ -19895,6 +19860,33 @@
         "username": "ComfyUI",
         "thumbnail": ["thumbnail/api_elevenlabs_speech_to_speech.png"],
         "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "api_heygen_voice_1_instant_clone",
+        "title": "HeyGen Voice 1.0: インスタントクローン TTS",
+        "description": "1 本の録音から声をクローンし、その声で任意の台本を読み上げます。クローン・読み上げ・削除を 1 回のリクエストで行うため、何も残らず HeyGen 側の設定も不要です。参照音声を同梱しても、ブラウザで録音してもよく、同じ入力で高品質エンジンと約 4 倍安い Turbo エンジンを切り替えられます。",
+        "tags": ["API","テキスト読み上げ","音声クローニング"],
+        "models": ["HeyGen Voice 1.0"],
+        "minComfyUIVersion": "0.46.3",
+        "date": "2026-11-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadAudio",
+              "file": "casual_voice_reference.wav",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
       },
       {
         "name": "api_elevenlabs_voice_isolation",
