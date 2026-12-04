@@ -250,7 +250,11 @@ def run_sync_to_ccc(
 
 
 def ledger_additions_from_results(results: list[dict], new_mappings: dict) -> dict[str, dict]:
-    """Build `{stem: {uid, slug}}` from create outcomes (real creates only get a uid)."""
+    """Build `{stem: {uid, slug}}` from completed writes only (never from failed creates).
+
+    A create that allocated a uid but then failed the PUT must NOT get a ledger entry:
+    the stem would look mapped forever while the draft document was never finished.
+    """
     additions: dict[str, dict] = {}
     for row in results:
         stem = row.get("stem")
@@ -258,7 +262,7 @@ def ledger_additions_from_results(results: list[dict], new_mappings: dict) -> di
             continue
         status = row.get("status")
         slug = row.get("slug")
-        if status == "created":
+        if status in ("created", "updated"):
             uid = row.get("uid") or new_mappings.get(stem)
             if uid and slug:
                 additions[stem] = {"uid": uid, "slug": slug}
@@ -267,11 +271,10 @@ def ledger_additions_from_results(results: list[dict], new_mappings: dict) -> di
         elif status == "dry-run-create" and slug:
             # uid is assigned only on a real create; preview the slug half of the entry
             additions[stem] = {"slug": slug}
-    # Prefer uid+slug from results; fall back to new_mappings (uid-only) if needed
+    # Fill missing uids from new_mappings only for stems already accepted above.
+    # Do NOT promote bare new_mappings entries — those include failed mid-create uids.
     for stem, uid in new_mappings.items():
-        if stem not in additions:
-            additions[stem] = {"uid": uid}
-        elif "uid" not in additions[stem]:
+        if stem in additions and "uid" not in additions[stem]:
             additions[stem]["uid"] = uid
     return additions
 
@@ -311,10 +314,11 @@ def cmd_create(args: argparse.Namespace) -> int:
         for stem, reason in skipped:
             print(f"  skipped {stem}: {reason}")
         created_label = "would create" if not write else "created"
+        updated_label = "would update" if not write else "updated"
         ledger_bit = (
             "ledger entries added 0" if write else "would add 0 ledger entries"
         )
-        print(f"summary: {created_label} 0 / conflict 0 / skipped "
+        print(f"summary: {created_label} 0 / {updated_label} 0 / conflict 0 / skipped "
               f"{len(skipped)} / failed 0; {ledger_bit}")
         return 0
 
@@ -326,11 +330,17 @@ def cmd_create(args: argparse.Namespace) -> int:
     )
 
     created = [r for r in results if r.get("status") in ("created", "dry-run-create")]
+    updated = [r for r in results if r.get("status") in ("updated", "dry-run-update")]
     conflict = [r for r in results if r.get("status") == "conflict"]
     failed = [r for r in results if r.get("status") == "failed"]
     sync_skipped = [r for r in results if r.get("status") == "skipped"]
+    # unchanged is rare on create (found via template_name, document already matches);
+    # fold into skipped so created+updated+conflict+skipped+failed == stems processed
     for row in sync_skipped:
         skipped.append((row.get("stem") or "?", row.get("reason") or "skipped"))
+    for row in results:
+        if row.get("status") == "unchanged":
+            skipped.append((row.get("stem") or "?", "unchanged (already matches)"))
 
     additions = ledger_additions_from_results(results, new_mappings)
     # Only persist real creates (entries that carry a uid)
@@ -358,13 +368,15 @@ def cmd_create(args: argparse.Namespace) -> int:
         print(f"  failed {row.get('stem')}: {row.get('reason') or ''}")
 
     created_label = "would create" if not write else "created"
+    updated_label = "would update" if not write else "updated"
     if write:
         ledger_bit = f"ledger entries added {len(to_write)}"
     else:
         ledger_bit = f"would add {len(preview)} ledger entries"
     print(
-        f"summary: {created_label} {len(created)} / conflict {len(conflict)} / "
-        f"skipped {len(skipped)} / failed {len(failed)}; {ledger_bit}"
+        f"summary: {created_label} {len(created)} / {updated_label} {len(updated)} / "
+        f"conflict {len(conflict)} / skipped {len(skipped)} / failed {len(failed)}; "
+        f"{ledger_bit}"
     )
     return 1 if failed else 0
 
@@ -489,21 +501,29 @@ def cmd_push(args: argparse.Namespace) -> int:
     unchanged = [r for r in results if r.get("status") == "unchanged"]
     conflict = [r for r in results if r.get("status") == "conflict"]
     failed = [r for r in results if r.get("status") == "failed"]
+    skipped_push = [r for r in results if r.get("status") == "skipped"]
     created = [r for r in results if r.get("status") in ("created", "dry-run-create")]
     # A push must not create; surface any accidental creates as conflicts of intent
     if created:
         print(f"  note: {len(created)} create outcome(s) from sync_to_ccc "
               "(stem missing from ledger at plan time); not added to the ledger here")
 
+    for row in skipped_push:
+        print(f"  skipped {row.get('stem')}: {row.get('reason') or 'skipped'}")
     for row in conflict:
         print(f"  conflict {row.get('stem')}: {row.get('reason') or ''}")
     for row in failed:
         print(f"  failed {row.get('stem')}: {row.get('reason') or ''}")
 
     updated_label = "would update" if not write else "updated"
+    # Include ledger-miss skips printed above the sync call (unknown stems)
+    ledger_skips = max(0, len(args.stems or []) - len(stems)) if args.stems else 0
+    skipped_n = len(skipped_push) + ledger_skips
+    # created stays 0 on a healthy push; list it so create/push tallies share the same buckets
     print(
-        f"summary: {updated_label} {len(updated)} / unchanged {len(unchanged)} / "
-        f"conflict {len(conflict)} / failed {len(failed)}; change_id={change_id}"
+        f"summary: created {len(created)} / {updated_label} {len(updated)} / "
+        f"unchanged {len(unchanged)} / conflict {len(conflict)} / "
+        f"skipped {skipped_n} / failed {len(failed)}; change_id={change_id}"
     )
     return 1 if failed else 0
 
