@@ -222,6 +222,7 @@ def run_sync_to_ccc(
     change_id: str,
     changed_files: list[str] | None = None,
     use_all: bool = False,
+    refresh_covers: bool = False,
     repo: Path,
     map_path: Path,
     records_path: Path,
@@ -240,6 +241,8 @@ def run_sync_to_ccc(
         argv.append("--dry-run")
     if use_all:
         argv.append("--all")
+    if refresh_covers:
+        argv.append("--refresh-covers")
     if stems:
         argv += ["--stems", *stems]
     if changed_files:
@@ -494,6 +497,7 @@ def cmd_push(args: argparse.Namespace) -> int:
         stems=stems, write=write, jobs=args.jobs, change_id=change_id,
         changed_files=list(args.changed_files or []),
         use_all=use_all,
+        refresh_covers=bool(getattr(args, "refresh_covers", False)),
         repo=repo, map_path=map_path, records_path=records_path,
     )
 
@@ -575,6 +579,9 @@ def main(argv: list[str] | None = None) -> int:
     p_push.add_argument("--jobs", type=int, default=DEFAULT_JOBS)
     p_push.add_argument("--change-id", default="",
                         help="draft change id (default: ccc-manual-push-YYYYMMDD)")
+    p_push.add_argument("--refresh-covers", action="store_true",
+                        help="re-upload covers from templates/<stem>-1.webp (and -2.webp "
+                             "for compareSlider); repo file as-is for hero/thumbnail")
     _add_write_flags(p_push)
     p_push.set_defaults(func=cmd_push)
 
