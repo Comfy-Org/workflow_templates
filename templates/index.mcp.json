@@ -10954,23 +10954,44 @@
     "description": "General-purpose workflow templates for native audio generation, including text-to-audio and other core audio workflows supported out of the box.",
     "templates": [
       {
-        "name": "api_heygen_voice_1_instant_clone",
-        "title": "HeyGen Voice 1.0: Instant Clone TTS",
+        "name": "api_fishaudio_text_to_speech",
+        "title": "Fish Audio: Text to Speech",
         "task": "Text to Speech",
-        "model": "HeyGen Voice 1.0",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Clone a voice from one recording and read any script in it, in a single node: the request clones, speaks and deletes the clone, so nothing is left behind and no HeyGen setup is needed. Ship the reference recording or record a line in the browser; the same inputs cover the quality engine and the ~4x cheaper Turbo engine.",
+        "model": "Fish Audio",
+        "freshness": "current",
+        "usage": 74,
+        "recommend": "low",
+        "description": "Generate natural, expressive speech from text with Fish Audio S2 Pro, a text-to-speech model supporting 80+ languages and fine-grained control over emotion, tone, and pacing using inline tags like [whisper] or [excited]. Input your text and receive one high-quality audio output, with optional style tags woven directly into the script. Ideal for voiceover production, multilingual content creation, and character dialogue in games or animations.",
         "io": {
-          "inputs": ["audio×2: Input audio", "text: Prompt"],
-          "outputs": ["audio: Generated audio"]
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
         },
-        "minComfyUIVersion": "0.46.3",
+        "minComfyUIVersion": "0.33.2",
         "capabilities": {
-          "workflow": ["api", "text-to-speech", "voice-cloning"],
+          "workflow": ["api", "tts"],
           "model_options": {
-            "HeyGenVoiceCloneTextToSpeechNode": ["heygen-voice-1", "heygen-voice-1-turbo"]
+            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
+          }
+        }
+      },
+      {
+        "name": "api_fishaudio_voice_clone_tts",
+        "title": "Fish Audio: Voice Clone to Speech",
+        "task": "Text to Speech",
+        "model": "Fish Audio",
+        "freshness": "current",
+        "usage": 496,
+        "recommend": "medium",
+        "description": "Clone any voice from a short recording, then use it to speak any script with Fish Audio. Record 2-3 clips of 15-20 seconds, connect them to the Instant Voice Clone node, and the cloned voice feeds straight into text to speech with no training wait. Add emotion tags to control how your cloned voice delivers each line. Great for personalized narration, character voices, and content in your own voice.",
+        "io": {
+          "inputs": ["audio: Reference voice recording", "text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.34.0",
+        "capabilities": {
+          "workflow": ["api", "tts", "voice-cloning"],
+          "model_options": {
+            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
           }
         }
       },
@@ -10996,6 +11017,27 @@
         }
       },
       {
+        "name": "api_elevenlabs_v4_text_to_dialogue",
+        "title": "Eleven v4: Text to Dialogue",
+        "task": "Text to Speech",
+        "model": "ElevenLabs",
+        "freshness": "recent",
+        "usage": 30,
+        "recommend": "not_recommended",
+        "description": "Generate a multi-speaker dialogue from text with Eleven v4: give every entry its own line and its own voice, direct the delivery with audio tags such as [quietly] or [laughs], or clone a voice from a sample and let it take a turn. One audio file is output. Ideal for podcasts, game dialogue, and character conversations.\n",
+        "io": {
+          "inputs": ["audio×2: Input audio", "text: Prompt"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.39.0",
+        "capabilities": {
+          "workflow": ["text-to-speech", "api"],
+          "model_options": {
+            "ElevenLabsTextToDialogue": ["eleven_v3", "eleven_v4", "eleven_v4_turbo"]
+          }
+        }
+      },
+      {
         "name": "breeze_tts2_tts",
         "title": "Breeze TTS 2: Text to Speech",
         "task": "Text to Speech",
@@ -11011,27 +11053,6 @@
         "minComfyUIVersion": "0.45.4",
         "capabilities": {
           "workflow": ["api", "tts", "voice-cloning"]
-        }
-      },
-      {
-        "name": "api_fishaudio_voice_clone_tts",
-        "title": "Fish Audio: Voice Clone to Speech",
-        "task": "Text to Speech",
-        "model": "Fish Audio",
-        "freshness": "current",
-        "usage": 496,
-        "recommend": "medium",
-        "description": "Clone any voice from a short recording, then use it to speak any script with Fish Audio. Record 2-3 clips of 15-20 seconds, connect them to the Instant Voice Clone node, and the cloned voice feeds straight into text to speech with no training wait. Add emotion tags to control how your cloned voice delivers each line. Great for personalized narration, character voices, and content in your own voice.",
-        "io": {
-          "inputs": ["audio: Reference voice recording", "text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.34.0",
-        "capabilities": {
-          "workflow": ["api", "tts", "voice-cloning"],
-          "model_options": {
-            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
-          }
         }
       },
       {
@@ -11134,27 +11155,6 @@
         }
       },
       {
-        "name": "api_fishaudio_text_to_speech",
-        "title": "Fish Audio: Text to Speech",
-        "task": "Text to Speech",
-        "model": "Fish Audio",
-        "freshness": "current",
-        "usage": 74,
-        "recommend": "low",
-        "description": "Generate natural, expressive speech from text with Fish Audio S2 Pro, a text-to-speech model supporting 80+ languages and fine-grained control over emotion, tone, and pacing using inline tags like [whisper] or [excited]. Input your text and receive one high-quality audio output, with optional style tags woven directly into the script. Ideal for voiceover production, multilingual content creation, and character dialogue in games or animations.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.33.2",
-        "capabilities": {
-          "workflow": ["api", "tts"],
-          "model_options": {
-            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
-          }
-        }
-      },
-      {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro: Text to Speech",
         "task": "Text to Speech",
@@ -11251,27 +11251,6 @@
         }
       },
       {
-        "name": "api_elevenlabs_v4_text_to_dialogue",
-        "title": "Eleven v4: Text to Dialogue",
-        "task": "Text to Speech",
-        "model": "ElevenLabs",
-        "freshness": "recent",
-        "usage": 30,
-        "recommend": "not_recommended",
-        "description": "Generate a multi-speaker dialogue from text with Eleven v4: give every entry its own line and its own voice, direct the delivery with audio tags such as [quietly] or [laughs], or clone a voice from a sample and let it take a turn. One audio file is output. Ideal for podcasts, game dialogue, and character conversations.\n",
-        "io": {
-          "inputs": ["audio×2: Input audio", "text: Prompt"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.39.0",
-        "capabilities": {
-          "workflow": ["text-to-speech", "api"],
-          "model_options": {
-            "ElevenLabsTextToDialogue": ["eleven_v3", "eleven_v4", "eleven_v4_turbo"]
-          }
-        }
-      },
-      {
         "name": "api_elevenlabs_speech_to_speech",
         "title": "ElevenLabs: Speech to Speech",
         "task": "Audio Generation",
@@ -11289,6 +11268,27 @@
           "workflow": ["voice-cloning", "api"],
           "model_options": {
             "ElevenLabsSpeechToSpeech": ["eleven_multilingual_sts_v2", "eleven_english_sts_v2"]
+          }
+        }
+      },
+      {
+        "name": "api_heygen_voice_1_instant_clone",
+        "title": "HeyGen Voice 1.0: Instant Clone TTS",
+        "task": "Text to Speech",
+        "model": "HeyGen Voice 1.0",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Clone a voice from one recording and read any script in it, in a single node: the request clones, speaks and deletes the clone, so nothing is left behind and no HeyGen setup is needed. Ship the reference recording or record a line in the browser; the same inputs cover the quality engine and the ~4x cheaper Turbo engine.",
+        "io": {
+          "inputs": ["audio×2: Input audio", "text: Prompt"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.46.3",
+        "capabilities": {
+          "workflow": ["api", "text-to-speech", "voice-cloning"],
+          "model_options": {
+            "HeyGenVoiceCloneTextToSpeechNode": ["heygen-voice-1", "heygen-voice-1-turbo"]
           }
         }
       },
