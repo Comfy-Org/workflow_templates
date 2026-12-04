@@ -70,6 +70,16 @@ TITLE_LIMIT = 80
 
 MEDIA_KIND = {"image": "image", "video": "video", "audio": "audio", "text": "text"}
 
+# Cover uploads: document field ← catalog media role ← templates/<stem><suffix>.
+# -1.webp feeds the three primary slots; -2.webp is the compare-slider "after" image.
+COVER_FIELDS = (
+    ("static_thumb", "card_thumb", "-1.webp"),
+    ("thumbnail", "thumbnail", "-1.webp"),
+    ("hero", "hero", "-1.webp"),
+    ("thumbnail_comparison", "thumbnail_comparison", "-2.webp"),
+)
+PRIMARY_COVER_FIELDS = tuple(f for f, _r, s in COVER_FIELDS if s == "-1.webp")
+
 # Everything `build_fields` can write, plus the `graph` pseudo-field that holds the workflow
 # pair. A `catalog_owned` list may only name these; anything else is a typo that would silently
 # hold nothing.
@@ -221,6 +231,11 @@ class Catalog:
 
     def upload(self, uid, role, name, path: Path, change_id, idem):
         rev = self.state()["draft_rev"]
+        # The body carries `expected_draft_rev`, so the idempotency key must too: a key reused
+        # across two runs with a different rev is an idempotency conflict, and the media API
+        # answers 409 for it (the same key + same body would just replay the cached 201).
+        idem = "ccc-media-" + hashlib.sha256(
+            (uid + role + name + sha256_file(path) + str(rev)).encode()).hexdigest()[:32]
         with open(path, "rb") as fh:
             files = {"file": (path.name, fh.read())}
         return self.call("POST", "/draft/media", files=files, idem=idem, data={
@@ -322,6 +337,8 @@ def load_index(repo: Path):
                     "io": node.get("io"),
                     "section": section,
                 }
+                if "thumbnail" in node:
+                    entry["thumbnail"] = node["thumbnail"]
                 for key in _INDEX_PASSTHROUGH:
                     if key in node:
                         entry[key] = node[key]
@@ -381,7 +398,15 @@ def convert_to_api(repo: Path, stem: str, work: Path, oi=None) -> Path | None:
 
 def make_cover(src: Path, dst: Path) -> Path | None:
     """WebP <=960 px a side and <=160 KiB, which is what the publication rules enforce."""
-    from PIL import Image  # local: keep module importable without Pillow for read-only callers
+    try:
+        from PIL import Image  # local: keep module importable without Pillow for read-only callers
+    except ImportError as exc:
+        raise SystemExit(
+            "Pillow is required to build cover images "
+            "(static_thumb / thumbnail / hero / thumbnail_comparison). "
+            "Re-run with an interpreter that has it, e.g. "
+            "~/.hermes/venvs/comfy-cli/bin/python3"
+        ) from exc
     try:
         img = Image.open(src).convert("RGBA")
     except Exception:
@@ -400,6 +425,14 @@ def make_cover(src: Path, dst: Path) -> Path | None:
     return None
 
 
+def wants_comparison_cover(entry: dict) -> bool:
+    """True when the index marks a before/after pair (compareSlider or two thumbnail paths)."""
+    if entry.get("thumbnailVariant") == "compareSlider":
+        return True
+    thumbs = entry.get("thumbnail")
+    return isinstance(thumbs, list) and len(thumbs) >= 2
+
+
 def derived_types(io_block):
     if not io_block:
         return None, None
@@ -407,8 +440,8 @@ def derived_types(io_block):
         kind = MEDIA_KIND.get((out or {}).get("mediaType", ""))
         if kind:
             return kind, {"image": "generate-images", "video": "generate-videos",
-                          "audio": "generate-audio", "text": "generate-text",
-                          "3d": "generate-3d"}.get(kind)
+                          "audio": "audio", "text": "text",
+                          "3d": "3d"}.get(kind)
     return None, None
 
 
@@ -723,15 +756,20 @@ class Syncer:
                     "reason": f"{type(exc).__name__}: {exc}"[:400]}
 
     def live_clash(self, slug: str, title: str):
-        """Live records that already own this slug or title — creating another would duplicate.
+        """Live or draft records that already own this slug or title — creating another
+        would duplicate.
 
-        The catalog does not dedupe slugs or titles, so an unmatched template whose title is
-        already published is a *pairing* question, not a create. Returns the candidates.
+        The catalog does not dedupe slugs or titles, so an unmatched template whose title
+        (or slug core) is already on a live or unpublished draft row is a *pairing*
+        question, not a create. Draft hits reuse `_draft_candidates` / the staging sweep.
+        Each hit carries `source` (`live` | `draft`) so the conflict reason can name the
+        uid and point at adoption (template_name + ledger), not a second page.
         """
         core = common.slug_core(slug)
         tkey = norm_title(title)
         wkey = word_key(title)
         hits = []
+        seen: set[str] = set()
         for row in self._live_rows():
             document = row.get("data") or row.get("document") or {}
             live_slug = (row.get("slug") or document.get("slug") or "").split("/")[-1]
@@ -739,7 +777,48 @@ class Syncer:
             if (common.slug_core(live_slug) == core
                     or norm_title(live_title) == tkey
                     or (wkey and word_key(live_title) == wkey)):
-                hits.append({"uid": row.get("uid"), "slug": live_slug, "title": live_title})
+                uid = row.get("uid")
+                if uid and uid not in seen:
+                    seen.add(uid)
+                    hits.append({"uid": uid, "slug": live_slug, "title": live_title,
+                                 "source": "live"})
+        # Per-stem draft_search only takes a slug term and misses title-only clashes on
+        # small --stems runs. Force the staging-sweep index (via `_draft_candidates` /
+        # `_draft_index`) so slug-core, normalised-title, and word-key (reordered title)
+        # clashes all surface without a new query.
+        prev_bulk = self.draft_bulk
+        self.draft_bulk = True
+        try:
+            draft_rows = list(self._draft_candidates(slug, title))
+            by_title, _by_slug = self._draft_index()
+        finally:
+            self.draft_bulk = prev_bulk
+        # `_draft_candidates` buckets by exact norm_title / slug_core; word-key hits
+        # (same words, different order) live in other title buckets — pull those too.
+        if wkey:
+            extra_uids = {(r.get("content") or {}).get("uid") for r in draft_rows}
+            for title_key, rows in by_title.items():
+                if word_key(title_key) != wkey:
+                    continue
+                for row in rows:
+                    uid = (row.get("content") or {}).get("uid")
+                    if uid and uid not in extra_uids:
+                        draft_rows.append(row)
+                        extra_uids.add(uid)
+        for row in draft_rows:
+            content = row.get("content") or {}
+            document = content.get("document") or {}
+            uid = content.get("uid")
+            if not uid or uid in seen:
+                continue
+            draft_slug = (document.get("slug") or "").split("/")[-1]
+            draft_title = document.get("title") or ""
+            if (common.slug_core(draft_slug) == core
+                    or norm_title(draft_title) == tkey
+                    or (wkey and word_key(draft_title) == wkey)):
+                seen.add(uid)
+                hits.append({"uid": uid, "slug": draft_slug, "title": draft_title,
+                             "source": "draft"})
         return hits
 
     def _plan(self, stem: str) -> dict:
@@ -760,12 +839,28 @@ class Syncer:
         if uid is None:
             clash = self.live_clash(slug_for_title(fields["title"], stem), fields["title"])
             if clash:
-                listed = ", ".join(f"{c['slug']} ({c['title']})" for c in clash[:3])
-                self.print(f"  ! {stem}: a live record already owns this title — {listed}")
+                listed = ", ".join(
+                    f"{c['source']} {c['uid']} ({c['slug']}, {c['title']})" for c in clash[:3]
+                )
+                first = clash[0]
+                self.print(f"  ! {stem}: a {first['source']} record already owns this "
+                           f"title/slug — {listed}")
+                reason = (
+                    f"{first['source']} uid {first['uid']} already carries this title/slug "
+                    f"({first['slug']}); adopt it (set template_name + ledger entry), "
+                    f"do not create a new page"
+                )
                 return {"stem": stem, "status": "conflict", "slug": slug,
-                        "candidates": clash[:5],
-                        "reason": "live record(s) already carry this title/slug: " + listed}
+                        "candidates": clash[:5], "reason": reason}
         changed = sorted(k for k, v in fields.items() if doc.get(k) != v)
+        comparison_src = self.repo / "templates" / f"{stem}-2.webp"
+        wants_comparison = wants_comparison_cover(entry)
+        if wants_comparison and not comparison_src.exists():
+            self.print(f"  · {stem}: no second cover")
+        elif wants_comparison and comparison_src.exists() and (
+                not doc.get("thumbnail_comparison") or self.refresh_covers):
+            # media-only gap: build_fields never owns this ref, so surface it in `changed`
+            changed = sorted(set(changed) | {"thumbnail_comparison"})
         graph_owned = "graph" in (self.owned.get(stem) or ())
         held = self.held.get(stem) or []
         # an unchanged document is left alone; media is only re-uploaded on a real change, on
@@ -787,7 +882,8 @@ class Syncer:
         return {"stem": stem, "api_path": api_path, "kind": kind, "uid": uid, "doc": doc,
                 "via": via, "fields": fields, "slug": slug, "changed": changed,
                 "held": held, "graph_owned": graph_owned,
-                "write": write, "ui": ui}
+                "write": write, "ui": ui,
+                "wants_comparison": wants_comparison}
 
     def commit(self, plan: dict) -> dict:
         """Phase 2 — the only phase that writes, and only ever one record at a time.
@@ -839,7 +935,7 @@ class Syncer:
                     "api": bool(api_path), "changed": plan["changed"],
                     "held": plan.get("held") or []}
 
-        # media: graph pair (r2) + three covers (media), one uid and one name per field.
+        # media: graph pair (r2) + covers (media), one uid and one name per field.
         # A record whose entry says `catalog_owned: [graph]` keeps its published pair: the repo
         # has no authority over that file, and a media ref cannot be merged field by field.
         refs = {}
@@ -848,28 +944,66 @@ class Syncer:
             uploads.append(("workflow_graph", "r2", f"{slug}/workflow-ui-v1.json", ui))
             if api_path:
                 uploads.append(("api_workflow", "r2", f"{slug}/workflow-api-v1.json", api_path))
-        cover_src = self.repo / "templates" / f"{stem}-1.webp"
-        cover = None
-        no_covers = any(not doc.get(f) for f in ("static_thumb", "thumbnail", "hero"))
-        if cover_src.exists() and (no_covers or self.refresh_covers):
-            cover = make_cover(cover_src, self.work / f"{stem}-cover.webp")
+        no_primary = any(not doc.get(f) for f in PRIMARY_COVER_FIELDS)
+        wants_comparison = plan.get("wants_comparison")
+        if wants_comparison is None:
+            wants_comparison = wants_comparison_cover(self.index.get(stem) or {})
+        comparison_src = self.repo / "templates" / f"{stem}-2.webp"
+        need_comparison = (
+            wants_comparison and comparison_src.exists()
+            and (not doc.get("thumbnail_comparison") or self.refresh_covers)
+        )
+        # Prepare one downscaled cover per source suffix (-1 / -2), then upload by role.
+        cover_files: dict[str, Path] = {}
+        for _field, _role, suffix in COVER_FIELDS:
+            if suffix in cover_files:
+                continue
+            if suffix == "-2.webp":
+                if not need_comparison:
+                    continue
+            elif not (no_primary or self.refresh_covers):
+                continue
+            src = self.repo / "templates" / f"{stem}{suffix}"
+            if not src.exists():
+                continue
+            # Distinct work files so -2.webp never overwrites the primary cover.
+            work_name = f"{stem}-cover.webp" if suffix == "-1.webp" else f"{stem}-cover{suffix}"
+            made = make_cover(src, self.work / work_name)
+            if made:
+                cover_files[suffix] = made
         for role, src, name, path in uploads:
             idem = "ccc-media-" + hashlib.sha256(
                 (uid + role + name + sha256_file(path)).encode()).hexdigest()[:32]
             resp = self.cat.upload(uid, role, name, path, self.change_id, idem)
             refs[role] = {"src": src, "id": resp["uid"],
                           "file_version_uid": resp["revision_uid"], "name": resp["name"]}
-        if cover:
-            for role in ("card_thumb", "thumbnail", "hero"):
-                name = f"{slug}/{role}-{cover.name}"
-                idem = "ccc-media-" + hashlib.sha256(
-                    (uid + role + name + sha256_file(cover)).encode()).hexdigest()[:32]
-                resp = self.cat.upload(uid, role, name, cover, self.change_id, idem)
-                refs[role] = {"src": "media", "id": resp["uid"],
-                              "file_version_uid": resp["revision_uid"], "name": resp["name"]}
+        for field, role, suffix in COVER_FIELDS:
+            if suffix == "-2.webp":
+                if not need_comparison:
+                    continue
+            elif not (no_primary or self.refresh_covers):
+                continue
+            cover = cover_files.get(suffix)
+            if not cover:
+                continue
+            name = f"{slug}/{role}-{cover.name}"
+            idem = "ccc-media-" + hashlib.sha256(
+                (uid + role + name + sha256_file(cover)).encode()).hexdigest()[:32]
+            resp = self.cat.upload(uid, role, name, cover, self.change_id, idem)
+            refs[role] = {"src": "media", "id": resp["uid"],
+                          "file_version_uid": resp["revision_uid"], "name": resp["name"]}
+
+        # Uploads advance the draft CAS token; re-read before PUT so expected_* match.
+        fresh = self.cat.draft_record(uid)
+        fresh = fresh.get("data") or fresh
+        if not fresh.get("expected_draft_rev"):
+            raise SystemExit(
+                f"draft {uid} ({stem}) has no expected_draft_rev after media upload; "
+                "refusing to PUT a body the API will reject"
+            )
 
         # one full-document PUT: server fields stripped, only managed fields replaced
-        out = {k: v for k, v in doc.items() if k not in SERVER_FIELDS}
+        out = {k: v for k, v in fresh.items() if k not in SERVER_FIELDS}
         out.update(fields)
         out["change_id"] = self.change_id
         version = {"name": "V1"}
@@ -878,13 +1012,15 @@ class Syncer:
         if "api_workflow" in refs:
             version["api"] = refs["api_workflow"]
         if len(version) > 1:
-            existing = [v for v in (doc.get("workflow_versions") or []) if v.get("name") != "V1"]
+            existing = [v for v in (fresh.get("workflow_versions") or []) if v.get("name") != "V1"]
             out["workflow_versions"] = [version] + existing
-        for field, role in (("static_thumb", "card_thumb"), ("thumbnail", "thumbnail"), ("hero", "hero")):
+        for field, role, _suffix in COVER_FIELDS:
             if role in refs:
                 out[field] = refs[role]
+        out["expected_draft_rev"] = fresh["expected_draft_rev"]
+        out["expected_revision_uid"] = fresh["expected_revision_uid"]
         idem = "ccc-put-" + hashlib.sha256(
-            (uid + str(doc.get("revision_uid")) + json.dumps(out, sort_keys=True)).encode()).hexdigest()[:32]
+            (uid + str(fresh.get("revision_uid")) + json.dumps(out, sort_keys=True)).encode()).hexdigest()[:32]
         self.cat.put(uid, out, idem)
 
         # verify: every pinned ref must serve bytes
@@ -952,7 +1088,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="bootstrap only: pair an unmapped template with a legacy record by slug "
                          "prefix / exact title. Off by default because it can pair the wrong record.")
     ap.add_argument("--refresh-covers", action="store_true",
-                    help="re-upload card_thumb/thumbnail/hero from templates/<stem>-1.webp. Off by "
+                    help="re-upload covers from templates/<stem>-1.webp (and -2.webp as "
+                         "thumbnail_comparison when the template is a compareSlider). Off by "
                          "default: an existing cover may be one a person set in the admin.")
     args = ap.parse_args(argv)
 
