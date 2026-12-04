@@ -17526,6 +17526,53 @@
         "thumbnailVariant": "compareSlider"
       },
       {
+        "name": "api_ltx_video_shot_edit",
+        "title": "视频编辑：LTX VFX",
+        "description": "通过合作伙伴 API 用 LTX VFX 改成品镜头里的一处细节。取一帧，在任意图像编辑器或图像模型里改成想要的样子，再把这一帧连同原片一起发回去：模型会把改动延伸到整条镜头，同时保留输入的尺寸、帧率、帧数与音轨。连续镜头改一帧就够，所以换衣服颜色、去掉道具、重新打光或把人物风格化，都能直接得到成片而不用重渲一遍。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","视频","视频编辑"],
+        "models": ["LTX-2.5"],
+        "logos": [
+          {
+            "provider": "Lightricks"
+          }
+        ],
+        "date": "2026-12-04",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadVideo",
+              "file": "masked_woman_desert_golden_hour.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveVideo",
+              "file": "api_ltx_video_shot_edit.mp4",
+              "mediaType": "video"
+            },
+            {
+              "nodeId": 106,
+              "nodeType": "SaveImageAdvanced",
+              "file": "api_ltx_video_shot_edit_frame.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_ltx_video_shot_edit.mp4"],
+        "minComfyUIVersion": "0.47.2",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
         "name": "api_flux_video_upscale",
         "title": "Flux 视频超分",
         "description": "用 FLUX 超分模型给成片提分辨率：可选 1080p、2K、4K，或直接放大 1.5–3 倍，模型会重建每一帧的细节而不是简单拉伸像素。creative 适合 AI 生成画面与风景，会补充并细化纹理；precise 只锐化不改内容，适合真人素材、人脸与产品。支持 1–20 秒片段，输出 24 fps。",
@@ -19287,123 +19334,39 @@
     "moduleName": "default",
     "type": "audio",
     "category": "基础",
-    "icon": "icon-[lucide--volume-2]",
-    "title": "音频",
+    "icon": "icon-[lucide--mic]",
+    "title": "语音与配音",
     "templates": [
       {
-        "name": "api_heygen_voice_1_instant_clone",
-        "title": "HeyGen Voice 1.0：即时克隆朗读",
-        "description": "用一段录音克隆声音，再用这个声音朗读任意文稿，全部在一个节点里完成：请求会把克隆、朗读、删除一次做完，不留下残留，也不需要去 HeyGen 做任何设置。可以直接附带参考录音，也可以在浏览器里录一段；同一套输入同时支持高质量引擎和便宜约 4 倍的 Turbo 引擎。",
-        "tags": ["API","文本转语音","语音克隆"],
-        "models": ["HeyGen Voice 1.0"],
-        "minComfyUIVersion": "0.46.3",
-        "date": "2026-11-24",
+        "name": "api_fishaudio_text_to_speech",
+        "title": "Fish Audio：文本转语音",
+        "description": "使用Fish Audio S2 Pro从文本生成自然、富有表现力的语音，这是一款支持80多种语言的文本转语音模型，可通过[whisper]或[excited]等内联标签精细控制情感、语调和节奏。输入文本即可获得一个高质量的音频输出，并可将可选风格标签直接编织到脚本中。非常适合配音制作、多语言内容创作以及游戏或动画中的角色对话。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","TTS"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-08-31",
         "openSource": false,
         "size": 0,
-        "usage": 0,
+        "usage": 74,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 1,
+              "nodeId": 11,
               "nodeType": "LoadAudio",
-              "file": "casual_voice_reference.wav",
-              "mediaType": "audio"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveAudioAdvanced",
-              "file": "api_heygen_voice_1_instant_clone.mp3",
+              "file": "fish_audio_example.mp3",
               "mediaType": "audio"
             }
           ]
         },
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
-      },
-      {
-        "name": "api_elevenlabs_v4_text_to_speech",
-        "title": "Eleven v4：文本转语音",
-        "description": "使用注重质量的 ElevenLabs 模型 Eleven v4，从文本生成富有表现力的语音。通过在脚本中写入 [whispers] 或 [excited] 等音频标签来指导表演，或上传语音样本以克隆声音并用其朗读脚本。输出一个音频文件。非常适合有声书、旁白和角色配音。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["文本转语音","音频","API"],
-        "models": ["ElevenLabs"],
-        "logos": [
-          {
-            "provider": "ElevenLabs"
-          }
-        ],
-        "minComfyUIVersion": "0.39.0",
-        "date": "2026-10-02",
-        "openSource": false,
-        "size": 0,
-        "usage": 439,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 210,
-              "nodeType": "LoadAudio",
-              "file": "long_demo.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        }
-      },
-      {
-        "name": "audio_minimax_music_3",
-        "title": "MiniMax Music 3：文本生成音乐",
-        "description": "使用MiniMax Music 3从文本提示创建完整长度的歌曲，生成完整的5分钟曲目，具有稳定的结构和高质量的音频。输入描述歌词、风格、情绪和编排的结构化标题，即可获得一首已完成的歌曲作为输出。非常适合音乐制作人制作演示原型，以及需要原始背景音乐的内容创作者。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["音频","文生音乐"],
-        "models": ["MiniMax Music 3"],
-        "date": "2026-08-13",
-        "openSource": true,
-        "size": 15354508083,
-        "usage": 348,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["thumbnail/audio_minimax_music_3.png"],
-        "minComfyUIVersion": "0.33.1"
-      },
-      {
-        "name": "breeze_tts2_tts",
-        "title": "Breeze TTS 2：文本转语音",
-        "description": "使用 Breeze TTS 2 把文字变成语音——这是 Breeze Blue 的开源权重语音模型，原生支持中英文，并可用多语言版本覆盖 51 种语言。用三秒录音克隆一个声音，或用文字描述设计全新声音，也可以直接选用内置声音，再用自然语言指令或 (sighs) 这类内联音频标签指导表演。工作流自带示例录音、可复用的 voice id 保存链路，以及可选的 Remix 与 Design 工具。适合旁白、角色对白和多语种配音。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS","语音克隆"],
-        "models": ["Breeze Blue"],
-        "logos": [
-          {
-            "provider": "Breeze Blue"
-          }
-        ],
-        "date": "2026-11-17",
-        "openSource": false,
-        "size": 0,
-        "usage": 173,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 9,
-              "nodeType": "LoadAudio",
-              "file": "breeze_tts2_tts_clone_audio.wav",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.45.4",
-        "thumbnail": ["thumbnail/breeze_tts2_tts.jpg"]
+        "minComfyUIVersion": "0.33.2"
       },
       {
         "name": "api_fishaudio_voice_clone_tts",
@@ -19437,219 +19400,98 @@
         "minComfyUIVersion": "0.34.0"
       },
       {
-        "name": "audio_ace_step1_5_xl_sft",
-        "title": "ACE-Step 1.5XL SFT：文生音乐",
-        "description": "使用4B参数SFT模型从文本提示词生成高质量音乐。通过CFG控制输出以实现精确的提示词遵循。",
+        "name": "api_elevenlabs_v4_text_to_speech",
+        "title": "Eleven v4：文本转语音",
+        "description": "使用注重质量的 ElevenLabs 模型 Eleven v4，从文本生成富有表现力的语音。通过在脚本中写入 [whispers] 或 [excited] 等音频标签来指导表演，或上传语音样本以克隆声音并用其朗读脚本。输出一个音频文件。非常适合有声书、旁白和角色配音。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["文生音乐"],
-        "models": ["ACE-Step"],
-        "date": "2026-04-10",
-        "openSource": true,
-        "size": 19864223744,
-        "usage": 110,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "api_fishaudio_drama3_directed",
-        "title": "Fish Audio Drama 3: 定向表演",
-        "description": "通过文本直接指导单次 Fish Audio Drama 3 表演：用[通俗语言指令]在台词中途切换表达方式，并用 <whisper>...</whisper> 标签包裹词语。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS"],
-        "models": ["Fish Audio"],
+        "tags": ["文本转语音","音频","API"],
+        "models": ["ElevenLabs"],
         "logos": [
           {
-            "provider": "Fish Audio"
+            "provider": "ElevenLabs"
           }
         ],
-        "date": "2026-10-13",
+        "minComfyUIVersion": "0.39.0",
+        "date": "2026-10-02",
         "openSource": false,
         "size": 0,
-        "usage": 88,
+        "usage": 439,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 11,
+              "nodeId": 210,
               "nodeType": "LoadAudio",
-              "file": "fish_audio_example.mp3",
+              "file": "long_demo.mp3",
               "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.40.0"
-      },
-      {
-        "name": "api_mirelo_video_to_sfx",
-        "title": "Mirelo SFX 2.0：视频生成音效",
-        "description": "用 Mirelo sfx-2.0 给片段配上与画面锁定的音效：模型会看画面，把拟音对准屏幕上的动作，默认保留人声，输出音效轨、人声轨和带新混音的视频。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["视频","音频","API"],
-        "models": ["Mirelo"],
-        "logos": [
-          {
-            "provider": "Mirelo"
-          }
-        ],
-        "date": "2026-10-22",
-        "openSource": false,
-        "size": 0,
-        "usage": 84,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.43.0",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 7,
-              "nodeType": "LoadVideo",
-              "file": "mage_crash_discovery_video.mp4",
-              "mediaType": "video"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 730,
-              "nodeType": "SaveVideo",
-              "file": "api_mirelo_video_to_sfx.mp4",
-              "mediaType": "video"
             }
           ]
         }
       },
       {
-        "name": "api_mirelo_text_to_sfx",
-        "title": "Mirelo SFX 2.0：文本生成音效",
-        "description": "用 Mirelo sfx-2.0 从文本生成音效：用一句话写清声音本身、材质、空间与力度，输出 48 kHz 单声道音频，最长 10 分钟。",
+        "name": "api_elevenlabs_v4_text_to_dialogue",
+        "title": "Eleven v4：文本转对话",
+        "description": "使用 Eleven v4 从文本生成多说话人对话：为每个条目分配独立的一行和独立的声音，通过 [quietly] 或 [laughs] 等音频标签指导表达方式，或从样本中克隆声音并让它参与对话。输出为一个音频文件。非常适合播客、游戏对话和角色对话。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["文本转音频","音频","API"],
-        "models": ["Mirelo"],
+        "tags": ["文本转语音","音频","API"],
+        "models": ["ElevenLabs"],
         "logos": [
           {
-            "provider": "Mirelo"
+            "provider": "ElevenLabs"
           }
         ],
-        "date": "2026-10-22",
+        "minComfyUIVersion": "0.39.0",
+        "date": "2026-10-02",
         "openSource": false,
         "size": 0,
-        "usage": 98,
+        "usage": 30,
         "searchRank": 0,
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.43.0"
-      },
-      {
-        "name": "audio_stable_audio_3_medium",
-        "title": "Stable Audio 3.0 Medium",
-        "description": "输入一个简短的文本创意、可选的持续时间、种子和类别。使用Stable Audio 3生成立体声音频（音乐、音效或乐器），并带有可选的AI驱动文本扩展。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["文本转音频"],
-        "models": ["Stable Audio"],
-        "date": "2026-05-20",
-        "openSource": true,
-        "size": 15676630630,
-        "usage": 76,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.44.0"
-      },
-      {
-        "name": "audio_stable_audio_3_medium_base",
-        "title": "Stable Audio 3.0 Medium Base",
-        "description": "输入一段关于声音、音乐或效果的简短文本描述。该工作流使用Qwen千问扩展您的提示词，并从Stable Audio 3生成一段立体声音频CLIP。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["文本转音频"],
-        "models": ["Stable Audio"],
-        "date": "2026-05-20",
-        "openSource": true,
-        "size": 15891378995,
-        "usage": 73,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.44.0"
-      },
-      {
-        "name": "audio_ace_step1_5_xl_turbo",
-        "title": "ACE-Step 1.5XL Turbo：文本转音乐",
-        "description": "使用蒸馏的4B ACE-Step模型，从文本提示生成高质量音乐。仅需8次推理步骤即可生成商业级音频，无需CFG。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["音乐","文生音乐"],
-        "models": ["ACE-Step"],
-        "date": "2026-04-10",
-        "openSource": true,
-        "size": 19864223744,
-        "usage": 146,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "api_bytedance_seed_audio1_5_t2a",
-        "title": "Seed Audio 1.5：文生音频",
-        "description": "用 Seed Audio 1.5 把一段文字场景转成语音、环境音、音效和音乐，合并到一个音频文件。可选预设音色，或从片段克隆最多 6 个音色，并以 30 种语言生成最长 6 分钟的音频。",
-        "tags": ["文本转音频","API","音频"],
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "openSource": false,
-        "size": 0,
-        "usage": 24,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "date": "2026-11-30",
-        "minComfyUIVersion": "0.46.5",
-        "models": ["Seed Audio 1.5"],
-        "logos": [
-          {
-            "provider": "ByteDance"
-          }
-        ],
-        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_t2a-1.png"]
-      },
-      {
-        "name": "api_bytedance_seed_audio1_5_ta2a",
-        "title": "Seed Audio 1.5：文本+音频转音频",
-        "description": "克隆你所加载片段中的音色，并写出它们要演绎的场景。Seed Audio 1.5 最多接收 6 个音色参考，在提示词中用 @Audio1、@Audio2 调用，返回包含语音、环境音和音乐的单个文件。",
-        "tags": ["API","音频","音频编辑"],
         "io": {
           "inputs": [
             {
-              "nodeId": 2,
+              "nodeId": 210,
               "nodeType": "LoadAudio",
-              "file": "seed_audio_1_5_voice_ref_woman.mp3",
+              "file": "long_demo.mp3",
               "mediaType": "audio"
-            },
+            }
+          ]
+        }
+      },
+      {
+        "name": "breeze_tts2_tts",
+        "title": "Breeze TTS 2：文本转语音",
+        "description": "使用 Breeze TTS 2 把文字变成语音——这是 Breeze Blue 的开源权重语音模型，原生支持中英文，并可用多语言版本覆盖 51 种语言。用三秒录音克隆一个声音，或用文字描述设计全新声音，也可以直接选用内置声音，再用自然语言指令或 (sighs) 这类内联音频标签指导表演。工作流自带示例录音、可复用的 voice id 保存链路，以及可选的 Remix 与 Design 工具。适合旁白、角色对白和多语种配音。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","TTS","语音克隆"],
+        "models": ["Breeze Blue"],
+        "logos": [
+          {
+            "provider": "Breeze Blue"
+          }
+        ],
+        "date": "2026-11-17",
+        "openSource": false,
+        "size": 0,
+        "usage": 173,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
             {
-              "nodeId": 3,
+              "nodeId": 9,
               "nodeType": "LoadAudio",
-              "file": "seed_audio_1_5_voice_ref_man.mp3",
+              "file": "breeze_tts2_tts_clone_audio.wav",
               "mediaType": "audio"
             }
           ]
         },
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "date": "2026-11-30",
-        "minComfyUIVersion": "0.46.5",
-        "models": ["Seed Audio 1.5"],
-        "logos": [
-          {
-            "provider": "ByteDance"
-          }
-        ],
-        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_ta2a-1.png"]
+        "minComfyUIVersion": "0.45.4",
+        "thumbnail": ["thumbnail/breeze_tts2_tts.jpg"]
       },
       {
         "name": "api_bytedance_seed_audio1_5_video_dubbing",
@@ -19732,70 +19574,6 @@
         "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_video_translation-1.png"]
       },
       {
-        "name": "api_bytedance_seed_audio1_5_stem_separation",
-        "title": "Seed Audio 1.5：音频分离",
-        "description": "把成品音频拆成人声、音效和音乐三条轨道，这样就能在不改动配乐的情况下重新混音、重新配音或去掉对白。",
-        "tags": ["音频","API","音频编辑"],
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "LoadAudio",
-              "file": "seed_audio_1_5_stem_input.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "date": "2026-11-30",
-        "minComfyUIVersion": "0.46.5",
-        "models": ["Seed Audio 1.5"],
-        "logos": [
-          {
-            "provider": "ByteDance"
-          }
-        ],
-        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_stem_separation-1.png"]
-      },
-      {
-        "name": "audio_ace_step_1_5_checkpoint",
-        "title": "ACE-Step 1.5 音乐生成 AIO",
-        "description": "输入风格标签和歌词以生成一首完整的歌曲。该工作流使用ACE-Step 1.5模型，在消费级硬件上不到10秒即可生成商业级音乐。",
-        "mediaType": "audio",
-        "mediaSubtype": "mp3",
-        "tags": ["音频","音乐","文本转音频"],
-        "models": ["ACE-Step"],
-        "date": "2026-02-03",
-        "openSource": true,
-        "size": 10737418240,
-        "usage": 44,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "audio_ace_step_1_5_split",
-        "title": "ACE-Step 1.5 音乐生成工作流",
-        "description": "输入一个描述音乐风格和可选歌词的文本提示词。在消费级硬件上，不到10秒即可生成一首完整、高质量的音频歌曲。",
-        "mediaType": "audio",
-        "mediaSubtype": "mp3",
-        "tags": ["音频","文本转音频","音乐"],
-        "models": ["ACE-Step"],
-        "date": "2026-02-02",
-        "openSource": true,
-        "size": 10737418240,
-        "usage": 22,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
         "name": "api_heygen_voice_1",
         "title": "HeyGen Voice 1.0：语音克隆转语音",
         "description": "使用 HeyGen Voice 1.0 从一段简短录音中克隆声音，然后用该声音朗读任意脚本。将一段音频片段连接到 Instant Clone，生成的 voice_id 会直接输入到文本转语音中，无需等待训练。使用表现力控制来贴近原始录音，或为表达注入更多情感。非常适合用自己的声音进行旁白、角色对话和多语言配音。",
@@ -19858,28 +19636,6 @@
         "minComfyUIVersion": "0.46.3"
       },
       {
-        "name": "api_elevenlabs_text_to_sound_effects",
-        "title": "ElevenLabs：文生音效",
-        "description": "输入文本提示词以生成自定义声音效果和环境音频。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["音频","文本转音频","API"],
-        "models": ["ElevenLabs"],
-        "logos": [
-          {
-            "provider": "ElevenLabs"
-          }
-        ],
-        "date": "2026-02-21",
-        "openSource": false,
-        "size": 0,
-        "usage": 114,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_elevenlabs_text_to_sound_effects.png"],
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
         "name": "api_elevenlabs_text_to_speech",
         "title": "ElevenLabs：文生语音",
         "description": "输入文本以生成超逼真语音，或上传语音样本以克隆用于合成。",
@@ -19910,99 +19666,6 @@
         "username": "ComfyUI",
         "thumbnail": ["thumbnail/api_elevenlabs_text_to_speech.png"],
         "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "api_pika_music",
-        "title": "Pika Music：文本生成音乐",
-        "description": "在 Pika Music 中写下风格描述和可选歌词，通过合作方 API 直接生成成品歌曲，无需下载模型权重。把编曲、氛围与配器写进提示词，需要人声时加上 [Verse]、[Chorus] 这类段落标签，纯音乐则留空，时长可从 10 秒到 360 秒任意选择；同一节点还能切到翻唱模式，按原曲长度重新演绎上传的歌曲。适合为预告片、广告配乐和背景音乐快速出稿，没有 GPU 的机器也能用。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","音频","文生音乐"],
-        "models": ["Pika"],
-        "logos": [
-          {
-            "provider": "Pika"
-          }
-        ],
-        "date": "2026-11-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 104,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "SaveAudioAdvanced",
-              "file": "api_pika_music.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.44.3"
-      },
-      {
-        "name": "api_pika_sfx",
-        "title": "Pika：文本生成音效",
-        "description": "用一句话描述一个声音，Pika SFX 就会通过合作方 API 返回一段成品音频。在提示词里写清材质、动作、空间和强度，把长度设在 1 到 20 秒之间，节点输出一段可直接放进时间线的单声道音效。适合拟音、游戏界面提示音、预告片打击音和环境铺底这类「生成比录制更快」的场景。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","音频","文本转音频"],
-        "models": ["Pika"],
-        "logos": [
-          {
-            "provider": "Pika"
-          }
-        ],
-        "date": "2026-11-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 129,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "SaveAudioAdvanced",
-              "file": "api_pika_sfx.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.44.1"
-      },
-      {
-        "name": "api_fishaudio_text_to_speech",
-        "title": "Fish Audio：文本转语音",
-        "description": "使用Fish Audio S2 Pro从文本生成自然、富有表现力的语音，这是一款支持80多种语言的文本转语音模型，可通过[whisper]或[excited]等内联标签精细控制情感、语调和节奏。输入文本即可获得一个高质量的音频输出，并可将可选风格标签直接编织到脚本中。非常适合配音制作、多语言内容创作以及游戏或动画中的角色对话。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","TTS"],
-        "models": ["Fish Audio"],
-        "logos": [
-          {
-            "provider": "Fish Audio"
-          }
-        ],
-        "date": "2026-08-31",
-        "openSource": false,
-        "size": 0,
-        "usage": 74,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 11,
-              "nodeType": "LoadAudio",
-              "file": "fish_audio_example.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.33.2"
       },
       {
         "name": "api_fishaudio_s3_pro_text_to_speech",
@@ -20077,80 +19740,6 @@
         "thumbnail": ["thumbnail/api_fishaudio_transcribe_2_pro.png"]
       },
       {
-        "name": "api_sonilo_music1_5",
-        "title": "Sonilo Music 1.5：歌词转歌曲",
-        "description": "用 Sonilo Music 1.5 把你自己的文字变成一首完整的歌曲：描述风格和场景，然后添加一个 Lyrics: 块，包含 [Verse] 和 [Chorus] 标签，模型会在完整配乐上演唱。自动长度跟随歌词，或者你自己设置时长。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","音频","音乐","文生音乐"],
-        "models": ["Sonilo"],
-        "logos": [
-          {
-            "provider": "Sonilo"
-          }
-        ],
-        "date": "2026-11-03",
-        "openSource": false,
-        "size": 0,
-        "usage": 99,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.44.0",
-        "thumbnail": ["thumbnail/api_sonilo_music1_5.jpg"]
-      },
-      {
-        "name": "api_sonilo_t2m",
-        "title": "Sonilo：文生音乐",
-        "description": "根据文本提示生成高质量、可用于制作的音乐，输入描述性文字即可创建原创配乐，支持流媒体播放与精确时长控制。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","音频","文生音乐"],
-        "models": ["Sonilo"],
-        "logos": [
-          {
-            "provider": "Sonilo"
-          }
-        ],
-        "date": "2026-04-12",
-        "openSource": false,
-        "size": 0,
-        "usage": 58,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "api_sonilo_v2m",
-        "title": "Sonilo：视频配乐生成",
-        "description": "从视频素材生成同步配乐。输入视频以制作与其节奏和情感线索相匹配的音乐，输出完美定时的音频文件。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","音频","音乐"],
-        "models": ["Sonilo"],
-        "logos": [
-          {
-            "provider": "Sonilo"
-          }
-        ],
-        "date": "2026-04-12",
-        "openSource": false,
-        "size": 0,
-        "usage": 67,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 705,
-              "nodeType": "LoadVideo",
-              "file": "leopard_rider.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
         "name": "audio-chatterbox_tts_multilingual",
         "title": "Chatter Box：支持语音克隆的多语言文本转语音",
         "description": "上传一段简短的声音样本并输入您的文本提示词。选择目标语言，使用克隆的参考声音生成多种语言的语音音频。",
@@ -20203,111 +19792,6 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
-        "name": "api_bytedance_seed_audio1_0_t2a",
-        "title": "Seed Audio 1.0：文生音频",
-        "description": "输入文本提示词以生成语音、对话、背景音乐和声音效果，并合并到一个音频文件中。描述声音、情感和场景详情，以创建最多2分钟的多说话人音频。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["文本转音频","API","音频"],
-        "models": ["Seed Audio 1.0"],
-        "logos": [
-          {
-            "provider": "ByteDance"
-          }
-        ],
-        "date": "2026-07-06",
-        "openSource": false,
-        "size": 0,
-        "usage": 44,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_0_t2a.png"],
-        "minComfyUIVersion": "0.27.1"
-      },
-      {
-        "name": "api_bytedance_seed_audio1_0_ta2a",
-        "title": "Seed Audio 1.0：文本 + 音频转音频",
-        "description": "上传一个参考音频CLIP并编写文本提示词，将声音克隆到新场景中。使用最多3个参考声音生成对话、背景音乐和音效。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","音频","音频编辑"],
-        "models": ["Seed Audio 1.0"],
-        "logos": [
-          {
-            "provider": "ByteDance"
-          }
-        ],
-        "date": "2026-07-06",
-        "openSource": false,
-        "size": 0,
-        "usage": 72,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadAudio",
-              "file": "seed_audio_ref_audio1.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_0_ta2a.png"],
-        "minComfyUIVersion": "0.27.1"
-      },
-      {
-        "name": "audio_melbandroformer_audio_separation",
-        "title": "MelBandRoFormer音频分离",
-        "description": "加载音频文件并使用MelBandRoFormer模型将其分离为人声和伴奏音轨。输出两个MP3文件，分别包含独立人声和背景音乐。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["音频","音频编辑"],
-        "models": ["None"],
-        "date": "2026-03-30",
-        "openSource": true,
-        "size": 429496730,
-        "usage": 15,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadAudio",
-              "file": "melbandroformer_input.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "requiresCustomNodes": ["ComfyUI-MelBandRoFormer"],
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "utility-audioseparation",
-        "title": "音频分离",
-        "description": "从输入音频中分离人声、贝斯、鼓等",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["音频","音频编辑"],
-        "date": "2026-01-12",
-        "openSource": true,
-        "requiresCustomNodes": ["comfyui-videohelpersuite","comfyui_controlnet_aux"],
-        "usage": 28,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 9,
-              "nodeType": "LoadAudio",
-              "file": "utility-audioseparation-audio-input.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
         "name": "api_elevenlabs_text_to_dialogue",
         "title": "ElevenLabs：文本转对话",
         "description": "输入文本并选择语音配置文件，生成高质量、情感丰富的音频对话。",
@@ -20338,37 +19822,6 @@
         "username": "ComfyUI",
         "thumbnail": ["thumbnail/api_elevenlabs_text_to_dialogue.png"],
         "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "api_elevenlabs_v4_text_to_dialogue",
-        "title": "Eleven v4：文本转对话",
-        "description": "使用 Eleven v4 从文本生成多说话人对话：为每个条目分配独立的一行和独立的声音，通过 [quietly] 或 [laughs] 等音频标签指导表达方式，或从样本中克隆声音并让它参与对话。输出为一个音频文件。非常适合播客、游戏对话和角色对话。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["文本转语音","音频","API"],
-        "models": ["ElevenLabs"],
-        "logos": [
-          {
-            "provider": "ElevenLabs"
-          }
-        ],
-        "minComfyUIVersion": "0.39.0",
-        "date": "2026-10-02",
-        "openSource": false,
-        "size": 0,
-        "usage": 30,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 210,
-              "nodeType": "LoadAudio",
-              "file": "long_demo.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        }
       },
       {
         "name": "api_elevenlabs_speech_to_speech",
@@ -20409,6 +19862,33 @@
         "minComfyUIVersion": "0.25.0"
       },
       {
+        "name": "api_heygen_voice_1_instant_clone",
+        "title": "HeyGen Voice 1.0：即时克隆朗读",
+        "description": "用一段录音克隆声音，再用这个声音朗读任意文稿，全部在一个节点里完成：请求会把克隆、朗读、删除一次做完，不留下残留，也不需要去 HeyGen 做任何设置。可以直接附带参考录音，也可以在浏览器里录一段；同一套输入同时支持高质量引擎和便宜约 4 倍的 Turbo 引擎。",
+        "tags": ["API","文本转语音","语音克隆"],
+        "models": ["HeyGen Voice 1.0"],
+        "minComfyUIVersion": "0.46.3",
+        "date": "2026-11-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadAudio",
+              "file": "casual_voice_reference.wav",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnail": ["thumbnail/api_heygen_voice_1_instant_clone.jpg"]
+      },
+      {
         "name": "api_elevenlabs_voice_isolation",
         "title": "ElevenLabs：语音隔离",
         "description": "上传包含背景噪音的音频文件。使用 ElevenLabs API 分离并输出干净的语音轨道。",
@@ -20440,115 +19920,6 @@
         "username": "ComfyUI",
         "thumbnail": ["thumbnail/api_elevenlabs_voice_isolation-1.png","thumbnail/api_elevenlabs_voice_isolation-2.png"],
         "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "audio_stable_audio_example",
-        "title": "Stable Audio 1.0：文生音频",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "使用Stable Audio从文本提示生成音频。",
-        "tags": ["音频","文本转音频"],
-        "models": ["Stability","Stable Audio"],
-        "date": "2025-03-01",
-        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/audio/",
-        "size": 5690831667,
-        "usage": 34,
-        "openSource": true,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "audio_ace_step1_5_xl_base",
-        "title": "ACE-Step 1.5XL 基础版：文本转音乐",
-        "description": "使用40亿参数ACE-Step 1.5 XL模型，从文本提示生成高质量音频。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["文生音乐"],
-        "models": ["ACE-Step"],
-        "date": "2026-04-10",
-        "openSource": true,
-        "size": 19864223744,
-        "usage": 27,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "includeOnDistributions": ["local"],
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "audio_ace_step_1_5_split_llm",
-        "title": "ACE-Step 1.5 AI 歌词歌曲生成",
-        "description": "输入音乐风格和可选歌词。使用AI生成完整歌曲，包括歌词和音频。",
-        "mediaType": "audio",
-        "mediaSubtype": "mp3",
-        "tags": ["API","文本转音频"],
-        "models": ["ACE-Step","Google Gemini"],
-        "logos": [
-          {
-            "provider": "Google"
-          }
-        ],
-        "date": "2026-02-09",
-        "openSource": false,
-        "size": 9985798963,
-        "usage": 19,
-        "searchRank": 0,
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 111,
-              "nodeType": "SaveAudioAdvanced",
-              "file": "audio_ace_step_1_5_split_llm.flac",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "audio_ace_step_1_5_split_4b",
-        "title": "ACE-Step 1.5 音乐生成（4B LLM）",
-        "description": "输入文本提示词以生成音乐。此4B模型版本相比更小的变体输出更强的音频理解和作曲能力。",
-        "mediaType": "audio",
-        "mediaSubtype": "mp3",
-        "tags": ["音频","音乐","文本转音频"],
-        "models": ["ACE-Step"],
-        "date": "2026-02-05",
-        "openSource": true,
-        "size": 14710262989,
-        "usage": 38,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "audio_yue2_music_cover",
-        "title": "YuE2：音乐翻唱",
-        "description": "使用 YuE2 从参考音频创建歌曲的新版本。在改变音乐风格、人声、歌词和编曲的同时，保留原始旋律。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["音乐翻唱","Int8"],
-        "models": ["YuE2"],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-14",
-        "openSource": true,
-        "size": 5368709120,
-        "usage": 29,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadAudio",
-              "file": "yue2_reference_song.flac",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/audio_yue2_music_cover.png"],
-        "includeOnDistributions": ["local"]
       },
       {
         "name": "api_veed_clean_audio",
@@ -20732,6 +20103,813 @@
         "minComfyUIVersion": "0.34.0"
       },
       {
+        "name": "api_elevenLabs_speech_to_text",
+        "title": "ElevenLabs：语音转文本",
+        "description": "上传音频或视频文件，将其语音转录为准确、可编辑的文本。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","语音转文本"],
+        "models": ["ElevenLabs"],
+        "logos": [
+          {
+            "provider": "ElevenLabs"
+          }
+        ],
+        "date": "2026-02-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 18,
+        "searchRank": 0,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 219,
+              "nodeType": "LoadAudio",
+              "file": "long_demo.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_elevenLabs_speech_to_text.png"],
+        "minComfyUIVersion": "0.15.0"
+      },
+      {
+        "name": "api_gemini_38_flash_text_to_speech",
+        "title": "Gemini 3.8 Flash：文本转语音",
+        "description": "用 Google 的高保真文本转语音模型 Gemini 3.8 Flash TTS 朗读任意脚本。音色按母语与口音分组，语气写在 style 里，<laugh>、<short pause> 这类行内标签会被表演出来而不是念出来。输出一个音频文件，适合旁白、有声书与角色配音。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文本转语音","音频","API"],
+        "models": ["Google Gemini"],
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "minComfyUIVersion": "0.47.3",
+        "date": "2026-12-05",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_gemini_38_flash_text_to_speech.png"],
+        "io": {
+          "inputs": [],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveAudioAdvanced",
+              "file": "api_gemini_38_flash_text_to_speech.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_gemini_38_flash_text_to_dialog",
+        "title": "Gemini 3.8 Flash：文本转对话",
+        "description": "用 Gemini 3.8 Flash TTS 把两人脚本合成为一条对话音轨。每行写成「名字：台词」，两位说话人各自选语言与音色，单行语气写在括号里。各轮按顺序朗读并混成一个音频文件，适合访谈、场景对白与播客对话。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文本转语音","音频","API"],
+        "models": ["Google Gemini"],
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "minComfyUIVersion": "0.47.3",
+        "date": "2026-12-05",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_gemini_38_flash_text_to_dialog.png"],
+        "io": {
+          "inputs": [],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveAudioAdvanced",
+              "file": "api_gemini_38_flash_text_to_dialog.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_fishaudio_drama3_directed",
+        "title": "Fish Audio Drama 3: 定向表演",
+        "description": "通过文本直接指导单次 Fish Audio Drama 3 表演：用[通俗语言指令]在台词中途切换表达方式，并用 <whisper>...</whisper> 标签包裹词语。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","TTS"],
+        "models": ["Fish Audio"],
+        "logos": [
+          {
+            "provider": "Fish Audio"
+          }
+        ],
+        "date": "2026-10-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 88,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 11,
+              "nodeType": "LoadAudio",
+              "file": "fish_audio_example.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.40.0"
+      },
+      {
+        "name": "api_bytedance_seed_audio1_5_ta2a",
+        "title": "Seed Audio 1.5：文本+音频转音频",
+        "description": "克隆你所加载片段中的音色，并写出它们要演绎的场景。Seed Audio 1.5 最多接收 6 个音色参考，在提示词中用 @Audio1、@Audio2 调用，返回包含语音、环境音和音乐的单个文件。",
+        "tags": ["API","音频","音频编辑"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadAudio",
+              "file": "seed_audio_1_5_voice_ref_woman.mp3",
+              "mediaType": "audio"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadAudio",
+              "file": "seed_audio_1_5_voice_ref_man.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-11-30",
+        "minComfyUIVersion": "0.46.5",
+        "models": ["Seed Audio 1.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_ta2a-1.png"]
+      },
+      {
+        "name": "api_bytedance_seed_audio1_0_ta2a",
+        "title": "Seed Audio 1.0：文本 + 音频转音频",
+        "description": "上传一个参考音频CLIP并编写文本提示词，将声音克隆到新场景中。使用最多3个参考声音生成对话、背景音乐和音效。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","音频","音频编辑"],
+        "models": ["Seed Audio 1.0"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "date": "2026-07-06",
+        "openSource": false,
+        "size": 0,
+        "usage": 72,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadAudio",
+              "file": "seed_audio_ref_audio1.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_0_ta2a.png"],
+        "minComfyUIVersion": "0.27.1"
+      },
+      {
+        "name": "api_bytedance_seed_audio1_5_t2a",
+        "title": "Seed Audio 1.5：文生音频",
+        "description": "用 Seed Audio 1.5 把一段文字场景转成语音、环境音、音效和音乐，合并到一个音频文件。可选预设音色，或从片段克隆最多 6 个音色，并以 30 种语言生成最长 6 分钟的音频。",
+        "tags": ["文本转音频","API","音频"],
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 24,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-11-30",
+        "minComfyUIVersion": "0.46.5",
+        "models": ["Seed Audio 1.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_t2a-1.png"]
+      },
+      {
+        "name": "api_bytedance_seed_audio1_5_stem_separation",
+        "title": "Seed Audio 1.5：音频分离",
+        "description": "把成品音频拆成人声、音效和音乐三条轨道，这样就能在不改动配乐的情况下重新混音、重新配音或去掉对白。",
+        "tags": ["音频","API","音频编辑"],
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadAudio",
+              "file": "seed_audio_1_5_stem_input.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-11-30",
+        "minComfyUIVersion": "0.46.5",
+        "models": ["Seed Audio 1.5"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_stem_separation-1.png"]
+      },
+      {
+        "name": "api_bytedance_seed_audio1_0_t2a",
+        "title": "Seed Audio 1.0：文生音频",
+        "description": "输入文本提示词以生成语音、对话、背景音乐和声音效果，并合并到一个音频文件中。描述声音、情感和场景详情，以创建最多2分钟的多说话人音频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文本转音频","API","音频"],
+        "models": ["Seed Audio 1.0"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "date": "2026-07-06",
+        "openSource": false,
+        "size": 0,
+        "usage": 44,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_0_t2a.png"],
+        "minComfyUIVersion": "0.27.1"
+      },
+      {
+        "name": "api_bytedance_seed_audio1_0_ti2a",
+        "title": "Seed Audio 1.0：文本 + 图像转音频",
+        "description": "上传一张角色图像并编写文本提示词以生成音频。模型从您的图像中提取声音，然后生成语音、环境音、背景音乐和音效。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","文本转音频"],
+        "models": ["Seed Audio 1.0"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "date": "2026-07-06",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "girl_and_fish.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_0_ti2a.png"],
+        "minComfyUIVersion": "0.27.1"
+      }
+    ]
+  },
+  {
+    "moduleName": "default",
+    "type": "audio",
+    "category": "基础",
+    "icon": "icon-[lucide--music]",
+    "title": "音乐与音效",
+    "templates": [
+      {
+        "name": "audio_minimax_music_3",
+        "title": "MiniMax Music 3：文本生成音乐",
+        "description": "使用MiniMax Music 3从文本提示创建完整长度的歌曲，生成完整的5分钟曲目，具有稳定的结构和高质量的音频。输入描述歌词、风格、情绪和编排的结构化标题，即可获得一首已完成的歌曲作为输出。非常适合音乐制作人制作演示原型，以及需要原始背景音乐的内容创作者。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["音频","文生音乐"],
+        "models": ["MiniMax Music 3"],
+        "date": "2026-08-13",
+        "openSource": true,
+        "size": 15354508083,
+        "usage": 348,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/audio_minimax_music_3.png"],
+        "minComfyUIVersion": "0.33.1"
+      },
+      {
+        "name": "audio_ace_step1_5_xl_sft",
+        "title": "ACE-Step 1.5XL SFT：文生音乐",
+        "description": "使用4B参数SFT模型从文本提示词生成高质量音乐。通过CFG控制输出以实现精确的提示词遵循。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文生音乐"],
+        "models": ["ACE-Step"],
+        "date": "2026-04-10",
+        "openSource": true,
+        "size": 19864223744,
+        "usage": 110,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "api_mirelo_video_to_sfx",
+        "title": "Mirelo SFX 2.0：视频生成音效",
+        "description": "用 Mirelo sfx-2.0 给片段配上与画面锁定的音效：模型会看画面，把拟音对准屏幕上的动作，默认保留人声，输出音效轨、人声轨和带新混音的视频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["视频","音频","API"],
+        "models": ["Mirelo"],
+        "logos": [
+          {
+            "provider": "Mirelo"
+          }
+        ],
+        "date": "2026-10-22",
+        "openSource": false,
+        "size": 0,
+        "usage": 84,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.43.0",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "LoadVideo",
+              "file": "mage_crash_discovery_video.mp4",
+              "mediaType": "video"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 730,
+              "nodeType": "SaveVideo",
+              "file": "api_mirelo_video_to_sfx.mp4",
+              "mediaType": "video"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_mirelo_text_to_sfx",
+        "title": "Mirelo SFX 2.0：文本生成音效",
+        "description": "用 Mirelo sfx-2.0 从文本生成音效：用一句话写清声音本身、材质、空间与力度，输出 48 kHz 单声道音频，最长 10 分钟。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文本转音频","音频","API"],
+        "models": ["Mirelo"],
+        "logos": [
+          {
+            "provider": "Mirelo"
+          }
+        ],
+        "date": "2026-10-22",
+        "openSource": false,
+        "size": 0,
+        "usage": 98,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.43.0"
+      },
+      {
+        "name": "audio_stable_audio_3_medium",
+        "title": "Stable Audio 3.0 Medium",
+        "description": "输入一个简短的文本创意、可选的持续时间、种子和类别。使用Stable Audio 3生成立体声音频（音乐、音效或乐器），并带有可选的AI驱动文本扩展。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文本转音频"],
+        "models": ["Stable Audio"],
+        "date": "2026-05-20",
+        "openSource": true,
+        "size": 15676630630,
+        "usage": 76,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.44.0"
+      },
+      {
+        "name": "audio_stable_audio_3_medium_base",
+        "title": "Stable Audio 3.0 Medium Base",
+        "description": "输入一段关于声音、音乐或效果的简短文本描述。该工作流使用Qwen千问扩展您的提示词，并从Stable Audio 3生成一段立体声音频CLIP。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文本转音频"],
+        "models": ["Stable Audio"],
+        "date": "2026-05-20",
+        "openSource": true,
+        "size": 15891378995,
+        "usage": 73,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.44.0"
+      },
+      {
+        "name": "audio_ace_step1_5_xl_turbo",
+        "title": "ACE-Step 1.5XL Turbo：文本转音乐",
+        "description": "使用蒸馏的4B ACE-Step模型，从文本提示生成高质量音乐。仅需8次推理步骤即可生成商业级音频，无需CFG。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["音乐","文生音乐"],
+        "models": ["ACE-Step"],
+        "date": "2026-04-10",
+        "openSource": true,
+        "size": 19864223744,
+        "usage": 146,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "audio_ace_step_1_5_checkpoint",
+        "title": "ACE-Step 1.5 音乐生成 AIO",
+        "description": "输入风格标签和歌词以生成一首完整的歌曲。该工作流使用ACE-Step 1.5模型，在消费级硬件上不到10秒即可生成商业级音乐。",
+        "mediaType": "audio",
+        "mediaSubtype": "mp3",
+        "tags": ["音频","音乐","文本转音频"],
+        "models": ["ACE-Step"],
+        "date": "2026-02-03",
+        "openSource": true,
+        "size": 10737418240,
+        "usage": 44,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "audio_ace_step_1_5_split",
+        "title": "ACE-Step 1.5 音乐生成工作流",
+        "description": "输入一个描述音乐风格和可选歌词的文本提示词。在消费级硬件上，不到10秒即可生成一首完整、高质量的音频歌曲。",
+        "mediaType": "audio",
+        "mediaSubtype": "mp3",
+        "tags": ["音频","文本转音频","音乐"],
+        "models": ["ACE-Step"],
+        "date": "2026-02-02",
+        "openSource": true,
+        "size": 10737418240,
+        "usage": 22,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "api_elevenlabs_text_to_sound_effects",
+        "title": "ElevenLabs：文生音效",
+        "description": "输入文本提示词以生成自定义声音效果和环境音频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["音频","文本转音频","API"],
+        "models": ["ElevenLabs"],
+        "logos": [
+          {
+            "provider": "ElevenLabs"
+          }
+        ],
+        "date": "2026-02-21",
+        "openSource": false,
+        "size": 0,
+        "usage": 114,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_elevenlabs_text_to_sound_effects.png"],
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "api_pika_music",
+        "title": "Pika Music：文本生成音乐",
+        "description": "在 Pika Music 中写下风格描述和可选歌词，通过合作方 API 直接生成成品歌曲，无需下载模型权重。把编曲、氛围与配器写进提示词，需要人声时加上 [Verse]、[Chorus] 这类段落标签，纯音乐则留空，时长可从 10 秒到 360 秒任意选择；同一节点还能切到翻唱模式，按原曲长度重新演绎上传的歌曲。适合为预告片、广告配乐和背景音乐快速出稿，没有 GPU 的机器也能用。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","音频","文生音乐"],
+        "models": ["Pika"],
+        "logos": [
+          {
+            "provider": "Pika"
+          }
+        ],
+        "date": "2026-11-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 104,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveAudioAdvanced",
+              "file": "api_pika_music.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.44.3"
+      },
+      {
+        "name": "api_pika_sfx",
+        "title": "Pika：文本生成音效",
+        "description": "用一句话描述一个声音，Pika SFX 就会通过合作方 API 返回一段成品音频。在提示词里写清材质、动作、空间和强度，把长度设在 1 到 20 秒之间，节点输出一段可直接放进时间线的单声道音效。适合拟音、游戏界面提示音、预告片打击音和环境铺底这类「生成比录制更快」的场景。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","音频","文本转音频"],
+        "models": ["Pika"],
+        "logos": [
+          {
+            "provider": "Pika"
+          }
+        ],
+        "date": "2026-11-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 129,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveAudioAdvanced",
+              "file": "api_pika_sfx.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.44.1"
+      },
+      {
+        "name": "api_sonilo_music1_5",
+        "title": "Sonilo Music 1.5：歌词转歌曲",
+        "description": "用 Sonilo Music 1.5 把你自己的文字变成一首完整的歌曲：描述风格和场景，然后添加一个 Lyrics: 块，包含 [Verse] 和 [Chorus] 标签，模型会在完整配乐上演唱。自动长度跟随歌词，或者你自己设置时长。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","音频","音乐","文生音乐"],
+        "models": ["Sonilo"],
+        "logos": [
+          {
+            "provider": "Sonilo"
+          }
+        ],
+        "date": "2026-11-03",
+        "openSource": false,
+        "size": 0,
+        "usage": 99,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.44.0",
+        "thumbnail": ["thumbnail/api_sonilo_music1_5.jpg"]
+      },
+      {
+        "name": "api_sonilo_t2m",
+        "title": "Sonilo：文生音乐",
+        "description": "根据文本提示生成高质量、可用于制作的音乐，输入描述性文字即可创建原创配乐，支持流媒体播放与精确时长控制。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","音频","文生音乐"],
+        "models": ["Sonilo"],
+        "logos": [
+          {
+            "provider": "Sonilo"
+          }
+        ],
+        "date": "2026-04-12",
+        "openSource": false,
+        "size": 0,
+        "usage": 58,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "api_sonilo_v2m",
+        "title": "Sonilo：视频配乐生成",
+        "description": "从视频素材生成同步配乐。输入视频以制作与其节奏和情感线索相匹配的音乐，输出完美定时的音频文件。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","音频","音乐"],
+        "models": ["Sonilo"],
+        "logos": [
+          {
+            "provider": "Sonilo"
+          }
+        ],
+        "date": "2026-04-12",
+        "openSource": false,
+        "size": 0,
+        "usage": 67,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 705,
+              "nodeType": "LoadVideo",
+              "file": "leopard_rider.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "audio_melbandroformer_audio_separation",
+        "title": "MelBandRoFormer音频分离",
+        "description": "加载音频文件并使用MelBandRoFormer模型将其分离为人声和伴奏音轨。输出两个MP3文件，分别包含独立人声和背景音乐。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["音频","音频编辑"],
+        "models": ["None"],
+        "date": "2026-03-30",
+        "openSource": true,
+        "size": 429496730,
+        "usage": 15,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadAudio",
+              "file": "melbandroformer_input.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "requiresCustomNodes": ["ComfyUI-MelBandRoFormer"],
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "utility-audioseparation",
+        "title": "音频分离",
+        "description": "从输入音频中分离人声、贝斯、鼓等",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["音频","音频编辑"],
+        "date": "2026-01-12",
+        "openSource": true,
+        "requiresCustomNodes": ["comfyui-videohelpersuite","comfyui_controlnet_aux"],
+        "usage": 28,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadAudio",
+              "file": "utility-audioseparation-audio-input.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "audio_stable_audio_example",
+        "title": "Stable Audio 1.0：文生音频",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用Stable Audio从文本提示生成音频。",
+        "tags": ["音频","文本转音频"],
+        "models": ["Stability","Stable Audio"],
+        "date": "2025-03-01",
+        "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/audio/",
+        "size": 5690831667,
+        "usage": 34,
+        "openSource": true,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "audio_ace_step1_5_xl_base",
+        "title": "ACE-Step 1.5XL 基础版：文本转音乐",
+        "description": "使用40亿参数ACE-Step 1.5 XL模型，从文本提示生成高质量音频。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文生音乐"],
+        "models": ["ACE-Step"],
+        "date": "2026-04-10",
+        "openSource": true,
+        "size": 19864223744,
+        "usage": 27,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "includeOnDistributions": ["local"],
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "audio_ace_step_1_5_split_llm",
+        "title": "ACE-Step 1.5 AI 歌词歌曲生成",
+        "description": "输入音乐风格和可选歌词。使用AI生成完整歌曲，包括歌词和音频。",
+        "mediaType": "audio",
+        "mediaSubtype": "mp3",
+        "tags": ["API","文本转音频"],
+        "models": ["ACE-Step","Google Gemini"],
+        "logos": [
+          {
+            "provider": "Google"
+          }
+        ],
+        "date": "2026-02-09",
+        "openSource": false,
+        "size": 9985798963,
+        "usage": 19,
+        "searchRank": 0,
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 111,
+              "nodeType": "SaveAudioAdvanced",
+              "file": "audio_ace_step_1_5_split_llm.flac",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "audio_ace_step_1_5_split_4b",
+        "title": "ACE-Step 1.5 音乐生成（4B LLM）",
+        "description": "输入文本提示词以生成音乐。此4B模型版本相比更小的变体输出更强的音频理解和作曲能力。",
+        "mediaType": "audio",
+        "mediaSubtype": "mp3",
+        "tags": ["音频","音乐","文本转音频"],
+        "models": ["ACE-Step"],
+        "date": "2026-02-05",
+        "openSource": true,
+        "size": 14710262989,
+        "usage": 38,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.25.0"
+      },
+      {
+        "name": "audio_yue2_music_cover",
+        "title": "YuE2：音乐翻唱",
+        "description": "使用 YuE2 从参考音频创建歌曲的新版本。在改变音乐风格、人声、歌词和编曲的同时，保留原始旋律。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["音乐翻唱","Int8"],
+        "models": ["YuE2"],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-14",
+        "openSource": true,
+        "size": 5368709120,
+        "usage": 29,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 45,
+              "nodeType": "LoadAudio",
+              "file": "yue2_reference_song.flac",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/audio_yue2_music_cover.png"],
+        "includeOnDistributions": ["local"]
+      },
+      {
         "name": "audio_ace_step_1_m2m_editing",
         "title": "ACE Step v1 M2M编辑",
         "mediaType": "audio",
@@ -20785,70 +20963,6 @@
         "usage": 12,
         "username": "ComfyUI",
         "minComfyUIVersion": "0.25.0"
-      },
-      {
-        "name": "api_bytedance_seed_audio1_0_ti2a",
-        "title": "Seed Audio 1.0：文本 + 图像转音频",
-        "description": "上传一张角色图像并编写文本提示词以生成音频。模型从您的图像中提取声音，然后生成语音、环境音、背景音乐和音效。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","文本转音频"],
-        "models": ["Seed Audio 1.0"],
-        "logos": [
-          {
-            "provider": "ByteDance"
-          }
-        ],
-        "date": "2026-07-06",
-        "openSource": false,
-        "size": 0,
-        "usage": 17,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 6,
-              "nodeType": "LoadImage",
-              "file": "girl_and_fish.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_bytedance_seed_audio1_0_ti2a.png"],
-        "minComfyUIVersion": "0.27.1"
-      },
-      {
-        "name": "api_elevenLabs_speech_to_text",
-        "title": "ElevenLabs：语音转文本",
-        "description": "上传音频或视频文件，将其语音转录为准确、可编辑的文本。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","语音转文本"],
-        "models": ["ElevenLabs"],
-        "logos": [
-          {
-            "provider": "ElevenLabs"
-          }
-        ],
-        "date": "2026-02-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 18,
-        "searchRank": 0,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 219,
-              "nodeType": "LoadAudio",
-              "file": "long_demo.mp3",
-              "mediaType": "audio"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_elevenLabs_speech_to_text.png"],
-        "minComfyUIVersion": "0.15.0"
       },
       {
         "name": "audio_yue2_text2music",
