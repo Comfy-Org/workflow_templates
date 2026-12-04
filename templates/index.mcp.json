@@ -10975,24 +10975,6 @@
         }
       },
       {
-        "name": "audio_minimax_music_3",
-        "title": "MiniMax Music 3: Text to Music",
-        "task": "Text to Music",
-        "model": "MiniMax Music 3",
-        "freshness": "current",
-        "usage": 348,
-        "recommend": "medium",
-        "description": "Create full-length songs from text prompts with MiniMax Music 3, generating complete 5-minute tracks with stable structure and high-fidelity audio. Input a structured caption describing lyrics, style, mood, and arrangement, and receive a finished song as output. Ideal for music producers prototyping demos, and content creators needing original background tracks.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.33.1",
-        "capabilities": {
-          "workflow": ["text-to-music"]
-        }
-      },
-      {
         "name": "breeze_tts2_tts",
         "title": "Breeze TTS 2: Text to Speech",
         "task": "Text to Speech",
@@ -11032,21 +11014,447 @@
         }
       },
       {
-        "name": "audio_ace_step1_5_xl_sft",
-        "title": "ACE-Step 1.5XL SFT: Text to Music",
-        "task": "Text to Music",
-        "model": "ACE-Step",
-        "freshness": "established",
-        "usage": 110,
-        "recommend": "low",
-        "description": "Generate high-quality music from text prompts using a 4B parameter SFT model. Control output with CFG for precise prompt adherence.",
+        "name": "api_bytedance_seed_audio1_5_video_dubbing",
+        "title": "Seed Audio 1.5: Video Dubbing",
+        "task": "Audio Generation",
+        "model": "Seed Audio 1.5",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Re-voice a clip without moving the picture: write the new lines and Seed Audio 1.5 keeps the original sound effects and music while the speaker keeps their own voice. Outputs the dubbed video, the audio track and an SRT.",
         "io": {
-          "inputs": ["text: Text prompt describing the music"],
-          "outputs": ["audio: Generated music"]
+          "inputs": ["video: Input video"],
+          "outputs": ["audio: Generated audio", "video: Generated video"]
+        },
+        "minComfyUIVersion": "0.46.5",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_bytedance_seed_audio1_5_video_translation",
+        "title": "Seed Audio 1.5: Video Translation",
+        "task": "Audio Generation",
+        "model": "Seed Audio 1.5",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Translate the speech in a clip into 30 languages while the original sound effects, music and timing stay put. The speaker keeps their own voice; you get the translated video, the audio track and both subtitle tracks.",
+        "io": {
+          "inputs": ["video: Input video"],
+          "outputs": ["audio: Generated audio", "video: Generated video"]
+        },
+        "minComfyUIVersion": "0.46.5",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_heygen_voice_1",
+        "title": "HeyGen Voice 1.0: Voice Clone to Speech",
+        "task": "Text to Speech",
+        "model": "HeyGen",
+        "freshness": "recent",
+        "usage": 52,
+        "recommend": "low",
+        "description": "Clone a voice from a short recording with HeyGen Voice 1.0, then speak any script in that voice. Connect one audio clip to Instant Clone and the resulting voice_id feeds straight into text to speech, with no training wait. Use the expressiveness control to stay close to the recording or push more emotion into the delivery. Ideal for narration in your own voice, character dialogue, and multilingual voiceover.",
+        "io": {
+          "inputs": ["audio: Input audio", "text: Prompt"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.46.3",
+        "capabilities": {
+          "workflow": ["api", "text-to-speech", "voice-cloning"],
+          "model_options": {
+            "HeyGenVoiceCloneTextToSpeechNode": ["heygen-voice-1", "heygen-voice-1-turbo"]
+          }
+        }
+      },
+      {
+        "name": "api_heygen_voice_1_turbo",
+        "title": "HeyGen Voice 1.0 Turbo: Voice Clone to Speech",
+        "task": "Text to Speech",
+        "model": "HeyGen",
+        "freshness": "recent",
+        "usage": 79,
+        "recommend": "low",
+        "description": "Clone a voice from a short recording with HeyGen Voice 1.0 Turbo, then speak any script in that voice. It is the same instant clone as Voice 1.0, run through the turbo model, which renders faster for quick drafts and iteration. Connect one audio clip to Instant Clone and the resulting voice_id feeds straight into text to speech, while SaveText keeps the ID on disk for the next session. Ideal for narration in your own voice, character dialogue, and multilingual voiceover.",
+        "io": {
+          "inputs": ["audio: Input audio", "text: Prompt"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.46.3",
+        "capabilities": {
+          "workflow": ["api", "text-to-speech", "voice-cloning"],
+          "model_options": {
+            "HeyGenVoiceCloneTextToSpeechNode": ["heygen-voice-1", "heygen-voice-1-turbo"]
+          }
+        }
+      },
+      {
+        "name": "api_elevenlabs_text_to_speech",
+        "title": "ElevenLabs: Text to Speech",
+        "task": "Text to Speech",
+        "model": "ElevenLabs",
+        "freshness": "established",
+        "usage": 98,
+        "recommend": "low",
+        "description": "Input text to generate speech with ultra-realistic voices, or upload a voice sample to clone it for synthesis.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
         },
         "minComfyUIVersion": "0.25.0",
         "capabilities": {
-          "workflow": ["text-to-music"]
+          "workflow": ["text-to-speech", "api"],
+          "model_options": {
+            "ElevenLabsTextToSpeech": ["eleven_v4", "eleven_v4_turbo", "eleven_multilingual_v2", "eleven_v3"]
+          }
+        }
+      },
+      {
+        "name": "api_fishaudio_text_to_speech",
+        "title": "Fish Audio: Text to Speech",
+        "task": "Text to Speech",
+        "model": "Fish Audio",
+        "freshness": "current",
+        "usage": 74,
+        "recommend": "low",
+        "description": "Generate natural, expressive speech from text with Fish Audio S2 Pro, a text-to-speech model supporting 80+ languages and fine-grained control over emotion, tone, and pacing using inline tags like [whisper] or [excited]. Input your text and receive one high-quality audio output, with optional style tags woven directly into the script. Ideal for voiceover production, multilingual content creation, and character dialogue in games or animations.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.33.2",
+        "capabilities": {
+          "workflow": ["api", "tts"],
+          "model_options": {
+            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
+          }
+        }
+      },
+      {
+        "name": "api_fishaudio_s3_pro_text_to_speech",
+        "title": "Fish Audio S3 Pro: Text to Speech",
+        "task": "Text to Speech",
+        "model": "Fish Audio",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Generate speech with Fish Audio S3 Pro, the flagship text-to-speech model, in ComfyUI on day one. This graph clones a voice from a short clip and speaks with it: Load Audio feeds Instant Voice Clone, the Voice Selector in custom mode passes that voice ID to the model, and the script is shaped with plain-language [directions] and <whisper> word tags. Bypass the clone branch to use a preset voice instead. Speed, volume and text normalization are exposed; sampling controls live on the Drama 3 and s2.1-pro options of the same node. This template ships a single speaker — connect one Voice Selector per speaker and mark lines @Voice1 / @Voice2 to stage a scene, as described in the note.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.47.2",
+        "capabilities": {
+          "workflow": ["api", "tts"],
+          "model_options": {
+            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
+          }
+        }
+      },
+      {
+        "name": "api_fishaudio_transcribe_2_pro",
+        "title": "Fish Audio Transcribe 2 Pro: Speech to Text",
+        "task": "Audio Generation",
+        "model": "Fish Audio",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Transcribe audio to text with Fish Audio Transcribe 2 Pro. Language is detected automatically across 80+ languages, precise timestamps return word-level segments for subtitles, and speaker separation is far more reliable than Transcribe 1 Pro. Switch the model widget to transcribe-1-pro when you need the previous generation. Writes the transcript as text and the timed segments as JSON.",
+        "io": {
+          "inputs": ["audio: Audio to transcribe"],
+          "outputs": ["text: Transcription"]
+        },
+        "minComfyUIVersion": "0.47.2",
+        "capabilities": {
+          "workflow": ["api", "speech-to-text"]
+        }
+      },
+      {
+        "name": "audio-chatterbox_tts_multilingual",
+        "title": "Chatter Box: Multilingual Text-to-Speech with Voice Cloning",
+        "task": "Text to Speech",
+        "model": "Chatter Box",
+        "freshness": "established",
+        "usage": 45,
+        "recommend": "not_recommended",
+        "description": "Upload a short voice sample and input your text prompt. Select a target language to generate spoken audio in multiple languages using the cloned reference voice.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["text-to-audio", "voice-cloning"]
+        }
+      },
+      {
+        "name": "audio-chatterbox_tts",
+        "title": "Chatter Box: Voice Cloning with TTS",
+        "task": "Text to Speech",
+        "model": "Chatter Box",
+        "freshness": "established",
+        "usage": 77,
+        "recommend": "low",
+        "description": "Upload a short voice clip and input text to generate new speech in the cloned voice.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["voice-cloning"]
+        }
+      },
+      {
+        "name": "api_elevenlabs_text_to_dialogue",
+        "title": "ElevenLabs: Text to Dialogue",
+        "task": "Text to Speech",
+        "model": "ElevenLabs",
+        "freshness": "established",
+        "usage": 28,
+        "recommend": "not_recommended",
+        "description": "Input text and select a voice profile to generate a high-quality, emotionally expressive audio dialogue.",
+        "io": {
+          "inputs": ["text: Dialogue text content to be converted into speech", "audio: Optional audio sample for instant voice cloning of characters"],
+          "outputs": ["audio: Synthesized dialogue audio with expressive voices using ElevenLabs"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["api", "text-to-speech"],
+          "model_options": {
+            "ElevenLabsTextToDialogue": ["eleven_v3", "eleven_v4", "eleven_v4_turbo"]
+          }
+        }
+      },
+      {
+        "name": "api_elevenlabs_v4_text_to_dialogue",
+        "title": "Eleven v4: Text to Dialogue",
+        "task": "Text to Speech",
+        "model": "ElevenLabs",
+        "freshness": "recent",
+        "usage": 30,
+        "recommend": "not_recommended",
+        "description": "Generate a multi-speaker dialogue from text with Eleven v4: give every entry its own line and its own voice, direct the delivery with audio tags such as [quietly] or [laughs], or clone a voice from a sample and let it take a turn. One audio file is output. Ideal for podcasts, game dialogue, and character conversations.\n",
+        "io": {
+          "inputs": ["audio×2: Input audio", "text: Prompt"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.39.0",
+        "capabilities": {
+          "workflow": ["text-to-speech", "api"],
+          "model_options": {
+            "ElevenLabsTextToDialogue": ["eleven_v3", "eleven_v4", "eleven_v4_turbo"]
+          }
+        }
+      },
+      {
+        "name": "api_elevenlabs_speech_to_speech",
+        "title": "ElevenLabs: Speech to Speech",
+        "task": "Audio Generation",
+        "model": "ElevenLabs",
+        "freshness": "established",
+        "usage": 52,
+        "recommend": "low",
+        "description": "Upload a source audio file to apply a new voice tone or clone a different voice, generating a modified audio output.",
+        "io": {
+          "inputs": ["audio×2: Source audio to convert (input 1) and optional voice clone sample (input 2)"],
+          "outputs": ["audio: Converted speech audio with the target voice using ElevenLabs"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["voice-cloning", "api"],
+          "model_options": {
+            "ElevenLabsSpeechToSpeech": ["eleven_multilingual_sts_v2", "eleven_english_sts_v2"]
+          }
+        }
+      },
+      {
+        "name": "api_elevenlabs_voice_isolation",
+        "title": "ElevenLabs: Voice Isolation",
+        "task": "Audio Editing",
+        "model": "ElevenLabs",
+        "freshness": "established",
+        "usage": 13,
+        "recommend": "not_recommended",
+        "description": "Upload an audio file containing background noise. Use the ElevenLabs API to isolate and output a clean voice track.",
+        "io": {
+          "inputs": ["audio: Audio file with voice and background noise to be isolated"],
+          "outputs": ["audio: Clean isolated voice track with background noise removed"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["api", "audio-edit"]
+        }
+      },
+      {
+        "name": "api_veed_clean_audio",
+        "title": "VEED Clean Audio: Speech Cleanup",
+        "task": "Audio Editing",
+        "model": "VEED",
+        "freshness": "recent",
+        "usage": 18,
+        "recommend": "not_recommended",
+        "description": "Remove background noise from a speech recording with VEED Clean Audio: music and effects go with the noise, pauses are cleaned completely, and the voice comes back as 48 kHz mono audio, optionally normalized to a target loudness. Audio up to 1799 seconds.",
+        "io": {
+          "inputs": ["audio: Input audio"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.43.0",
+        "capabilities": {
+          "workflow": ["api", "audio-edit"]
+        }
+      },
+      {
+        "name": "api_heygen_text_to_speech",
+        "title": "HeyGen: Text to Speech",
+        "task": "Text to Speech",
+        "model": "HeyGen",
+        "freshness": "current",
+        "usage": 15,
+        "recommend": "not_recommended",
+        "description": "Convert text input into realistic speech and generate a talking avatar image using HeyGen's API. The workflow leverages lip-sync technology to produce a still image of the speaker with synchronized mouth movements. Ideal for creating animated photo characters from simple text prompts.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.28.1",
+        "capabilities": {
+          "workflow": ["api", "text-to-speech"]
+        }
+      },
+      {
+        "name": "audio-chatterbox_tts_dialog",
+        "title": "Chatter Box: Multi-Speaker Conversation with Cloned Voices",
+        "task": "Text to Speech",
+        "model": "Chatter Box",
+        "freshness": "established",
+        "usage": 13,
+        "recommend": "not_recommended",
+        "description": "Upload voice samples and enter a multi-speaker dialog script. Generate a conversation audio file with cloned voices for each speaker.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["text-to-speech", "voice-cloning"]
+        }
+      },
+      {
+        "name": "audio-chatterbox_vc",
+        "title": "Chatter Box: Voice Cloning Audio Conversion",
+        "task": "Audio Editing",
+        "model": "Chatter Box",
+        "freshness": "established",
+        "usage": 24,
+        "recommend": "not_recommended",
+        "description": "Upload an audio clip and a short voice reference to generate a converted audio output that clones the target voice while preserving the original timing and performance.",
+        "io": {
+          "inputs": ["audio×2: Input audio"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["audio-edit", "voice-cloning"]
+        }
+      },
+      {
+        "name": "api_fishaudio_drama3_dialogue",
+        "title": "Fish Audio Drama 3: Two-Speaker Dialogue",
+        "task": "Audio Generation",
+        "model": "Fish Audio",
+        "freshness": "recent",
+        "usage": 24,
+        "recommend": "not_recommended",
+        "description": "Generate a multi-speaker scene in one pass with Fish Audio Drama 3: connect one Voice Selector per speaker, mark speaker changes with @Voice1 / @Voice2, and direct the delivery with plain-language [directions] and <whisper> word tags.",
+        "io": {
+          "inputs": ["audio: Input audio"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.40.0",
+        "capabilities": {
+          "workflow": ["api", "tts"],
+          "model_options": {
+            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
+          }
+        }
+      },
+      {
+        "name": "api_fishaudio_speech_to_text",
+        "title": "Fish Audio: Speech to Text",
+        "task": "Speech to Text",
+        "model": "Fish Audio",
+        "freshness": "current",
+        "usage": 9,
+        "recommend": "not_recommended",
+        "description": "Transcribe audio to text with Fish Audio ASR. Language is detected automatically across 80+ languages, with optional word-level timestamps returned as JSON segments. Use it to create subtitles, transcribe recordings, or generate text prompts from audio clips. A sample audio is pre-loaded so you can test it right away.",
+        "io": {
+          "inputs": ["audio: Audio to transcribe"],
+          "outputs": ["text: Transcription"]
+        },
+        "minComfyUIVersion": "0.34.0",
+        "capabilities": {
+          "workflow": ["api", "speech-to-text"]
+        }
+      },
+      {
+        "name": "api_elevenLabs_speech_to_text",
+        "title": "ElevenLabs: Speech to text",
+        "task": "Speech to Text",
+        "model": "ElevenLabs",
+        "freshness": "established",
+        "usage": 18,
+        "recommend": "not_recommended",
+        "description": "Upload an audio or video file to transcribe its speech into accurate, editable text.",
+        "io": {
+          "inputs": ["audio: Audio to transcribe"],
+          "outputs": ["text: Transcription"]
+        },
+        "minComfyUIVersion": "0.15.0",
+        "capabilities": {
+          "workflow": ["api", "speech-to-text"],
+          "model_options": {
+            "ElevenLabsSpeechToText": ["scribe_v2"]
+          }
+        }
+      },
+      {
+        "name": "api_gemini_38_flash_text_to_speech",
+        "title": "Gemini 3.8 Flash: Text to Speech",
+        "task": "Text to Speech",
+        "model": "Google Gemini",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Speak any script with Gemini 3.8 Flash TTS, Google's high-fidelity text-to-speech model. Voices are grouped by native language and accent, delivery goes in a style field, and inline tags such as <laugh> or <short pause> are performed instead of read aloud. One audio file is output. Suits narration, audiobooks and character voiceover.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.47.3",
+        "capabilities": {
+          "workflow": ["text-to-speech", "api"]
+        }
+      },
+      {
+        "name": "api_gemini_38_flash_text_to_dialog",
+        "title": "Gemini 3.8 Flash: Text to Dialog",
+        "task": "Text to Speech",
+        "model": "Google Gemini",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Turn a two-person script into a single dialogue track with Gemini 3.8 Flash TTS. Write one line per turn as Name: text, give each speaker their own language and voice, and add per-line direction in brackets. The turns are spoken in order and mixed into one audio file. Suits interviews, scenes and podcast dialogue.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.47.3",
+        "capabilities": {
+          "workflow": ["text-to-speech", "api"]
         }
       },
       {
@@ -11068,6 +11476,48 @@
           "model_options": {
             "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
           }
+        }
+      }
+    ]
+  },
+  {
+    "category": "Audio",
+    "description": "General-purpose workflow templates for native audio generation, including text-to-audio and other core audio workflows supported out of the box.",
+    "templates": [
+      {
+        "name": "audio_minimax_music_3",
+        "title": "MiniMax Music 3: Text to Music",
+        "task": "Text to Music",
+        "model": "MiniMax Music 3",
+        "freshness": "current",
+        "usage": 348,
+        "recommend": "medium",
+        "description": "Create full-length songs from text prompts with MiniMax Music 3, generating complete 5-minute tracks with stable structure and high-fidelity audio. Input a structured caption describing lyrics, style, mood, and arrangement, and receive a finished song as output. Ideal for music producers prototyping demos, and content creators needing original background tracks.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.33.1",
+        "capabilities": {
+          "workflow": ["text-to-music"]
+        }
+      },
+      {
+        "name": "audio_ace_step1_5_xl_sft",
+        "title": "ACE-Step 1.5XL SFT: Text to Music",
+        "task": "Text to Music",
+        "model": "ACE-Step",
+        "freshness": "established",
+        "usage": 110,
+        "recommend": "low",
+        "description": "Generate high-quality music from text prompts using a 4B parameter SFT model. Control output with CFG for precise prompt adherence.",
+        "io": {
+          "inputs": ["text: Text prompt describing the music"],
+          "outputs": ["audio: Generated music"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["text-to-music"]
         }
       },
       {
@@ -11197,42 +11647,6 @@
         }
       },
       {
-        "name": "api_bytedance_seed_audio1_5_video_dubbing",
-        "title": "Seed Audio 1.5: Video Dubbing",
-        "task": "Audio Generation",
-        "model": "Seed Audio 1.5",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Re-voice a clip without moving the picture: write the new lines and Seed Audio 1.5 keeps the original sound effects and music while the speaker keeps their own voice. Outputs the dubbed video, the audio track and an SRT.",
-        "io": {
-          "inputs": ["video: Input video"],
-          "outputs": ["audio: Generated audio", "video: Generated video"]
-        },
-        "minComfyUIVersion": "0.46.5",
-        "capabilities": {
-          "workflow": ["api"]
-        }
-      },
-      {
-        "name": "api_bytedance_seed_audio1_5_video_translation",
-        "title": "Seed Audio 1.5: Video Translation",
-        "task": "Audio Generation",
-        "model": "Seed Audio 1.5",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Translate the speech in a clip into 30 languages while the original sound effects, music and timing stay put. The speaker keeps their own voice; you get the translated video, the audio track and both subtitle tracks.",
-        "io": {
-          "inputs": ["video: Input video"],
-          "outputs": ["audio: Generated audio", "video: Generated video"]
-        },
-        "minComfyUIVersion": "0.46.5",
-        "capabilities": {
-          "workflow": ["api"]
-        }
-      },
-      {
         "name": "api_bytedance_seed_audio1_5_stem_separation",
         "title": "Seed Audio 1.5: Stem Separation",
         "task": "Audio Editing",
@@ -11287,48 +11701,6 @@
         }
       },
       {
-        "name": "api_heygen_voice_1",
-        "title": "HeyGen Voice 1.0: Voice Clone to Speech",
-        "task": "Text to Speech",
-        "model": "HeyGen",
-        "freshness": "recent",
-        "usage": 52,
-        "recommend": "low",
-        "description": "Clone a voice from a short recording with HeyGen Voice 1.0, then speak any script in that voice. Connect one audio clip to Instant Clone and the resulting voice_id feeds straight into text to speech, with no training wait. Use the expressiveness control to stay close to the recording or push more emotion into the delivery. Ideal for narration in your own voice, character dialogue, and multilingual voiceover.",
-        "io": {
-          "inputs": ["audio: Input audio", "text: Prompt"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.46.3",
-        "capabilities": {
-          "workflow": ["api", "text-to-speech", "voice-cloning"],
-          "model_options": {
-            "HeyGenVoiceCloneTextToSpeechNode": ["heygen-voice-1", "heygen-voice-1-turbo"]
-          }
-        }
-      },
-      {
-        "name": "api_heygen_voice_1_turbo",
-        "title": "HeyGen Voice 1.0 Turbo: Voice Clone to Speech",
-        "task": "Text to Speech",
-        "model": "HeyGen",
-        "freshness": "recent",
-        "usage": 79,
-        "recommend": "low",
-        "description": "Clone a voice from a short recording with HeyGen Voice 1.0 Turbo, then speak any script in that voice. It is the same instant clone as Voice 1.0, run through the turbo model, which renders faster for quick drafts and iteration. Connect one audio clip to Instant Clone and the resulting voice_id feeds straight into text to speech, while SaveText keeps the ID on disk for the next session. Ideal for narration in your own voice, character dialogue, and multilingual voiceover.",
-        "io": {
-          "inputs": ["audio: Input audio", "text: Prompt"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.46.3",
-        "capabilities": {
-          "workflow": ["api", "text-to-speech", "voice-cloning"],
-          "model_options": {
-            "HeyGenVoiceCloneTextToSpeechNode": ["heygen-voice-1", "heygen-voice-1-turbo"]
-          }
-        }
-      },
-      {
         "name": "api_elevenlabs_text_to_sound_effects",
         "title": "ElevenLabs: Text to Sound Effects",
         "task": "Audio Generation",
@@ -11346,27 +11718,6 @@
           "workflow": ["text-to-audio", "api"],
           "model_options": {
             "ElevenLabsTextToSoundEffects": ["eleven_sfx_v3", "eleven_sfx_v2"]
-          }
-        }
-      },
-      {
-        "name": "api_elevenlabs_text_to_speech",
-        "title": "ElevenLabs: Text to Speech",
-        "task": "Text to Speech",
-        "model": "ElevenLabs",
-        "freshness": "established",
-        "usage": 98,
-        "recommend": "low",
-        "description": "Input text to generate speech with ultra-realistic voices, or upload a voice sample to clone it for synthesis.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["text-to-speech", "api"],
-          "model_options": {
-            "ElevenLabsTextToSpeech": ["eleven_v4", "eleven_v4_turbo", "eleven_multilingual_v2", "eleven_v3"]
           }
         }
       },
@@ -11404,66 +11755,6 @@
         "minComfyUIVersion": "0.44.1",
         "capabilities": {
           "workflow": ["api", "text-to-audio"]
-        }
-      },
-      {
-        "name": "api_fishaudio_text_to_speech",
-        "title": "Fish Audio: Text to Speech",
-        "task": "Text to Speech",
-        "model": "Fish Audio",
-        "freshness": "current",
-        "usage": 74,
-        "recommend": "low",
-        "description": "Generate natural, expressive speech from text with Fish Audio S2 Pro, a text-to-speech model supporting 80+ languages and fine-grained control over emotion, tone, and pacing using inline tags like [whisper] or [excited]. Input your text and receive one high-quality audio output, with optional style tags woven directly into the script. Ideal for voiceover production, multilingual content creation, and character dialogue in games or animations.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.33.2",
-        "capabilities": {
-          "workflow": ["api", "tts"],
-          "model_options": {
-            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
-          }
-        }
-      },
-      {
-        "name": "api_fishaudio_s3_pro_text_to_speech",
-        "title": "Fish Audio S3 Pro: Text to Speech",
-        "task": "Text to Speech",
-        "model": "Fish Audio",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Generate speech with Fish Audio S3 Pro, the flagship text-to-speech model, in ComfyUI on day one. This graph clones a voice from a short clip and speaks with it: Load Audio feeds Instant Voice Clone, the Voice Selector in custom mode passes that voice ID to the model, and the script is shaped with plain-language [directions] and <whisper> word tags. Bypass the clone branch to use a preset voice instead. Speed, volume and text normalization are exposed; sampling controls live on the Drama 3 and s2.1-pro options of the same node. This template ships a single speaker — connect one Voice Selector per speaker and mark lines @Voice1 / @Voice2 to stage a scene, as described in the note.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.47.2",
-        "capabilities": {
-          "workflow": ["api", "tts"],
-          "model_options": {
-            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
-          }
-        }
-      },
-      {
-        "name": "api_fishaudio_transcribe_2_pro",
-        "title": "Fish Audio Transcribe 2 Pro: Speech to Text",
-        "task": "Audio Generation",
-        "model": "Fish Audio",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Transcribe audio to text with Fish Audio Transcribe 2 Pro. Language is detected automatically across 80+ languages, precise timestamps return word-level segments for subtitles, and speaker separation is far more reliable than Transcribe 1 Pro. Switch the model widget to transcribe-1-pro when you need the previous generation. Writes the transcript as text and the timed segments as JSON.",
-        "io": {
-          "inputs": ["audio: Audio to transcribe"],
-          "outputs": ["text: Transcription"]
-        },
-        "minComfyUIVersion": "0.47.2",
-        "capabilities": {
-          "workflow": ["api", "speech-to-text"]
         }
       },
       {
@@ -11518,42 +11809,6 @@
         "minComfyUIVersion": "0.25.0",
         "capabilities": {
           "workflow": ["api", "music"]
-        }
-      },
-      {
-        "name": "audio-chatterbox_tts_multilingual",
-        "title": "Chatter Box: Multilingual Text-to-Speech with Voice Cloning",
-        "task": "Text to Speech",
-        "model": "Chatter Box",
-        "freshness": "established",
-        "usage": 45,
-        "recommend": "not_recommended",
-        "description": "Upload a short voice sample and input your text prompt. Select a target language to generate spoken audio in multiple languages using the cloned reference voice.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["text-to-audio", "voice-cloning"]
-        }
-      },
-      {
-        "name": "audio-chatterbox_tts",
-        "title": "Chatter Box: Voice Cloning with TTS",
-        "task": "Text to Speech",
-        "model": "Chatter Box",
-        "freshness": "established",
-        "usage": 77,
-        "recommend": "low",
-        "description": "Upload a short voice clip and input text to generate new speech in the cloned voice.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["voice-cloning"]
         }
       },
       {
@@ -11635,87 +11890,6 @@
         }
       },
       {
-        "name": "api_elevenlabs_text_to_dialogue",
-        "title": "ElevenLabs: Text to Dialogue",
-        "task": "Text to Speech",
-        "model": "ElevenLabs",
-        "freshness": "established",
-        "usage": 28,
-        "recommend": "not_recommended",
-        "description": "Input text and select a voice profile to generate a high-quality, emotionally expressive audio dialogue.",
-        "io": {
-          "inputs": ["text: Dialogue text content to be converted into speech", "audio: Optional audio sample for instant voice cloning of characters"],
-          "outputs": ["audio: Synthesized dialogue audio with expressive voices using ElevenLabs"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["api", "text-to-speech"],
-          "model_options": {
-            "ElevenLabsTextToDialogue": ["eleven_v3", "eleven_v4", "eleven_v4_turbo"]
-          }
-        }
-      },
-      {
-        "name": "api_elevenlabs_v4_text_to_dialogue",
-        "title": "Eleven v4: Text to Dialogue",
-        "task": "Text to Speech",
-        "model": "ElevenLabs",
-        "freshness": "recent",
-        "usage": 30,
-        "recommend": "not_recommended",
-        "description": "Generate a multi-speaker dialogue from text with Eleven v4: give every entry its own line and its own voice, direct the delivery with audio tags such as [quietly] or [laughs], or clone a voice from a sample and let it take a turn. One audio file is output. Ideal for podcasts, game dialogue, and character conversations.\n",
-        "io": {
-          "inputs": ["audio×2: Input audio", "text: Prompt"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.39.0",
-        "capabilities": {
-          "workflow": ["text-to-speech", "api"],
-          "model_options": {
-            "ElevenLabsTextToDialogue": ["eleven_v3", "eleven_v4", "eleven_v4_turbo"]
-          }
-        }
-      },
-      {
-        "name": "api_elevenlabs_speech_to_speech",
-        "title": "ElevenLabs: Speech to Speech",
-        "task": "Audio Generation",
-        "model": "ElevenLabs",
-        "freshness": "established",
-        "usage": 52,
-        "recommend": "low",
-        "description": "Upload a source audio file to apply a new voice tone or clone a different voice, generating a modified audio output.",
-        "io": {
-          "inputs": ["audio×2: Source audio to convert (input 1) and optional voice clone sample (input 2)"],
-          "outputs": ["audio: Converted speech audio with the target voice using ElevenLabs"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["voice-cloning", "api"],
-          "model_options": {
-            "ElevenLabsSpeechToSpeech": ["eleven_multilingual_sts_v2", "eleven_english_sts_v2"]
-          }
-        }
-      },
-      {
-        "name": "api_elevenlabs_voice_isolation",
-        "title": "ElevenLabs: Voice Isolation",
-        "task": "Audio Editing",
-        "model": "ElevenLabs",
-        "freshness": "established",
-        "usage": 13,
-        "recommend": "not_recommended",
-        "description": "Upload an audio file containing background noise. Use the ElevenLabs API to isolate and output a clean voice track.",
-        "io": {
-          "inputs": ["audio: Audio file with voice and background noise to be isolated"],
-          "outputs": ["audio: Clean isolated voice track with background noise removed"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["api", "audio-edit"]
-        }
-      },
-      {
         "name": "audio_stable_audio_example",
         "title": "Stable Audio 1.0: Text to Audio",
         "task": "Audio Generation",
@@ -11770,117 +11944,6 @@
         "minComfyUIVersion": "0.25.0",
         "capabilities": {
           "workflow": ["music", "text-to-audio"]
-        }
-      },
-      {
-        "name": "api_veed_clean_audio",
-        "title": "VEED Clean Audio: Speech Cleanup",
-        "task": "Audio Editing",
-        "model": "VEED",
-        "freshness": "recent",
-        "usage": 18,
-        "recommend": "not_recommended",
-        "description": "Remove background noise from a speech recording with VEED Clean Audio: music and effects go with the noise, pauses are cleaned completely, and the voice comes back as 48 kHz mono audio, optionally normalized to a target loudness. Audio up to 1799 seconds.",
-        "io": {
-          "inputs": ["audio: Input audio"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.43.0",
-        "capabilities": {
-          "workflow": ["api", "audio-edit"]
-        }
-      },
-      {
-        "name": "api_heygen_text_to_speech",
-        "title": "HeyGen: Text to Speech",
-        "task": "Text to Speech",
-        "model": "HeyGen",
-        "freshness": "current",
-        "usage": 15,
-        "recommend": "not_recommended",
-        "description": "Convert text input into realistic speech and generate a talking avatar image using HeyGen's API. The workflow leverages lip-sync technology to produce a still image of the speaker with synchronized mouth movements. Ideal for creating animated photo characters from simple text prompts.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.28.1",
-        "capabilities": {
-          "workflow": ["api", "text-to-speech"]
-        }
-      },
-      {
-        "name": "audio-chatterbox_tts_dialog",
-        "title": "Chatter Box: Multi-Speaker Conversation with Cloned Voices",
-        "task": "Text to Speech",
-        "model": "Chatter Box",
-        "freshness": "established",
-        "usage": 13,
-        "recommend": "not_recommended",
-        "description": "Upload voice samples and enter a multi-speaker dialog script. Generate a conversation audio file with cloned voices for each speaker.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["text-to-speech", "voice-cloning"]
-        }
-      },
-      {
-        "name": "audio-chatterbox_vc",
-        "title": "Chatter Box: Voice Cloning Audio Conversion",
-        "task": "Audio Editing",
-        "model": "Chatter Box",
-        "freshness": "established",
-        "usage": 24,
-        "recommend": "not_recommended",
-        "description": "Upload an audio clip and a short voice reference to generate a converted audio output that clones the target voice while preserving the original timing and performance.",
-        "io": {
-          "inputs": ["audio×2: Input audio"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["audio-edit", "voice-cloning"]
-        }
-      },
-      {
-        "name": "api_fishaudio_drama3_dialogue",
-        "title": "Fish Audio Drama 3: Two-Speaker Dialogue",
-        "task": "Audio Generation",
-        "model": "Fish Audio",
-        "freshness": "recent",
-        "usage": 24,
-        "recommend": "not_recommended",
-        "description": "Generate a multi-speaker scene in one pass with Fish Audio Drama 3: connect one Voice Selector per speaker, mark speaker changes with @Voice1 / @Voice2, and direct the delivery with plain-language [directions] and <whisper> word tags.",
-        "io": {
-          "inputs": ["audio: Input audio"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.40.0",
-        "capabilities": {
-          "workflow": ["api", "tts"],
-          "model_options": {
-            "FishAudioTextToSpeech": ["drama-3", "s2.1-pro", "s1"]
-          }
-        }
-      },
-      {
-        "name": "api_fishaudio_speech_to_text",
-        "title": "Fish Audio: Speech to Text",
-        "task": "Speech to Text",
-        "model": "Fish Audio",
-        "freshness": "current",
-        "usage": 9,
-        "recommend": "not_recommended",
-        "description": "Transcribe audio to text with Fish Audio ASR. Language is detected automatically across 80+ languages, with optional word-level timestamps returned as JSON segments. Use it to create subtitles, transcribe recordings, or generate text prompts from audio clips. A sample audio is pre-loaded so you can test it right away.",
-        "io": {
-          "inputs": ["audio: Audio to transcribe"],
-          "outputs": ["text: Transcription"]
-        },
-        "minComfyUIVersion": "0.34.0",
-        "capabilities": {
-          "workflow": ["api", "speech-to-text"]
         }
       },
       {
@@ -11956,63 +12019,6 @@
           "model_options": {
             "ByteDanceSeedAudio": ["seed-audio-1.0-multilingual", "seed-audio-1.0"]
           }
-        }
-      },
-      {
-        "name": "api_elevenLabs_speech_to_text",
-        "title": "ElevenLabs: Speech to text",
-        "task": "Speech to Text",
-        "model": "ElevenLabs",
-        "freshness": "established",
-        "usage": 18,
-        "recommend": "not_recommended",
-        "description": "Upload an audio or video file to transcribe its speech into accurate, editable text.",
-        "io": {
-          "inputs": ["audio: Audio to transcribe"],
-          "outputs": ["text: Transcription"]
-        },
-        "minComfyUIVersion": "0.15.0",
-        "capabilities": {
-          "workflow": ["api", "speech-to-text"],
-          "model_options": {
-            "ElevenLabsSpeechToText": ["scribe_v2"]
-          }
-        }
-      },
-      {
-        "name": "api_gemini_38_flash_text_to_speech",
-        "title": "Gemini 3.8 Flash: Text to Speech",
-        "task": "Text to Speech",
-        "model": "Google Gemini",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Speak any script with Gemini 3.8 Flash TTS, Google's high-fidelity text-to-speech model. Voices are grouped by native language and accent, delivery goes in a style field, and inline tags such as <laugh> or <short pause> are performed instead of read aloud. One audio file is output. Suits narration, audiobooks and character voiceover.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.47.3",
-        "capabilities": {
-          "workflow": ["text-to-speech", "api"]
-        }
-      },
-      {
-        "name": "api_gemini_38_flash_text_to_dialog",
-        "title": "Gemini 3.8 Flash: Text to Dialog",
-        "task": "Text to Speech",
-        "model": "Google Gemini",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Turn a two-person script into a single dialogue track with Gemini 3.8 Flash TTS. Write one line per turn as Name: text, give each speaker their own language and voice, and add per-line direction in brackets. The turns are spoken in order and mixed into one audio file. Suits interviews, scenes and podcast dialogue.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.47.3",
-        "capabilities": {
-          "workflow": ["text-to-speech", "api"]
         }
       }
     ]
