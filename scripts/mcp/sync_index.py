@@ -75,6 +75,8 @@ INDEX_GROUP_TO_MCP_CATEGORY: dict[str, str] = {
     "Brand & Design": "Brand & Design",
     "Image": "Image",
     "Video": "Video",
+    "Speech & Voice": "Audio",
+    "Music & SFX": "Audio",
     "Audio": "Audio",
     "3D Model": "3D Model",
     "Image Tools": "Image Tools",
