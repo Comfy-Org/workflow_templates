@@ -289,6 +289,8 @@ def get_mime_type(filename: str) -> str:
         '.json': 'application/json',
         '.glb': 'model/gltf-binary',
         '.gltf': 'model/gltf+json',
+        '.obj': 'model/obj',
+        '.fbx': 'application/octet-stream',
     }
     if ext in mime_map:
         return mime_map[ext]

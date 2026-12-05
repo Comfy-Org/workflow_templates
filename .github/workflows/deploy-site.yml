@@ -1,9 +1,8 @@
-# Triggers: (1) workflow_dispatch — always runs. (2) workflow_run after
-# "Publish to PyPI" on main — runs only if that workflow succeeded AND
-# repository variable DEPLOY_SITE_ON_PYPI_PUBLISH is not the string "false".
-# To disable version-bump chain deploy: Settings > Secrets and variables >
-# Actions > Variables — set DEPLOY_SITE_ON_PYPI_PUBLISH to false. Remove it or
-# set to true to enable (matches historical behavior when unset).
+# Runs only by hand (workflow_dispatch). It used to run after every "Publish to
+# PyPI" release, but comfy.org/workflows now redirects to comfy.org/hub, so no
+# visitor sees this site, and each run paid OpenAI to regenerate about 800 pages.
+# The last deployment stays live on Vercel. Keep it: the comfy.org router still
+# serves a few assets from it, such as /favicon.svg.
 name: Deploy Template Site
 
 on:
@@ -21,10 +20,6 @@ on:
         description: 'Regenerate specific template only (e.g. "flux_schnell")'
         type: string
         default: ''
-  workflow_run:
-    workflows: ["Publish to PyPI"]
-    types: [completed]
-    branches: [main]
 
 concurrency:
   group: deploy-prod
@@ -36,13 +31,6 @@ permissions:
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
-    if: >-
-      github.event_name == 'workflow_dispatch'
-      || (
-        github.event_name == 'workflow_run'
-        && github.event.workflow_run.conclusion == 'success'
-        && vars.DEPLOY_SITE_ON_PYPI_PUBLISH != 'false'
-      )
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       PUBLIC_POSTHOG_KEY: phc_iKfK86id4xVYws9LybMje0h44eGtfwFgRPIBehmy8rO

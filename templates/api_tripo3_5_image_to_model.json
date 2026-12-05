@@ -1,0 +1,789 @@
+{
+  "id": "47e40097-3f2f-4b20-8a4d-ad840b697984",
+  "revision": 0,
+  "last_node_id": 10,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        -79.97553052537171,
+        61.01600385902603
+      ],
+      "size": [
+        369.95630330822746,
+        391.8313376245116
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "api_tripo3_5_image_to_model_input.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_tripo3_5_image_to_model_input.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "TripoImageToModelNodeV2",
+      "pos": [
+        384.4423292519722,
+        61.01600385902603
+      ],
+      "size": [
+        270,
+        410
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model task_id",
+          "type": "MODEL_TASK_ID",
+          "links": null
+        },
+        {
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "FBX",
+          "type": "FILE_3D_FBX",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TripoImageToModelNodeV2"
+      },
+      "widgets_values": [
+        "v3.5-20261108",
+        true,
+        true,
+        42,
+        "default",
+        42,
+        "standard",
+        "original_image",
+        -1,
+        false,
+        "standard",
+        false,
+        true,
+        true
+      ],
+      "widgets_values_named": {
+        "model_version": "v3.5-20261108",
+        "texture": true,
+        "pbr": true,
+        "model_seed": 42,
+        "orientation": "default",
+        "texture_seed": 42,
+        "texture_quality": "standard",
+        "texture_alignment": "original_image",
+        "face_limit": -1,
+        "quad": false,
+        "geometry_quality": "standard",
+        "smart_low_poly": false,
+        "auto_size": true,
+        "upscale": true
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 3,
+      "type": "SaveGLB",
+      "pos": [
+        1365.1462489297064,
+        61.01600385902603
+      ],
+      "size": [
+        586.7039196777342,
+        611.9179241943358
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 2
+        }
+      ],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "3d/Tripo3.5_i2m",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/Tripo3.5_i2m",
+        "image": ""
+      }
+    },
+    {
+      "id": 4,
+      "type": "MarkdownNote",
+      "pos": [
+        -1160,
+        60
+      ],
+      "size": [
+        380,
+        620
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Note",
+      "properties": {},
+      "widgets_values": [
+        "# Tripo H3.5: Image to Model\n\nUpload a reference image to generate a textured 3D model. A single clear view of the subject works best; the node returns a GLB or FBX mesh plus a task id for the Tripo Rig and Retarget nodes.\n\n## Input Asset\n\n- [api_tripo3_5_image_to_model_input.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_tripo3_5_image_to_model_input.png)\n\n## model_version\n\n`v3.5-20261108` is the H3.5 model and the default in this template. It resolves thin parts and recessed shapes better than `v3.1-20260211`; `v3.0-20250812` is the lightest option.\n\n## upscale\n\nUpscales the input before modelling (on Text to Model, the generated concept image). Real gain on sources under roughly 256 px, little above that. Only available with `v3.5-20261108`.\n\n## Geometry and texture\n\n`face_limit` -1 lets Tripo decide: about 1.4M faces on v3.1 and 1.9M on v3.5, with 2M on standard and 4.7M on detailed geometry. `quad` requests a quad mesh, which Tripo silently clamps at 150,000 faces. `geometry_quality` detailed and `texture_quality` detailed or extreme each add cost.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/overview](https://docs.comfy.org/troubleshooting/overview)"
+      ],
+      "widgets_values_named": {
+        "text": "# Tripo H3.5: Image to Model\n\nUpload a reference image to generate a textured 3D model. A single clear view of the subject works best; the node returns a GLB or FBX mesh plus a task id for the Tripo Rig and Retarget nodes.\n\n## Input Asset\n\n- [api_tripo3_5_image_to_model_input.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_tripo3_5_image_to_model_input.png)\n\n## model_version\n\n`v3.5-20261108` is the H3.5 model and the default in this template. It resolves thin parts and recessed shapes better than `v3.1-20260211`; `v3.0-20250812` is the lightest option.\n\n## upscale\n\nUpscales the input before modelling (on Text to Model, the generated concept image). Real gain on sources under roughly 256 px, little above that. Only available with `v3.5-20261108`.\n\n## Geometry and texture\n\n`face_limit` -1 lets Tripo decide: about 1.4M faces on v3.1 and 1.9M on v3.5, with 2M on standard and 4.7M on detailed geometry. `quad` requests a quad mesh, which Tripo silently clamps at 150,000 faces. `geometry_quality` detailed and `texture_quality` detailed or extreme each add cost.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/overview](https://docs.comfy.org/troubleshooting/overview)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 5,
+      "type": "SaveGLB",
+      "pos": [
+        716.4423292519722,
+        61.01600385902603
+      ],
+      "size": [
+        586.7039196777342,
+        611.9179241943358
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 3
+        }
+      ],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "3d/Tripo3.5_i2m",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/Tripo3.5_i2m",
+        "image": ""
+      }
+    },
+    {
+      "id": 6,
+      "type": "TripoConversionNode",
+      "pos": [
+        -640,
+        1000
+      ],
+      "size": [
+        330,
+        470
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "original_model_task_id",
+          "type": "MODEL_TASK_ID,RIG_TASK_ID,RETARGET_TASK_ID,SEGMENT_TASK_ID",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TripoConversionNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.3",
+        "enableTabs": false,
+        "tabWidth": 65,
+        "tabXOffset": 10,
+        "hasSecondTab": false,
+        "secondTabText": "Send Back",
+        "secondTabOffset": 80,
+        "secondTabWidth": 65
+      },
+      "widgets_values": [
+        "GLTF",
+        false,
+        -1,
+        4096,
+        "JPEG",
+        false,
+        false,
+        0,
+        false,
+        1,
+        false,
+        false,
+        false,
+        "",
+        "blender",
+        false,
+        "default",
+        false
+      ],
+      "widgets_values_named": {
+        "format": "GLTF",
+        "quad": false,
+        "face_limit": -1,
+        "texture_size": 4096,
+        "texture_format": "JPEG",
+        "force_symmetry": false,
+        "flatten_bottom": false,
+        "flatten_bottom_threshold": 0,
+        "pivot_to_center_bottom": false,
+        "scale_factor": 1,
+        "with_animation": false,
+        "pack_uv": false,
+        "bake": false,
+        "part_names": "",
+        "fbx_preset": "blender",
+        "export_vertex_colors": false,
+        "export_orientation": "default",
+        "animate_in_place": false
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 7,
+      "type": "TripoRigNode",
+      "pos": [
+        -640,
+        730
+      ],
+      "size": [
+        330,
+        229.90625
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "original_model_task_id",
+          "type": "MODEL_TASK_ID",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_file",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "rig task_id",
+          "type": "RIG_TASK_ID",
+          "links": []
+        },
+        {
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": []
+        },
+        {
+          "name": "FBX",
+          "type": "FILE_3D_FBX",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TripoRigNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.3",
+        "enableTabs": false,
+        "tabWidth": 65,
+        "tabXOffset": 10,
+        "hasSecondTab": false,
+        "secondTabText": "Send Back",
+        "secondTabOffset": 80,
+        "secondTabWidth": 65
+      },
+      "widgets_values": [
+        "v1.0-20240301",
+        "auto",
+        "tripo",
+        "glb"
+      ],
+      "widgets_values_named": {
+        "model_version": "v1.0-20240301",
+        "rig_type": "auto",
+        "spec": "tripo",
+        "out_format": "glb"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 8,
+      "type": "TripoRetargetNode",
+      "pos": [
+        -640,
+        480
+      ],
+      "size": [
+        330,
+        197.921875
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "original_model_task_id",
+          "type": "RIG_TASK_ID",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_file",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "retarget task_id",
+          "type": "RETARGET_TASK_ID",
+          "links": []
+        },
+        {
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": []
+        },
+        {
+          "name": "FBX",
+          "type": "FILE_3D_FBX",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TripoRetargetNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.16.3",
+        "enableTabs": false,
+        "tabWidth": 65,
+        "tabXOffset": 10,
+        "hasSecondTab": false,
+        "secondTabText": "Send Back",
+        "secondTabOffset": 80,
+        "secondTabWidth": 65
+      },
+      "widgets_values": [
+        "preset:idle",
+        "glb",
+        true,
+        false
+      ],
+      "widgets_values_named": {
+        "animation": "preset:idle",
+        "out_format": "glb",
+        "export_with_geometry": true,
+        "animate_in_place": false
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 9,
+      "type": "TripoTextureNodeV2",
+      "pos": [
+        -640,
+        120
+      ],
+      "size": [
+        400,
+        300
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 4,
+      "inputs": [
+        {
+          "name": "model_task_id",
+          "type": "MODEL_TASK_ID,SEGMENT_TASK_ID",
+          "link": null
+        },
+        {
+          "name": "style_image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model task_id",
+          "type": "MODEL_TASK_ID",
+          "links": []
+        },
+        {
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": []
+        },
+        {
+          "name": "FBX",
+          "type": "FILE_3D_FBX",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TripoTextureNodeV2"
+      },
+      "widgets_values": [
+        true,
+        42,
+        "standard",
+        "original_image",
+        "",
+        "v3.0-20250812",
+        "none",
+        ""
+      ],
+      "widgets_values_named": {
+        "pbr": true,
+        "texture_seed": 42,
+        "texture_quality": "standard",
+        "texture_alignment": "original_image",
+        "texture_prompt": "",
+        "model_version": "v3.0-20250812",
+        "reference": "none",
+        "part_names": ""
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      1,
+      3,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      3,
+      2,
+      2,
+      5,
+      0,
+      "FILE_3D_FBX"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Tripo Toolset (select and ctrl-b to enable)",
+      "bounding": [
+        -750,
+        30,
+        630,
+        1500
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.4665073802097333,
+      "offset": [
+        1410.8518329883868,
+        614.0682178435034
+      ]
+    },
+    "frontendVersion": "1.59.15"
+  },
+  "extensions": {
+    "extra_pnginfo": {
+      "workflow": {
+        "id": "47e40097-3f2f-4b20-8a4d-ad840b697984",
+        "revision": 0,
+        "last_node_id": 4,
+        "last_link_id": 2,
+        "nodes": [
+          {
+            "id": 1,
+            "type": "LoadImage",
+            "pos": [
+              40,
+              40
+            ],
+            "size": [
+              282.798828125,
+              102
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  1
+                ]
+              },
+              {
+                "name": "MASK",
+                "type": "MASK",
+                "links": null
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "LoadImage"
+            },
+            "widgets_values": [
+              "api_tripo3_5_image_to_model_input.png",
+              "image"
+            ],
+            "widgets_values_named": {
+              "image": "api_tripo3_5_image_to_model_input.png",
+              "upload": "image"
+            }
+          },
+          {
+            "id": 2,
+            "type": "TripoImageToModelNodeV2",
+            "pos": [
+              340,
+              40
+            ],
+            "size": [
+              270,
+              410
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "image",
+                "type": "IMAGE",
+                "link": 1
+              }
+            ],
+            "outputs": [
+              {
+                "name": "model task_id",
+                "type": "MODEL_TASK_ID",
+                "links": null
+              },
+              {
+                "name": "GLB",
+                "type": "FILE_3D_GLB",
+                "links": [
+                  2
+                ]
+              },
+              {
+                "name": "FBX",
+                "type": "FILE_3D_FBX",
+                "links": null
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "TripoImageToModelNodeV2"
+            },
+            "widgets_values": [
+              "v3.5-20261108",
+              true,
+              true,
+              42,
+              "default",
+              42,
+              "standard",
+              "original_image",
+              -1,
+              false,
+              "standard",
+              false,
+              true,
+              true
+            ],
+            "widgets_values_named": {
+              "model_version": "v3.5-20261108",
+              "texture": true,
+              "pbr": true,
+              "model_seed": 42,
+              "orientation": "default",
+              "texture_seed": 42,
+              "texture_quality": "standard",
+              "texture_alignment": "original_image",
+              "face_limit": -1,
+              "quad": false,
+              "geometry_quality": "standard",
+              "smart_low_poly": false,
+              "auto_size": true,
+              "upscale": true
+            },
+            "color": "#432",
+            "bgcolor": "#653"
+          },
+          {
+            "id": 3,
+            "type": "SaveGLB",
+            "pos": [
+              980,
+              40
+            ],
+            "size": [
+              400,
+              550
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "mesh",
+                "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+                "link": 2
+              }
+            ],
+            "outputs": [],
+            "properties": {},
+            "widgets_values": [
+              "3d/Tripo3.5_i2m",
+              ""
+            ],
+            "widgets_values_named": {
+              "filename_prefix": "3d/Tripo3.5_i2m",
+              "image": ""
+            }
+          },
+          {
+            "id": 4,
+            "type": "MarkdownNote",
+            "pos": [
+              -390,
+              40
+            ],
+            "size": [
+              380,
+              620
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [],
+            "title": "Note",
+            "properties": {},
+            "widgets_values": [
+              "# Tripo H3.5: Image to Model\n\nUpload a reference image to generate a textured 3D model. A single clear view of the subject works best; the node returns a GLB or FBX mesh plus a task id for the Tripo Rig and Retarget nodes.\n\n## Input Asset\n\n- [api_tripo3_5_image_to_model_input.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_tripo3_5_image_to_model_input.png)\n\n## model_version\n\n`v3.5-20261108` is the H3.5 model and the default in this template. It resolves thin parts and recessed shapes better than `v3.1-20260211`; `v3.0-20250812` is the lightest option.\n\n## upscale\n\nUpscales the input before modelling (on Text to Model, the generated concept image). Real gain on sources under roughly 256 px, little above that. Only available with `v3.5-20261108`.\n\n## Geometry and texture\n\n`face_limit` -1 lets Tripo decide: about 1.4M faces on v3.1 and 1.9M on v3.5, with 2M on standard and 4.7M on detailed geometry. `quad` requests a quad mesh, which Tripo silently clamps at 150,000 faces. `geometry_quality` detailed and `texture_quality` detailed or extreme each add cost.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n- API nodes: [docs.comfy.org/troubleshooting/overview](https://docs.comfy.org/troubleshooting/overview)"
+            ]
+          }
+        ],
+        "links": [
+          [
+            1,
+            1,
+            0,
+            2,
+            0,
+            "IMAGE"
+          ],
+          [
+            2,
+            2,
+            1,
+            3,
+            0,
+            "FILE_3D_GLB"
+          ]
+        ],
+        "groups": [],
+        "config": {},
+        "extra": {
+          "ds": {
+            "scale": 1.2,
+            "offset": [
+              502.5758449648172,
+              -23.818202791556118
+            ]
+          },
+          "frontendVersion": "1.59.15"
+        },
+        "extensions": {
+          "extra_pnginfo": {
+            "workflow": {
+              "id": "4496f7d8-b99f-5f93-94e9-e59a312dacef",
+              "revision": 0
+            }
+          }
+        },
+        "version": 0.4
+      }
+    }
+  },
+  "version": 0.4
+}
