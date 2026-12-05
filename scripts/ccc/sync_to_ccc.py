@@ -1,0 +1,1415 @@
+#!/usr/bin/env python3
+"""Upsert workflow_templates entries into the Comfy Content Catalog (CCC) as DRAFTS.
+
+Design notes (read before changing anything)
+--------------------------------------------
+* This tool can only write DRAFTS. The catalog refuses API keys on /draft/staging and
+  /draft/publish (403 "API keys cannot stage or publish catalog changes"). A human clicks
+  Approve -> Final review -> Publish in https://comfy.org/admin/catalog.
+* A record is identified by `template_name` (the template file stem). Records created by an
+  older import carry `template_name: null`; this tool never touches those, and never creates a
+  second record for a stem it already finds.
+* `expected_draft_rev` is ONE global CAS token for the whole draft, so two syncs running at the
+  same time 409 each other. The workflow is serialised with a concurrency group and this tool
+  retries 409/503 with backoff.
+* The catalog does not dedupe slugs. The slug is derived deterministically from the stem and is
+  only used on create; an existing record keeps its slug.
+* Examples are NOT produced here: an honest example has to be a real output of the graph, which
+  means a paid Cloud run. This tool only writes the record document (copy, tags, graph pair,
+  covers). Existing `examples` on an update are preserved untouched.
+* Copy is split by authorship. Short copy (title/description/tags/model_labels) comes from
+  `templates/index.json`, which the site renders. Long-form copy (`long_description`, `faq`,
+  `use_cases`, `runnable`, `compatibility`) is authored in the catalog and snapshotted into
+  `scripts/ccc/records.json` by `pull_records.py`; the sync writes that snapshot back verbatim
+  and never invents a value for it. Until this, every sync overwrote `long_description` with the
+  160-character index blurb.
+* A record whose composed document equals what the catalog already holds is left alone: no
+  media upload, no PUT, status `unchanged`. That is what makes a 494-record `--all` safe to run
+  repeatedly (`--force-media` re-uploads the graphs when only the template file changed).
+
+Environment
+-----------
+CCC_API_KEY            catalog key (X-API-Key).  Cannot publish.
+CCC_API_BASE_URL       default https://cloud.comfy.org
+CCC_PUBLIC_ORIGIN      default https://comfy.org        (used in human-readable output only)
+COMFY_CLOUD_API_KEY    same key, used by `comfy` for the UI->API conversion
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import requests
+
+import ccc_common as common
+
+# Populated by main() for callers that import and invoke us (ccc_sync.py).
+LAST_RUN: dict = {}
+
+SERVER_FIELDS = {
+    "uid", "creator_uid", "owner_uid", "author_uid", "saved_by_uid", "digest", "edit_sequence",
+    "revision_uid", "catalog_rev", "saved_at", "is_deleted", "expected_draft_rev",
+    "expected_revision_uid", "byte_size", "content_hash", "hash_algorithm", "file_version_uid",
+}
+MAX_THUMB_BYTES = 160 * 1024
+MAX_THUMB_SIDE = 960
+MAX_MEDIA_BYTES = 8 * 1024 * 1024
+DESCRIPTION_LIMIT = 160
+TITLE_LIMIT = 80
+
+MEDIA_KIND = {"image": "image", "video": "video", "audio": "audio", "text": "text"}
+
+# Cover uploads: document field ← catalog media role ← templates/<stem><suffix>.
+# -1.webp feeds the three primary slots; -2.webp is the compare-slider "after" image.
+COVER_FIELDS = (
+    ("static_thumb", "card_thumb", "-1.webp"),
+    ("thumbnail", "thumbnail", "-1.webp"),
+    ("hero", "hero", "-1.webp"),
+    ("thumbnail_comparison", "thumbnail_comparison", "-2.webp"),
+)
+PRIMARY_COVER_FIELDS = tuple(f for f, _r, s in COVER_FIELDS if s == "-1.webp")
+
+# Everything `build_fields` can write, plus the `graph` pseudo-field that holds the workflow
+# pair. A `catalog_owned` list may only name these; anything else is a typo that would silently
+# hold nothing.
+MANAGED_FIELDS = frozenset({
+    "title", "description", "template_name", "tags", "model_labels", "template_category",
+    "io", "output_type", "generation_type", "long_description", "faq", "use_cases", "runnable",
+    "compatibility", "graph",
+    # index.json metadata (see _FILL_ONLY_FIELDS / _REPO_AUTHORITATIVE_FIELDS)
+    "date", "size", "open_source", "requires_custom_nodes", "search_rank", "usage", "is_app",
+    "include_on_distributions", "media_subtype", "thumbnail_variant", "logos",
+    "meta_description", "how_to_use", "suggested_use_cases", "min_comfyui_version",
+    "works_on_cloud", "available_surfaces",
+})
+
+
+# ----------------------------------------------------------------------------- catalog client
+class StaleCursorError(RuntimeError):
+    """Paged GET got 409 because the catalog publication/cursor changed mid-sweep."""
+
+    def __init__(self, path: str, detail: str = ""):
+        self.path = path
+        self.detail = detail
+        super().__init__(f"GET {path} -> 409 {detail}"[:400])
+
+
+class Catalog:
+    def __init__(self, base_url: str, key: str, dry_run: bool = False):
+        self.root = base_url.rstrip("/")
+        self.base = self.root + "/api/v1/catalog"
+        self.key = key
+        self.dry_run = dry_run
+        self._local = threading.local()
+
+    @property
+    def s(self) -> requests.Session:
+        """One session per thread: reads run in parallel, writes never do."""
+        session = getattr(self._local, "session", None)
+        if session is None:
+            session = requests.Session()
+            session.headers.update({"X-API-Key": self.key, "Accept": "application/json"})
+            self._local.session = session
+        return session
+
+    def abs_get(self, url: str):
+        """(status, text) for a URL outside /api/v1/catalog (object_info, media)."""
+        r = self.s.get(url, timeout=120)
+        return r.status_code, r.text
+
+    def call(self, method: str, path: str, *, json_body=None, files=None, data=None,
+             idem: str | None = None, retries: int = 6):
+        url = self.base + path
+        if self.dry_run and method in ("POST", "PUT", "DELETE"):
+            return {"_dry_run": True, "method": method, "path": path}
+        headers = {"Idempotency-Key": idem} if idem else {}
+        for attempt in range(retries):
+            try:
+                t0 = time.time()
+                r = self.s.request(method, url, json=json_body, files=files, data=data,
+                                   headers=headers, timeout=(15, 90))
+            except requests.RequestException as exc:
+                if attempt == retries - 1:
+                    raise SystemExit(f"{method} {path} transport error: {exc}")
+                time.sleep(3 * (attempt + 1))
+                continue
+            if r.status_code == 409:
+                body = r.text or ""
+                # GET list cursors: never retry the same stale cursor — the pager restarts.
+                # Empty-body 409 is only treated as stale on the draft staging cursor pages
+                # (observed there); live `/items` always carries `STALE_CURSOR` in the body.
+                # Write 409s (CAS / lock / idempotency) still back off below.
+                if method == "GET":
+                    allow_empty = (
+                        path.startswith("/draft/staging") and "cursor=" in path
+                    )
+                    if common.is_stale_cursor(409, body, allow_empty=allow_empty):
+                        detail = body[:400] if body.strip() else "STALE_CURSOR"
+                        raise StaleCursorError(path, detail)
+                    raise SystemExit(f"{method} {path} -> 409: {body[:400]}")
+                if attempt == retries - 1:
+                    raise SystemExit(f"{method} {path} -> 409: {body[:400]}")
+                time.sleep(min(30, 4 * (attempt + 1)))
+                continue
+            if r.status_code in (429, 502, 503, 504):
+                if attempt == retries - 1:
+                    raise SystemExit(f"{method} {path} -> {r.status_code}: {r.text[:400]}")
+                time.sleep(min(30, 4 * (attempt + 1)))
+                continue
+            if r.status_code >= 400:
+                raise SystemExit(f"{method} {path} -> {r.status_code}: {r.text[:800]}")
+            elapsed = time.time() - t0
+            if elapsed > 10:
+                print(f"  · slow {method} {path} {r.status_code} {elapsed:.0f}s {len(r.content) // 1024}KB")
+            return r.json() if r.content else {}
+        raise SystemExit("unreachable")
+
+    # --- reads
+    def state(self):
+        return self.call("GET", "/state")
+
+    def authoring(self):
+        return self.call("GET", "/authoring-context")
+
+    def live_workflows(self):
+        """Every live WORKFLOW record. Restarts from page 1 on `409 STALE_CURSOR`."""
+        endpoint = "/items?kind=WORKFLOW"
+        restarts = 0
+        while True:
+            out, cursor = [], None
+            page = 0
+            try:
+                while True:
+                    page += 1
+                    path = (
+                        "/items?kind=WORKFLOW&limit=100"
+                        + (f"&cursor={cursor}" if cursor else "")
+                    )
+                    d = self.call("GET", path)
+                    print(f"  · live page {page}: {len(d.get('items', []))} records")
+                    out += d.get("items", [])
+                    if not d.get("has_more"):
+                        return out
+                    cursor = d.get("next_cursor")
+                    if not cursor:
+                        return out
+            except StaleCursorError:
+                restarts += 1
+                if restarts > common.STALE_CURSOR_RESTARTS:
+                    raise SystemExit(
+                        f"catalog changed mid-sweep on {endpoint}; "
+                        f"abort after {common.STALE_CURSOR_RESTARTS} restarts"
+                    )
+                print("live sweep restarted (publication changed)", flush=True)
+
+    def live_search(self, term: str, limit: int = 50):
+        """Cheap live lookup; the list payload already carries template_name when set."""
+        term = (term or "").strip()
+        if not term:
+            return []
+        if not hasattr(self, "_live_search_cache"):
+            self._live_search_cache = {}
+        if term in self._live_search_cache:
+            return self._live_search_cache[term]
+        d = self.call("GET", f"/items?kind=WORKFLOW&limit={limit}&q={term}")
+        rows = d.get("items", [])
+        self._live_search_cache[term] = rows
+        return rows
+
+    def draft_search(self, term: str, limit: int = 100):
+        """Server-side filter over the staging view. `q` is rejected (400); `search` works."""
+        term = (term or "").strip()
+        if not term:
+            return []
+        if not hasattr(self, "_search_cache"):
+            self._search_cache = {}
+        if term in self._search_cache:
+            return self._search_cache[term]
+        try:
+            d = self.call("GET", f"/draft/staging?representation=page&limit={limit}&search={term}")
+        except (SystemExit, StaleCursorError):
+            return []
+        rows = d.get("items", [])
+        self._search_cache[term] = rows
+        return rows
+
+    def draft_rows(self):
+        """Every staging-view row. Restarts from page 1 on stale-cursor 409 (incl. empty body)."""
+        endpoint = "/draft/staging"
+        restarts = 0
+        while True:
+            out, cursor = [], None
+            page = 0
+            try:
+                while True:
+                    page += 1
+                    path = (
+                        "/draft/staging?representation=page&limit=100"
+                        + (f"&cursor={cursor}" if cursor else "")
+                    )
+                    d = self.call("GET", path)
+                    print(f"  · draft page {page}: {len(d.get('items', []))} rows")
+                    out += d.get("items", [])
+                    cursor = (d.get("page") or {}).get("next_cursor")
+                    if not cursor:
+                        return out
+            except StaleCursorError:
+                restarts += 1
+                if restarts > common.STALE_CURSOR_RESTARTS:
+                    raise SystemExit(
+                        f"catalog changed mid-sweep on {endpoint}; "
+                        f"abort after {common.STALE_CURSOR_RESTARTS} restarts"
+                    )
+                print("draft sweep restarted (publication changed)", flush=True)
+
+    def draft_record(self, uid):
+        return self.call("GET", f"/draft/items/{uid}")
+
+    def live_record(self, uid):
+        return self.call("GET", f"/items/{uid}")
+
+    # --- writes
+    def create(self, body, idem):
+        return self.call("POST", "/draft/items", json_body=body, idem=idem)
+
+    def put(self, uid, doc, idem):
+        return self.call("PUT", f"/draft/items/{uid}", json_body=doc, idem=idem)
+
+    def upload(self, uid, role, name, path: Path, change_id, idem):
+        rev = self.state()["draft_rev"]
+        # The body carries `expected_draft_rev`, so the idempotency key must too: a key reused
+        # across two runs with a different rev is an idempotency conflict, and the media API
+        # answers 409 for it (the same key + same body would just replay the cached 201).
+        idem = "ccc-media-" + hashlib.sha256(
+            (uid + role + name + sha256_file(path) + str(rev)).encode()).hexdigest()[:32]
+        with open(path, "rb") as fh:
+            files = {"file": (path.name, fh.read())}
+        return self.call("POST", "/draft/media", files=files, idem=idem, data={
+            "expected_draft_rev": rev, "originating_entity_uid": uid, "role": role,
+            "name": name, "change_id": change_id,
+        })
+
+    def preview_ok(self, draft_rev, ref) -> bool:
+        url = f"{self.base}/preview-media/{draft_rev}/{ref['id']}/{ref['file_version_uid']}"
+        try:
+            r = self.s.get(url, timeout=60)
+        except requests.RequestException:
+            return False
+        return r.status_code == 200 and len(r.content) > 0
+
+
+# ----------------------------------------------------------------------------- helpers
+def kebab(text: str) -> str:
+    return common.kebab(text)
+
+
+def slug_for_title(title: str, stem: str) -> str:
+    """Public slugs in the catalog are title-based (`ideogram-4-5-text-to-image`)."""
+    return (kebab(title or "") or slug_for(stem))[:60].strip("-")
+
+
+def slug_for(stem: str) -> str:
+    for prefix in ("api_", "utility_", "video_", "image_", "3d_", "audio_", "llm_"):
+        if stem.startswith(prefix):
+            stem = stem[len(prefix):]
+            break
+    return kebab(stem)[:60].strip("-")
+
+
+def norm_title(text: str) -> str:
+    return common.norm_title(text)
+
+
+def word_key(title: str) -> frozenset:
+    """Same words in any order / casing / punctuation: 'Video Edit: X' == 'X: Video Edit'."""
+    return frozenset(re.findall(r"[a-z0-9]+", (title or "").lower()))
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# index.json → catalog field pairs. Fill-only: write the index value only when the catalog
+# record has no value yet (catalog also maintains usage/search_rank/logos itself).
+# Repo-authoritative: the repo wins; always written when the index key is present.
+# Presence of 0 / False is meaningful; only None / "" / [] / {} count as absent.
+_FILL_ONLY_FIELDS = (
+    ("date", "date"),
+    ("size", "size"),
+    ("openSource", "open_source"),
+    ("requiresCustomNodes", "requires_custom_nodes"),
+    ("searchRank", "search_rank"),
+    ("usage", "usage"),
+    ("isApp", "is_app"),
+    ("mediaSubtype", "media_subtype"),
+    ("thumbnailVariant", "thumbnail_variant"),
+    ("logos", "logos"),
+    ("metaDescription", "meta_description"),
+    ("howToUse", "how_to_use"),
+    ("suggestedUseCases", "suggested_use_cases"),
+)
+_REPO_AUTHORITATIVE_FIELDS = (
+    ("minComfyUIVersion", "min_comfyui_version"),
+    ("includeOnDistributions", "include_on_distributions"),
+)
+_INDEX_PASSTHROUGH = tuple(
+    index_key for index_key, _ in (_FILL_ONLY_FIELDS + _REPO_AUTHORITATIVE_FIELDS)
+)
+
+
+def _field_absent(value) -> bool:
+    """True when a fill-only field has nothing to keep (0 / False are present values)."""
+    return value in (None, "", [], {})
+
+
+def load_index(repo: Path):
+    """Walk templates/index.json; return {stem: entry fields + section}."""
+    index = json.loads((repo / "templates" / "index.json").read_text())
+    found: dict[str, dict] = {}
+
+    def walk(node, section=None):
+        if isinstance(node, dict):
+            name = node.get("name")
+            if isinstance(name, str) and "title" in node:
+                entry = {
+                    "title": node.get("title"),
+                    "description": node.get("description") or node.get("short_description") or "",
+                    "tags": node.get("tags") or [],
+                    "models": node.get("models") or [],
+                    "io": node.get("io"),
+                    "section": section,
+                }
+                if "thumbnail" in node:
+                    entry["thumbnail"] = node["thumbnail"]
+                for key in _INDEX_PASSTHROUGH:
+                    if key in node:
+                        entry[key] = node[key]
+                found[name] = entry
+            for key, value in node.items():
+                if key == "templates":
+                    walk(value, {k: v for k, v in node.items() if k != "templates"})
+                else:
+                    walk(value, section)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item, section)
+
+    walk(index)
+    return found
+
+
+def convert_to_api(repo: Path, stem: str, work: Path, oi=None) -> Path | None:
+    """UI -> API. In process when possible (~1 ms), the comfy CLI as the fallback (2-20 s).
+
+    `common.ui_to_api` is the same converter comfy-cli calls, so the prompt is identical; the
+    CLI is only spawned for graphs the in-process path cannot resolve. Prints only: no job
+    is queued and no credits are spent either way.
+    """
+    ui = repo / "templates" / f"{stem}.json"
+    out = work / f"{stem}.api.json"
+    if oi is not None:
+        api = common.ui_to_api(repo, stem, work, oi)
+        if api:
+            out.write_text(json.dumps(api, indent=1))
+            return out
+    cmd = ["comfy", "--json", "run", "--workflow", str(ui), "--where", "cloud", "--print-prompt"]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    except FileNotFoundError:
+        print(f"  ! comfy CLI not found — cannot convert {stem}")
+        return None
+    except subprocess.TimeoutExpired:
+        print(f"  ! conversion timed out for {stem}")
+        return None
+    try:
+        env = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        print(f"  ! conversion produced no JSON for {stem}: {proc.stdout[:200]}")
+        return None
+    if not env.get("ok"):
+        err = (env.get("error") or {}).get("code", "?")
+        print(f"  ! conversion refused {stem}: {err}")
+        return None
+    prompt = (env.get("data") or {}).get("prompt")
+    if not prompt:
+        print(f"  ! conversion returned an empty prompt for {stem}")
+        return None
+    out.write_text(json.dumps(prompt, indent=1))
+    return out
+
+
+def _require_pillow():
+    try:
+        from PIL import Image  # local: keep module importable without Pillow for read-only callers
+    except ImportError as exc:
+        raise SystemExit(
+            "Pillow is required to build cover images "
+            "(static_thumb / thumbnail / hero / thumbnail_comparison). "
+            "Re-run with an interpreter that has it, e.g. "
+            "~/.hermes/venvs/comfy-cli/bin/python3"
+        ) from exc
+    return Image
+
+
+def webp_meta(src: Path) -> tuple[int, int]:
+    """`(frame_count, size_bytes)` for a readable WebP. Raises ValueError otherwise.
+
+    Used to gate as-is cover uploads: a non-WebP or unreadable file must fail the stem
+    loudly, never fall through to a silent re-encode.
+    """
+    Image = _require_pillow()
+    try:
+        img = Image.open(src)
+        img.load()
+    except Exception as exc:
+        raise ValueError(f"unreadable cover image: {src.name}: {exc}") from exc
+    if (img.format or "").upper() != "WEBP":
+        raise ValueError(f"cover is not WebP ({img.format or 'unknown'}): {src.name}")
+    frames = int(getattr(img, "n_frames", 1) or 1)
+    return frames, src.stat().st_size
+
+
+def make_static_thumb(src: Path, dst: Path) -> Path:
+    """Card no-motion fallback from `templates/<stem>-1.webp`.
+
+    Still source: return the repo file as-is (byte-identical). Animated source: encode a
+    single middle frame into `dst`, kept ≤960 px / ≤160 KiB like today's publication ceiling.
+    Raises ValueError on unreadable input or when the still cannot be fit under the ceiling.
+    """
+    Image = _require_pillow()
+    try:
+        img = Image.open(src)
+        img.load()
+    except Exception as exc:
+        raise ValueError(f"unreadable cover image: {src.name}: {exc}") from exc
+    if (img.format or "").upper() != "WEBP":
+        raise ValueError(f"cover is not WebP ({img.format or 'unknown'}): {src.name}")
+    frames = int(getattr(img, "n_frames", 1) or 1)
+    animated = bool(getattr(img, "is_animated", False)) and frames > 1
+    if animated:
+        img.seek(frames // 2)
+        frame = img.convert("RGBA")
+    else:
+        # A still that already satisfies the static_thumb rules (WebP, ≤960 px a side, ≤160 KiB)
+        # goes up byte-identically; one that does not must be re-encoded, because the API rejects
+        # an oversized static thumbnail outright even though the hero has no such ceiling.
+        if max(img.size) <= MAX_THUMB_SIDE and src.stat().st_size <= MAX_THUMB_BYTES:
+            return src
+        frame = img.convert("RGBA")
+    try:
+        resample = Image.Resampling.LANCZOS
+    except AttributeError:  # Pillow < 9.1
+        resample = Image.LANCZOS
+    frame.thumbnail((MAX_THUMB_SIDE, MAX_THUMB_SIDE), resample)
+    for quality in (85, 78, 70, 62, 55, 45):
+        buf = io.BytesIO()
+        frame.save(buf, "WEBP", quality=quality, method=6)
+        if buf.tell() <= MAX_THUMB_BYTES:
+            dst.write_bytes(buf.getvalue())
+            return dst
+    raise ValueError(
+        f"static_thumb for {src.name} exceeds {MAX_THUMB_BYTES} bytes even at lowest quality"
+    )
+
+
+def wants_comparison_cover(entry: dict) -> bool:
+    """True when the index marks a before/after pair (compareSlider or two thumbnail paths)."""
+    if entry.get("thumbnailVariant") == "compareSlider":
+        return True
+    thumbs = entry.get("thumbnail")
+    return isinstance(thumbs, list) and len(thumbs) >= 2
+
+
+def derived_types(io_block):
+    """Map the declared outputs to `output_type`/`generation_type`.
+
+    The API requires `output_type` to agree with the declared outputs: one media kind maps to
+    that kind, two or more map to `mixed`. Reading only the first output (and inheriting a stale
+    snapshot value) produced `mixed` documents with a single declared output, which the API
+    rejects with `output type must agree with declared outputs`.
+    """
+    if not io_block:
+        return None, None
+    kinds = []
+    for out in io_block.get("outputs") or []:
+        kind = MEDIA_KIND.get((out or {}).get("mediaType", ""))
+        if kind and kind not in kinds:
+            kinds.append(kind)
+    if not kinds:
+        return None, None
+    generation = {"image": "generate-images", "video": "generate-videos",
+                  "audio": "audio", "text": "text", "3d": "3d"}.get(kinds[0])
+    if len(kinds) > 1:
+        return "mixed", generation
+    return kinds[0], generation
+
+
+def trim(text: str, limit: int) -> str:
+    text = " ".join((text or "").split())
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1]
+    return cut.rsplit(" ", 1)[0] + "…"
+
+
+# ----------------------------------------------------------------------------- the sync
+class Syncer:
+    def __init__(self, repo: Path, cat: Catalog, change_id: str, dry_run: bool,
+                 template_map: dict | None = None, adopt_unmapped: bool = False,
+                 records: dict | None = None, force_media: bool = False,
+                 refresh_covers: bool = False):
+        self.repo = repo
+        self.cat = cat
+        self.change_id = change_id
+        self.dry_run = dry_run
+        self.index = load_index(repo)
+        self.work = repo / ".ccc-work"
+        self.work.mkdir(exist_ok=True)
+        self._live = None
+        self._live_lock = threading.Lock()
+        self.template_map = template_map or {}
+        self.adopt_unmapped = adopt_unmapped
+        self.bulk = False  # one live sweep instead of per-stem searches
+        self.new_mappings: dict[str, str] = {}
+        self.records = records or {}   # long-form copy, from scripts/ccc/records.json
+        # Per-record field ownership from the ledger: a field listed under `catalog_owned` is
+        # authored on comfy.org and must never be written by this tool.
+        self.owned = {stem: set(v.get("catalog_owned") or ())
+                      for stem, v in (template_map or {}).items() if isinstance(v, dict)}
+        self.held: dict[str, list] = {}   # stem -> fields kept from the catalog (for the report)
+        self.draft_bulk = False        # one staging sweep instead of per-stem `search=`
+        self.draft_index_cache = None
+        self.force_media = force_media  # re-upload graphs even when the document matches
+        # Covers are content a person may have replaced in the admin. They are only written
+        # when the record has none (or when the caller asks): a graph change must not cost
+        # the published hero/thumbnail.
+        self.refresh_covers = refresh_covers
+        self._oi = None
+        self._oi_loaded = False
+        self._oi_lock = threading.Lock()
+        self._print_lock = threading.Lock()
+
+    def print(self, message: str):
+        with self._print_lock:
+            print(message, flush=True)
+
+    def object_info(self):
+        """object_info for the in-process converter; fetched once per run, cached on disk."""
+        if not self._oi_loaded:
+            with self._oi_lock:
+                if not self._oi_loaded:
+                    self._oi = common.object_info(self.cat, self.work)
+                    self._oi_loaded = True
+        return self._oi
+
+    # --- lookup (deterministic: the map file decides, never a name heuristic)
+    def _live_rows(self):
+        """One live sweep per run, shared by every lookup."""
+        if self._live is None:
+            with self._live_lock:
+                if self._live is None:
+                    self._live = self.cat.live_workflows()
+        return self._live
+
+    def _draft_index(self):
+        """One staging sweep per run, indexed by title and slug.
+
+        The staging view holds thousands of pending changes, and `search=` over it costs up to
+        40 s per term — a per-stem search is what made `--all` unable to finish. The sweep is
+        23 pages (~30 s) once, and only the rows whose title or slug can be ours are fetched.
+        """
+        if self.draft_index_cache is None:
+            with self._live_lock:
+                if self.draft_index_cache is None:
+                    by_title, by_slug = {}, {}
+                    for row in self.cat.draft_rows():
+                        document = (row.get("content") or {}).get("document") or {}
+                        title_key = norm_title(document.get("title") or "")
+                        slug_key = common.slug_core(document.get("slug") or "")
+                        if title_key:  # an empty key would bucket every untitled row together
+                            by_title.setdefault(title_key, []).append(row)
+                        if slug_key:
+                            by_slug.setdefault(slug_key, []).append(row)
+                    self.draft_index_cache = (by_title, by_slug)
+        return self.draft_index_cache
+
+    def _draft_candidates(self, term: str, title: str | None = None):
+        """Draft rows that could belong to this template: same title wording or same slug core."""
+        if not self.draft_bulk:
+            return self.cat.draft_search(term)
+        by_title, by_slug = self._draft_index()
+        rows, seen = [], set()
+        for row in (by_title.get(norm_title(title or ""), [])
+                    + by_slug.get(common.slug_core(term or ""), [])):
+            uid = (row.get("content") or {}).get("uid")
+            if uid and uid not in seen:
+                seen.add(uid)
+                rows.append(row)
+        return rows
+
+    def resolve_mapped(self, stem: str):
+        """map[stem] -> (kind, uid, doc) using the committed ledger. None when not mapped."""
+        mapped = self.template_map.get(stem)
+        if not mapped:
+            return None
+        uid = mapped.get("uid") if isinstance(mapped, dict) else str(mapped)
+        slug = mapped.get("slug") if isinstance(mapped, dict) else None
+        if not uid and not slug:
+            return None
+        rows = self._live_rows()
+        for row in rows:
+            row_slug = (row.get("slug") or "").split("/")[-1]
+            if uid == row.get("uid") or (slug and slug == row_slug):
+                doc = self.cat.live_record(row.get("uid"))
+                doc = doc.get("data") or doc
+                return "live", row.get("uid"), doc
+        for row in self._draft_candidates(common.slug_core(slug or "")):
+            content = row.get("content") or {}
+            document = content.get("document") or {}
+            row_slug = (document.get("slug") or "").split("/")[-1]
+            if uid == content.get("uid") or (slug and slug == row_slug):
+                doc = self.cat.draft_record(content.get("uid"))
+                doc = doc.get("data") or doc
+                if not doc.get("is_deleted"):
+                    return "draft", content.get("uid"), doc
+        return None
+
+    def find_by_template_name(self, stem: str, entry: dict):
+        """Records this tool already wrote carry template_name == stem: exact, no guessing.
+
+        Looked up through the server-side filters (`search` on staging, `q` on items — `q` is
+        rejected with 400 on staging). A full live sweep only happens on bulk runs, where its
+        16 pages are amortised; per-stem searches keep a single-template CI run to seconds. On
+        bulk runs the staging view is read as one paginated sweep and prefiltered by title/slug,
+        because a `search=` over its thousands of rows costs up to 40 s per stem.
+        """
+        term = slug_for_title(entry.get("title") or "", stem)
+
+        live_rows = self._live_rows() if self.bulk else self.cat.live_search(term)
+        for row in live_rows:
+            data = row.get("data") or {}
+            if data.get("template_name") != stem:
+                continue
+            if "workflow_versions" in data:
+                return "live", row.get("uid"), data
+            doc = self.cat.live_record(row.get("uid"))
+            return "live", row.get("uid"), (doc.get("data") or doc)
+
+        for row in self._draft_candidates(term, entry.get("title")):
+            content = row.get("content") or {}
+            uid = content.get("uid")
+            if not uid:
+                continue
+            doc = self.cat.draft_record(uid)
+            doc = doc.get("data") or doc
+            if doc.get("is_deleted") or doc.get("template_name") != stem:
+                continue
+            return "draft", uid, doc
+        return None, None, None
+
+    def find_record(self, stem: str, entry: dict):
+        """(kind, uid, doc, via) — 'map' | 'template_name' | None. Legacy adoption is opt-in."""
+        hit = self.resolve_mapped(stem)
+        if hit:
+            return hit[0], hit[1], hit[2], "map"
+        kind, uid, doc = self.find_by_template_name(stem, entry)
+        if uid:
+            return kind, uid, doc, "template_name"
+        if self.adopt_unmapped:
+            kind, uid, doc = self.adopt_legacy(stem, entry)
+            if uid:
+                return kind, uid, doc, "adopted-legacy"
+        return None, None, None, None
+
+    def adopt_legacy(self, stem: str, entry: dict):
+        """Opt-in only (--adopt-unmapped): match an old record by slug prefix or exact title."""
+        want_slug = slug_for(stem)
+        want_title = norm_title(entry.get("title") or "")
+        rows = self._live_rows()
+        for row in rows:
+            slug = (row.get("slug") or "").split("/")[-1]
+            title = norm_title((row.get("data") or {}).get("title") or "")
+            if not (slug.startswith(want_slug) or (want_title and title == want_title)):
+                continue
+            doc = self.cat.live_record(row.get("uid"))
+            doc = doc.get("data") or doc
+            if doc.get("template_name") in (None, "", stem):
+                print(f"  · adopting legacy live record {slug} (unverified pairing)")
+                return "live", row.get("uid"), doc
+        for row in self._draft_candidates(want_slug, entry.get("title")):
+            content = row.get("content") or {}
+            document = content.get("document") or {}
+            slug = (document.get("slug") or "").split("/")[-1]
+            title = norm_title(document.get("title") or "")
+            if not (slug.startswith(want_slug) or (want_title and title == want_title)):
+                continue
+            doc = self.cat.draft_record(content.get("uid"))
+            doc = doc.get("data") or doc
+            if doc.get("is_deleted") or doc.get("template_name") not in (None, "", stem):
+                continue
+            print(f"  · adopting legacy draft record {slug} (unverified pairing)")
+            return "draft", content.get("uid"), doc
+        return None, None, None
+
+    # --- document
+    def build_fields(self, stem: str, entry: dict, record: dict | None = None) -> dict:
+        """The fields the repo owns, merged from the two authoring surfaces.
+
+        Short copy (title/description/tags/model_labels) comes from templates/index.json, which
+        the site renders. Long-form copy comes from the `records.json` snapshot and is written
+        back verbatim; when the snapshot has none, the field is omitted so the catalog keeps the
+        value it already holds. The old code wrote the 160-character index blurb into
+        `long_description` here, which is what destroyed ~450 records' copy.
+
+        Index metadata is split (see `_FILL_ONLY_FIELDS` / `_REPO_AUTHORITATIVE_FIELDS`):
+        fill-only fields take the index value only when `record` is None (create) or the catalog
+        value is absent (`None`/`""`/`[]`/`{}`; `0`/`False` count as present), otherwise the
+        existing catalog value is kept — the catalog also maintains `usage`/`search_rank`/`logos`
+        itself. Repo-authoritative fields (`min_comfyui_version`, `include_on_distributions`)
+        always take the index value when present. `works_on_cloud` is derived
+        (see `common.works_on_cloud_for`); a ledger `works_on_cloud` override wins.
+        `available_surfaces` is derived (see `common.available_surfaces_for`): on create the
+        full list is written; on update only `local_templates` is ever added when the rule
+        says it belongs and the record lacks it — never removing hub, desktop_starters, or
+        any surface a person set by hand.
+
+        A map entry may additionally say `catalog_owned: [...]`: those fields are authored on
+        comfy.org and are dropped here, so the sync can never replace them with older repo text.
+        `template_name` is identity and is never dropped.
+        """
+        snapshot = (getattr(self, "records", None) or {}).get(stem) or {}
+        title = trim(entry["title"] or stem, TITLE_LIMIT)
+        description = trim(entry["description"] or f"{entry['title']} workflow template.", DESCRIPTION_LIMIT)
+        tags = [t for t in (entry["tags"] or []) if isinstance(t, str)][:10]
+        if stem.startswith("api_") and "API" not in tags:
+            tags = ["API"] + tags
+        labels = [{"display_name": m, "name": kebab(m)} for m in (entry["models"] or []) if isinstance(m, str)]
+        output_type, generation_type = derived_types(entry.get("io"))
+        fields = {
+            "title": title,
+            "description": description,
+            "template_name": stem,
+            "tags": tags,
+            "model_labels": labels,
+        }
+        for field in common.LONG_FORM_FIELDS:
+            value = snapshot.get(field)
+            if field == "long_description":
+                if (value or "").strip():
+                    fields[field] = value
+            elif value not in (None, "", [], {}):
+                fields[field] = value
+        # taxonomy: derived from the index, and never replaced by an empty value
+        if entry.get("section"):
+            fields["template_category"] = entry["section"]
+        elif snapshot.get("template_category") is not None:
+            fields["template_category"] = snapshot["template_category"]
+        if entry.get("io"):
+            fields["io"] = entry["io"]
+        elif snapshot.get("io") is not None:
+            fields["io"] = snapshot["io"]
+        # `output_type` must agree with the outputs actually being written: when io comes from the
+        # index, derive from that io and never inherit a stale snapshot value (which produced
+        # "mixed" documents with a single declared output, rejected by the API).
+        if fields.get("io"):
+            io_output_type, io_generation_type = derived_types(fields["io"])
+            if io_output_type:
+                fields["output_type"] = io_output_type
+            elif output_type or snapshot.get("output_type") is not None:
+                fields["output_type"] = output_type or snapshot["output_type"]
+            if io_generation_type:
+                fields["generation_type"] = io_generation_type
+        elif output_type or snapshot.get("output_type") is not None:
+            fields["output_type"] = output_type or snapshot["output_type"]
+        if generation_type or snapshot.get("generation_type") is not None:
+            fields["generation_type"] = generation_type or snapshot["generation_type"]
+        # fill-only: keep a present catalog value; otherwise fill from the index when known
+        for index_key, catalog_key in _FILL_ONLY_FIELDS:
+            existing = None if record is None else (record or {}).get(catalog_key)
+            if record is not None and not _field_absent(existing):
+                fields[catalog_key] = existing
+                continue
+            if index_key not in entry:
+                continue
+            value = entry[index_key]
+            if catalog_key == "requires_custom_nodes" and not value:
+                continue  # only when the list is non-empty
+            fields[catalog_key] = value
+        # repo-authoritative: the repo wins whenever the index key is present
+        for index_key, catalog_key in _REPO_AUTHORITATIVE_FIELDS:
+            if index_key in entry:  # present-but-empty [] stays distinct from missing
+                fields[catalog_key] = entry[index_key]
+        ledger = (getattr(self, "template_map", None) or {}).get(stem)
+        fields["works_on_cloud"] = common.works_on_cloud_for(entry, ledger)
+        want_surfaces = common.available_surfaces_for(entry)
+        if record is None:
+            fields["available_surfaces"] = want_surfaces
+        else:
+            existing_surfaces = list((record or {}).get("available_surfaces") or [])
+            missing = [s for s in want_surfaces if s not in existing_surfaces]
+            if not existing_surfaces:
+                fields["available_surfaces"] = want_surfaces
+            elif missing:
+                # only ever add: a hand-ticked surface (desktop_starters, nvidia_…) stays
+                fields["available_surfaces"] = existing_surfaces + missing
+        held = sorted(f for f in ((getattr(self, "owned", None) or {}).get(stem) or ())
+                      if f != "template_name")
+        for field in held:
+            fields.pop(field, None)
+        if held and hasattr(self, "held"):
+            self.held[stem] = held
+        return fields
+
+    def _pinned(self, doc: dict) -> bool:
+        """True when the record already carries both graph refs and a cover."""
+        versions = doc.get("workflow_versions") or []
+        version = versions[0] if versions else {}
+        return bool(version.get("download") and version.get("api") and doc.get("static_thumb")
+                    and doc.get("thumbnail"))
+
+    def plan(self, stem: str) -> dict:
+        """Phase 1 — reads only: convert the graph, find the record, compose the document.
+
+        Safe to run in parallel; `plan()` never writes to the catalog.
+        """
+        try:
+            return self._plan(stem)
+        except SystemExit as exc:
+            return {"stem": stem, "status": "failed", "reason": str(exc)[:400]}
+        except Exception as exc:  # noqa: BLE001 - one record must not kill the batch
+            return {"stem": stem, "status": "failed",
+                    "reason": f"{type(exc).__name__}: {exc}"[:400]}
+
+    def live_clash(self, slug: str, title: str):
+        """Live or draft records that already own this slug or title — creating another
+        would duplicate.
+
+        The catalog does not dedupe slugs or titles, so an unmatched template whose title
+        (or slug core) is already on a live or unpublished draft row is a *pairing*
+        question, not a create. Draft hits reuse `_draft_candidates` / the staging sweep.
+        Each hit carries `source` (`live` | `draft`) so the conflict reason can name the
+        uid and point at adoption (template_name + ledger), not a second page.
+        """
+        core = common.slug_core(slug)
+        tkey = norm_title(title)
+        wkey = word_key(title)
+        hits = []
+        seen: set[str] = set()
+        for row in self._live_rows():
+            document = row.get("data") or row.get("document") or {}
+            live_slug = (row.get("slug") or document.get("slug") or "").split("/")[-1]
+            live_title = document.get("title") or ""
+            if (common.slug_core(live_slug) == core
+                    or norm_title(live_title) == tkey
+                    or (wkey and word_key(live_title) == wkey)):
+                uid = row.get("uid")
+                if uid and uid not in seen:
+                    seen.add(uid)
+                    hits.append({"uid": uid, "slug": live_slug, "title": live_title,
+                                 "source": "live"})
+        # Per-stem draft_search only takes a slug term and misses title-only clashes on
+        # small --stems runs. Force the staging-sweep index (via `_draft_candidates` /
+        # `_draft_index`) so slug-core, normalised-title, and word-key (reordered title)
+        # clashes all surface without a new query.
+        prev_bulk = self.draft_bulk
+        self.draft_bulk = True
+        try:
+            draft_rows = list(self._draft_candidates(slug, title))
+            by_title, _by_slug = self._draft_index()
+        finally:
+            self.draft_bulk = prev_bulk
+        # `_draft_candidates` buckets by exact norm_title / slug_core; word-key hits
+        # (same words, different order) live in other title buckets — pull those too.
+        if wkey:
+            extra_uids = {(r.get("content") or {}).get("uid") for r in draft_rows}
+            for title_key, rows in by_title.items():
+                if word_key(title_key) != wkey:
+                    continue
+                for row in rows:
+                    uid = (row.get("content") or {}).get("uid")
+                    if uid and uid not in extra_uids:
+                        draft_rows.append(row)
+                        extra_uids.add(uid)
+        for row in draft_rows:
+            content = row.get("content") or {}
+            document = content.get("document") or {}
+            uid = content.get("uid")
+            if not uid or uid in seen:
+                continue
+            draft_slug = (document.get("slug") or "").split("/")[-1]
+            draft_title = document.get("title") or ""
+            if (common.slug_core(draft_slug) == core
+                    or norm_title(draft_title) == tkey
+                    or (wkey and word_key(draft_title) == wkey)):
+                seen.add(uid)
+                hits.append({"uid": uid, "slug": draft_slug, "title": draft_title,
+                             "source": "draft"})
+        return hits
+
+    def _plan(self, stem: str) -> dict:
+        entry = self.index.get(stem)
+        if not entry:
+            return {"stem": stem, "status": "skipped", "reason": "not in templates/index.json"}
+        ui = self.repo / "templates" / f"{stem}.json"
+        if not ui.exists():
+            return {"stem": stem, "status": "skipped", "reason": "template json missing"}
+
+        started = time.time()
+        api_path = convert_to_api(self.repo, stem, self.work, self.object_info())
+        converted = time.time() - started
+        kind, uid, doc, via = self.find_record(stem, entry)
+        fields = self.build_fields(stem, entry, doc)
+        doc = doc or {}
+        slug = doc.get("slug") or slug_for_title(fields["title"], stem)
+        if uid is None:
+            clash = self.live_clash(slug_for_title(fields["title"], stem), fields["title"])
+            if clash:
+                listed = ", ".join(
+                    f"{c['source']} {c['uid']} ({c['slug']}, {c['title']})" for c in clash[:3]
+                )
+                first = clash[0]
+                self.print(f"  ! {stem}: a {first['source']} record already owns this "
+                           f"title/slug — {listed}")
+                reason = (
+                    f"{first['source']} uid {first['uid']} already carries this title/slug "
+                    f"({first['slug']}); adopt it (set template_name + ledger entry), "
+                    f"do not create a new page"
+                )
+                return {"stem": stem, "status": "conflict", "slug": slug,
+                        "candidates": clash[:5], "reason": reason}
+        changed = sorted(k for k, v in fields.items() if doc.get(k) != v)
+        comparison_src = self.repo / "templates" / f"{stem}-2.webp"
+        wants_comparison = wants_comparison_cover(entry)
+        if wants_comparison and not comparison_src.exists():
+            self.print(f"  · {stem}: no second cover")
+        elif wants_comparison and comparison_src.exists() and (
+                not doc.get("thumbnail_comparison") or self.refresh_covers):
+            # media-only gap: build_fields never owns this ref, so surface it in `changed`
+            changed = sorted(set(changed) | {"thumbnail_comparison"})
+        graph_owned = "graph" in (self.owned.get(stem) or ())
+        held = self.held.get(stem) or []
+        # an unchanged document is left alone; media is only re-uploaded on a real change, on
+        # create, when the record has no pins yet, when covers are being refreshed, or when the
+        # caller says the file changed
+        pinned = self._pinned(doc)
+        if graph_owned:
+            # the workflow pair belongs to the catalog, so only copy/covers can justify a write
+            pinned = bool(doc.get("static_thumb") and doc.get("thumbnail"))
+        write = (uid is None or bool(changed) or not pinned
+                 or self.refresh_covers
+                 or (self.force_media and not graph_owned))
+        note = f" · held {','.join(held)}" if held else ""
+        if graph_owned:
+            note += " · graph=catalog"
+        if not write:
+            action = "unchanged"
+        elif changed:
+            action = "update " + ",".join(changed)
+        elif self.refresh_covers:
+            action = "refresh covers"
+        else:
+            action = "refresh media"
+        self.print(f"  · {stem}: {'api ok' if api_path else 'no api graph'} "
+                   f"{converted * 1000:.0f} ms · "
+                   f"{'new record' if uid is None else f'{kind} {slug}'} · "
+                   f"{action}{note}")
+        return {"stem": stem, "api_path": api_path, "kind": kind, "uid": uid, "doc": doc,
+                "via": via, "fields": fields, "slug": slug, "changed": changed,
+                "held": held, "graph_owned": graph_owned,
+                "write": write, "ui": ui,
+                "wants_comparison": wants_comparison}
+
+    def commit(self, plan: dict) -> dict:
+        """Phase 2 — the only phase that writes, and only ever one record at a time.
+
+        `expected_draft_rev` is one global CAS token for the whole draft, so two concurrent
+        writers 409 each other; callers must keep this loop sequential.
+        """
+        if plan.get("status"):
+            return plan
+        stem, fields, slug = plan["stem"], plan["fields"], plan["slug"]
+        api_path, ui, doc = plan["api_path"], plan["ui"], plan["doc"]
+        created = plan["uid"] is None
+        uid = plan["uid"]
+
+        if not plan["write"]:
+            return {"stem": stem, "status": "unchanged", "uid": uid, "slug": slug,
+                    "api": bool(api_path), "via": plan["via"], "source": plan["kind"]}
+
+        if created:
+            body = {
+                "type": "workflow",
+                "slug": slug_for_title(fields["title"], stem),
+                "schema_version": 2,
+                "visibility": "public",
+                "enabled": True,
+                "source_locale": "en",
+                "available_surfaces": fields.get("available_surfaces")
+                or common.available_surfaces_for(self.index.get(stem)),
+                "change_id": self.change_id,
+                "expected_draft_rev": self.cat.state()["draft_rev"],
+                **fields,  # full authored document (same fields the update path PUTs)
+            }
+            if self.dry_run:
+                return {"stem": stem, "status": "dry-run-create", "slug": body["slug"],
+                        "api": bool(api_path), "changed": plan["changed"],
+                        "held": plan.get("held") or [],
+                        "available_surfaces": body.get("available_surfaces")}
+            idem = "ccc-create-" + hashlib.sha256(
+                (stem + sha256_file(ui) + self.change_id).encode()).hexdigest()[:32]
+            resp = self.cat.create(body, idem)
+            uid = resp.get("uid") or (resp.get("data") or {}).get("uid")
+            if not uid:
+                return {"stem": stem, "status": "failed", "reason": "create returned no uid"}
+            self.new_mappings[stem] = uid
+            doc = self.cat.draft_record(uid)
+            doc = doc.get("data") or doc
+            slug = doc.get("slug") or body["slug"]
+
+        # Covers are prepared even on dry-run so invalid WebP fails loudly and the
+        # "cover as-is" line shows what would be uploaded. Uploads / PUT stay below.
+        no_primary = any(not doc.get(f) for f in PRIMARY_COVER_FIELDS)
+        need_primary = no_primary or self.refresh_covers
+        wants_comparison = plan.get("wants_comparison")
+        if wants_comparison is None:
+            wants_comparison = wants_comparison_cover(self.index.get(stem) or {})
+        comparison_src = self.repo / "templates" / f"{stem}-2.webp"
+        need_comparison = (
+            wants_comparison and comparison_src.exists()
+            and (not doc.get("thumbnail_comparison") or self.refresh_covers)
+        )
+        # hero / thumbnail / thumbnail_comparison = repo WebP as-is (byte-identical).
+        # static_thumb = still as-is, or one middle frame kept small when animated.
+        # Never silently re-encode an as-is slot.
+        cover_uploads: list[tuple[str, str, Path]] = []  # (field, role, path)
+        if need_primary:
+            primary_src = self.repo / "templates" / f"{stem}-1.webp"
+            if not primary_src.exists():
+                return {"stem": stem, "status": "failed", "uid": uid, "slug": slug,
+                        "reason": f"missing cover {primary_src.name}"}
+            try:
+                frames, size_b = webp_meta(primary_src)
+                static = make_static_thumb(
+                    primary_src, self.work / f"{stem}-static_thumb.webp")
+            except ValueError as exc:
+                return {"stem": stem, "status": "failed", "uid": uid, "slug": slug,
+                        "reason": str(exc)}
+            self.print(f"  · {stem}: cover as-is: {frames} frames, "
+                       f"{size_b // 1024} KB")
+            for field, role, suffix in COVER_FIELDS:
+                if suffix != "-1.webp":
+                    continue
+                path = static if field == "static_thumb" else primary_src
+                cover_uploads.append((field, role, path))
+        if need_comparison:
+            try:
+                webp_meta(comparison_src)
+            except ValueError as exc:
+                return {"stem": stem, "status": "failed", "uid": uid, "slug": slug,
+                        "reason": str(exc)}
+            cover_uploads.append(
+                ("thumbnail_comparison", "thumbnail_comparison", comparison_src))
+
+        if self.dry_run:
+            dry = {"stem": stem, "status": "dry-run-update", "uid": uid, "slug": slug,
+                   "api": bool(api_path), "changed": plan["changed"],
+                   "held": plan.get("held") or [],
+                   "covers": bool(cover_uploads)}
+            if "available_surfaces" in fields:
+                dry["available_surfaces"] = fields["available_surfaces"]
+            return dry
+
+        # media: graph pair (r2) + covers (media), one uid and one name per field.
+        # A record whose entry says `catalog_owned: [graph]` keeps its published pair: the repo
+        # has no authority over that file, and a media ref cannot be merged field by field.
+        refs = {}
+        uploads = []
+        if not plan.get("graph_owned"):
+            uploads.append(("workflow_graph", "r2", f"{slug}/workflow-ui-v1.json", ui))
+            if api_path:
+                uploads.append(("api_workflow", "r2", f"{slug}/workflow-api-v1.json", api_path))
+        for role, src, name, path in uploads:
+            idem = "ccc-media-" + hashlib.sha256(
+                (uid + role + name + sha256_file(path)).encode()).hexdigest()[:32]
+            resp = self.cat.upload(uid, role, name, path, self.change_id, idem)
+            refs[role] = {"src": src, "id": resp["uid"],
+                          "file_version_uid": resp["revision_uid"], "name": resp["name"]}
+        for field, role, cover in cover_uploads:
+            name = f"{slug}/{role}-{cover.name}"
+            idem = "ccc-media-" + hashlib.sha256(
+                (uid + role + name + sha256_file(cover)).encode()).hexdigest()[:32]
+            resp = self.cat.upload(uid, role, name, cover, self.change_id, idem)
+            refs[role] = {"src": "media", "id": resp["uid"],
+                          "file_version_uid": resp["revision_uid"], "name": resp["name"]}
+
+        # Uploads advance the draft CAS token; re-read before PUT so expected_* match.
+        fresh = self.cat.draft_record(uid)
+        fresh = fresh.get("data") or fresh
+        if not fresh.get("expected_draft_rev"):
+            raise SystemExit(
+                f"draft {uid} ({stem}) has no expected_draft_rev after media upload; "
+                "refusing to PUT a body the API will reject"
+            )
+
+        # one full-document PUT: server fields stripped, only managed fields replaced
+        out = {k: v for k, v in fresh.items() if k not in SERVER_FIELDS}
+        out.update(fields)
+        out["change_id"] = self.change_id
+        version = {"name": "V1"}
+        if "workflow_graph" in refs:
+            version["download"] = refs["workflow_graph"]
+        if "api_workflow" in refs:
+            version["api"] = refs["api_workflow"]
+        if len(version) > 1:
+            existing = [v for v in (fresh.get("workflow_versions") or []) if v.get("name") != "V1"]
+            out["workflow_versions"] = [version] + existing
+        for field, role, _suffix in COVER_FIELDS:
+            if role in refs:
+                out[field] = refs[role]
+        out["expected_draft_rev"] = fresh["expected_draft_rev"]
+        out["expected_revision_uid"] = fresh["expected_revision_uid"]
+        idem = "ccc-put-" + hashlib.sha256(
+            (uid + str(fresh.get("revision_uid")) + json.dumps(out, sort_keys=True)).encode()).hexdigest()[:32]
+        try:
+            self.cat.put(uid, out, idem)
+        except SystemExit as exc:
+            # `output_type` is validated against the outputs the server derives from the graph, not
+            # against `io.outputs`, so a value derived from the index can still be refused (a
+            # single declared video output with speech + image inputs must stay `mixed`). Keep the
+            # record's own value, then fall back to `mixed`, before giving up.
+            if "output_type" not in str(exc):
+                raise
+            for candidate in (fresh.get("output_type"), "mixed"):
+                if not candidate or candidate == out.get("output_type"):
+                    continue
+                retry = dict(out)
+                retry["output_type"] = candidate
+                current = self.cat.draft_record(uid)
+                current = current.get("data") or current
+                retry["expected_revision_uid"] = current.get("revision_uid")
+                retry["expected_draft_rev"] = self.cat.state()["draft_rev"]
+                try:
+                    self.cat.put(uid, retry, idem + "-ot-" + candidate)
+                except SystemExit as exc2:
+                    if "output_type" not in str(exc2):
+                        raise
+                    continue
+                out = retry
+                break
+            else:
+                raise
+
+        # verify: every pinned ref must serve bytes
+        after = self.cat.draft_record(uid)
+        after = after.get("data") or after
+        draft_rev = self.cat.state()["draft_rev"]
+        bad = []
+        for path, ref in iter_refs(after):
+            if not self.cat.preview_ok(draft_rev, ref):
+                bad.append(path)
+        return {
+            "stem": stem, "status": "created" if created else "updated", "uid": uid, "slug": slug,
+            "api": bool(api_path), "covers": "static_thumb" in refs, "bad_refs": bad,
+            "via": plan["via"], "source": plan["kind"], "changed": plan["changed"],
+            "held": plan.get("held") or [],
+            "preview": f"{os.environ.get('CCC_PUBLIC_ORIGIN', 'https://comfy.org')}/admin/catalog",
+        }
+
+
+def iter_refs(node, path="$"):
+    if isinstance(node, dict):
+        if isinstance(node.get("id"), str) and node.get("src") in ("media", "r2"):
+            yield path, node
+            return
+        for key, value in node.items():
+            yield from iter_refs(value, f"{path}.{key}")
+    elif isinstance(node, list):
+        for idx, value in enumerate(node):
+            yield from iter_refs(value, f"{path}[{idx}]")
+
+
+def shard_of(stems, spec: str):
+    """`--shard 1/4` -> slice 1 of 4 of the sorted, de-duplicated stem list."""
+    m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", spec or "")
+    if not m:
+        raise SystemExit("--shard must look like 1/4")
+    index, total = int(m.group(1)), int(m.group(2))
+    if not 1 <= index <= total:
+        raise SystemExit(f"--shard {index}/{total}: the index must be between 1 and {total}")
+    ordered = sorted(dict.fromkeys(stems))
+    return [stem for position, stem in enumerate(ordered) if position % total == index - 1]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    ap.add_argument("--repo", default=".", type=Path)
+    ap.add_argument("--stems", nargs="*", default=[])
+    ap.add_argument("--changed-files", nargs="*", default=[],
+                    help="paths from a push/PR; stems are derived from templates/<stem>.json")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--change-id", default="ci-ccc-sync")
+    ap.add_argument("--summary", default=os.environ.get("GITHUB_STEP_SUMMARY"))
+    ap.add_argument("--map", default="scripts/ccc/template-map.json", type=Path,
+                    help="committed stem -> uid/slug ledger; the only source of identity")
+    ap.add_argument("--records", default="scripts/ccc/records.json", type=Path,
+                    help="committed snapshot of the catalog's long-form copy (pull_records.py)")
+    ap.add_argument("--jobs", type=int, default=4,
+                    help="workers for the read/convert phase; catalog writes stay sequential")
+    ap.add_argument("--shard", default="", metavar="I/N",
+                    help="process only slice I of N of the stems (1-based), for splitting a run")
+    ap.add_argument("--force-media", action="store_true",
+                    help="re-upload the graphs even when the composed document is unchanged")
+    ap.add_argument("--adopt-unmapped", action="store_true",
+                    help="bootstrap only: pair an unmapped template with a legacy record by slug "
+                         "prefix / exact title. Off by default because it can pair the wrong record.")
+    ap.add_argument("--refresh-covers", action="store_true",
+                    help="re-upload covers from templates/<stem>-1.webp (and -2.webp as "
+                         "thumbnail_comparison when the template is a compareSlider). Off by "
+                         "default: an existing cover may be one a person set in the admin.")
+    args = ap.parse_args(argv)
+
+    stems = list(args.stems)
+    for path in args.changed_files:
+        m = re.match(r"templates/([^/]+)\.json$", path)
+        if m and not m.group(1).startswith("index"):
+            stems.append(m.group(1))
+    if args.all:
+        stems = [s for s in load_index(args.repo) if (args.repo / "templates" / f"{s}.json").exists()]
+    stems = list(dict.fromkeys(stems))
+    if args.shard:
+        stems = shard_of(stems, args.shard)
+        print(f"shard {args.shard}: {len(stems)} template(s)")
+    if not stems:
+        print("nothing to do: pass --stems, --changed-files or --all")
+        return 0
+
+    key = os.environ.get("CCC_API_KEY")
+    if not key:
+        # A read-only run still needs the key to read the catalog. A repository without the
+        # secret (a fork, or a repo where writes are not configured yet) must not fail the
+        # build over it: say so in the job summary and carry on. A write run still fails loudly.
+        print("CCC_API_KEY is not set — the sync was skipped")
+        if args.summary:
+            with open(args.summary, "a") as fh:
+                fh.write("\n## CCC draft sync\n\n")
+                fh.write("Skipped: `CCC_API_KEY` is not configured for this repository, so the "
+                         "catalog could not be read. Nothing was written.\n")
+        return 0 if args.dry_run else 2
+    base = os.environ.get("CCC_API_BASE_URL", "https://cloud.comfy.org")
+    cat = Catalog(base, key, dry_run=args.dry_run)
+    ctx = cat.authoring()
+    if not ctx.get("can_edit"):
+        print(f"key cannot edit ({ctx}) — aborting")
+        return 2
+
+    template_map = {}
+    map_path = args.repo / args.map if not args.map.is_absolute() else args.map
+    if map_path.exists():
+        raw = json.loads(map_path.read_text())
+        template_map = {k: v for k, v in raw.items()
+                        if not k.startswith("_") and isinstance(v, (str, dict))}
+        print(f"template map: {len(template_map)} entry/entries from {map_path}")
+        typos = sorted({f"{stem}:{field}" for stem, entry in template_map.items()
+                        if isinstance(entry, dict)
+                        for field in (entry.get("catalog_owned") or ())
+                        if field not in MANAGED_FIELDS})
+        if typos:
+            print("WARNING catalog_owned names fields this tool never writes: "
+                  + ", ".join(typos[:10]))
+
+    records = {}
+    records_path = args.records if args.records.is_absolute() else args.repo / args.records
+    if records_path.exists():
+        raw = json.loads(records_path.read_text())
+        records = {k: v for k, v in raw.items() if not k.startswith("_")}
+        print(f"records snapshot: {len(records)} record(s) from {records_path}")
+    else:
+        # without the snapshot nothing long-form is written, and nothing long-form is lost
+        print(f"records snapshot: {records_path} missing — long-form copy left untouched")
+
+    syncer = Syncer(args.repo, cat, args.change_id, args.dry_run, template_map,
+                    adopt_unmapped=args.adopt_unmapped, records=records,
+                    force_media=args.force_media or bool(args.changed_files),
+                    refresh_covers=args.refresh_covers)
+    syncer.bulk = len(stems) > 10          # one live sweep instead of a search per stem
+    syncer.draft_bulk = len(stems) > 3     # one staging sweep instead of a search per stem
+    print(f"object_info: {'loaded' if syncer.object_info() else 'UNAVAILABLE'}")
+
+    # phase 1 reads in parallel, phase 2 writes one record at a time (one draft CAS token)
+    started = time.time()
+    if args.jobs > 1 and len(stems) > 1:
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            plans = list(pool.map(syncer.plan, stems))
+    else:
+        plans = [syncer.plan(stem) for stem in stems]
+    print(f"planned {len(plans)} template(s) in {time.time() - started:.1f}s "
+          f"({args.jobs} worker(s)); writing sequentially")
+
+    results = []
+    for plan in plans:
+        try:
+            results.append(syncer.commit(plan))
+        except SystemExit as exc:
+            results.append({"stem": plan["stem"], "status": "failed", "reason": str(exc)[:400]})
+        except Exception as exc:  # noqa: BLE001 - one record must not kill the batch
+            results.append({"stem": plan["stem"], "status": "failed",
+                            "reason": f"{type(exc).__name__}: {exc}"[:400]})
+
+    if syncer.new_mappings:
+        ledger = syncer.work / "new-mappings.json"
+        ledger.write_text(json.dumps(syncer.new_mappings, indent=1, sort_keys=True))
+        print(f"new records created — add these to scripts/ccc/template-map.json:\n"
+              + json.dumps(syncer.new_mappings, indent=1, sort_keys=True))
+
+    written = [r for r in results if r["status"] in ("created", "updated")]
+    unchanged = [r for r in results if r["status"] == "unchanged"]
+    dry = [r for r in results if r["status"].startswith("dry-run")]
+    bad = [r for r in results if r["status"] in ("failed", "skipped")]
+    print(json.dumps({"written": len(written), "unchanged": len(unchanged),
+                      "dry_run": len(dry), "failed_or_skipped": len(bad),
+                      "results": results}, indent=1))
+
+    LAST_RUN.clear()
+    LAST_RUN.update({
+        "results": results,
+        "new_mappings": dict(syncer.new_mappings),
+        "change_id": args.change_id,
+        "dry_run": bool(args.dry_run),
+    })
+
+    if args.summary:
+        with open(args.summary, "a") as fh:
+            fh.write("\n## CCC draft sync\n\n")
+            fh.write(f"{len(written)} record(s) written as drafts, {len(unchanged)} unchanged, "
+                     f"{len(bad)} skipped/failed. Change ID: `{args.change_id}`\n\n")
+            fh.write("| template | status | slug | notes |\n|---|---|---|---|\n")
+            for r in results:
+                note = r.get("reason") or (", ".join(r.get("bad_refs") or []) or
+                                           (", ".join(r.get("changed") or [])) or
+                                           ("no API graph" if r.get("api") is False else ""))
+                if r["status"] == "created":
+                    note = (note + " " if note else "") + "**add to template-map.json**"
+                fh.write(f"| `{r['stem']}` | {r['status']} | {r.get('slug', '')} | {note} |\n")
+            fh.write("\nPublishing is manual: https://comfy.org/admin/catalog → filter by the change ID "
+                     "→ Approve (staging) → Final review → Publish.\n")
+    return 0 if not bad else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
