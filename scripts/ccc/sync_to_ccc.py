@@ -301,7 +301,12 @@ class Catalog:
         })
 
     def preview_ok(self, draft_rev, ref) -> bool:
-        url = f"{self.base}/preview-media/{draft_rev}/{ref['id']}/{ref['file_version_uid']}"
+        fv = ref.get("file_version_uid")
+        if not fv:
+            # Legacy refs (src r2, id only) predate file versions: there is no preview to
+            # fetch and nothing of ours to verify, so they must not fail the record.
+            return True
+        url = f"{self.base}/preview-media/{draft_rev}/{ref['id']}/{fv}"
         try:
             r = self.s.get(url, timeout=60)
         except requests.RequestException:
