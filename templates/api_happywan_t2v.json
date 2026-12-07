@@ -13,7 +13,7 @@
       ],
       "size": [
         436.24996787623354,
-        379.9999999999999
+        106
       ],
       "flags": {},
       "order": 2,
@@ -21,13 +21,52 @@
       "properties": {},
       "inputs": [
         {
+          "localized_name": "video",
           "name": "video",
           "type": "VIDEO",
           "link": 2
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "format",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "format.codec",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "format.codec"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "codec",
+          "name": "codec",
+          "shape": 7,
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "codec"
+          },
+          "link": null
         }
       ],
       "outputs": [
         {
+          "localized_name": "video",
           "name": "video",
           "type": "VIDEO",
           "links": null
@@ -65,10 +104,10 @@
       "outputs": [],
       "title": "Note: Prompt tips",
       "widgets_values": [
-        "## Prompt tips\n\nHappyWan writes sound as well as picture, so direct the audio in the prompt: room tone, effects and music (or explicitly no music) all come from the same pass.\n\nUse the scene, then the action, then the camera, then the light, then the sound. Reference media is optional — the Reference to Video node also runs with a text prompt alone, and this template is that text-only path.\n\nRuns are not deterministic: the same prompt and seed produce a slightly different clip each time, so treat the seed as a re-run trigger only.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+        "## Prompt tips\n\nHappyWan writes sound as well as picture, so direct the audio in the prompt: room tone, effects and music (or explicitly no music) all come from the same pass.\n\nUse the scene, then the action, then the camera, then the light, then the sound. Reference media is optional — the Reference to Video node also runs with a text prompt alone, and this template is that text-only path.\n\nRuns are not deterministic: the same prompt and seed produce a slightly different clip each time, so treat the seed as a re-run trigger only.\n\n## Last frame output\n\nNext to the video the node returns `last_frame`: the final frame of the clip, exported as an image. This template writes it out through **Save Image** (`output/api_happywan_t2v_last_frame_00001_.png`), and it is the cheapest way to keep a sequence continuous: connect it to the `first_frame` input of a following Image to Video run (or feed it in as a reference image) so the next clip starts exactly where this one ended, with the same subject, framing and light. Chaining short passes this way is the practical route to longer shots without re-describing the scene each time.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
       ],
       "widgets_values_named": {
-        "text": "## Prompt tips\n\nHappyWan writes sound as well as picture, so direct the audio in the prompt: room tone, effects and music (or explicitly no music) all come from the same pass.\n\nUse the scene, then the action, then the camera, then the light, then the sound. Reference media is optional — the Reference to Video node also runs with a text prompt alone, and this template is that text-only path.\n\nRuns are not deterministic: the same prompt and seed produce a slightly different clip each time, so treat the seed as a re-run trigger only.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+        "text": "## Prompt tips\n\nHappyWan writes sound as well as picture, so direct the audio in the prompt: room tone, effects and music (or explicitly no music) all come from the same pass.\n\nUse the scene, then the action, then the camera, then the light, then the sound. Reference media is optional — the Reference to Video node also runs with a text prompt alone, and this template is that text-only path.\n\nRuns are not deterministic: the same prompt and seed produce a slightly different clip each time, so treat the seed as a re-run trigger only.\n\n## Last frame output\n\nNext to the video the node returns `last_frame`: the final frame of the clip, exported as an image. This template writes it out through **Save Image** (`output/api_happywan_t2v_last_frame_00001_.png`), and it is the cheapest way to keep a sequence continuous: connect it to the `first_frame` input of a following Image to Video run (or feed it in as a reference image) so the next clip starts exactly where this one ended, with the same subject, framing and light. Chaining short passes this way is the practical route to longer shots without re-describing the scene each time.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -82,7 +121,7 @@
       ],
       "size": [
         400,
-        380
+        424
       ],
       "flags": {},
       "order": 1,
@@ -92,41 +131,120 @@
       },
       "inputs": [
         {
+          "localized_name": "model",
+          "name": "model",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "model.prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "model.prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "resolution",
+          "name": "model.resolution",
+          "type": "COMBO",
+          "widget": {
+            "name": "model.resolution"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "ratio",
+          "name": "model.ratio",
+          "type": "COMBO",
+          "widget": {
+            "name": "model.ratio"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "duration",
+          "name": "model.duration",
+          "type": "COMBO",
+          "widget": {
+            "name": "model.duration"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "model.audio",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "model.audio"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "reference_images",
           "name": "model.reference_images",
           "type": "COMFY_AUTOGROW_V3",
           "link": null
         },
         {
+          "localized_name": "image1",
           "name": "model.reference_images.image1",
           "shape": 7,
           "type": "IMAGE",
           "link": null
         },
         {
+          "localized_name": "reference_videos",
           "name": "model.reference_videos",
           "type": "COMFY_AUTOGROW_V3",
           "link": null
         },
         {
+          "localized_name": "video1",
           "name": "model.reference_videos.video1",
           "shape": 7,
           "type": "VIDEO",
           "link": null
         },
         {
+          "localized_name": "reference_audios",
           "name": "model.reference_audios",
           "type": "COMFY_AUTOGROW_V3",
           "link": null
         },
         {
+          "localized_name": "audio1",
           "name": "model.reference_audios.audio1",
           "shape": 7,
           "type": "AUDIO",
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "model.seed",
+          "type": "INT",
+          "widget": {
+            "name": "model.seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "watermark",
+          "name": "model.watermark",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "model.watermark"
+          },
           "link": null
         }
       ],
       "outputs": [
         {
+          "localized_name": "VIDEO",
           "name": "VIDEO",
           "type": "VIDEO",
           "links": [
@@ -134,6 +252,7 @@
           ]
         },
         {
+          "localized_name": "last_frame",
           "name": "last_frame",
           "type": "IMAGE",
           "links": [
@@ -150,7 +269,8 @@
         true,
         42,
         "randomize",
-        false
+        false,
+        "randomize"
       ],
       "widgets_values_named": {
         "model": "happywan",
@@ -160,8 +280,9 @@
         "model.duration": "5",
         "model.audio": true,
         "model.seed": 42,
-        "control_after_generate": "randomize",
-        "model.watermark": false
+        "control_after_generate#1": "randomize",
+        "model.watermark": false,
+        "control_after_generate": "randomize"
       },
       "color": "#432",
       "bgcolor": "#653"
@@ -183,35 +304,38 @@
       "properties": {},
       "inputs": [
         {
+          "localized_name": "images",
           "name": "images",
           "type": "IMAGE",
           "link": 3
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
         }
       ],
       "outputs": [
         {
+          "localized_name": "images",
           "name": "images",
           "type": "IMAGE",
           "links": null
         }
       ],
       "widgets_values": [
-        "ComfyUI"
+        "api_happywan_t2v_last_frame"
       ],
       "widgets_values_named": {
-        "filename_prefix": "ComfyUI"
+        "filename_prefix": "api_happywan_t2v_last_frame"
       }
     }
   ],
   "links": [
-    [
-      2,
-      4,
-      0,
-      2,
-      0,
-      "VIDEO"
-    ],
     [
       3,
       4,
@@ -219,16 +343,24 @@
       5,
       0,
       "IMAGE"
+    ],
+    [
+      2,
+      4,
+      0,
+      2,
+      0,
+      "VIDEO"
     ]
   ],
   "groups": [],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.8636363636363635,
+      "scale": 1.0285714285714285,
       "offset": [
-        3403.7467105263186,
-        -5081.085526315793
+        3240,
+        -5155.402777777777
       ]
     },
     "frontendVersion": "1.61.13"
