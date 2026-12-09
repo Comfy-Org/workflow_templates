@@ -169,7 +169,9 @@ save is never refused with "include_on_distributions keeps this template off <su
 | needs custom nodes | yes | **no** (Local hides those, and the catalog rejects it) | no |
 
 On update the sync only ever **adds** a surface the record lacks; it never removes one a person
-ticked in the admin.
+ticked in the admin — with one derived exception: `cloud_templates` follows `works_on_cloud`, so a
+template the ledger marks `works_on_cloud: false` (an OSS/local template that Cloud cannot run yet)
+loses that surface. Everything else stays.
 
 `sort_order` is the template's position inside its category in `templates/index.json` (the Windows
 order). It is fill-only: a curator's value stays, a missing one is filled.
