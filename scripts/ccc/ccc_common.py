@@ -160,16 +160,29 @@ def works_on_cloud_for(entry: dict | None, ledger=None) -> bool:
 
 
 def available_surfaces_for(entry: dict | None) -> list[str]:
-    """Catalog surfaces a template should appear on (policy 2026-12-04).
+    """Catalog surfaces a template should appear on (policy 2026-12-09).
 
-    Base is `["hub"]`. `desktop_starters` — the only value the website and the admin read as
-    "Desktop": `entry-places.ts` maps the Desktop place to `desktop_starters`, and the admin's
-    Shows-in checkbox writes the same value. `local_templates` / `cloud_templates` are in the
-    enum but nothing consumes them, so they are never written.
+    Base is `["hub"]`. Three derived places:
 
-    Desktop is added by default unless the template needs custom nodes (`requiresCustomNodes`
-    is true or a non-empty list, or `customNodes` is a non-empty list — a custom-node template
-    cannot run in Comfy Desktop) or is cloud-only (`includeOnDistributions == ["cloud"]`).
+    * `desktop_starters` — the starter list on the Comfy Desktop Home screen. Added unless the
+      template needs custom nodes (`requiresCustomNodes` true / non-empty, or `customNodes`
+      non-empty — a custom-node template cannot run in Comfy Desktop) or is cloud-only.
+    * `cloud_templates` — the Templates dialog in Comfy Cloud; `local_templates` — the Templates
+      window in Local ComfyUI and Desktop. These are the schema's `template: true` surfaces: the
+      website maps them in `catalog-surfaces.ts` (`templateListIds`) and the endpoint that serves
+      them is `GET /api/v1/catalog/templates?surface=…`.
+
+    The template-surface rule mirrors the importer
+    (`databases/catalog/tools/templates-parity.mjs::onSurface`) and the catalog's own
+    `distributionSurface` table, so a save is never refused as
+    "include_on_distributions keeps this template off <surface>":
+
+    * a missing / null / empty `includeOnDistributions` puts a template on both lists;
+    * otherwise `cloud_templates` needs `"cloud"`, and `local_templates` needs one of
+      local/desktop/mac/windows;
+    * `local_templates` never carries a template that requires custom nodes — Local hides those,
+      and the catalog rejects the combination outright.
+
     Pure function of the index entry; no I/O.
     """
     entry = entry or {}
@@ -180,9 +193,16 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
         or (isinstance(requires, (list, tuple)) and len(requires) > 0)
         or (isinstance(custom, (list, tuple)) and len(custom) > 0)
     )
-    if needs_custom or entry.get("includeOnDistributions") == ["cloud"]:
-        return ["hub"]
-    return ["hub", "desktop_starters"]
+    distributions = entry.get("includeOnDistributions")
+    listed = [d for d in distributions if isinstance(d, str)] if isinstance(distributions, (list, tuple)) else []
+    surfaces = ["hub"]
+    if not needs_custom and distributions != ["cloud"]:
+        surfaces.append("desktop_starters")
+    if not listed or "cloud" in listed:
+        surfaces.append("cloud_templates")
+    if (not listed or any(d in ("local", "desktop", "mac", "windows") for d in listed)) and not needs_custom:
+        surfaces.append("local_templates")
+    return surfaces
 
 
 def sha8(path: Path) -> str:
