@@ -136,6 +136,34 @@ When `works_on_cloud` is present on the map entry it wins over the derivation. T
 (`ccc_common.works_on_cloud_for`) drives both the sync write and `mirror.py`'s `platform.agree`
 verdict.
 
+### Template surfaces and `sort_order` (policy 2026-12-09)
+
+`available_surfaces` carries five values; two of them are the **template lists**: `cloud_templates`
+(the Templates dialog in Comfy Cloud) and `local_templates` (the Templates window in Local ComfyUI
+and Desktop). The website maps them in `catalog-surfaces.ts` (`templateListIds`), and the endpoint
+that serves them is `GET /api/v1/catalog/templates?surface=…` — it answers
+`503 CATALOG_NOT_READY` until at least one published template carries the surface.
+
+`ccc_common.available_surfaces_for` derives them from `includeOnDistributions`, mirroring the
+importer (`templates-parity.mjs::onSurface`) and the catalog's `distributionSurface` table, so a
+save is never refused with "include_on_distributions keeps this template off <surface>":
+
+| entry | `cloud_templates` | `local_templates` | `desktop_starters` |
+|---|---|---|---|
+| absent / `null` / `[]` | yes | yes (unless custom nodes) | yes (unless custom nodes) |
+| `["cloud"]` | yes | no | no |
+| `["local"]` / `["mac"]` / `["windows"]` / `["desktop"]` | no | yes (unless custom nodes) | yes (unless custom nodes) |
+| needs custom nodes | yes | **no** (Local hides those, and the catalog rejects it) | no |
+
+On update the sync only ever **adds** a surface the record lacks; it never removes one a person
+ticked in the admin.
+
+`sort_order` is the template's position inside its category in `templates/index.json` (the Windows
+order). It is fill-only: a curator's value stays, a missing one is filled.
+
+The catalog also caps a template's `long_description` at 2000 characters; a longer snapshot value
+is skipped with a warning instead of being written (the whole save would be refused).
+
 `records.json` is the reason long copy survives: the sync used to write the 160-character index
 blurb into `long_description`, which is lossy for the ~450 mapped records that carry 1 KB+ of
 prose, FAQ and use cases. Editing `long_description` in `records.json` and running the sync is

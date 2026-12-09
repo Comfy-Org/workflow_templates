@@ -67,6 +67,9 @@ MAX_THUMB_SIDE = 960
 MAX_MEDIA_BYTES = 8 * 1024 * 1024
 DESCRIPTION_LIMIT = 160
 TITLE_LIMIT = 80
+# The catalog refuses a template whose long_description exceeds this (see
+# services/catalog/ccc/template_publication.go, maxTemplateLongDescription).
+MAX_LONG_DESCRIPTION = 2000
 
 MEDIA_KIND = {"image": "image", "video": "video", "audio": "audio", "text": "text"}
 
@@ -91,7 +94,7 @@ MANAGED_FIELDS = frozenset({
     "date", "size", "open_source", "requires_custom_nodes", "search_rank", "usage", "is_app",
     "include_on_distributions", "media_subtype", "thumbnail_variant", "logos",
     "meta_description", "how_to_use", "suggested_use_cases", "min_comfyui_version",
-    "works_on_cloud", "available_surfaces",
+    "works_on_cloud", "available_surfaces", "sort_order",
 })
 
 
@@ -387,7 +390,7 @@ def load_index(repo: Path):
     index = json.loads((repo / "templates" / "index.json").read_text())
     found: dict[str, dict] = {}
 
-    def walk(node, section=None):
+    def walk(node, section=None, position=None):
         if isinstance(node, dict):
             name = node.get("name")
             if isinstance(name, str) and "title" in node:
@@ -399,6 +402,8 @@ def load_index(repo: Path):
                     "io": node.get("io"),
                     "section": section,
                 }
+                if position is not None:
+                    entry["position"] = position
                 if "thumbnail" in node:
                     entry["thumbnail"] = node["thumbnail"]
                 for key in _INDEX_PASSTHROUGH:
@@ -407,7 +412,9 @@ def load_index(repo: Path):
                 found[name] = entry
             for key, value in node.items():
                 if key == "templates":
-                    walk(value, {k: v for k, v in node.items() if k != "templates"})
+                    child = {k: v for k, v in node.items() if k != "templates"}
+                    for ordinal, item in enumerate(value or [], start=1):
+                        walk(item, child, ordinal)
                 else:
                     walk(value, section)
         elif isinstance(node, list):
@@ -789,9 +796,10 @@ class Syncer:
         always take the index value when present. `works_on_cloud` is derived
         (see `common.works_on_cloud_for`); a ledger `works_on_cloud` override wins.
         `available_surfaces` is derived (see `common.available_surfaces_for`): on create the
-        full list is written; on update only `local_templates` is ever added when the rule
-        says it belongs and the record lacks it — never removing hub, desktop_starters, or
-        any surface a person set by hand.
+        full list is written; on update only a template surface the rule says belongs (and the
+        record lacks) is ever added — never removing hub, desktop_starters, or any surface a
+        person set by hand. `sort_order` is the template's position inside its category in
+        index.json, fill-only, because the Templates windows order by it.
 
         A map entry may additionally say `catalog_owned: [...]`: those fields are authored on
         comfy.org and are dropped here, so the sync can never replace them with older repo text.
@@ -815,7 +823,14 @@ class Syncer:
         for field in common.LONG_FORM_FIELDS:
             value = snapshot.get(field)
             if field == "long_description":
-                if (value or "").strip():
+                text = (value or "").strip()
+                if text and len(text) > MAX_LONG_DESCRIPTION:
+                    # The catalog refuses the whole save over this, so keep its copy instead of
+                    # truncating content a person wrote there.
+                    self.print(f"  ! {stem}: long_description is {len(text)} characters, over the "
+                               f"catalog's {MAX_LONG_DESCRIPTION} ceiling — left the catalog copy "
+                               f"alone")
+                elif text:
                     fields[field] = value
             elif value not in (None, "", [], {}):
                 fields[field] = value
@@ -861,6 +876,13 @@ class Syncer:
                 fields[catalog_key] = entry[index_key]
         ledger = (getattr(self, "template_map", None) or {}).get(stem)
         fields["works_on_cloud"] = common.works_on_cloud_for(entry, ledger)
+        # sort_order is the template's position inside its category in templates/index.json, which
+        # is the order the Templates window shows. Fill-only: a curator's value stays.
+        position = entry.get("position")
+        if position is not None:
+            existing_order = None if record is None else (record or {}).get("sort_order")
+            if record is None or _field_absent(existing_order):
+                fields["sort_order"] = position
         want_surfaces = common.available_surfaces_for(entry)
         if record is None:
             fields["available_surfaces"] = want_surfaces
