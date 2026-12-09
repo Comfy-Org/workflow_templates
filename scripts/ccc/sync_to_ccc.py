@@ -303,22 +303,27 @@ class Catalog:
             "name": name, "change_id": change_id,
         })
 
-    def replace_media(self, media_uid, name, path: Path, change_id, expected_revision_uid=None):
+    def replace_media(self, record_uid, media_uid, name, path: Path, change_id):
         """Replace the bytes of a logical media use the record already carries.
 
         `POST /draft/media` creates; creating a use that exists answers 409 (empty body), so a
-        re-upload has to go through `PUT /draft/media/{uid}/file` with the media uid.
+        re-upload goes through `PUT /draft/media/{uid}/file`. That endpoint wants the record's
+        own head (`expected_revision_uid`) plus the draft CAS token — the media's file version is
+        a different pin and is refused.
         """
-        rev = self.state()["draft_rev"]
-        idem = "ccc-media-put-" + hashlib.sha256(
-            (media_uid + name + sha256_file(path) + str(rev)).encode()).hexdigest()[:32]
-        with open(path, "rb") as fh:
-            files = {"file": (path.name, fh.read())}
-        data = {"expected_draft_rev": rev, "name": name}
-        if expected_revision_uid:
-            data["expected_revision_uid"] = expected_revision_uid
+        fresh = self.draft_record(record_uid)
+        fresh = fresh.get("data") or fresh
+        data = {
+            "expected_draft_rev": self.state()["draft_rev"],
+            "expected_revision_uid": fresh["expected_revision_uid"],
+            "name": name,
+        }
         if change_id:
             data["change_id"] = change_id
+        idem = "ccc-media-put-" + hashlib.sha256(
+            (media_uid + name + sha256_file(path) + str(data["expected_draft_rev"])).encode()).hexdigest()[:32]
+        with open(path, "rb") as fh:
+            files = {"file": (path.name, fh.read())}
         return self.call("PUT", f"/draft/media/{media_uid}/file", files=files, idem=idem, data=data)
 
     def preview_ok(self, draft_rev, ref) -> bool:
@@ -917,7 +922,7 @@ class Syncer:
             existing_order = None if record is None else (record or {}).get("sort_order")
             if record is None or _field_absent(existing_order):
                 fields["sort_order"] = position
-        want_surfaces = common.available_surfaces_for(entry)
+        want_surfaces = common.available_surfaces_for(self._effective_entry(entry, fields, record))
         if fields["works_on_cloud"] is False:
             # A template that cannot run on Cloud is not listed in the Cloud Templates dialog,
             # whatever its includeOnDistributions says (an OSS/local template awaiting a Cloud
@@ -946,6 +951,26 @@ class Syncer:
         if held and hasattr(self, "held"):
             self.held[stem] = held
         return fields
+
+    def _effective_entry(self, entry: dict, fields: dict, record: dict | None) -> dict:
+        """The entry the surface rule must read: distributions the document will actually carry.
+
+        The index rarely declares `includeOnDistributions`, while the record may hold `["cloud"]`
+        or `["local"]` from a person; deriving from the index alone then writes a surface the
+        catalog refuses ("include_on_distributions keeps this template off local_templates").
+        """
+        effective = dict(entry or {})
+        dist = fields.get("include_on_distributions")
+        if dist is None:
+            dist = (record or {}).get("include_on_distributions")
+        if dist is not None:
+            effective["includeOnDistributions"] = dist
+        custom = fields.get("requires_custom_nodes")
+        if custom is None:
+            custom = (record or {}).get("requires_custom_nodes")
+        if custom is not None:
+            effective["requiresCustomNodes"] = custom
+        return effective
 
     def sample_input_file(self, stem: str, file_name: str | None) -> Path | None:
         """The repo file that holds a template's sample input, or None when it ships none.
@@ -1283,8 +1308,8 @@ class Syncer:
         for role, src, name, path in uploads:
             existing = existing_refs.get(role)
             if existing and existing.get("id"):
-                resp = self.cat.replace_media(existing["id"], existing.get("name") or name, path,
-                                              self.change_id, existing.get("file_version_uid"))
+                resp = self.cat.replace_media(uid, existing["id"], existing.get("name") or name, path,
+                                              self.change_id)
                 refs[role] = {"src": src, "id": existing["id"],
                               "file_version_uid": resp.get("revision_uid") or resp.get("file_version_uid"),
                               "name": resp.get("name") or existing.get("name") or name}
@@ -1303,8 +1328,8 @@ class Syncer:
                     # covers after the slug, so the name differs from ours): keep its ref.
                     refs[role] = existing
                     continue
-                resp = self.cat.replace_media(existing["id"], existing.get("name") or name, cover,
-                                              self.change_id, existing.get("file_version_uid"))
+                resp = self.cat.replace_media(uid, existing["id"], existing.get("name") or name, cover,
+                                              self.change_id)
                 refs[role] = {"src": "media", "id": existing["id"],
                               "file_version_uid": resp.get("revision_uid") or resp.get("file_version_uid"),
                               "name": resp.get("name") or existing.get("name") or name}
