@@ -303,6 +303,24 @@ class Catalog:
             "name": name, "change_id": change_id,
         })
 
+    def replace_media(self, media_uid, name, path: Path, change_id, expected_revision_uid=None):
+        """Replace the bytes of a logical media use the record already carries.
+
+        `POST /draft/media` creates; creating a use that exists answers 409 (empty body), so a
+        re-upload has to go through `PUT /draft/media/{uid}/file` with the media uid.
+        """
+        rev = self.state()["draft_rev"]
+        idem = "ccc-media-put-" + hashlib.sha256(
+            (media_uid + name + sha256_file(path) + str(rev)).encode()).hexdigest()[:32]
+        with open(path, "rb") as fh:
+            files = {"file": (path.name, fh.read())}
+        data = {"expected_draft_rev": rev, "name": name}
+        if expected_revision_uid:
+            data["expected_revision_uid"] = expected_revision_uid
+        if change_id:
+            data["change_id"] = change_id
+        return self.call("PUT", f"/draft/media/{media_uid}/file", files=files, idem=idem, data=data)
+
     def preview_ok(self, draft_rev, ref) -> bool:
         fv = ref.get("file_version_uid")
         if not fv:
@@ -674,6 +692,19 @@ class Syncer:
                 rows.append(row)
         return rows
 
+    def _current_doc(self, uid):
+        """('draft'|'live', document) for a uid — the Draft copy when it exists."""
+        try:
+            draft = self.cat.draft_record(uid)
+        except SystemExit:
+            draft = None
+        if draft:
+            doc = draft.get("data") or draft
+            if doc and not doc.get("is_deleted"):
+                return "draft", doc
+        live = self.cat.live_record(uid)
+        return "live", (live.get("data") or live)
+
     def resolve_mapped(self, stem: str):
         """map[stem] -> (kind, uid, doc) using the committed ledger. None when not mapped."""
         mapped = self.template_map.get(stem)
@@ -687,9 +718,12 @@ class Syncer:
         for row in rows:
             row_slug = (row.get("slug") or "").split("/")[-1]
             if uid == row.get("uid") or (slug and slug == row_slug):
-                doc = self.cat.live_record(row.get("uid"))
-                doc = doc.get("data") or doc
-                return "live", row.get("uid"), doc
+                # A write merges into the Draft copy, so plan against it when there is one: the
+                # live document is missing every pending edit (a cover the draft already has,
+                # for instance), which made every re-run look like a full change and re-upload
+                # media the draft already carried.
+                kind, doc = self._current_doc(row.get("uid"))
+                return kind, row.get("uid"), doc
         for row in self._draft_candidates(common.slug_core(slug or "")):
             content = row.get("content") or {}
             document = content.get("document") or {}
@@ -1181,6 +1215,11 @@ class Syncer:
         # answers 409 on this API, and a copy-only change has no business re-uploading bytes.
         # `--force-media` (a template file the caller says changed) still replaces them.
         current_version = ((doc or {}).get("workflow_versions") or [{}])[0]
+        existing_refs = {}
+        if current_version.get("download"):
+            existing_refs["workflow_graph"] = current_version["download"]
+        if current_version.get("api"):
+            existing_refs["api_workflow"] = current_version["api"]
         if not plan.get("graph_owned"):
             if current_version.get("download") and not self.force_media:
                 refs["workflow_graph"] = current_version["download"]
@@ -1192,6 +1231,14 @@ class Syncer:
                 else:
                     uploads.append(("api_workflow", "r2", f"{slug}/workflow-api-v1.json", api_path))
         for role, src, name, path in uploads:
+            existing = existing_refs.get(role)
+            if existing and existing.get("id"):
+                resp = self.cat.replace_media(existing["id"], existing.get("name") or name, path,
+                                              self.change_id, existing.get("file_version_uid"))
+                refs[role] = {"src": src, "id": existing["id"],
+                              "file_version_uid": resp.get("revision_uid") or resp.get("file_version_uid"),
+                              "name": resp.get("name") or existing.get("name") or name}
+                continue
             idem = "ccc-media-" + hashlib.sha256(
                 (uid + role + name + sha256_file(path)).encode()).hexdigest()[:32]
             resp = self.cat.upload(uid, role, name, path, self.change_id, idem)
@@ -1200,11 +1247,17 @@ class Syncer:
         for field, role, cover in cover_uploads:
             name = f"{slug}/{role}-{cover.name}"
             existing = (doc or {}).get(field)
-            # Same logical use already on the record: keep its ref. Creating media that exists
-            # answers 409, and byte-for-byte the same cover needs no new version.
-            if (not self.refresh_covers and isinstance(existing, dict)
-                    and existing.get("name") == name and existing.get("file_version_uid")):
-                refs[role] = existing
+            if isinstance(existing, dict) and existing.get("id"):
+                if not self.refresh_covers:
+                    # The record already carries this logical use (the Cloud importer named its
+                    # covers after the slug, so the name differs from ours): keep its ref.
+                    refs[role] = existing
+                    continue
+                resp = self.cat.replace_media(existing["id"], existing.get("name") or name, cover,
+                                              self.change_id, existing.get("file_version_uid"))
+                refs[role] = {"src": "media", "id": existing["id"],
+                              "file_version_uid": resp.get("revision_uid") or resp.get("file_version_uid"),
+                              "name": resp.get("name") or existing.get("name") or name}
                 continue
             idem = "ccc-media-" + hashlib.sha256(
                 (uid + role + name + sha256_file(cover)).encode()).hexdigest()[:32]
