@@ -42,26 +42,39 @@ and one-off audits still call them directly.
 python scripts/ccc/pull_records.py --dry-run      # report what moved
 python scripts/ccc/pull_records.py                # write scripts/ccc/records.json
 
-# what CI runs on every template change
-python scripts/ccc/sync_to_ccc.py --stems api_foo_bar api_baz_qux --change-id ci-sync-1234
-
 # one template, no writes
 python scripts/ccc/sync_to_ccc.py --stems api_foo_bar --dry-run
 
-# every template in the index (775 stems, ~5 min at 8 workers)
-python scripts/ccc/sync_to_ccc.py --all --jobs 8 --change-id ci-full-sync
+# every template in the index (~830 stems, a few minutes at 8 workers)
+python scripts/ccc/sync_to_ccc.py --all --jobs 8 --change-id full-sync
 
 # split a long run across several invocations (writes still need one job at a time)
 python scripts/ccc/sync_to_ccc.py --all --shard 1/4 --jobs 8
 ```
 
+## Where the key comes from, and what CI does
+
+The sync runs **from a person's machine**, with the catalog key in the environment
+(`CCC_API_KEY`, the `comfyui-…` key; also passed to `comfy` as `COMFY_CLOUD_API_KEY` for the
+UI→API conversion). It is never a GitHub repository secret and nothing syncs automatically: an
+earlier shape ran the sync on push to main behind `CCC_SYNC_ENABLED` + `secrets.CCC_API_KEY`,
+which was never set, so every run only printed "CCC_API_KEY is not set — the sync was skipped".
+
+`.github/workflows/sync-to-ccc.yml` is therefore an offline check on pull requests: the scripts
+must compile, the ledger must load, every ledger stem must still exist in `templates/index.json`,
+and every entry must carry a uid. It never talks to the catalog.
+
 ## Repository configuration
 
-| kind | name | value |
-|---|---|---|
-| secret | `CCC_API_KEY` | the catalog key (`comfyui-…`). Also passed to `comfy` as `COMFY_CLOUD_API_KEY` for the UI→API conversion. |
-| var | `CCC_API_BASE_URL` | default `https://cloud.comfy.org` |
-| var | `CCC_PUBLIC_ORIGIN` | default `https://comfy.org` (only used for human-readable output) |
+Nothing is required in GitHub: no secret, no variable. The key lives in the environment of the
+machine that runs the sync. Optional overrides, set in that environment only:
+
+| name | value |
+|---|---|
+| `CCC_API_KEY` | the catalog key (`comfyui-…`); required for any read of the draft or any write |
+| `COMFY_CLOUD_API_KEY` | same key, used by `comfy` for the UI→API conversion |
+| `CCC_API_BASE_URL` | default `https://cloud.comfy.org` |
+| `CCC_PUBLIC_ORIGIN` | default `https://comfy.org` (only used for human-readable output) |
 
 ## What it does per template
 
