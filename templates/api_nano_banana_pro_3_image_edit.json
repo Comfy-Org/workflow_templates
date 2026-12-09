@@ -1,0 +1,272 @@
+{
+  "id": "e1160d83-02ce-4c26-8ea3-268783965559",
+  "revision": 0,
+  "last_node_id": 7,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        -552,
+        0
+      ],
+      "size": [
+        340,
+        460
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5,
+            8
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "nano_banana_3_pool_base.jpg",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "nano_banana_3_pool_base.jpg",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 4,
+      "type": "SaveImage",
+      "pos": [
+        328.25915536895957,
+        0
+      ],
+      "size": [
+        400,
+        460
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "widgets_values": [
+        "api_nano_banana_pro_3_image_edit"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_nano_banana_pro_3_image_edit"
+      }
+    },
+    {
+      "id": 5,
+      "type": "MarkdownNote",
+      "pos": [
+        -1020,
+        0
+      ],
+      "size": [
+        420.95344572862916,
+        460
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "## Input Asset\n\n- [nano_banana_3_pool_base.jpg](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/nano_banana_3_pool_base.jpg)\n\n## How to use\n\n1. Load your image into `Load Image`.\n2. Describe the first change in stage 1 and the next change in stage 2. Stage 2 edits the result of stage 1, not the original.\n3. To keep going, add another `Nano Banana 3` node and wire the previous node's `image` output into its `images.image_1`.\n4. Run the workflow. `Save Image` writes the final stage.\n\nKeep each stage small: long chains drift and soften the image. Each stage accepts up to 14 references. With `aspect_ratio` on `auto`, the output follows the first input's ratio, so pick an explicit ratio for small or odd-sized inputs. `background` on `transparent` returns a cut-out.\n\n## Report Issue\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "## Input Asset\n\n- [nano_banana_3_pool_base.jpg](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/nano_banana_3_pool_base.jpg)\n\n## How to use\n\n1. Load your image into `Load Image`.\n2. Describe the first change in stage 1 and the next change in stage 2. Stage 2 edits the result of stage 1, not the original.\n3. To keep going, add another `Nano Banana 3` node and wire the previous node's `image` output into its `images.image_1`.\n4. Run the workflow. `Save Image` writes the final stage.\n\nKeep each stage small: long chains drift and soften the image. Each stage accepts up to 14 references. With `aspect_ratio` on `auto`, the output follows the first input's ratio, so pick an explicit ratio for small or odd-sized inputs. `background` on `transparent` returns a cut-out.\n\n## Report Issue\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#444",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 6,
+      "type": "ImageCompare",
+      "pos": [
+        788.3887330534394,
+        0
+      ],
+      "size": [
+        400,
+        460
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImageCompare"
+      },
+      "inputs": [
+        {
+          "name": "image_a",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "name": "image_b",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 7,
+      "type": "GeminiNanoBanana3",
+      "pos": [
+        -141.87042231552022,
+        0
+      ],
+      "size": [
+        400,
+        460
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GeminiNanoBanana3"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "images.image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 8
+        },
+        {
+          "name": "images.image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "Keep the photo unchanged. Add one hidden doodle: chubby pink creature with huge round head, only head peeks over roof between chimney and tree, tiny dot eyes, rosy cheek, one soft horn. Flat marker, bold outline, pastel pink, halftone, soft drop shadow. No extra edits.",
+        "1K",
+        "auto",
+        "auto",
+        "MEDIUM",
+        1024686657375115,
+        "randomize",
+        "IMAGE",
+        "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests."
+      ],
+      "widgets_values_named": {
+        "prompt": "Keep the photo unchanged. Add one hidden doodle: chubby pink creature with huge round head, only head peeks over roof between chimney and tree, tiny dot eyes, rosy cheek, one soft horn. Flat marker, bold outline, pastel pink, halftone, soft drop shadow. No extra edits.",
+        "resolution": "1K",
+        "resolution.aspect_ratio": "auto",
+        "background": "auto",
+        "thinking_level": "MEDIUM",
+        "seed": 1024686657375115,
+        "control_after_generate": "randomize",
+        "response_modalities": "IMAGE",
+        "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests."
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      7,
+      7,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      8,
+      1,
+      0,
+      7,
+      1,
+      "IMAGE"
+    ],
+    [
+      5,
+      1,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      4,
+      0,
+      6,
+      1,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.36863702632366335,
+      "offset": [
+        2818.0782693384895,
+        811.5334082271906
+      ]
+    },
+    "frontendVersion": "1.61.13"
+  },
+  "version": 0.4
+}
