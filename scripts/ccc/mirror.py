@@ -243,7 +243,9 @@ def repo_graphs(root: Path) -> dict:
             name = entry.get("name") or ""
             if not name:
                 continue
-            stem = Path(name).stem
+            # index `name` is already the file stem: keep it verbatim, since
+            # `Path(name).stem` truncates dotted stems (`3d_hunyuan3d-v2.1` -> `3d_hunyuan3d-v2`).
+            stem = name
             path = root / "templates" / f"{stem}.json"
             item = {"entry": {**entry, "template_category": category}, "graph": None}
             if path.exists():
