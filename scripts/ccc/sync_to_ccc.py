@@ -884,16 +884,27 @@ class Syncer:
             if record is None or _field_absent(existing_order):
                 fields["sort_order"] = position
         want_surfaces = common.available_surfaces_for(entry)
+        if fields["works_on_cloud"] is False:
+            # A template that cannot run on Cloud is not listed in the Cloud Templates dialog,
+            # whatever its includeOnDistributions says (an OSS/local template awaiting a Cloud
+            # rollout is the usual case; the ledger's works_on_cloud override marks it).
+            want_surfaces = [s for s in want_surfaces if s != "cloud_templates"]
         if record is None:
             fields["available_surfaces"] = want_surfaces
         else:
             existing_surfaces = list((record or {}).get("available_surfaces") or [])
+            # `cloud_templates` is the one surface derived from works_on_cloud: a template the
+            # ledger marks not-on-Cloud loses it. Everything else is only ever added, so a
+            # surface a person ticked in the admin survives.
+            if fields["works_on_cloud"] is False:
+                existing_surfaces = [s for s in existing_surfaces if s != "cloud_templates"]
             missing = [s for s in want_surfaces if s not in existing_surfaces]
             if not existing_surfaces:
                 fields["available_surfaces"] = want_surfaces
             elif missing:
-                # only ever add: a hand-ticked surface (desktop_starters, nvidia_…) stays
                 fields["available_surfaces"] = existing_surfaces + missing
+            elif existing_surfaces != list((record or {}).get("available_surfaces") or []):
+                fields["available_surfaces"] = existing_surfaces
         held = sorted(f for f in ((getattr(self, "owned", None) or {}).get(stem) or ())
                       if f != "template_name")
         for field in held:
