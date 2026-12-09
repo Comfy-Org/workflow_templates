@@ -1,23 +1,33 @@
 {
-  "id": "8f3c1d42-6b7e-4a19-9d05-2e7ab4c65f10",
+  "id": "ea989cd5-cc93-4179-ae61-d8da519c2ec6",
   "revision": 0,
-  "last_node_id": 51,
-  "last_link_id": 25,
+  "last_node_id": 54,
+  "last_link_id": 28,
   "nodes": [
     {
       "id": 1,
       "type": "UNETLoader",
       "pos": [
         580,
-        120
+        250
       ],
       "size": [
         350,
-        116
+        120
       ],
       "flags": {},
       "order": 0,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "models": [
+          {
+            "name": "ideogram_4.6_int8_convrot.safetensors",
+            "url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/diffusion_models/ideogram_4.6_int8_convrot.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -30,28 +40,39 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "UNETLoader"
-      },
       "widgets_values": [
-        "ideogram-4.6_int8_convrot.safetensors",
+        "ideogram_4.6_int8_convrot.safetensors",
         "default"
-      ]
+      ],
+      "widgets_values_named": {
+        "unet_name": "ideogram_4.6_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
     },
     {
       "id": 2,
       "type": "CLIPLoader",
       "pos": [
         580,
-        306
+        660
       ],
       "size": [
         350,
-        144
+        150
       ],
       "flags": {},
       "order": 1,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "models": [
+          {
+            "name": "qwen3vl_8b_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -64,36 +85,41 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "CLIPLoader",
-        "models": [
-          {
-            "name": "qwen3vl_8b_int8_convrot.safetensors",
-            "directory": "text_encoders",
-            "url": "https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors"
-          }
-        ]
-      },
       "widgets_values": [
         "qwen3vl_8b_int8_convrot.safetensors",
         "ideogram4",
         "default"
-      ]
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+        "type": "ideogram4",
+        "device": "default"
+      }
     },
     {
       "id": 3,
       "type": "VAELoader",
       "pos": [
         580,
-        520
+        870
       ],
       "size": [
         350,
-        92
+        100
       ],
       "flags": {},
       "order": 2,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "models": [
+          {
+            "name": "flux2-vae.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -105,34 +131,37 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "VAELoader",
-        "models": [
-          {
-            "name": "flux2-vae.safetensors",
-            "directory": "vae",
-            "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors"
-          }
-        ]
-      },
       "widgets_values": [
         "flux2-vae.safetensors"
-      ]
+      ],
+      "widgets_values_named": {
+        "vae_name": "flux2-vae.safetensors"
+      }
     },
     {
       "id": 4,
       "type": "LoraLoader",
       "pos": [
         580,
-        682
+        430
       ],
       "size": [
         350,
-        168
+        170
       ],
       "flags": {},
-      "order": 3,
+      "order": 10,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoraLoader",
+        "models": [
+          {
+            "name": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+            "url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+            "directory": "loras"
+          }
+        ]
+      },
       "inputs": [
         {
           "name": "model",
@@ -161,30 +190,35 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "LoraLoader"
-      },
+      "title": "Magic prompt LoRA (text encoder only)",
       "widgets_values": [
-        "qwen3vl_8b_ideogram-4.6_magic_prompt_lora_bf16.safetensors",
+        "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
         0,
         1
       ],
-      "title": "Magic prompt LoRA (text encoder only)"
+      "widgets_values_named": {
+        "lora_name": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+        "strength_model": 0,
+        "strength_clip": 1
+      }
     },
     {
       "id": 5,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        1080,
-        120
+        590,
+        1200
       ],
       "size": [
-        400,
-        230
+        670,
+        360
       ],
       "flags": {},
-      "order": 4,
+      "order": 3,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -197,28 +231,33 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "PrimitiveStringMultiline"
-      },
+      "title": "Prompt",
       "widgets_values": [
-        "Editorial poster for a winter mountain film festival. A lone climber in a red parka stands on a snow ridge at blue hour, the massif filling the frame behind. Huge condensed sans-serif type reads \"SUMMIT\" across the top third, with a thin line of small caps reading \"ALPINE FILM FESTIVAL / FEB 2027\" beneath it. Deep navy #0B1B2B and alpine white palette with one signal-red #E4572E accent, fine grain, high contrast, photographic realism inside a print-poster layout."
+        "Fashion poster. Tight waist-up beauty portrait, head turned 20 degrees to her left, chin lifted slightly, camera at chest height and slightly below the chin, face lit straight on. Narrow opaque black cat-eye sunglasses sitting high on the nose bridge, small gap at the cheek, eyes not visible. Glossy tomato-red lips slightly parted with a crisp highlight, freckles across nose and cheeks, porcelain skin with visible pores. Copper-ginger hair in loose waves falling on both shoulders, one chunky oversized gold hoop earring on the visible ear catching warm light. Wide-brim black leather hat worn high so the brow and sunglasses stay fully lit, brim tilted a few degrees, soft edge shadow on the cheek only. Flat crimson backdrop brightening to orange at the lower right; a huge ghosted serif wordmark \"IDEOGRAM\" spans behind her head at eye level, cropped hard by the left and right frame edges, only a step darker than the backdrop. Top right small cream numerals stack \"19.00\" over \"17.08\". Bottom right a thin outlined horizontal bar reads \"OPEN-WEIGHT MODEL\", directly beneath it a huge blocky condensed orange \"IDEOGRAM\" flush to the right edge with a tiny cream \"4.6\" cropped at the bottom. Barcode at the bottom left, no caption under it. A few thin white orbit ellipses and small four-point sparkles scattered sparsely. Hard warm flash key from the front right, black fill, high contrast, glossy print, heavy film grain. Ink #14110F, cream #F2EFE9, tomato #D6402C, orange #F26B1D."
       ],
-      "title": "Prompt"
+      "widgets_values_named": {
+        "value": "Fashion poster. Tight waist-up beauty portrait, head turned 20 degrees to her left, chin lifted slightly, camera at chest height and slightly below the chin, face lit straight on. Narrow opaque black cat-eye sunglasses sitting high on the nose bridge, small gap at the cheek, eyes not visible. Glossy tomato-red lips slightly parted with a crisp highlight, freckles across nose and cheeks, porcelain skin with visible pores. Copper-ginger hair in loose waves falling on both shoulders, one chunky oversized gold hoop earring on the visible ear catching warm light. Wide-brim black leather hat worn high so the brow and sunglasses stay fully lit, brim tilted a few degrees, soft edge shadow on the cheek only. Flat crimson backdrop brightening to orange at the lower right; a huge ghosted serif wordmark \"IDEOGRAM\" spans behind her head at eye level, cropped hard by the left and right frame edges, only a step darker than the backdrop. Top right small cream numerals stack \"19.00\" over \"17.08\". Bottom right a thin outlined horizontal bar reads \"OPEN-WEIGHT MODEL\", directly beneath it a huge blocky condensed orange \"IDEOGRAM\" flush to the right edge with a tiny cream \"4.6\" cropped at the bottom. Barcode at the bottom left, no caption under it. A few thin white orbit ellipses and small four-point sparkles scattered sparsely. Hard warm flash key from the front right, black fill, high contrast, glossy print, heavy film grain. Ink #14110F, cream #F2EFE9, tomato #D6402C, orange #F26B1D."
+      },
+      "color": "#322",
+      "bgcolor": "#533"
     },
     {
       "id": 6,
       "type": "PrimitiveBoolean",
       "pos": [
-        1145,
-        420
+        1320,
+        1470
       ],
       "size": [
-        270,
+        380,
         120
       ],
       "flags": {},
-      "order": 5,
+      "order": 4,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -230,28 +269,34 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "PrimitiveBoolean"
-      },
+      "title": "Magic prompt (rewrite the prompt into a caption)",
       "widgets_values": [
         true
       ],
-      "title": "Magic prompt (rewrite the prompt into a caption)"
+      "widgets_values_named": {
+        "value": true
+      },
+      "color": "#322",
+      "bgcolor": "#533"
     },
     {
       "id": 7,
       "type": "Ideogram46MagicPrompt",
       "pos": [
-        1630,
-        120
+        1040,
+        260
       ],
       "size": [
-        430,
-        430
+        450,
+        270
       ],
       "flags": {},
-      "order": 6,
+      "order": 13,
       "mode": 0,
+      "showAdvanced": true,
+      "properties": {
+        "Node name for S&R": "Ideogram46MagicPrompt"
+      },
       "inputs": [
         {
           "name": "clip",
@@ -281,6 +326,17 @@
             "name": "height"
           },
           "link": 15
+        },
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "images.image1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
         }
       ],
       "outputs": [
@@ -293,45 +349,41 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "Ideogram46MagicPrompt"
-      },
       "widgets_values": [
         "",
         1024,
         1024,
         42,
         "fixed",
-        2048
-      ]
+        8192
+      ],
+      "widgets_values_named": {
+        "prompt": "",
+        "width": 1024,
+        "height": 1024,
+        "seed": 42,
+        "control_after_generate": "fixed",
+        "max_length": 8192
+      }
     },
     {
       "id": 8,
       "type": "ComfySwitchNode",
       "pos": [
-        2217,
-        120
+        1190,
+        600
       ],
       "size": [
         300,
-        140
+        80
       ],
       "flags": {},
-      "order": 7,
+      "order": 14,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
       "inputs": [
-        {
-          "name": "on_false",
-          "type": "STRING",
-          "shape": 7,
-          "link": 4
-        },
-        {
-          "name": "on_true",
-          "type": "STRING",
-          "shape": 7,
-          "link": 5
-        },
         {
           "name": "switch",
           "type": "BOOLEAN",
@@ -339,6 +391,18 @@
             "name": "switch"
           },
           "link": 6
+        },
+        {
+          "name": "on_false",
+          "shape": 7,
+          "type": "STRING",
+          "link": 4
+        },
+        {
+          "name": "on_true",
+          "shape": 7,
+          "type": "STRING",
+          "link": 5
         }
       ],
       "outputs": [
@@ -347,45 +411,48 @@
           "type": "STRING",
           "slot_index": 0,
           "links": [
-            16
+            26
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "ComfySwitchNode"
-      },
+      "title": "Use the magic prompt caption",
       "widgets_values": [
         true
       ],
-      "title": "Use the magic prompt caption"
+      "widgets_values_named": {
+        "switch": true
+      }
     },
     {
       "id": 9,
       "type": "CLIPTextEncode",
       "pos": [
-        2675,
-        120
+        1590,
+        900
       ],
       "size": [
-        420,
-        194
+        390,
+        90
       ],
       "flags": {},
-      "order": 8,
+      "order": 16,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
       "inputs": [
-        {
-          "name": "clip",
-          "type": "CLIP",
-          "link": 17
-        },
         {
           "name": "text",
           "type": "STRING",
           "widget": {
             "name": "text"
           },
-          "link": 16
+          "link": 28
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 17
         }
       ],
       "outputs": [
@@ -398,28 +465,31 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "CLIPTextEncode"
-      },
+      "title": "CLIP Text Encode (no LoRA)",
       "widgets_values": [
         ""
       ],
-      "title": "CLIP Text Encode (no LoRA)"
+      "widgets_values_named": {
+        "text": ""
+      }
     },
     {
       "id": 10,
       "type": "KSamplerSelect",
       "pos": [
-        2210,
-        330
+        2140,
+        460
       ],
       "size": [
-        315,
-        92
+        320,
+        100
       ],
       "flags": {},
-      "order": 9,
+      "order": 5,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -431,27 +501,30 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "KSamplerSelect"
-      },
       "widgets_values": [
         "euler"
-      ]
+      ],
+      "widgets_values_named": {
+        "sampler_name": "euler"
+      }
     },
     {
       "id": 11,
       "type": "RandomNoise",
       "pos": [
-        2210,
-        492
+        2140,
+        170
       ],
       "size": [
-        315,
-        112
+        320,
+        90
       ],
       "flags": {},
-      "order": 10,
+      "order": 6,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -463,28 +536,32 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "RandomNoise"
-      },
       "widgets_values": [
         42,
         "fixed"
-      ]
+      ],
+      "widgets_values_named": {
+        "noise_seed": 42,
+        "control_after_generate": "fixed"
+      }
     },
     {
       "id": 12,
       "type": "BasicGuider",
       "pos": [
-        2705,
-        594
+        2140,
+        300
       ],
       "size": [
-        360,
-        90
+        320,
+        110
       ],
       "flags": {},
-      "order": 11,
+      "order": 17,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "BasicGuider"
+      },
       "inputs": [
         {
           "name": "model",
@@ -506,26 +583,25 @@
             9
           ]
         }
-      ],
-      "properties": {
-        "Node name for S&R": "BasicGuider"
-      },
-      "widgets_values": []
+      ]
     },
     {
       "id": 13,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3245,
-        120
+        2590,
+        170
       ],
       "size": [
         300,
-        170
+        420
       ],
       "flags": {},
-      "order": 12,
+      "order": 18,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
       "inputs": [
         {
           "name": "noise",
@@ -568,26 +644,25 @@
           "slot_index": 1,
           "links": []
         }
-      ],
-      "properties": {
-        "Node name for S&R": "SamplerCustomAdvanced"
-      },
-      "widgets_values": []
+      ]
     },
     {
       "id": 14,
       "type": "VAEDecode",
       "pos": [
-        3695,
-        120
+        2680,
+        760
       ],
       "size": [
         210,
         80
       ],
       "flags": {},
-      "order": 13,
+      "order": 19,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
       "inputs": [
         {
           "name": "samples",
@@ -609,26 +684,26 @@
             25
           ]
         }
-      ],
-      "properties": {
-        "Node name for S&R": "VAEDecode"
-      },
-      "widgets_values": []
+      ]
     },
     {
       "id": 16,
       "type": "ResolutionSelector",
       "pos": [
-        1130,
-        610
+        1320,
+        1210
       ],
       "size": [
-        300,
-        200
+        380,
+        170
       ],
       "flags": {},
-      "order": 14,
+      "order": 7,
       "mode": 0,
+      "showAdvanced": true,
+      "properties": {
+        "Node name for S&R": "ResolutionSelector"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -652,29 +727,37 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "ResolutionSelector"
-      },
+      "title": "Resolution Selector (size)",
       "widgets_values": [
         "2:3 (Portrait Photo)",
-        2.0,
+        2,
         32
-      ]
+      ],
+      "widgets_values_named": {
+        "aspect_ratio": "2:3 (Portrait Photo)",
+        "megapixels": 2,
+        "multiple": 32
+      },
+      "color": "#322",
+      "bgcolor": "#533"
     },
     {
       "id": 17,
       "type": "EmptyFlux2LatentImage",
       "pos": [
-        2735,
-        384
+        2140,
+        880
       ],
       "size": [
-        300,
+        330,
         140
       ],
       "flags": {},
-      "order": 15,
+      "order": 11,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "EmptyFlux2LatentImage"
+      },
       "inputs": [
         {
           "name": "width",
@@ -703,29 +786,36 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "EmptyFlux2LatentImage"
-      },
       "widgets_values": [
         1024,
         1024,
         1
-      ]
+      ],
+      "widgets_values_named": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      },
+      "color": "#323",
+      "bgcolor": "#535"
     },
     {
       "id": 18,
       "type": "SaveImage",
       "pos": [
-        4055,
-        120
+        3010,
+        210
       ],
       "size": [
-        380,
-        330
+        860,
+        760
       ],
       "flags": {},
-      "order": 16,
+      "order": 20,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
       "inputs": [
         {
           "name": "images",
@@ -733,28 +823,37 @@
           "link": 25
         }
       ],
-      "outputs": [],
-      "properties": {
-        "Node name for S&R": "SaveImage"
-      },
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
       "widgets_values": [
         "image_ideogram_4_6_text_to_image"
-      ]
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "image_ideogram_4_6_text_to_image"
+      }
     },
     {
       "id": 15,
       "type": "Ideogram4Scheduler",
       "pos": [
-        1680,
-        620
+        2140,
+        610
       ],
       "size": [
         330,
-        260
+        220
       ],
       "flags": {},
-      "order": 17,
+      "order": 12,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "Ideogram4Scheduler"
+      },
       "inputs": [
         {
           "name": "width",
@@ -783,9 +882,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "Ideogram4Scheduler"
-      },
       "widgets_values": [
         12,
         1024,
@@ -793,30 +889,41 @@
         1.25,
         2.25,
         0.25
-      ]
+      ],
+      "widgets_values_named": {
+        "steps": 12,
+        "width": 1024,
+        "height": 1024,
+        "mu": 1.25,
+        "std": 2.25,
+        "alpha": 0.25
+      }
     },
     {
       "id": 50,
       "type": "MarkdownNote",
       "pos": [
-        40,
-        120
+        -430,
+        100
       ],
       "size": [
         450,
-        687
+        690
       ],
       "flags": {},
-      "order": 18,
+      "order": 8,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
       "properties": {
         "Node name for S&R": "MarkdownNote"
       },
+      "inputs": [],
+      "outputs": [],
       "widgets_values": [
-        "## Model Links\n\n**Diffusion model** — `ideogram-4.6_int8_convrot.safetensors` (8.9 GB) or `ideogram-4.6_bf16.safetensors` (17.3 GB). Both come with the Ideogram 4.6 open-weight release and are not on Hugging Face yet.\n\n**Text encoder** — [qwen3vl_8b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors) (8.7 GB) or [qwen3vl_8b_bf16.safetensors](https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors) (16.3 GB)\n\n**Magic prompt LoRA** — `qwen3vl_8b_ideogram-4.6_magic_prompt_lora_bf16.safetensors` (0.8 GB)\n\n**VAE** — [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors) (0.3 GB)\n\nDrop them in `models/diffusion_models`, `models/text_encoders`, `models/loras` and `models/vae`. INT8 runs on a 24 GB card next to the text encoder; BF16 wants 80 GB."
+        "## Model Links\n\nEverything below ships in one gated repo — request access at [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy).\n\n**Diffusion model** — pick one\n\n- [ideogram_4.6_int8_convrot.safetensors](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/diffusion_models/ideogram_4.6_int8_convrot.safetensors) — 8.9 GB, the int8 build this template loads\n- [ideogram_4.6_bf16.safetensors](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/diffusion_models/ideogram_4.6_bf16.safetensors) — 17.3 GB, full precision\n\n**Text encoder** — pick the one that matches\n\n- [qwen3vl_8b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors) — 8.7 GB\n- [qwen3vl_8b_bf16.safetensors](https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors) — 16.3 GB\n\n**Magic prompt LoRA** (CLIP only, `strength_model` 0)\n\n- [qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors) — 0.8 GB\n\n**VAE**\n\n- [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors) — 0.3 GB\n\n### Model Storage\n\n```\nComfyUI/models/\n├── diffusion_models/\n│   └── ideogram_4.6_int8_convrot.safetensors\n├── text_encoders/\n│   └── qwen3vl_8b_int8_convrot.safetensors\n├── loras/\n│   └── qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors\n└── vae/\n    └── flux2-vae.safetensors\n```\n\nINT8 fits on a 24 GB card next to the text encoder; swap both int8 files for the bf16 pair on an 80 GB card. File names must match exactly — the repo uses underscores (`ideogram_4.6_…`), not hyphens."
       ],
+      "widgets_values_named": {
+        "text": "## Model Links\n\nEverything below ships in one gated repo — request access at [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy).\n\n**Diffusion model** — pick one\n\n- [ideogram_4.6_int8_convrot.safetensors](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/diffusion_models/ideogram_4.6_int8_convrot.safetensors) — 8.9 GB, the int8 build this template loads\n- [ideogram_4.6_bf16.safetensors](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/diffusion_models/ideogram_4.6_bf16.safetensors) — 17.3 GB, full precision\n\n**Text encoder** — pick the one that matches\n\n- [qwen3vl_8b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors) — 8.7 GB\n- [qwen3vl_8b_bf16.safetensors](https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors) — 16.3 GB\n\n**Magic prompt LoRA** (CLIP only, `strength_model` 0)\n\n- [qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors) — 0.8 GB\n\n**VAE**\n\n- [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors) — 0.3 GB\n\n### Model Storage\n\n```\nComfyUI/models/\n├── diffusion_models/\n│   └── ideogram_4.6_int8_convrot.safetensors\n├── text_encoders/\n│   └── qwen3vl_8b_int8_convrot.safetensors\n├── loras/\n│   └── qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors\n└── vae/\n    └── flux2-vae.safetensors\n```\n\nINT8 fits on a 24 GB card next to the text encoder; swap both int8 files for the bf16 pair on an 80 GB card. File names must match exactly — the repo uses underscores (`ideogram_4.6_…`), not hyphens."
+      },
       "color": "#222",
       "bgcolor": "#000"
     },
@@ -824,26 +931,65 @@
       "id": 51,
       "type": "MarkdownNote",
       "pos": [
-        40,
-        867
+        60,
+        100
       ],
       "size": [
         450,
-        624
+        690
       ],
       "flags": {},
-      "order": 19,
+      "order": 9,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
       "properties": {
         "Node name for S&R": "MarkdownNote"
       },
+      "inputs": [],
+      "outputs": [],
       "widgets_values": [
         "# Ideogram 4.6 · Text to Image\n\n`Ideogram 4.6 Magic Prompt` runs Qwen3-VL-8B with the magic prompt LoRA and rewrites your prompt into the caption the model expects. The `CLIP Text Encode (no LoRA)` branch next to it holds the wording that actually gets sampled — flip the `BOOL` node off to send your text verbatim, which is what you want for exact copy, hex codes and JSON captions.\n\n`Resolution Selector` drives the empty latent, the scheduler and the magic prompt from one place: 2:3 at 2 MP is the default, and 4 MP still keeps type crisp. `Ideogram 4 Scheduler` carries the 4.6 profile — 12 steps, mu 1.25, sigma 2.25, alpha 0.25 — sampled with `euler` through `SamplerCustomAdvanced`.\n\n**Prompting** — put the words you want printed in quotes and say where they sit; give hex codes instead of colour names; two to four huge words over a short standfirst is where this model lands hardest."
       ],
+      "widgets_values_named": {
+        "text": "# Ideogram 4.6 · Text to Image\n\n`Ideogram 4.6 Magic Prompt` runs Qwen3-VL-8B with the magic prompt LoRA and rewrites your prompt into the caption the model expects. The `CLIP Text Encode (no LoRA)` branch next to it holds the wording that actually gets sampled — flip the `BOOL` node off to send your text verbatim, which is what you want for exact copy, hex codes and JSON captions.\n\n`Resolution Selector` drives the empty latent, the scheduler and the magic prompt from one place: 2:3 at 2 MP is the default, and 4 MP still keeps type crisp. `Ideogram 4 Scheduler` carries the 4.6 profile — 12 steps, mu 1.25, sigma 2.25, alpha 0.25 — sampled with `euler` through `SamplerCustomAdvanced`.\n\n**Prompting** — put the words you want printed in quotes and say where they sit; give hex codes instead of colour names; two to four huge words over a short standfirst is where this model lands hardest."
+      },
       "color": "#222",
       "bgcolor": "#000"
+    },
+    {
+      "id": 52,
+      "type": "PreviewAny",
+      "pos": [
+        1560,
+        270
+      ],
+      "size": [
+        430,
+        480
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 26
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            28
+          ]
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
     }
   ],
   "links": [
@@ -862,38 +1008,6 @@
       4,
       1,
       "CLIP"
-    ],
-    [
-      3,
-      4,
-      1,
-      7,
-      0,
-      "CLIP"
-    ],
-    [
-      4,
-      5,
-      0,
-      8,
-      0,
-      "STRING"
-    ],
-    [
-      5,
-      7,
-      0,
-      8,
-      1,
-      "STRING"
-    ],
-    [
-      6,
-      6,
-      0,
-      8,
-      2,
-      "BOOLEAN"
     ],
     [
       7,
@@ -944,46 +1058,6 @@
       "VAE"
     ],
     [
-      13,
-      5,
-      0,
-      7,
-      1,
-      "STRING"
-    ],
-    [
-      14,
-      16,
-      0,
-      7,
-      2,
-      "INT"
-    ],
-    [
-      15,
-      16,
-      1,
-      7,
-      3,
-      "INT"
-    ],
-    [
-      16,
-      8,
-      0,
-      9,
-      1,
-      "STRING"
-    ],
-    [
-      17,
-      2,
-      0,
-      9,
-      0,
-      "CLIP"
-    ],
-    [
       18,
       9,
       0,
@@ -1024,6 +1098,94 @@
       "SIGMAS"
     ],
     [
+      25,
+      14,
+      0,
+      18,
+      0,
+      "IMAGE"
+    ],
+    [
+      26,
+      8,
+      0,
+      52,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      5,
+      0,
+      8,
+      1,
+      "STRING"
+    ],
+    [
+      5,
+      7,
+      0,
+      8,
+      2,
+      "STRING"
+    ],
+    [
+      6,
+      6,
+      0,
+      8,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      17,
+      2,
+      0,
+      9,
+      1,
+      "CLIP"
+    ],
+    [
+      28,
+      52,
+      0,
+      9,
+      0,
+      "STRING"
+    ],
+    [
+      3,
+      4,
+      1,
+      7,
+      0,
+      "CLIP"
+    ],
+    [
+      13,
+      5,
+      0,
+      7,
+      1,
+      "STRING"
+    ],
+    [
+      14,
+      16,
+      0,
+      7,
+      2,
+      "INT"
+    ],
+    [
+      15,
+      16,
+      1,
+      7,
+      3,
+      "INT"
+    ],
+    [
       23,
       16,
       0,
@@ -1038,73 +1200,77 @@
       15,
       1,
       "INT"
-    ],
-    [
-      25,
-      14,
-      0,
-      18,
-      0,
-      "IMAGE"
     ]
   ],
   "groups": [
     {
       "id": 1,
       "title": "Models",
-      "color": "#3f789e",
-      "flags": {},
       "bounding": [
         550,
-        65,
+        70,
         410,
-        840
-      ]
+        1010
+      ],
+      "color": "#3f789e",
+      "flags": {}
     },
     {
       "id": 2,
-      "title": "Prompt",
-      "color": "#3f789e",
-      "flags": {},
+      "title": "Conditioning",
       "bounding": [
-        1050,
-        65,
+        990,
+        70,
         1040,
-        870
-      ]
+        1010
+      ],
+      "color": "#3f789e",
+      "flags": {}
     },
     {
       "id": 3,
       "title": "Sampling",
-      "color": "#3f789e",
-      "flags": {},
       "bounding": [
-        2180,
-        65,
-        1395,
-        674
-      ]
+        2060,
+        70,
+        900,
+        1010
+      ],
+      "color": "#3f789e",
+      "flags": {}
     },
     {
       "id": 4,
-      "title": "Decode & save",
-      "color": "#3f789e",
-      "flags": {},
+      "title": "Output",
       "bounding": [
-        3665,
-        65,
-        800,
-        440
-      ]
+        2990,
+        70,
+        896,
+        1010
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "User Inputs",
+      "bounding": [
+        550,
+        1110,
+        1480,
+        540
+      ],
+      "color": "#A88",
+      "flags": {}
     }
   ],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.75,
+      "scale": 0.25713730552424513,
       "offset": [
-        0,
-        0
+        3165.525086198907,
+        1123.8370529870037
       ]
     },
     "frontendVersion": "1.61.13"
