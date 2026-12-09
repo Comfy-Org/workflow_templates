@@ -94,7 +94,7 @@ MANAGED_FIELDS = frozenset({
     "date", "size", "open_source", "requires_custom_nodes", "search_rank", "usage", "is_app",
     "include_on_distributions", "media_subtype", "thumbnail_variant", "logos",
     "meta_description", "how_to_use", "suggested_use_cases", "min_comfyui_version",
-    "works_on_cloud", "available_surfaces", "sort_order",
+    "works_on_cloud", "available_surfaces", "sort_order", "attachments",
 })
 
 
@@ -947,6 +947,25 @@ class Syncer:
             self.held[stem] = held
         return fields
 
+    def sample_input_file(self, stem: str, file_name: str | None) -> Path | None:
+        """The repo file that holds a template's sample input, or None when it ships none.
+
+        Named after the graph's own file when the repo keeps that name; otherwise the library
+        keeps one `input/<stem>_input.<ext>` copy per template.
+        """
+        if file_name:
+            exact = self.repo / "input" / os.path.basename(file_name)
+            if exact.is_file():
+                return exact
+        base = stem[:-4] if stem.endswith(".app") else stem
+        for pattern in (f"{base}_input.*", f"{base}.*"):
+            hits = sorted((self.repo / "input").glob(pattern))
+            for hit in hits:
+                if hit.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".mp4", ".webm",
+                                          ".mp3", ".wav", ".flac", ".obj", ".glb"):
+                    return hit
+        return None
+
     def _pinned(self, doc: dict) -> bool:
         """True when the record already carries both graph refs and a cover."""
         versions = doc.get("workflow_versions") or []
@@ -1073,6 +1092,16 @@ class Syncer:
                 not doc.get("thumbnail_comparison") or self.refresh_covers):
             # media-only gap: build_fields never owns this ref, so surface it in `changed`
             changed = sorted(set(changed) | {"thumbnail_comparison"})
+        # A sample input the record names but does not carry: `io.inputs` plus an attachment
+        # named `input/<file>`. Detected here so a record that is otherwise current still gets
+        # its bytes uploaded instead of reporting "unchanged".
+        have = {a.get("name") for a in (doc.get("attachments") or []) if isinstance(a, dict)}
+        lacking = [p.get("file") for p in ((fields.get("io") or {}).get("inputs") or [])
+                   if isinstance(p, dict) and p.get("file")
+                   and f"input/{p['file']}" not in have
+                   and self.sample_input_file(stem, p.get("file")) is not None]
+        if lacking:
+            changed = sorted(set(changed) | {"attachments"})
         graph_owned = "graph" in (self.owned.get(stem) or ())
         held = self.held.get(stem) or []
         # an unchanged document is left alone; media is only re-uploaded on a real change, on
@@ -1204,11 +1233,25 @@ class Syncer:
             cover_uploads.append(
                 ("thumbnail_comparison", "thumbnail_comparison", comparison_src))
 
+        # Sample inputs: the bytes for every `io.inputs` entry. The admin shows one row per
+        # `io.inputs` port and pairs it with the attachment named `input/<file>`, so a record
+        # whose port names a file but has no attachment renders an empty drop zone.
+        sample_uploads: list[tuple[int, str, str, Path]] = []  # (index, role, attachment name, path)
+        for index, port in enumerate((fields.get("io") or {}).get("inputs") or []):
+            if not isinstance(port, dict):
+                continue
+            file_name = port.get("file")
+            src = self.sample_input_file(stem, file_name)
+            if not file_name or src is None:
+                continue
+            sample_uploads.append((index, f"template-input-{index}", f"input/{file_name}", src))
+
         if self.dry_run:
             dry = {"stem": stem, "status": "dry-run-update", "uid": uid, "slug": slug,
                    "api": bool(api_path), "changed": plan["changed"],
                    "held": plan.get("held") or [],
-                   "covers": bool(cover_uploads)}
+                   "covers": bool(cover_uploads),
+                   "samples": [u[2] for u in sample_uploads]}
             if "available_surfaces" in fields:
                 dry["available_surfaces"] = fields["available_surfaces"]
             return dry
@@ -1271,6 +1314,23 @@ class Syncer:
             resp = self.cat.upload(uid, role, name, cover, self.change_id, idem)
             refs[role] = {"src": "media", "id": resp["uid"],
                           "file_version_uid": resp["revision_uid"], "name": resp["name"]}
+
+        # Sample inputs: upload the bytes and keep an attachment named `input/<file>` per port.
+        if sample_uploads:
+            attachments = [a for a in (doc.get("attachments") or []) if isinstance(a, dict)]
+            by_name = {a.get("name"): a for a in attachments if a.get("name")}
+            for index, role, name, src in sample_uploads:
+                existing = by_name.get(name)
+                if isinstance(existing, dict) and isinstance(existing.get("file"), dict) \
+                        and existing["file"].get("id"):
+                    continue
+                idem = "ccc-media-" + hashlib.sha256(
+                    (uid + role + name + sha256_file(src)).encode()).hexdigest()[:32]
+                resp = self.cat.upload(uid, role, name, src, self.change_id, idem)
+                by_name[name] = {"name": name, "file": {
+                    "src": "media", "id": resp["uid"],
+                    "file_version_uid": resp["revision_uid"], "name": resp.get("name") or name}}
+            fields["attachments"] = [by_name[k] for k in by_name if k]
 
         # Uploads advance the draft CAS token; re-read before PUT so expected_* match.
         fresh = self.cat.draft_record(uid)
