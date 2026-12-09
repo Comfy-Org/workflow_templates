@@ -1,0 +1,269 @@
+{
+  "id": "174a7c9d-c335-4a39-aad6-d3382903f88a",
+  "revision": 0,
+  "last_node_id": 7,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        -592,
+        0
+      ],
+      "size": [
+        360,
+        460
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "jackal_street.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "jackal_street.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "SaveImage",
+      "pos": [
+        264,
+        0
+      ],
+      "size": [
+        400,
+        460
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_nano_banana_pro_3_layer_split"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_nano_banana_pro_3_layer_split"
+      }
+    },
+    {
+      "id": 4,
+      "type": "MarkdownNote",
+      "pos": [
+        -1110,
+        0
+      ],
+      "size": [
+        464.7416209001487,
+        460
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "## Input Asset\n\n- [jackal_street.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/jackal_street.png)\n\n## How to use\n\n1. Connect the image to `images.image_1`.\n2. List the elements to separate in the prompt, for example \"background plate, the vending cart, the ice cream cone, the jackal and the small black dog\".\n3. Run the workflow. One run returns the background plate plus one transparent layer per subject, all at the same size, so they arrive as a single batch and `Save Image` writes one file per layer.\n4. Add `Image From Batch` with `length` set to 1 to work on a single layer.\n\nThe number of layers comes from the prompt. The layers are a re-render, not a pixel-exact cut-out, so elements can shift slightly. Allow up to about 300 seconds per run, or set `thinking_level` to `MINIMAL` for a faster draft.\n\n## Report Issue\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "## Input Asset\n\n- [jackal_street.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/jackal_street.png)\n\n## How to use\n\n1. Connect the image to `images.image_1`.\n2. List the elements to separate in the prompt, for example \"background plate, the vending cart, the ice cream cone, the jackal and the small black dog\".\n3. Run the workflow. One run returns the background plate plus one transparent layer per subject, all at the same size, so they arrive as a single batch and `Save Image` writes one file per layer.\n4. Add `Image From Batch` with `length` set to 1 to work on a single layer.\n\nThe number of layers comes from the prompt. The layers are a re-render, not a pixel-exact cut-out, so elements can shift slightly. Allow up to about 300 seconds per run, or set `thinking_level` to `MINIMAL` for a faster draft.\n\n## Report Issue\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#444",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 5,
+      "type": "GeminiNanoBanana3",
+      "pos": [
+        -184,
+        0
+      ],
+      "size": [
+        400,
+        370
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "showAdvanced": true,
+      "properties": {
+        "Node name for S&R": "GeminiNanoBanana3"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "images.image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "images.image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "widgets_values": [
+        "Split this illustration into layers. First return the background plate: the rainy street, the pavement, the shop front with its red-and-white striped awning and the dark window, with every subject removed. Then return each subject on its own full-canvas transparent layer: the tall red drinks vending machine on the left; the giant vanilla-and-pink soft-serve ice cream cone on the right; the tall black jackal figure in the long dark coat; and the small black dog sitting at its feet.",
+        "1K",
+        "auto",
+        "auto",
+        "MINIMAL",
+        911524367997568,
+        "randomize",
+        "IMAGE",
+        "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests."
+      ],
+      "widgets_values_named": {
+        "prompt": "Split this illustration into layers. First return the background plate: the rainy street, the pavement, the shop front with its red-and-white striped awning and the dark window, with every subject removed. Then return each subject on its own full-canvas transparent layer: the tall red drinks vending machine on the left; the giant vanilla-and-pink soft-serve ice cream cone on the right; the tall black jackal figure in the long dark coat; and the small black dog sitting at its feet.",
+        "resolution": "1K",
+        "resolution.aspect_ratio": "auto",
+        "background": "auto",
+        "thinking_level": "MINIMAL",
+        "seed": 911524367997568,
+        "control_after_generate": "randomize",
+        "response_modalities": "IMAGE",
+        "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests."
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 7,
+      "type": "SaveText",
+      "pos": [
+        274.6411271188368,
+        558.763580621716
+      ],
+      "size": [
+        389.3588728811632,
+        283.74886623099593
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveText"
+      },
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "ComfyUI",
+        "txt"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "ComfyUI",
+        "format": "txt"
+      }
+    }
+  ],
+  "links": [
+    [
+      3,
+      5,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      5,
+      1,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      1,
+      0,
+      5,
+      1,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.46800789255921293,
+      "offset": [
+        2465.9341507288864,
+        673.9408746318579
+      ]
+    },
+    "frontendVersion": "1.61.13"
+  },
+  "version": 0.4
+}
