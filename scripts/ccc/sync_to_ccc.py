@@ -1124,9 +1124,16 @@ class Syncer:
                     "api": bool(api_path), "via": plan["via"], "source": plan["kind"]}
 
         if created:
+            ledger_entry = self.template_map.get(stem)
+            wanted_slug = ""
+            if isinstance(ledger_entry, dict) and not ledger_entry.get("uid"):
+                # A ledger entry with a slug but no uid is an explicit route request: the page
+                # this stem gets should live at that slug (the template file name, kebab-cased),
+                # not at the slug its title happens to produce.
+                wanted_slug = (ledger_entry.get("slug") or "").strip()
             body = {
                 "type": "workflow",
-                "slug": slug_for_title(fields["title"], stem),
+                "slug": wanted_slug or slug_for_title(fields["title"], stem),
                 "schema_version": 2,
                 "visibility": "public",
                 "enabled": True,
