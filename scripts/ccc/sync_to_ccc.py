@@ -1177,10 +1177,20 @@ class Syncer:
         # has no authority over that file, and a media ref cannot be merged field by field.
         refs = {}
         uploads = []
+        # A record that already carries the graph pair keeps it: re-creating media that exists
+        # answers 409 on this API, and a copy-only change has no business re-uploading bytes.
+        # `--force-media` (a template file the caller says changed) still replaces them.
+        current_version = ((doc or {}).get("workflow_versions") or [{}])[0]
         if not plan.get("graph_owned"):
-            uploads.append(("workflow_graph", "r2", f"{slug}/workflow-ui-v1.json", ui))
+            if current_version.get("download") and not self.force_media:
+                refs["workflow_graph"] = current_version["download"]
+            else:
+                uploads.append(("workflow_graph", "r2", f"{slug}/workflow-ui-v1.json", ui))
             if api_path:
-                uploads.append(("api_workflow", "r2", f"{slug}/workflow-api-v1.json", api_path))
+                if current_version.get("api") and not self.force_media:
+                    refs["api_workflow"] = current_version["api"]
+                else:
+                    uploads.append(("api_workflow", "r2", f"{slug}/workflow-api-v1.json", api_path))
         for role, src, name, path in uploads:
             idem = "ccc-media-" + hashlib.sha256(
                 (uid + role + name + sha256_file(path)).encode()).hexdigest()[:32]
@@ -1189,6 +1199,13 @@ class Syncer:
                           "file_version_uid": resp["revision_uid"], "name": resp["name"]}
         for field, role, cover in cover_uploads:
             name = f"{slug}/{role}-{cover.name}"
+            existing = (doc or {}).get(field)
+            # Same logical use already on the record: keep its ref. Creating media that exists
+            # answers 409, and byte-for-byte the same cover needs no new version.
+            if (not self.refresh_covers and isinstance(existing, dict)
+                    and existing.get("name") == name and existing.get("file_version_uid")):
+                refs[role] = existing
+                continue
             idem = "ccc-media-" + hashlib.sha256(
                 (uid + role + name + sha256_file(cover)).encode()).hexdigest()[:32]
             resp = self.cat.upload(uid, role, name, cover, self.change_id, idem)
@@ -1262,7 +1279,7 @@ class Syncer:
                 bad.append(path)
         return {
             "stem": stem, "status": "created" if created else "updated", "uid": uid, "slug": slug,
-            "api": bool(api_path), "covers": "static_thumb" in refs, "bad_refs": bad,
+            "api": bool(api_path), "covers": bool("static_thumb" in refs or after.get("static_thumb")), "bad_refs": bad,
             "via": plan["via"], "source": plan["kind"], "changed": plan["changed"],
             "held": plan.get("held") or [],
             "preview": f"{os.environ.get('CCC_PUBLIC_ORIGIN', 'https://comfy.org')}/admin/catalog",
