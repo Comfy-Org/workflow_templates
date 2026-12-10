@@ -20,7 +20,16 @@ python3 scripts/ccc/ccc_sync.py pull --write
 # push local index + records.json onto existing draft records
 python3 scripts/ccc/ccc_sync.py push --stems image_foo_bar
 python3 scripts/ccc/ccc_sync.py push --stems image_foo_bar --write
+# label a correction of existing catalog data (see "Change ids")
+python3 scripts/ccc/ccc_sync.py push --kind fix --write
 ```
+
+**Change ids.** A save shows up in comfy.org/admin → Changes under its `change_id`, so the id
+has to say what the save is. `--kind` prefixes the generated id: `fix` (correcting existing
+catalog data — wrong record mapped, stale title, field left empty), `sync` (routine), `feat`
+(a new page). Without `--kind` the id stays `ccc-<verb>-YYYYMMDD`; `--change-id` still overrides
+both. `sort_order` comes from the template's position inside its category in
+`templates/index.json`, and is fill-only: a position a curator set by hand stays.
 
 | command | touches |
 |---|---|
