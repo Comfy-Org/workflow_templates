@@ -223,6 +223,7 @@ def run_sync_to_ccc(
     changed_files: list[str] | None = None,
     use_all: bool = False,
     refresh_covers: bool = False,
+    allow_foreign: bool = False,
     repo: Path,
     map_path: Path,
     records_path: Path,
@@ -243,6 +244,8 @@ def run_sync_to_ccc(
         argv.append("--all")
     if refresh_covers:
         argv.append("--refresh-covers")
+    if allow_foreign:
+        argv.append("--allow-foreign")
     if stems:
         argv += ["--stems", *stems]
     if changed_files:
@@ -511,6 +514,7 @@ def cmd_push(args: argparse.Namespace) -> int:
         changed_files=list(args.changed_files or []),
         use_all=use_all,
         refresh_covers=bool(getattr(args, "refresh_covers", False)),
+        allow_foreign=bool(getattr(args, "allow_foreign", False)),
         repo=repo, map_path=map_path, records_path=records_path,
     )
 
@@ -598,6 +602,8 @@ def main(argv: list[str] | None = None) -> int:
     p_push.add_argument("--kind", default="", choices=["", "fix", "sync", "feat"],
                         help="label the change id: fix = correcting existing catalog data, "
                              "sync = routine, feat = new page")
+    p_push.add_argument("--allow-foreign", action="store_true",
+                        help="write a page whose draft holds an unpublished edit we did not write")
     p_push.add_argument("--refresh-covers", action="store_true",
                         help="re-upload covers from templates/<stem>-1.webp (and -2.webp "
                              "for compareSlider); repo file as-is for hero/thumbnail")

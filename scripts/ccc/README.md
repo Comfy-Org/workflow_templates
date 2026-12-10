@@ -31,6 +31,11 @@ catalog data — wrong record mapped, stale title, field left empty), `sync` (ro
 both. `sort_order` comes from the template's position inside its category in
 `templates/index.json`, and is fill-only: a position a curator set by hand stays.
 
+**Pages we do not own.** Every record carries the `change_id` of the save that last touched it,
+so a page whose draft says `maanil-...` holds an unpublished edit a push would silently absorb.
+`push` skips those and names the holder (`draft holds <id>`); `--allow-foreign` writes anyway.
+Ids this tool wrote (`ccc-`, `ci-ccc-`, `fix-ccc-`, `sync-ccc-`, `feat-ccc-`) are fair game.
+
 | command | touches |
 |---|---|
 | `status` | reads index, ledger, live catalog, `records.json`; writes nothing |
