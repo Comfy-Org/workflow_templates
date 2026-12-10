@@ -282,6 +282,19 @@ def ledger_additions_from_results(results: list[dict], new_mappings: dict) -> di
     return additions
 
 
+
+def _generated_change_id(kind: str, verb: str) -> str:
+    """`<kind>-ccc-<verb>-YYYYMMDD`, e.g. `fix-ccc-push-20261211`.
+
+    The change id is the label a save shows up under in comfy.org/admin → Changes, so it has to
+    say what the save is for. `--kind fix` marks a correction of existing catalog data (wrong
+    record mapped, stale title, empty field) and keeps those separate from routine `sync` runs
+    and `feat` (a new page).
+    """
+    parts = [kind, "ccc", verb, datetime.now(timezone.utc).strftime("%Y%m%d")]
+    return "-".join(p for p in parts if p)
+
+
 def cmd_create(args: argparse.Namespace) -> int:
     repo = args.repo
     map_path = resolve(repo, args.map)
@@ -326,7 +339,7 @@ def cmd_create(args: argparse.Namespace) -> int:
         return 0
 
     print(f"create scope: {len(stems)} template(s)", flush=True)
-    change_id = args.change_id or f"ccc-manual-create-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    change_id = args.change_id or _generated_change_id(args.kind, "create")
     _code, results, new_mappings = run_sync_to_ccc(
         stems=stems, write=write, jobs=args.jobs, change_id=change_id,
         repo=repo, map_path=map_path, records_path=records_path,
@@ -462,7 +475,7 @@ def cmd_push(args: argparse.Namespace) -> int:
         dry_run_banner()
 
     ledger = load_ledger(map_path)
-    change_id = args.change_id or f"ccc-manual-push-{datetime.now(timezone.utc).strftime('%Y%m%d')}"
+    change_id = args.change_id or _generated_change_id(args.kind, "push")
 
     stems: list[str] = []
     use_all = False
@@ -560,7 +573,10 @@ def main(argv: list[str] | None = None) -> int:
     p_create.add_argument("--jobs", type=int, default=DEFAULT_JOBS,
                           help="parallel readers; writes stay sequential")
     p_create.add_argument("--change-id", default="",
-                          help="draft change id (default: ccc-manual-create-YYYYMMDD)")
+                          help="draft change id (default: [<kind>-]ccc-create-YYYYMMDD)")
+    p_create.add_argument("--kind", default="", choices=["", "fix", "sync", "feat"],
+                          help="label the change id: fix = correcting existing catalog data, "
+                               "sync = routine, feat = new page")
     _add_write_flags(p_create)
     p_create.set_defaults(func=cmd_create)
 
@@ -578,7 +594,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="paths from a push/PR; stems derived like sync_to_ccc.py")
     p_push.add_argument("--jobs", type=int, default=DEFAULT_JOBS)
     p_push.add_argument("--change-id", default="",
-                        help="draft change id (default: ccc-manual-push-YYYYMMDD)")
+                        help="draft change id (default: [<kind>-]ccc-push-YYYYMMDD)")
+    p_push.add_argument("--kind", default="", choices=["", "fix", "sync", "feat"],
+                        help="label the change id: fix = correcting existing catalog data, "
+                             "sync = routine, feat = new page")
     p_push.add_argument("--refresh-covers", action="store_true",
                         help="re-upload covers from templates/<stem>-1.webp (and -2.webp "
                              "for compareSlider); repo file as-is for hero/thumbnail")
