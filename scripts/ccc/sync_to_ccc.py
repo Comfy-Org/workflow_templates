@@ -603,11 +603,23 @@ def trim(text: str, limit: int) -> str:
 
 
 # ----------------------------------------------------------------------------- the sync
+OUR_CHANGE_PREFIXES = ("ccc-", "ci-ccc-", "fix-ccc-", "sync-ccc-", "feat-ccc-")
+
+
+def is_our_change_id(cid: str) -> bool:
+    """True when a draft's `change_id` was written by this tool, not by a person in admin.
+
+    Every save in the shared draft carries the id of whoever touched it last, so a page holding
+    `maanil-...` has an unpublished edit that a push would silently absorb into our change.
+    """
+    return (cid or "").startswith(OUR_CHANGE_PREFIXES)
+
+
 class Syncer:
     def __init__(self, repo: Path, cat: Catalog, change_id: str, dry_run: bool,
                  template_map: dict | None = None, adopt_unmapped: bool = False,
                  records: dict | None = None, force_media: bool = False,
-                 refresh_covers: bool = False):
+                 refresh_covers: bool = False, allow_foreign: bool = False):
         self.repo = repo
         self.cat = cat
         self.change_id = change_id
@@ -634,6 +646,7 @@ class Syncer:
         # when the record has none (or when the caller asks): a graph change must not cost
         # the published hero/thumbnail.
         self.refresh_covers = refresh_covers
+        self.allow_foreign = allow_foreign
         self._oi = None
         self._oi_loaded = False
         self._oi_lock = threading.Lock()
@@ -1092,6 +1105,10 @@ class Syncer:
         fields = self.build_fields(stem, entry, doc)
         doc = doc or {}
         slug = doc.get("slug") or slug_for_title(fields["title"], stem)
+        held_by = (doc.get("change_id") or "").strip()
+        if held_by and not self.allow_foreign and not is_our_change_id(held_by):
+            return {"stem": stem, "status": "skipped", "uid": uid, "slug": slug,
+                    "reason": f"draft holds {held_by} (an unpublished edit we did not write)"}
         if uid is None:
             clash = self.live_clash(slug_for_title(fields["title"], stem), fields["title"])
             if clash:
@@ -1478,6 +1495,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--adopt-unmapped", action="store_true",
                     help="bootstrap only: pair an unmapped template with a legacy record by slug "
                          "prefix / exact title. Off by default because it can pair the wrong record.")
+    ap.add_argument("--allow-foreign", action="store_true",
+                    help="write a record whose draft holds an unpublished edit we did not write")
     ap.add_argument("--refresh-covers", action="store_true",
                     help="re-upload covers from templates/<stem>-1.webp (and -2.webp as "
                          "thumbnail_comparison when the template is a compareSlider). Off by "
@@ -1546,7 +1565,8 @@ def main(argv: list[str] | None = None) -> int:
     syncer = Syncer(args.repo, cat, args.change_id, args.dry_run, template_map,
                     adopt_unmapped=args.adopt_unmapped, records=records,
                     force_media=args.force_media or bool(args.changed_files),
-                    refresh_covers=args.refresh_covers)
+                    refresh_covers=args.refresh_covers,
+                    allow_foreign=args.allow_foreign)
     syncer.bulk = len(stems) > 10          # one live sweep instead of a search per stem
     syncer.draft_bulk = len(stems) > 3     # one staging sweep instead of a search per stem
     print(f"object_info: {'loaded' if syncer.object_info() else 'UNAVAILABLE'}")
