@@ -37,6 +37,26 @@ draft and records the uid in the ledger.
 Lower-level tools (`sync_to_ccc.py`, `pull_records.py`, `audit_map.py`) remain available; CI
 and one-off audits still call them directly.
 
+### Field snapshot (`catalog-fields.json`)
+
+`records.json` only holds the long-form copy, so the rest of a record (taxonomy, `io`, model
+labels, surfaces, `size`, `usage`, publication metadata) is invisible between a push and the
+next live read. `snapshot_fields.py` mirrors every authored and metadata field of every mapped
+record into `scripts/ccc/catalog-fields.json` — 38 fields per stem, with the volatile state
+(`revision_uid`, `digest`, `change_id`, timestamps, media references) left out so the file only
+moves when content moves.
+
+```bash
+python3 scripts/ccc/snapshot_fields.py --dry-run          # report drift, write nothing
+python3 scripts/ccc/snapshot_fields.py                    # refresh (~2.6 MB, 830 GETs)
+python3 scripts/ccc/snapshot_fields.py --draft            # pending draft copy instead of live
+python3 scripts/ccc/snapshot_fields.py --stems api_foo    # one record
+```
+
+The snapshot is read-only: nothing in it is pushed back, so it can be refreshed in any order
+relative to a sync. A ledger uid the catalog no longer serves (404) keeps its previous entry and
+is listed under `_source.missing`.
+
 ```bash
 # refresh the committed snapshot of the catalog's long-form copy (GETs only)
 python scripts/ccc/pull_records.py --dry-run      # report what moved
