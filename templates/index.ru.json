@@ -86,6 +86,69 @@
         "minComfyUIVersion": "0.44.0"
       },
       {
+        "name": "image_ideogram_4_6_text_to_image",
+        "title": "Ideogram 4.6: текст в изображение",
+        "description": "Создаёт изображение по текстовому описанию на открытых весах Ideogram 4.6 (int8). Перед сэмплированием magic prompt переписывает запрос, а модель хорошо рисует длинную типографику с аккуратным кернингом — постеры, обложки и макеты выходят с правильным текстом.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Текст в изображение","Int8"],
+        "models": ["Ideogram"],
+        "date": "2026-12-09",
+        "openSource": true,
+        "size": 20078972109,
+        "usage": 9500,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 18,
+              "nodeType": "SaveImage",
+              "file": "image_ideogram_4_6_text_to_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["output/image_ideogram_4_6_text_to_image.png"],
+        "minComfyUIVersion": "0.48.0"
+      },
+      {
+        "name": "image_ideogram_4_6_image_edit",
+        "title": "Ideogram 4.6: редактирование изображения",
+        "description": "Редактирует готовое изображение на открытых весах Ideogram 4.6 (int8) по текстовому описанию изменений. Граф заново кодирует исходник как референс, пропускает инструкцию через magic prompt, а затем шаг snapback возвращает все пиксели, которые модель не должна была менять.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Редактирование изображения","Int8"],
+        "models": ["Ideogram"],
+        "date": "2026-12-09",
+        "openSource": true,
+        "size": 20078972109,
+        "usage": 9000,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 55,
+              "nodeType": "LoadImage",
+              "file": "studio_portrait_young.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 18,
+              "nodeType": "SaveImage",
+              "file": "ideogram_4_6_image_edit.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/image_ideogram_4_6_image_edit_input.png","output/image_ideogram_4_6_image_edit.png"],
+        "minComfyUIVersion": "0.48.0",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
         "name": "image_minimax_h3_image_edit",
         "title": "MiniMax-H3-Image: редактирование изображения",
         "description": "Редактируйте снимок, просто описав изменение. MiniMax-H3-Image читает исходник как <Picture 1> и перерисовывает только то, что требует инструкция, оставляя остальной кадр нетронутым, поэтому один чекпоинт закрывает и генерацию, и редактирование по референсу при примерно 16 Мп. Подходит для замены товаров, реквизита или машин в кадре, смены материала и рестайлинга статичного кадра.",
@@ -9716,7 +9779,7 @@
       {
         "name": "api_magi2_i2v",
         "title": "MAGI-2: изображение в видео",
-        "description": "Animate a first frame, or a first and last frame, into a 1080p video of 4 to 30 seconds with native audio using MAGI-2, Sand.ai's 480B video model. Keeps a supplied composition exactly where you put it while the camera, subject motion and sound all follow the prompt.",
+        "description": "Оживите первый кадр или пару «первый и последний кадр» в видео 1080p длительностью от 4 до 30 секунд с нативным звуком с помощью MAGI-2, видеомодели Sand.ai на 480B. Заданная композиция остаётся ровно на своём месте, а движение камеры, движение объекта и звук следуют промпту.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Изображение в видео"],
@@ -9920,7 +9983,7 @@
       {
         "name": "api_magi2_r2v",
         "title": "MAGI-2: референс в видео",
-        "description": "Generate a 1080p video of 4 to 30 seconds with native audio from up to ten reference images, five reference videos and five reference audio clips using MAGI-2, Sand.ai's 480B video model. Use it to hold a character, a location, a camera move or a voice consistent across shots - reference them in the prompt as @Image1, @Video1 and @Audio1.",
+        "description": "Создайте видео 1080p длительностью от 4 до 30 секунд с нативным звуком из до десяти референсных изображений, пяти референсных видео и пяти референсных аудиоклипов с помощью MAGI-2, видеомодели Sand.ai на 480B. Используйте его, чтобы сохранять персонажа, локацию, движение камеры или голос едиными от кадра к кадру: ссылайтесь на них в промпте как @Image1, @Video1 и @Audio1.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Генерация видео по референсу"],
@@ -12121,6 +12184,40 @@
         },
         "thumbnail": ["output/api_seedance2_0_flf2v.mp4"],
         "minComfyUIVersion": "0.26.2"
+      },
+      {
+        "name": "video_fastpan2",
+        "title": "FastPAN2: модель мира",
+        "description": "Модель мира, которая симулирует развитие сцены: опишите сцену и действие, и она отрисует результат как непрерывное видео",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Изображение в видео","Видео","Текст в видео"],
+        "models": ["PAN2"],
+        "minComfyUIVersion": "0.48.0",
+        "date": "2026-12-09",
+        "openSource": true,
+        "size": 57982058496,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "architectural_rendering_modern.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 20,
+              "nodeType": "SaveVideo",
+              "file": "video_fastpan2.mp4",
+              "mediaType": "video"
+            }
+          ]
+        }
       },
       {
         "name": "api_seedance2_5_draft_i2v",
@@ -17776,7 +17873,7 @@
       {
         "name": "api_ltx_video_compositing",
         "title": "Compositing: LTX VFX",
-        "description": "Blend a rough composite into a finished shot with LTX VFX through the partner API. Place and track your element over the footage in your editor, then send that single video: the model relights the element to the plate, adds contact shadows and reflections, softens the edges and grades the colour, while keeping the size, frame rate, frame count and audio of the input. Ideal for dropping a CG creature, a prop or a character into live-action footage, or for matching an element to a new background without a render pass.",
+        "description": "Впишите черновой композит в готовый кадр с помощью LTX VFX через партнёрский API. Разместите элемент на видео и оттрекайте его в своём редакторе, затем отправьте этот единственный ролик: модель заново осветит элемент под плёнку, добавит контактные тени и отражения, смягчит края и сделает цветокоррекцию, сохранив размер, частоту кадров, число кадров и звук исходника. Идеально, чтобы вставить CG-существо, реквизит или персонажа в живую съёмку либо подогнать элемент под новый фон без рендер-пасса.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Видео","Редактирование видео"],
@@ -20046,7 +20143,7 @@
       {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro: Текст в речь",
-        "description": "Generate speech with Fish Audio S3 Pro, the flagship text-to-speech model, in ComfyUI on day one. This graph clones a voice from a short clip and speaks with it: Load Audio feeds Instant Voice Clone, the Voice Selector in custom mode passes that voice ID to the model, and the script is shaped with plain-language [directions] and <whisper> word tags. Bypass the clone branch to use a preset voice instead. Speed, volume and text normalization are exposed; sampling controls live on the Drama 3 and s2.1-pro options of the same node. This template ships a single speaker — connect one Voice Selector per speaker and mark lines @Voice1 / @Voice2 to stage a scene, as described in the note.",
+        "description": "Синтезируйте речь с Fish Audio S3 Pro, флагманской моделью текст-в-речь, в ComfyUI с первого дня. Этот граф клонирует голос из короткого фрагмента и говорит им: Load Audio подаётся в Instant Voice Clone, Voice Selector в пользовательском режиме передаёт этот ID голоса модели, а текст оформляется простыми [указаниями] и тегами слов <whisper>. Обойдите ветку клонирования, чтобы использовать готовый голос. Скорость, громкость и нормализация текста выведены наружу; параметры сэмплирования находятся в опциях Drama 3 и s2.1-pro того же узла. В этом шаблоне один диктор: подключите по одному Voice Selector на диктора и помечайте реплики @Voice1 / @Voice2, чтобы разыграть сцену, как описано в заметке.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","TTS"],
@@ -20086,7 +20183,7 @@
       {
         "name": "api_fishaudio_transcribe_2_pro",
         "title": "Fish Audio Transcribe 2 Pro: Речь в текст",
-        "description": "Transcribe audio to text with Fish Audio Transcribe 2 Pro. Language is detected automatically across 80+ languages, precise timestamps return word-level segments for subtitles, and speaker separation is far more reliable than Transcribe 1 Pro. Switch the model widget to transcribe-1-pro when you need the previous generation. Writes the transcript as text and the timed segments as JSON.",
+        "description": "Переводите аудио в текст с Fish Audio Transcribe 2 Pro. Язык определяется автоматически среди более чем 80 языков, точные таймкоды возвращают пословные сегменты для субтитров, а разделение дикторов заметно надёжнее, чем в Transcribe 1 Pro. Переключите виджет модели на transcribe-1-pro, если нужно предыдущее поколение. Транскрипт записывается как текст, а сегменты с таймкодами — как JSON.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Речь в текст"],
