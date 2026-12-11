@@ -619,7 +619,8 @@ class Syncer:
     def __init__(self, repo: Path, cat: Catalog, change_id: str, dry_run: bool,
                  template_map: dict | None = None, adopt_unmapped: bool = False,
                  records: dict | None = None, force_media: bool = False,
-                 refresh_covers: bool = False, allow_foreign: bool = False):
+                 refresh_covers: bool = False, allow_foreign: bool = False,
+                 no_graph: bool = False, no_media: bool = False):
         self.repo = repo
         self.cat = cat
         self.change_id = change_id
@@ -647,6 +648,15 @@ class Syncer:
         # the published hero/thumbnail.
         self.refresh_covers = refresh_covers
         self.allow_foreign = allow_foreign
+        # Metadata-only runs (field backfill) do not need the UI -> API conversion: it costs a
+        # `comfy` CLI spawn per template without an object_info, which is minutes per template,
+        # and the result is only used when the graph itself is being uploaded.
+        self.no_graph = no_graph
+        # A field backfill writes one PUT per record; uploading its sample inputs and covers
+        # first costs 13-25 s each from a normal connection, which turns 380 records into
+        # overnight. `--no-media` leaves every attachment and cover ref alone and rewrites only
+        # the fields, so those batches can run separately (and re-runnably).
+        self.no_media = no_media
         self._oi = None
         self._oi_loaded = False
         self._oi_lock = threading.Lock()
@@ -1099,7 +1109,8 @@ class Syncer:
             return {"stem": stem, "status": "skipped", "reason": "template json missing"}
 
         started = time.time()
-        api_path = convert_to_api(self.repo, stem, self.work, self.object_info())
+        api_path = None if self.no_graph else convert_to_api(
+            self.repo, stem, self.work, self.object_info())
         converted = time.time() - started
         kind, uid, doc, via = self.find_record(stem, entry)
         fields = self.build_fields(stem, entry, doc)
@@ -1138,7 +1149,7 @@ class Syncer:
         # named `input/<file>`. Detected here so a record that is otherwise current still gets
         # its bytes uploaded instead of reporting "unchanged".
         have = {a.get("name") for a in (doc.get("attachments") or []) if isinstance(a, dict)}
-        lacking = [p.get("file") for p in ((fields.get("io") or {}).get("inputs") or [])
+        lacking = [] if self.no_media else [p.get("file") for p in ((fields.get("io") or {}).get("inputs") or [])
                    if isinstance(p, dict) and p.get("file")
                    and f"input/{p['file']}" not in have
                    and self.sample_input_file(stem, p.get("file")) is not None]
@@ -1234,7 +1245,7 @@ class Syncer:
         # Covers are prepared even on dry-run so invalid WebP fails loudly and the
         # "cover as-is" line shows what would be uploaded. Uploads / PUT stay below.
         no_primary = any(not doc.get(f) for f in PRIMARY_COVER_FIELDS)
-        need_primary = no_primary or self.refresh_covers
+        need_primary = (no_primary or self.refresh_covers) and not self.no_media
         wants_comparison = plan.get("wants_comparison")
         if wants_comparison is None:
             wants_comparison = wants_comparison_cover(self.index.get(stem) or {})
@@ -1242,6 +1253,7 @@ class Syncer:
         need_comparison = (
             wants_comparison and comparison_src.exists()
             and (not doc.get("thumbnail_comparison") or self.refresh_covers)
+            and not self.no_media
         )
         # hero / thumbnail / thumbnail_comparison = repo WebP as-is (byte-identical).
         # static_thumb = still as-is, or one middle frame kept small when animated.
@@ -1495,6 +1507,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--adopt-unmapped", action="store_true",
                     help="bootstrap only: pair an unmapped template with a legacy record by slug "
                          "prefix / exact title. Off by default because it can pair the wrong record.")
+    ap.add_argument("--no-media", action="store_true",
+                    help="field backfill only: leave attachments and covers untouched")
+    ap.add_argument("--no-graph", action="store_true",
+                    help="do not convert or upload the API graph (field backfill runs)")
     ap.add_argument("--allow-foreign", action="store_true",
                     help="write a record whose draft holds an unpublished edit we did not write")
     ap.add_argument("--refresh-covers", action="store_true",
@@ -1566,7 +1582,8 @@ def main(argv: list[str] | None = None) -> int:
                     adopt_unmapped=args.adopt_unmapped, records=records,
                     force_media=args.force_media or bool(args.changed_files),
                     refresh_covers=args.refresh_covers,
-                    allow_foreign=args.allow_foreign)
+                    allow_foreign=args.allow_foreign, no_graph=args.no_graph,
+                    no_media=args.no_media)
     syncer.bulk = len(stems) > 10          # one live sweep instead of a search per stem
     syncer.draft_bulk = len(stems) > 3     # one staging sweep instead of a search per stem
     print(f"object_info: {'loaded' if syncer.object_info() else 'UNAVAILABLE'}")

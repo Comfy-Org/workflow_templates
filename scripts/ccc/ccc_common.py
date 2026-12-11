@@ -358,7 +358,15 @@ def object_info(source, work: Path) -> dict | None:
             pass
     status, text = source.abs_get(source.base + "/api/object_info")
     if status != 200:
-        return None
+        # A local ComfyUI answers the same question for the templates the catalog refuses to
+        # serve definitions for; without it every graph falls back to one `comfy` CLI spawn.
+        local = os.environ.get("COMFYUI_URL", "http://127.0.0.1:8188").rstrip("/")
+        try:
+            status, text = source.abs_get(local + "/api/object_info")
+        except Exception:  # noqa: BLE001 - no local instance is not an error
+            return None
+        if status != 200:
+            return None
     work.mkdir(parents=True, exist_ok=True)
     cached.write_text(text)
     return json.loads(text)

@@ -224,6 +224,8 @@ def run_sync_to_ccc(
     use_all: bool = False,
     refresh_covers: bool = False,
     allow_foreign: bool = False,
+    no_graph: bool = False,
+    no_media: bool = False,
     repo: Path,
     map_path: Path,
     records_path: Path,
@@ -246,6 +248,10 @@ def run_sync_to_ccc(
         argv.append("--refresh-covers")
     if allow_foreign:
         argv.append("--allow-foreign")
+    if no_graph:
+        argv.append("--no-graph")
+    if no_media:
+        argv.append("--no-media")
     if stems:
         argv += ["--stems", *stems]
     if changed_files:
@@ -515,6 +521,8 @@ def cmd_push(args: argparse.Namespace) -> int:
         use_all=use_all,
         refresh_covers=bool(getattr(args, "refresh_covers", False)),
         allow_foreign=bool(getattr(args, "allow_foreign", False)),
+        no_graph=bool(getattr(args, "no_graph", False)),
+        no_media=bool(getattr(args, "no_media", False)),
         repo=repo, map_path=map_path, records_path=records_path,
     )
 
@@ -602,6 +610,10 @@ def main(argv: list[str] | None = None) -> int:
     p_push.add_argument("--kind", default="", choices=["", "fix", "sync", "feat"],
                         help="label the change id: fix = correcting existing catalog data, "
                              "sync = routine, feat = new page")
+    p_push.add_argument("--no-media", action="store_true",
+                        help="field backfill only: leave attachments and covers untouched")
+    p_push.add_argument("--no-graph", action="store_true",
+                        help="field backfill only: skip the UI->API conversion and graph upload")
     p_push.add_argument("--allow-foreign", action="store_true",
                         help="write a page whose draft holds an unpublished edit we did not write")
     p_push.add_argument("--refresh-covers", action="store_true",
