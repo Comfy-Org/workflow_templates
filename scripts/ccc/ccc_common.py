@@ -159,6 +159,10 @@ def works_on_cloud_for(entry: dict | None, ledger=None) -> bool:
     return True
 
 
+LOCAL_DISTRIBUTIONS = ("local", "desktop", "mac", "windows")
+TEMPLATE_SURFACES = ("cloud_templates", "local_templates")
+
+
 def available_surfaces_for(entry: dict | None) -> list[str]:
     """Catalog surfaces a template should appear on (policy 2026-12-09).
 
@@ -194,15 +198,58 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
         or (isinstance(custom, (list, tuple)) and len(custom) > 0)
     )
     distributions = entry.get("includeOnDistributions")
-    listed = [d for d in distributions if isinstance(d, str)] if isinstance(distributions, (list, tuple)) else []
+    listed = (
+        [d.strip().lower() for d in distributions if isinstance(d, str) and d.strip()]
+        if isinstance(distributions, (list, tuple))
+        else []
+    )
+    allows_local = not listed or any(d in LOCAL_DISTRIBUTIONS for d in listed)
+    allows_cloud = not listed or "cloud" in listed
     surfaces = ["hub"]
-    if not needs_custom and distributions != ["cloud"]:
+    if not needs_custom and allows_local:
         surfaces.append("desktop_starters")
-    if not listed or "cloud" in listed:
+    if allows_cloud:
         surfaces.append("cloud_templates")
-    if (not listed or any(d in ("local", "desktop", "mac", "windows") for d in listed)) and not needs_custom:
+    if allows_local and not needs_custom:
         surfaces.append("local_templates")
     return surfaces
+
+
+def reconcile_available_surfaces(
+    existing: list[str] | None,
+    want: list[str],
+    *,
+    works_on_cloud: bool = True,
+) -> list[str]:
+    """Merge derived template surfaces onto an existing record's `available_surfaces`.
+
+    * Always restores missing wanted surfaces (`hub`, `desktop_starters`, `cloud_templates`,
+      `local_templates`) so legacy records that only carry `["hub", "desktop_starters"]` gain
+      `local_templates` and `cloud_templates` on sync.
+    * Removes a template surface (`cloud_templates`, `local_templates`) when it is disallowed by
+      `works_on_cloud` or `want` (e.g. `include_on_distributions` or custom-node restrictions), so
+      CCC `/draft/publish` never rejects the record.
+    * Preserves any other human-curated surfaces already ticked in the admin.
+    """
+    effective_want = [
+        s for s in want
+        if not (s == "cloud_templates" and works_on_cloud is False)
+    ]
+    if not existing:
+        return list(effective_want)
+
+    deduped: list[str] = []
+    for surface in existing:
+        if not isinstance(surface, str) or surface in deduped:
+            continue
+        if surface in TEMPLATE_SURFACES and surface not in effective_want:
+            continue
+        deduped.append(surface)
+
+    for surface in effective_want:
+        if surface not in deduped:
+            deduped.append(surface)
+    return deduped
 
 
 def sha8(path: Path) -> str:
