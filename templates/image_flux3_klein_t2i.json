@@ -135,6 +135,11 @@
             "name": "clip_name_1"
           },
           "link": null
+        },
+        {
+          "name": "elements",
+          "type": "ARRAY",
+          "link": 47
         }
       ],
       "outputs": [
@@ -272,10 +277,10 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "Plug the `STRING` output into the `prompt` input of the `Text to Image (FLUX 3 Image Klein SD)` node when you want to use bounding box\n"
+        "## Bounding boxes\n\n`Create Bounding Boxes` is wired to the subgraph's `elements` input. Draw a box and cite it in the prompt as `<obj_1>`, `<obj_2>`, in the order you draw them: the box table is appended to your text and the prompt upsampler is skipped while boxes exist. With no boxes drawn, `enable_prompt_upsampler` decides whether your text is expanded first."
       ],
       "widgets_values_named": {
-        "text": "Plug the `STRING` output into the `prompt` input of the `Text to Image (FLUX 3 Image Klein SD)` node when you want to use bounding box\n"
+        "text": "## Bounding boxes\n\n`Create Bounding Boxes` is wired to the subgraph's `elements` input. Draw a box and cite it in the prompt as `<obj_1>`, `<obj_2>`, in the order you draw them: the box table is appended to your text and the prompt upsampler is skipped while boxes exist. With no boxes drawn, `enable_prompt_upsampler` decides whether your text is expanded first."
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -342,80 +347,6 @@
         "editor_state": [],
         "last_incoming": []
       }
-    },
-    {
-      "id": 26,
-      "type": "PreviewAny",
-      "pos": [
-        -90,
-        900
-      ],
-      "size": [
-        390,
-        180
-      ],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "source",
-          "type": "*",
-          "link": 46
-        }
-      ],
-      "outputs": [
-        {
-          "name": "STRING",
-          "type": "STRING",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
-      "widgets_values": [],
-      "widgets_values_named": {}
-    },
-    {
-      "id": 27,
-      "type": "Flux3LayoutPrompt",
-      "pos": [
-        -100,
-        640
-      ],
-      "size": [
-        400,
-        200
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "element",
-          "type": "ARRAY",
-          "link": 47
-        }
-      ],
-      "outputs": [
-        {
-          "name": "prompt",
-          "type": "STRING",
-          "links": [
-            46
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "Flux3LayoutPrompt"
-      },
-      "widgets_values": [
-        ""
-      ],
-      "widgets_values_named": {
-        "prompt": ""
-      }
     }
   ],
   "links": [
@@ -444,19 +375,11 @@
       "INT"
     ],
     [
-      46,
-      27,
-      0,
-      26,
-      0,
-      "STRING"
-    ],
-    [
       47,
       25,
       2,
-      27,
-      0,
+      18,
+      9,
       "ARRAY"
     ]
   ],
@@ -481,8 +404,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 5,
-          "lastNodeId": 27,
-          "lastLinkId": 47,
+          "lastNodeId": 30,
+          "lastLinkId": 53,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -681,6 +604,19 @@
               -846.134765625,
               164
             ]
+          },
+          {
+            "id": "4d3e726b-3d18-4f71-8366-6c07634050ff",
+            "name": "elements",
+            "type": "ARRAY",
+            "linkIds": [
+              49,
+              50
+            ],
+            "pos": [
+              -846.134765625,
+              184
+            ]
           }
         ],
         "outputs": [
@@ -732,7 +668,8 @@
                 "type": "STRING",
                 "links": [
                   15,
-                  17
+                  17,
+                  48
                 ]
               }
             ],
@@ -1284,8 +1221,8 @@
             "id": 13,
             "type": "PreviewAny",
             "pos": [
-              830,
-              -660
+              1240,
+              -800
             ],
             "size": [
               350,
@@ -1363,7 +1300,7 @@
                 "name": "output",
                 "type": "STRING",
                 "links": [
-                  21
+                  53
                 ]
               }
             ],
@@ -1535,6 +1472,144 @@
             "properties": {
               "Node name for S&R": "VAEDecode"
             }
+          },
+          {
+            "id": 28,
+            "type": "Flux3LayoutPrompt",
+            "pos": [
+              860,
+              -800
+            ],
+            "size": [
+              360,
+              190
+            ],
+            "flags": {},
+            "order": 14,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "prompt",
+                "type": "STRING",
+                "widget": {
+                  "name": "prompt"
+                },
+                "link": 48
+              },
+              {
+                "name": "element",
+                "type": "ARRAY",
+                "link": 49
+              }
+            ],
+            "outputs": [
+              {
+                "name": "prompt",
+                "type": "STRING",
+                "links": [
+                  51
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "Flux3LayoutPrompt"
+            },
+            "widgets_values": [
+              ""
+            ],
+            "title": "FLUX 3 Image Layout Prompt (adds the box table)",
+            "widgets_values_named": {
+              "prompt": ""
+            }
+          },
+          {
+            "id": 29,
+            "type": "ComfyNotNode",
+            "pos": [
+              860,
+              -580
+            ],
+            "size": [
+              270,
+              90
+            ],
+            "flags": {},
+            "order": 15,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "value",
+                "type": "*",
+                "link": 50
+              }
+            ],
+            "outputs": [
+              {
+                "name": "BOOLEAN",
+                "type": "BOOLEAN",
+                "links": [
+                  52
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyNotNode"
+            },
+            "title": "Not (no boxes drawn)"
+          },
+          {
+            "id": 30,
+            "type": "ComfySwitchNode",
+            "pos": [
+              860,
+              -460
+            ],
+            "size": [
+              270,
+              80
+            ],
+            "flags": {},
+            "order": 16,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "on_false",
+                "type": "STRING",
+                "link": 51
+              },
+              {
+                "name": "on_true",
+                "type": "STRING",
+                "link": 53
+              },
+              {
+                "name": "switch",
+                "type": "BOOLEAN",
+                "widget": {
+                  "name": "switch"
+                },
+                "link": 52
+              }
+            ],
+            "outputs": [
+              {
+                "name": "output",
+                "type": "STRING",
+                "links": [
+                  21
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfySwitchNode"
+            },
+            "widgets_values": [
+              false
+            ],
+            "title": "If/Else Switch (boxes bypass the upsampler)",
+            "widgets_values_named": {
+              "switch": false
+            }
           }
         ],
         "groups": [
@@ -1580,7 +1655,7 @@
             "bounding": [
               -160,
               -1000,
-              1365.0910478071733,
+              1870,
               956.2122136896305
             ],
             "color": "#444",
@@ -1630,7 +1705,7 @@
           },
           {
             "id": 21,
-            "origin_id": 16,
+            "origin_id": 30,
             "origin_slot": 0,
             "target_id": 13,
             "target_slot": 0,
@@ -1825,6 +1900,54 @@
             "origin_id": 17,
             "origin_slot": 0,
             "target_id": 11,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 48,
+            "origin_id": 17,
+            "origin_slot": 0,
+            "target_id": 28,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 49,
+            "origin_id": -10,
+            "origin_slot": 14,
+            "target_id": 28,
+            "target_slot": 1,
+            "type": "ARRAY"
+          },
+          {
+            "id": 50,
+            "origin_id": -10,
+            "origin_slot": 14,
+            "target_id": 29,
+            "target_slot": 0,
+            "type": "ARRAY"
+          },
+          {
+            "id": 51,
+            "origin_id": 28,
+            "origin_slot": 0,
+            "target_id": 30,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 52,
+            "origin_id": 29,
+            "origin_slot": 0,
+            "target_id": 30,
+            "target_slot": 2,
+            "type": "BOOLEAN"
+          },
+          {
+            "id": 53,
+            "origin_id": 16,
+            "origin_slot": 0,
+            "target_id": 30,
             "target_slot": 1,
             "type": "STRING"
           }

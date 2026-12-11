@@ -1,8 +1,8 @@
 {
   "id": "0ae2b50b-b07a-4465-bb7c-d8fe58e8e0ac",
   "revision": 0,
-  "last_node_id": 53,
-  "last_link_id": 72,
+  "last_node_id": 56,
+  "last_link_id": 76,
   "nodes": [
     {
       "id": 1,
@@ -633,7 +633,8 @@
           "name": "elements",
           "type": "ARRAY",
           "links": [
-            59
+            59,
+            73
           ]
         }
       ],
@@ -736,10 +737,10 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "Use `Empty Flux 2 Latent` node to customize image size\n\n`Create Bounding Boxes` node for node for creating prompts for precise editing"
+        "## Bounding boxes\n\nDraw boxes in `Create Bounding Boxes` and cite them in the prompt as `<obj_1>`, `<obj_2>`, in the order you draw them. While boxes exist the prompt reaches the model exactly as written: `FLUX 3 Image Layout Prompt` appends the box table and the prompt upsampler is skipped, because the upsampler rewrites JSON, ids and angle-bracket tokens away. With no boxes drawn, `Boolean (Enable prompt upsampler)` decides whether your text is expanded first.\n\n`Empty Flux 2 Latent` sets the output size."
       ],
       "widgets_values_named": {
-        "text": "Use `Empty Flux 2 Latent` node to customize image size\n\n`Create Bounding Boxes` node for node for creating prompts for precise editing"
+        "text": "## Bounding boxes\n\nDraw boxes in `Create Bounding Boxes` and cite them in the prompt as `<obj_1>`, `<obj_2>`, in the order you draw them. While boxes exist the prompt reaches the model exactly as written: `FLUX 3 Image Layout Prompt` appends the box table and the prompt upsampler is skipped, because the upsampler rewrites JSON, ids and angle-bracket tokens away. With no boxes drawn, `Boolean (Enable prompt upsampler)` decides whether your text is expanded first.\n\n`Empty Flux 2 Latent` sets the output size."
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -1065,13 +1066,21 @@
           "name": "on_false",
           "shape": 7,
           "type": "STRING",
-          "link": 69
+          "link": 71
         },
         {
           "name": "on_true",
           "shape": 7,
           "type": "STRING",
-          "link": 71
+          "link": 69
+        },
+        {
+          "name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 76
         }
       ],
       "outputs": [
@@ -1128,6 +1137,116 @@
       },
       "widgets_values": [],
       "widgets_values_named": {}
+    },
+    {
+      "id": 54,
+      "type": "ComfyNotNode",
+      "pos": [
+        1380,
+        -830
+      ],
+      "size": [
+        270,
+        100
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "value",
+          "type": "*",
+          "link": 73
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            74
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyNotNode"
+      },
+      "title": "Not (no boxes drawn)"
+    },
+    {
+      "id": 55,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        1380,
+        -700
+      ],
+      "size": [
+        270,
+        70
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            75
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "Boolean (Enable prompt upsampler)",
+      "widgets_values_named": {
+        "value": true
+      }
+    },
+    {
+      "id": 56,
+      "type": "ComfyAndNode",
+      "pos": [
+        1380,
+        -600
+      ],
+      "size": [
+        270,
+        100
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "values.value0",
+          "type": "BOOLEAN",
+          "link": 75
+        },
+        {
+          "name": "values.value1",
+          "type": "BOOLEAN",
+          "link": 74
+        }
+      ],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            76
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfyAndNode"
+      },
+      "title": "And (upsampler enabled and no boxes)"
     }
   ],
   "links": [
@@ -1256,7 +1375,7 @@
       47,
       0,
       51,
-      0,
+      1,
       "STRING"
     ],
     [
@@ -1272,7 +1391,7 @@
       34,
       0,
       51,
-      1,
+      0,
       "STRING"
     ],
     [
@@ -1346,6 +1465,38 @@
       50,
       0,
       "IMAGE"
+    ],
+    [
+      73,
+      33,
+      2,
+      54,
+      0,
+      "ARRAY"
+    ],
+    [
+      74,
+      54,
+      0,
+      56,
+      1,
+      "BOOLEAN"
+    ],
+    [
+      75,
+      55,
+      0,
+      56,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      76,
+      56,
+      0,
+      51,
+      2,
+      "BOOLEAN"
     ]
   ],
   "groups": [
@@ -1415,7 +1566,7 @@
       "bounding": [
         -120,
         -830,
-        1470,
+        1800,
         560
       ],
       "color": "#444",
