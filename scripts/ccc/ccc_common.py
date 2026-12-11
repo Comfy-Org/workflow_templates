@@ -162,6 +162,56 @@ def works_on_cloud_for(entry: dict | None, ledger=None) -> bool:
 LOCAL_DISTRIBUTIONS = ("local", "desktop", "mac", "windows")
 TEMPLATE_SURFACES = ("cloud_templates", "local_templates")
 
+# Pinned Comfy-Org/desktop-nodes package IDs (lowercased) and node classes allowed on
+# Desktop-only `local_templates` workflows (`includeOnDistributions == ["desktop"]`),
+# matching `allowsDesktopCustomNodes` in `services/catalog/ccc/template_graph.go`.
+DESKTOP_CUSTOM_NODE_PACKAGES = frozenset({
+    "desktop-nodes",
+    "comfyui-desktop-nodes",
+    "comfy-org/desktop-nodes",
+})
+DESKTOP_CUSTOM_NODE_CLASSES = frozenset({
+    "DesktopClipboardImage",
+    "DesktopLoadImage",
+    "DesktopLoadVideo",
+    "DesktopModelDownloader",
+    "DesktopNotification",
+    "DesktopOpenFolder",
+    "DesktopSaveImage",
+    "DesktopSaveVideo",
+    "DesktopScreenCapture",
+    "DesktopSystemInfo",
+})
+
+
+def _is_desktop_custom_node_ref(item: object) -> bool:
+    if not isinstance(item, str):
+        return False
+    trimmed = item.strip()
+    if not trimmed:
+        return False
+    return (
+        trimmed.lower() in DESKTOP_CUSTOM_NODE_PACKAGES
+        or trimmed in DESKTOP_CUSTOM_NODE_CLASSES
+    )
+
+
+def _allows_desktop_custom_nodes(
+    listed: list[str],
+    requires: object,
+    custom: object,
+) -> bool:
+    if not listed or any(d != "desktop" for d in listed):
+        return False
+    if requires is True:
+        return False
+    declared: list[object] = []
+    if isinstance(requires, (list, tuple)):
+        declared.extend(requires)
+    if isinstance(custom, (list, tuple)):
+        declared.extend(custom)
+    return bool(declared) and all(_is_desktop_custom_node_ref(pkg) for pkg in declared)
+
 
 def available_surfaces_for(entry: dict | None) -> list[str]:
     """Catalog surfaces a template should appear on (policy 2026-12-09).
@@ -184,8 +234,9 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     * a missing / null / empty `includeOnDistributions` puts a template on both lists;
     * otherwise `cloud_templates` needs `"cloud"`, and `local_templates` needs one of
       local/desktop/mac/windows;
-    * `local_templates` never carries a template that requires custom nodes — Local hides those,
-      and the catalog rejects the combination outright.
+    * `local_templates` excludes templates that require custom nodes, except Desktop-only
+      templates (`includeOnDistributions == ["desktop"]`) that only reference
+      `Comfy-Org/desktop-nodes` (`allowsDesktopCustomNodes`).
 
     Pure function of the index entry; no I/O.
     """
@@ -205,12 +256,13 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     )
     allows_local = not listed or any(d in LOCAL_DISTRIBUTIONS for d in listed)
     allows_cloud = not listed or "cloud" in listed
+    allows_desktop_custom = _allows_desktop_custom_nodes(listed, requires, custom)
     surfaces = ["hub"]
     if not needs_custom and allows_local:
         surfaces.append("desktop_starters")
     if allows_cloud:
         surfaces.append("cloud_templates")
-    if allows_local and not needs_custom:
+    if allows_local and (not needs_custom or allows_desktop_custom):
         surfaces.append("local_templates")
     return surfaces
 
