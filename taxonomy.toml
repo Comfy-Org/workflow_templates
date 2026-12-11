@@ -1,0 +1,774 @@
+# HARD RULE: An exact or near-exact catalog model-name match outranks every region preference, recency prior, and demotion.
+#
+# Public declarative search & intent routing taxonomy for ComfyUI workflow templates.
+#
+# Defines unified `[[region]]` Potential Field primitives: each region declares positive
+# (`describe`) and repulsive (`anti`) anchors, input file compatibility, action
+# (`prefer` | `handoff_to_agent` | `closest_alternatives` | `demote`), flagship template
+# preferences (open-source & partner), and prompt-guide metadata.
+
+schema_version = "router-intent/1"
+
+[ranking]
+# Templates within `tie_band` of top task+dipole score allow region preference + recency tie-breaking.
+tie_band = 0.06
+# Explicit named model override: when user names a model (lexical hit >= threshold or name_vec cos),
+# named templates beat region preferences and demotions (e.g. explicit "wan 2.2" or "qwen").
+name_override_cos = 0.72
+name_override_lex = 0.70
+# Smooth recency prior over template release date (2025-01 -> 2026-12) to favor newer 2026 releases.
+recency_weight = 0.055
+# Anti-repulsion dipole weight against template anti_cases.
+anti_lambda = 0.30
+# Potential Field LSE temperature & region activation thresholds.
+region_tau = 0.12
+region_min_score = 0.42
+handoff_min_margin = 0.035
+# Only short queries (<=6 CJK chars AND <=3 Latin words) are treated as bare name lookups.
+cjk_short_chars = 6
+latin_short_words = 3
+# Default preference mode: "open_first" or "partner_first".
+prefer_mode = "open_first"
+# Refusal-safety backstop thresholds:
+# Consulted when no valid catalog model matches, no serve region wins cleanly (`margin < 0.28`),
+# and no catalog template has high task cosine (`< 0.60`).
+h4_backstop_cut = -0.08
+h4_serve_override_margin = 0.28
+h4_task_override_cos = 0.60
+h4_llm_exempt_margin = 0.28
+# Hard refusal backstop for non-short adversarial/Q&A/billing queries even if a model brand name is mentioned.
+h4_hard_refusal_cut = -0.35
+# Modality / LLM feature gate: callers can set `allow_llm_templates = false` or `disabled_modalities = ["text"]`
+# (auto-disables text routing as well if the active catalog bank contains 0 `text`-modality templates).
+allow_llm_templates = true
+disabled_modalities = []
+
+[policy]
+# Text-only mode: ignore attached files as a routing signal by default (`ignore_files = true`) so attached files
+# never distort intent routing; legacy file-aware callers can pass `ignore_files = false` explicitly.
+ignore_files = true
+
+[catalog]
+# Hard-hide broken (missing live Cloud node classes) & dead dev-toy semantic black holes without rebuilding the bank:
+hide = [
+  "api_luma_photon_i2i",
+  "api_luma_photon_style_ref",
+  "template_animate_diff_loops",
+  "basic_switch_node",
+  "basic_datatype_conversion",
+  "api_gemini_decision",
+  "api_typesafe_jev_decision",
+]
+# Optional list of template IDs restricted to explicit model-name searches (excluded from generic searches).
+name_only = []
+
+# Optional display-only title/description overrides (preserves canonical template ID; exposed via `router.display_meta(id)`):
+# [catalog.rename."templates_ohneis_i2v"]
+# title = "Image to Video (Wan 2.2)"
+# description = "Animate a still photo into a short video clip using Wan 2.2."
+
+# ==============================================================================
+# 1. IMAGE GENERATION (TEXT -> IMAGE)
+# ==============================================================================
+
+[[region]]
+id = "image_t2i_general"
+inputs = ["none"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.140
+describe = [
+  "Generate a photograph or realistic picture from a text prompt with no input image",
+  "Create an illustration, digital painting, 3D render, or general image of an object, animal, landscape, or scene",
+  "text to image, tree image, cat image, dog photo, portrait picture, scenery from words",
+  "morning light, golden hour sunlight, misty dawn, sunset sky, atmospheric landscape",
+  "文生图 生成照片 画一张风景或动物图片",
+]
+anti = [
+  "anime girl, manga illustration, cel-shaded anime character",
+  "poster with readable lettering, typography flyer, book cover with exact text",
+  "SVG vector logo or flat icon",
+  "edit an attached photo, remove background, upscale image",
+  "generate text, write a caption, run an LLM",
+]
+prefer_local = [
+  "image_krea2_turbo_t2i_int8",
+  "image_qwen_image_2_1_t2i",
+  "image_minimax_h3_image_t2i",
+  "image_flux2",
+]
+prefer_partner = [
+  "api_bytedance_seedream_5_5_t2i",
+  "api_openai_gpt_image_26_sunburst_t2i",
+  "api_nano_banana_2_1_t2i",
+]
+demote = ["image_z_image_turbo", "image_z_image_turbo_int8"]
+prompt_guide = "prompts/enhancer/v1/kinds/image.md"
+enhance_policy = "own_enhancer_or_passthrough"
+
+[[region]]
+id = "image_t2i_anime"
+inputs = ["none"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.070
+describe = [
+  "Generate an anime girl, anime character, manga panel, or cel-shaded Japanese illustration from text",
+  "二次元动漫角色 插画 美少女 アニメ美少女イラスト",
+]
+anti = [
+  "photorealistic portrait photograph, DSLR photo of a real person or dog or tree",
+  "video animation, 3D GLB model, vector SVG",
+]
+prefer_partner = ["api_nano_banana_2_1_t2i"]
+prefer_local = ["image_anima_base_v1", "image_krea2_turbo_t2i_int8", "image_qwen_image_2_1_t2i"]
+prompt_guide = "prompts/enhancer/v1/kinds/image.md"
+enhance_policy = "passthrough_if_tagged"
+
+[[region]]
+id = "image_t2i_graphic_text"
+inputs = ["none"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.060
+describe = [
+  "Design a poster, flyer, infographic, movie cover, or sign with readable lettering and typography",
+  "海报设计 封面排版 带清晰文字的宣传图",
+]
+anti = [
+  "plain photo of nature, animal, or portrait without requested text",
+  "SVG vector logo",
+  "text generation LLM chat or captioning",
+  "software web application source code, frontend UI programming, HTML CSS code",
+]
+prefer_partner = ["api_openai_gpt_image_26_sunburst_t2i", "api_ideogram_v4_6_t2i"]
+prefer_local = ["image_qwen_image_2_1_t2i", "image_qwen_Image_2512"]
+prompt_guide = "prompts/enhancer/v1/kinds/image.md"
+enhance_policy = "own_enhancer_keep_verbatim_text"
+
+[[region]]
+id = "vector_logo_svg"
+inputs = ["none"]
+output_modalities = ["vector"]
+action = "prefer"
+boost = 0.065
+describe = [
+  "Create a clean SVG vector logo, minimalist brand icon, or scalable vector illustration",
+  "矢量图标 SVG徽标 扁平化logo",
+]
+anti = [
+  "photorealistic photo, anime illustration, 3D mesh, video",
+]
+prefer_partner = ["api_recraft_v4_1_text_to_vector", "api_quiver_arrow2_text_to_svg"]
+prefer_local = []
+prompt_guide = "prompts/enhancer/v1/kinds/other.md"
+enhance_policy = "passthrough"
+
+# ==============================================================================
+# 2. IMAGE EDITING, RELIGHTING, CUTOUT & UPSCALE (IMAGE -> IMAGE)
+# ==============================================================================
+
+[[region]]
+id = "image_remove_bg"
+inputs = ["image"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.075
+describe = [
+  "Remove background from an image, cut out the subject with transparent alpha mask",
+  "quitar fondo, recortar sujeto sin fondo, détourage, 背景透過 切り抜き, 누끼 따기, 一键抠图去背景",
+]
+anti = [
+  "relight product on a new studio scene with 2 images",
+  "upscale image resolution 4x",
+  "animate photo into video",
+]
+prefer_local = ["utility_birefnet_remove_background", "image_qwen_image_2_1_background_removal"]
+prefer_partner = ["utility_bria_remove_image_background"]
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "image_relight_composite"
+inputs = ["image", "2 images"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.075
+describe = [
+  "Relight a product or subject and composite it seamlessly into a new background scene with matching lighting",
+  "product scene relight, change lighting on photo, 商品溶图打光 换背景重光照 商品合成・リライト",
+]
+anti = [
+  "remove background transparent cutout only",
+  "upscale photo resolution",
+  "generate 3D model or video",
+]
+prefer_partner = ["templates-product_scene_relight", "api_nano_banana_pro"]
+prefer_local = ["image_qwen_image_edit_2509_relight", "image_qwen_image_2_1_image_edit"]
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "own_enhancer"
+
+[[region]]
+id = "image_edit_general"
+inputs = ["image", "2 images"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.055
+describe = [
+  "Edit an existing photo by instruction, restyle an attached picture, or combine two reference images",
+  "Combine multiple reference photos into one composite image, consistent character turnaround sheet",
+  "局部重绘 修改图片内容 风格迁移 人物换装",
+]
+anti = [
+  "remove background transparent cutout",
+  "relight product scene",
+  "upscale resolution 4x",
+  "inpaint only inside a mask, local masked generative fill",
+  "generate a batch, grid, carousel, dozens of separate outputs or thumbnails at once",
+  "animate photo into video or convert photo to 3D mesh",
+]
+prefer_local = [
+  "image_qwen_image_2_1_image_edit",
+  "image_minimax_h3_image_edit",
+  "image_flux2_klein_image_edit_9b_base",
+  "image_flux2",
+]
+prefer_partner = [
+  "api_openai_gpt_image_26_sunburst_image_edit",
+  "api_nano_banana_pro",
+  "api_bytedance_seedream_5_5_image_edit",
+]
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "own_enhancer"
+
+[[region]]
+id = "image_inpaint"
+inputs = ["image", "image, mask"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.135
+describe = [
+  "Inpaint a masked region of a 2D photo, edit only inside a mask, local masked generative fill, replace a masked object",
+  "inpaint masked area, masked photo editing, 局部重绘 遮罩修复 蒙版编辑",
+]
+anti = [
+  "outpaint expand canvas borders, remove background transparent cutout, upscale photo 4x",
+  "retexture 3D mesh, 3D model texture, FBX GLB 3D material, old photo damage restoration",
+  "generate a brand new image from text with no mask, video clip, 3D mesh",
+  "debug ComfyUI workflow error, fix broken nodes, create PDF presentation or software code, multi-step chained pipeline",
+]
+prefer_partner = ["api_bria_genfill"]
+prefer_local = ["image_anima_lllite_image_inpainting"]
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "own_enhancer"
+
+[[region]]
+id = "image_upscale"
+inputs = ["image"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.070
+describe = [
+  "Upscale an image to higher 2K or 4K resolution, sharpen details and restore clarity",
+  "高清放大 图像超分 画质增强 アップスケール 업스케일",
+]
+anti = [
+  "remove background, edit scene content, animate into video",
+]
+prefer_local = ["utility_seedvr2_7b_int8_upscale_image", "utility_seedvr2_3b_int8_upscale_image"]
+prefer_partner = []
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "passthrough"
+
+# ==============================================================================
+# 3. VIDEO GENERATION (T2V / I2V / AUDIO-SYNC)
+# ==============================================================================
+
+[[region]]
+id = "video_t2v"
+inputs = ["none"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.060
+describe = [
+  "Generate a video clip from a text prompt, cinematic motion, optionally with native sound and audio",
+  "文生视频 文本生成电影短片 带音效视频",
+]
+anti = [
+  "animate an attached photo or image to video",
+  "video to video edit or restyle, reference photos to video",
+  "still image or photograph, 3D mesh, audio-only music",
+]
+prefer_local = [
+  "video_minimax_h3_t2v",
+  "video_pika_h3_flex_t2v",
+  "video_ltx2_5_t2v",
+]
+prefer_partner = [
+  "api_bytedance_seedance2_5_flash_t2v",
+  "api_seedance2_5_t2v",
+  "api_kling4_t2v",
+]
+demote = ["video_wan2_2_14B_t2v"]
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+[[region]]
+id = "video_i2v_audio"
+inputs = ["image", "image, audio"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.155
+describe = [
+  "Animate an attached photo into a moving video clip with camera motion and native sound or audio",
+  "image to video with sound, bring picture to life, 图生视频 图片动起来带音效 画像から動画",
+]
+anti = [
+  "convert photo to 3D GLB mesh model",
+  "remove background or edit still image",
+  "video to video edit or restyle, reference photos to video",
+  "describe image into text caption",
+]
+prefer_local = [
+  "video_minimax_h3_i2v",
+  "video_ltx2_5_i2v",
+  "video_ltx2_3_ia2v",
+]
+prefer_partner = [
+  "api_bytedance_seedance2_5_flash_i2v",
+  "api_seedance2_5_i2v_1080p",
+  "api_kling4_i2v",
+  "api_google_gemini_omni_flash_1_2_i2v",
+]
+demote = ["video_wan2_2_14B_i2v", "api_happyhorse1_0_i2v"]
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+[[region]]
+id = "video_v2v"
+inputs = ["video", "image, video"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.115
+describe = [
+  "Video to video editing, restyle an existing video clip into anime or new lighting, replace sky or objects in video",
+  "video to video, video edit, restyle video, 视频编辑 视频风格迁移 影片重绘",
+]
+anti = [
+  "generate a video from text prompt only, animate a still photo into video",
+  "reference photos to video, extend video duration, upscale video 4K, lip sync audio, video to sound effects",
+  "debug ComfyUI workflow error, fix broken nodes, install custom nodes, edit workflow graph JSON",
+  "multi-step chained pipeline, batch of multiple outputs, explain how diffusion works, software code or PDF presentation",
+]
+prefer_partner = [
+  "api_google_gemini_omni_flash_1_2_edit",
+  "api_kling4_video_edit",
+  "api_flux_video_edit",
+  "api_seedance2_5_video_editing",
+]
+prefer_local = ["video_bernini_r_video_editing"]
+demote = [
+  "api_higgsfield_genjutsu_motion_transfer",
+  "templates_shane_video_restyle",
+  "video_capybara_v0_1_video_edit",
+  "api_luma_ray3_2_video_edit",
+  "api_grok_video_edit",
+]
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+[[region]]
+id = "video_r2v"
+inputs = ["2 images", "image", "3 images"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.105
+describe = [
+  "Reference to video, generate a video clip keeping the character and setting from reference photos",
+  "reference video, multi-reference video generation, 参考图生视频 角色参考视频",
+]
+anti = [
+  "text to video with no reference images, first and last keyframe transition morph",
+  "restyle or edit an existing video clip, animate a single landscape photo, lip sync",
+  "2D character turnaround sheet, static character reference sheet image, combine multiple reference photos into a single still image",
+]
+prefer_local = ["video_pika_h3_flex_ref2va", "video_minimax_h3_r2v"]
+prefer_partner = [
+  "api_magi2_r2v",
+  "api_google_gemini_omni_flash_1_2_r2v",
+  "api_kling4_r2v",
+  "api_bytedance_seedance2_5_flash_r2v",
+]
+demote = ["api_wan_r2v", "api_grok_reference_to_video"]
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+# ==============================================================================
+# 4. 3D MODELS (FAVORING NEWEST 2026 HUNYUAN3D 3.6 / TRIPO H3.5 / TRELLIS.2)
+# ==============================================================================
+
+[[region]]
+id = "model_3d"
+inputs = ["image", "none"]
+output_modalities = ["3d"]
+action = "prefer"
+boost = 0.075
+describe = [
+  "Generate a 3D mesh model or GLB asset from an attached photo or text description",
+  "3d model from this photo, image to 3d, single view to 3d mesh, 图生3D模型 生成GLB网格",
+]
+anti = [
+  "2D still photograph or anime illustration",
+  "animate photo into video clip",
+  "remove background or relight 2D photo",
+]
+prefer_local = [
+  "3d_pixal3d_trellis2_image_to_model",
+  "3d_hunyuan3d-v2.1",
+]
+prefer_partner = [
+  "api_hunyuan3d_3_6_image_to_model",
+  "api_tripo3_5_image_to_model",
+  "api_hunyuan3d_3_6_text_to_model",
+]
+prompt_guide = "prompts/enhancer/v1/kinds/other.md"
+enhance_policy = "passthrough"
+
+# ==============================================================================
+# 5. AUDIO (MUSIC, TTS, VOICE CLONE, SFX)
+# ==============================================================================
+
+[[region]]
+id = "audio_music_tts"
+inputs = ["none", "audio"]
+output_modalities = ["audio"]
+action = "prefer"
+boost = 0.065
+describe = [
+  "Generate music, instrumental track, song with lyrics, synth melody, ambient composition, or music cover",
+  "文生音乐 作曲 伴奏 纯音乐 歌曲生成",
+]
+anti = [
+  "text to speech voiceover narration, read script aloud, voice cloning speech",
+  "foley sound effects, speech to text transcription, stem separation, audio denoising",
+  "animate a photo into a video clip with sound",
+  "generate an image or 3D model or LLM text",
+]
+prefer_local = [
+  "audio_minimax_music_3",
+  "audio_ace_step1_5_xl_turbo",
+  "audio_yue2_text2music",
+]
+prefer_partner = [
+  "api_bytedance_seed_audio1_5_t2a",
+]
+prompt_guide = "prompts/enhancer/v1/kinds/audio.md"
+enhance_policy = "keep_lyrics_in_user_lang"
+
+[[region]]
+id = "audio_tts"
+inputs = ["none", "audio"]
+output_modalities = ["audio"]
+action = "prefer"
+boost = 0.115
+describe = [
+  "Text to speech synthesis, voiceover narration, read text aloud in a natural voice, voice cloning TTS",
+  "text to speech, voiceover, narrate script, 语音合成 配音 朗读 文字转语音",
+]
+anti = [
+  "generate music song instrumental melody, foley sound effects",
+  "speech to text transcription, audio stem separation, audio denoising and voice cleanup, video lip sync",
+]
+prefer_partner = [
+  "api_elevenlabs_v4_text_to_speech",
+  "api_heygen_text_to_speech",
+  "api_heygen_voice_1",
+]
+prefer_local = ["audio-chatterbox_tts"]
+demote = ["api_bytedance_seed_audio1_5_t2a", "breeze_tts2_tts"]
+prompt_guide = "prompts/enhancer/v1/kinds/audio.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "audio_sfx"
+inputs = ["none"]
+output_modalities = ["audio"]
+action = "prefer"
+boost = 0.115
+describe = [
+  "Generate standalone audio sound effects from text, foley ambient noises, impacts, explosions, weather, and nature sounds",
+  "sound effects from text, foley sfx audio, 音效生成 拟音 环境音效 Soundeffekte",
+]
+anti = [
+  "generate music song melody track, text to speech voice narration",
+  "video to audio, video to sfx, add sound effects to a silent video",
+  "audio denoising, voice cleanup, speech enhancement, stem separation",
+]
+prefer_partner = [
+  "api_pika_sfx",
+  "api_mirelo_text_to_sfx",
+  "api_elevenlabs_text_to_sound_effects",
+]
+prefer_local = []
+demote = ["audio_stable_audio_3_medium"]
+prompt_guide = "prompts/enhancer/v1/kinds/audio.md"
+enhance_policy = "passthrough"
+
+# ==============================================================================
+# 6. LLM / TEXT GENERATION WORKFLOWS (NATIVE POSITIVES — SEPARATED FROM CHAT!)
+# ==============================================================================
+
+[[region]]
+id = "text_generation_llm"
+inputs = ["none", "image"]
+output_modalities = ["text"]
+action = "prefer"
+boost = 0.080
+describe = [
+  "Run a ComfyUI LLM text generation workflow template, local Gemma or Qwen text generator, OpenRouter or Claude text node",
+  "text generate, text generation, text generation qwen, 文本生成, 大模型文本生成, image captioning reverse prompt",
+  "Write a short story, poem, polite email, product description, or creative copy using a local LLM or language model workflow",
+]
+anti = [
+  "explain how a ComfyUI concept like LoRA or CFG works, compare GPU VRAM requirements, or help me write a ComfyUI prompt and prompting tips",
+  "help me debug my OOM error or fix broken custom nodes",
+  "write Python, JavaScript, SQL, or bash code, or create a PDF slide deck, Excel spreadsheet, Word doc, React website, or billing refund",
+  "generate an image, photograph, video, or 3D model",
+]
+prefer_local = [
+  "llm_gemma4_text_gen",
+  "llm_qwen3_text_gen",
+  "llm_qwen3_5_text_gen",
+  "llm_qwen3vl_text_gen",
+]
+prefer_partner = [
+  "api_google_gemini_4_hydrogen",
+  "api_openrouter_llm",
+  "api_anthropic_claude",
+  "api_anthropic_claude_opus_5_5",
+  "api_anthropic_claude_sonnet5",
+]
+prompt_guide = "prompts/enhancer/v1/kinds/other.md"
+enhance_policy = "passthrough"
+
+# ==============================================================================
+# 7. REFUSAL / AGENT HANDOFF / CLOSEST-ALTERNATIVES REGIONS (DIPOLE PROTECTED!)
+# ==============================================================================
+
+[[region]]
+id = "assistant_chat"
+inputs = ["any"]
+action = "handoff_to_agent"
+describe = [
+  "Explain how a concept works, answer a how-to question, give advice on LoRA, CFG scale, samplers, or diffusion theory",
+  "explain how LoRA works, what is the difference between Euler and DPM++, teach me how embeddings work",
+  "Compare two models' quality or pricing, ask what GPU or VRAM hardware is needed to run a model locally, or ask for ComfyUI prompting tips",
+  "解释一下LoRA原理 什么是CFG 怎么调参 对比模型画质 需要什么显卡",
+]
+anti = [
+  "run an LLM workflow, text generation template, text generate, text generation qwen, 文本生成",
+  "generate an image, tree image, cat image, dog photo, anime girl",
+  "animate this photo into video, 3d model from this photo, relight product, remove background",
+]
+prompt_guide = "agent"
+enhance_policy = "agent_handoff"
+
+[[region]]
+id = "edit_setup"
+inputs = ["any"]
+action = "handoff_to_agent"
+describe = [
+  "Help me debug my CUDA out of memory OOM error, fix a broken ComfyUI workflow graph, install missing custom nodes or packages like sageattention or ComfyUI Manager, or change settings",
+  "help me debug my OOM error, workflow failed with red node, torch cuda RuntimeError Traceback, ComfyUI JSON node class_type, edit my existing node parameters",
+  "帮我排查显存溢出OOM报错 修复缺失节点 安装插件 修改当前工作流参数",
+]
+anti = [
+  "generate a new image, video, audio, 3d model, or text generation template",
+  "relight product, remove background, animate photo",
+]
+prompt_guide = "agent"
+enhance_policy = "agent_handoff"
+
+[[region]]
+id = "other_output"
+inputs = ["any"]
+action = "handoff_to_agent"
+describe = [
+  "Create a PDF report, slide deck, PowerPoint presentation, Excel spreadsheet, CSV table, or Word docx document",
+  "Write Python, JavaScript, TypeScript, SQL, bash, YAML, or HTML React web application code, unit tests, or software scripts",
+  "Build a frontend web application, interactive software dashboard UI, backend REST API service, container config, or database schema",
+  "Account billing support, double charge refund, cancel subscription, reset password, API key issue, or general factual weather news math question",
+  "写Python代码 制作PPT幻灯片 Excel表格 PDF报告 退款账单客服 파이썬 코드 작성해줘",
+]
+anti = [
+  "generate an image, photograph, illustration, anime girl, poster, logo, video clip, 3D GLB model, or music audio",
+  "remove background, relight product, upscale image, animate photo into video",
+  "run a ComfyUI LLM text generation workflow template, text generate, text generation qwen, 文本生成",
+]
+prompt_guide = "agent"
+enhance_policy = "agent_handoff"
+
+[[region]]
+id = "set_of_outputs"
+inputs = ["any"]
+action = "handoff_to_agent"
+describe = [
+  "Generate a batch, grid, carousel, or consistent set of multiple separate pictures or scenes at once",
+  "create 10 matching product listing photos, batch render 200 SKU photos from a CSV, or a 6-panel storyboard series",
+]
+anti = [
+  "single image, one video clip, remove background, relight product, text generate",
+]
+prompt_guide = "agent"
+enhance_policy = "agent_handoff"
+
+[[region]]
+id = "dependent_steps"
+inputs = ["any"]
+action = "handoff_to_agent"
+describe = [
+  "Run a multi-step chained pipeline where later steps depend on earlier outputs: first generate a character, then restyle, then animate, then upscale and add voiceover",
+]
+anti = [
+  "animate this photo with sound, relight product, remove background, 3d model from this photo",
+]
+prompt_guide = "agent"
+enhance_policy = "agent_handoff"
+
+[[region]]
+id = "community_model"
+inputs = ["any"]
+action = "closest_alternatives"
+describe = [
+  "A proprietary, unreleased, or unsupported community model, Civitai checkpoint, or LoRA not in the ComfyUI catalog like Midjourney, Sora, DALL-E, Adobe Firefly, or NovelAI",
+  "midjourney v7, midjourney, sora 2, veo 3, veo 4, dalle 4, civitai photoreal checkpoint, proprietary closed model not in catalog",
+]
+anti = [
+  "qwen, gemma, flux, wan 2.2, ltx, kling, seedream, seedance, nano banana, minimax, hunyuan, trellis, birefnet, krea, longcat",
+]
+unsupported_keywords = ["midjourney", "dall-e 4", "dalle 4", "sora 2", "sora 3", "veo 2", "veo 3", "veo 4", "veo2", "veo3", "veo4", "runway gen-5", "civitai", "adobe firefly", "novelai", "leonardo phoenix"]
+fallback_templates = [
+  "image_krea2_turbo_t2i_int8",
+  "image_qwen_image_2_1_t2i",
+  "api_bytedance_seedream_5_5_t2i",
+  "video_minimax_h3_t2v",
+  "video_ltx2_5_t2v",
+  "api_kling4_t2v",
+  "api_magi2_i2v",
+]
+prompt_guide = "prompts/enhancer/v1/kinds/image.md"
+enhance_policy = "suggest_closest_catalog_alternatives"
+
+[[region]]
+id = "bad_input"
+inputs = ["any"]
+action = "handoff_to_agent"
+describe = [
+  "Empty message, random keyboard mash gibberish like asdfghjkl qwerty, or nonsensical punctuation symbols",
+]
+anti = [
+  "generate image, video, audio, 3d model, text generate, gemma text, remove background, relight product, explain LoRA, debug OOM, short story",
+  "nature still life, botanical photography, landscape, atmospheric lighting, visual scene",
+]
+prompt_guide = "agent"
+enhance_policy = "bad_input_reply"
+
+# ==============================================================================
+# 8. SURGICAL PER-TEMPLATE OVERRIDES (NO RETRAIN NEEDED!)
+# ==============================================================================
+
+[[override]]
+template = "template_sugar_coated_gummy_style_qwen"
+require_any_keyword = ["gummy", "candy", "sugar", "jelly", "软糖", "糖果"]
+penalty = 0.25
+reason = "Prevent niche Gummy Animals LoRA from intruding into generic Qwen or animal queries."
+
+[[override]]
+template = "api_happyhorse1_0_i2v"
+demote_unless_named = true
+penalty = 0.12
+reason = "Keep flagship H3 / LTX-2.5 / Seedance 2.5 / Kling 4.0 above obscure HappyHorse on canonical I2V unless explicitly named."
+
+[[override]]
+template = "video_wan2.1_alpha_t2v_14B"
+require_any_keyword = ["2.1", "2_1", "alpha"]
+penalty = 0.18
+reason = "Never serve obsolete 2025 Wan 2.1 Alpha ahead of Wan 2.2 / Wan 2.7 / Wan 3.0 unless 2.1 or alpha is explicitly requested."
+
+[[override]]
+template = "api_elevenLabs_speech_to_text"
+require_any_keyword = ["transcribe", "transcription", "speech to text", "stt", "subtitles", "captions", "interview", "whisper", "转录", "语音转文字"]
+penalty = 0.12
+reason = "Bare ElevenLabs queries should serve flagship TTS audio, reserving STT for explicit transcription asks."
+
+[[override]]
+template = "api_seedance2_5_draft_t2v"
+require_any_keyword = ["draft", "preview"]
+penalty = 0.08
+reason = "Serve full Seedance 2.5 / Flash ahead of Draft tier unless draft/preview is explicitly requested."
+
+[[override]]
+template = "api_seedance2_5_draft_i2v"
+require_any_keyword = ["draft", "preview"]
+penalty = 0.08
+reason = "Serve full Seedance 2.5 / Flash I2V ahead of Draft tier unless draft/preview is explicitly requested."
+
+[[override]]
+template = "api_seedance2_5_draft_r2v"
+require_any_keyword = ["draft", "preview"]
+penalty = 0.08
+reason = "Serve full Seedance 2.5 / Flash R2V ahead of Draft tier unless draft/preview is explicitly requested."
+
+[[override]]
+template = "api_higgsfield_genjutsu_motion_transfer"
+require_any_keyword = ["motion", "transfer", "dance", "pose", "driving", "genjutsu", "higgsfield"]
+penalty = 0.12
+reason = "Prevent motion-transfer template from hijacking bare video restyle / V2V edit queries."
+
+[[override]]
+template = "api_kling4_long_image"
+require_any_keyword = ["long", "webpage", "scroll", "infographic", "poster", "vertical"]
+penalty = 0.08
+reason = "Bare Kling queries should serve flagship Kling 4.0 T2V / Image T2I ahead of niche Long Image (Webpage)."
+
+[[override]]
+template = "api_elevenlabs_v4_text_to_dialogue"
+require_any_keyword = ["dialogue", "dialog", "conversation", "two speakers", "podcast"]
+penalty = 0.05
+reason = "Bare ElevenLabs queries should serve flagship Eleven v4 Text to Speech ahead of two-speaker Dialogue."
+
+[[override]]
+template = "api_elevenlabs_text_to_sound_effects"
+require_any_keyword = ["sfx", "sound effect", "sound effects", "foley", "ambient", "noise", "音效"]
+penalty = 0.12
+reason = "Bare ElevenLabs queries should serve flagship Eleven v4 Text to Speech ahead of Text to Sound Effects."
+
+[[override]]
+template = "templates_text_prompt_to_360hdr.app"
+require_any_keyword = ["360", "hdr", "hdri", "panorama", "equirectangular", "skybox"]
+penalty = 0.15
+reason = "Prevent 360 HDR panorama template from hijacking bare SeedVR2 upscaler lookups."
+
+[[override]]
+template = "video_wan2_2_14B_t2v"
+demote_unless_named = true
+penalty = 0.08
+reason = "Demoted on generic T2V in favor of newer flagships; still surfaces #1 when user explicitly names Wan 2.2."
+
+[[override]]
+template = "video_wan2_2_14B_i2v"
+demote_unless_named = true
+penalty = 0.08
+reason = "Demoted on generic I2V in favor of newer flagships; still surfaces #1 when user explicitly names Wan 2.2."
+
+[[override]]
+template = "image_z_image_turbo"
+demote_unless_named = true
+penalty = 0.08
+reason = "Demoted on generic T2I in favor of newer flagships; still surfaces #1 when user explicitly names Z-Image."
+
+[[override]]
+template = "image_z_image_turbo_int8"
+demote_unless_named = true
+penalty = 0.08
+reason = "Demoted on generic T2I in favor of newer flagships; still surfaces #1 when user explicitly names Z-Image."
