@@ -87,7 +87,7 @@
       },
       {
         "name": "image_ideogram_4_6_text_to_image",
-        "title": "Ideogram 4.6：テキストから画像",
+        "title": "Ideogram 4.6 Dev：テキストから画像",
         "description": "Ideogram 4.6 のオープンウェイト（int8）でテキストプロンプトから画像を生成します。サンプリング前にマジックプロンプトがキャプションを書き換え、長い文字列やカーニングの整ったタイポグラフィを得意とするため、ポスターや表紙などレイアウト重視の図版でも文字が正しく描かれます。",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -114,7 +114,7 @@
       },
       {
         "name": "image_ideogram_4_6_image_edit",
-        "title": "Ideogram 4.6：画像編集",
+        "title": "Ideogram 4.6 Dev：画像編集",
         "description": "Ideogram 4.6 のオープンウェイト（int8）で、変更点を文章で伝えて既存画像を編集します。ソース画像を参照として再エンコードし、編集指示にマジックプロンプトを通し、最後に snapback が変更を求めていないピクセルを元に戻します。",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -131,7 +131,7 @@
             {
               "nodeId": 55,
               "nodeType": "LoadImage",
-              "file": "studio_portrait_young.png",
+              "file": "portrait_young_man.png",
               "mediaType": "image"
             }
           ],
@@ -575,7 +575,7 @@
       },
       {
         "name": "api_bytedance_seedream_5_5_t2i",
-        "title": "Seedream 5.0 プロ: テキストから画像へ",
+        "title": "Seedream 5.5: テキストから画像へ",
         "description": "Seedream 5.5 でテキストプロンプトから画像を生成します。文字の組み込みと透明背景も同じパスで出力できます。デモは (1K) 1024x1024 で、ほかの推奨サイズプリセットも選べます。",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -826,7 +826,7 @@
         "description": "写真を1枚アップロードすると、同じ被写体・同じ場所・同じ光の四コマの絵コンテボードができます。各コマは同じ小さな場面のワンカットで、そのまま順番に見ることも image to video に渡すこともできます。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["画像編集","Storyboard","画像"],
+        "tags": ["画像編集","絵コンテ","画像"],
         "models": ["Qwen Image Edit 2511"],
         "minComfyUIVersion": "0.27.0",
         "date": "2026-12-08",
@@ -9803,9 +9803,81 @@
         "minComfyUIVersion": "0.21.0"
       },
       {
+        "name": "video_ltx2_5_i2v",
+        "title": "LTX-2.5：画像から動画へ",
+        "description": "LTX-2.5を使用して単一の画像からビデオを生成し、業界をリードするピクセル品質とネイティブなマルチショット機能を備えた高忠実度のクリップを制作します。接続されたシーン全体でキャラクター、環境、照明を維持します。映画制作、VFXショット作成、高速でローカルに展開可能なビデオ生成を必要とするコンテンツパイプラインに最適です。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["画像から動画へ","Int8","動画"],
+        "models": ["LTX-2.5"],
+        "date": "2026-08-11",
+        "openSource": true,
+        "size": 56908316672,
+        "usage": 3593,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 395,
+              "nodeType": "LoadImage",
+              "file": "neon_cyborg_portrait.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 75,
+              "nodeType": "SaveVideo",
+              "file": "video_ltx2_5_i2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/video_ltx2_5_i2v.mp4"],
+        "minComfyUIVersion": "0.32.0"
+      },
+      {
+        "name": "video_wan2_2_14B_i2v",
+        "title": "Wan 2.2 14B 画像から動画へ",
+        "description": "Wan 2.2を使用して、正確なモーション制御とスタイル保持で静止画像を動的なビデオに変換します。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "hoverDissolve",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan2_2",
+        "tags": ["画像から動画へ","動画"],
+        "models": ["Wan","Wan2.2"],
+        "date": "2025-07-29",
+        "size": 38010460570,
+        "usage": 7782,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 97,
+              "nodeType": "LoadImage",
+              "file": "video_wan2_2_14B_i2v_input_image.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 108,
+              "nodeType": "SaveVideo",
+              "file": "video_wan2_2_14B_i2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "openSource": true,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["output/video_wan2_2_14B_i2v.mp4"],
+        "minComfyUIVersion": "0.16.4"
+      },
+      {
         "name": "api_magi2_i2v",
         "title": "MAGI-2: 画像から動画",
-        "description": "Animate a first frame, or a first and last frame, into a 1080p video of 4 to 30 seconds with native audio using MAGI-2, Sand.ai's 480B video model. Keeps a supplied composition exactly where you put it while the camera, subject motion and sound all follow the prompt.",
+        "description": "Sand.ai の 480B 動画モデル MAGI-2 を使い、最初のフレーム、または最初と最後のフレームを、4〜30 秒のネイティブ音声付き 1080p 動画に変換します。指定した構図はそのままの位置に保ち、カメラワーク、被写体の動き、サウンドはすべてプロンプトに従います。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","画像から動画へ"],
@@ -10007,9 +10079,133 @@
         "minComfyUIVersion": "0.47.4"
       },
       {
+        "name": "api_bfl_flux3_1_t2v",
+        "title": "FLUX 3.1 Video：テキストから動画へ",
+        "description": "FLUX 3.1 Video でテキストプロンプトから音声付きのクリップを生成します。プロンプトは動き・物理・サウンドを含む 1 カットの映像に展開され、`quality` は最高品質、`fast` はより速く 1 秒あたりのコストも低くなります。アスペクト比は 9:21〜21:9、長さは 5〜20 秒、解像度は 720p〜2160p。入力ファイル不要なので、アイデアやルック、サウンドデザインの検証に最短で使えます。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","テキストから動画へ"],
+        "models": ["FLUX 3.1 Video"],
+        "logos": [
+          {
+            "provider": "Black Forest Labs"
+          }
+        ],
+        "date": "2026-12-10",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveVideo",
+              "file": "api_bfl_flux3_1_t2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_bfl_flux3_1_t2v.mp4"],
+        "minComfyUIVersion": "0.48.2"
+      },
+      {
+        "name": "api_bfl_flux3_1_i2v",
+        "title": "FLUX 3.1 Video：画像から動画へ",
+        "description": "FLUX 3.1 Video で静止画を動かします。接続した画像が冒頭フレームになり、プロンプトが何を動かし、カメラがどう動き、どんな音が鳴るかを決めます。`quality` は最高品質、`fast` は試行向け。アスペクト比、長さ（5〜20 秒）、最大 2160p の解像度を設定できます。ポスターや製品写真、キャラクターのスチルを音付きの映像にするのに適しています。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","画像から動画へ"],
+        "models": ["FLUX 3.1 Video"],
+        "logos": [
+          {
+            "provider": "Black Forest Labs"
+          }
+        ],
+        "date": "2026-12-10",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "opera_box_dog_reader.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveVideo",
+              "file": "api_bfl_flux3_1_i2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_bfl_flux3_1_i2v.mp4"],
+        "minComfyUIVersion": "0.48.2"
+      },
+      {
+        "name": "api_bfl_flux3_1_r2v",
+        "title": "FLUX 3.1 Video：参照から動画へ",
+        "description": "FLUX 3.1 Video で参照素材から映像を演出します。画像は人物と舞台を、動画クリップは動きやその場での編集を、音声はスコアや声を担います。プロンプトでは @Image1、@Video1、@Audio1 として参照し、1 回に最大 8 個まで組み合わせられます。`quality` モードが参照の扱いに最も優れ、出力は音声付きの 1 本のクリップです。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","参照動画から生成"],
+        "models": ["FLUX 3.1 Video"],
+        "logos": [
+          {
+            "provider": "Black Forest Labs"
+          }
+        ],
+        "date": "2026-12-10",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "x_robot.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "retro_industrial_cityscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 12,
+              "nodeType": "LoadImage",
+              "file": "fox_samurai_katana.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveVideo",
+              "file": "api_bfl_flux3_1_r2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_bfl_flux3_1_r2v.mp4"],
+        "minComfyUIVersion": "0.48.2"
+      },
+      {
         "name": "api_magi2_r2v",
         "title": "MAGI-2: 参照から動画",
-        "description": "Generate a 1080p video of 4 to 30 seconds with native audio from up to ten reference images, five reference videos and five reference audio clips using MAGI-2, Sand.ai's 480B video model. Use it to hold a character, a location, a camera move or a voice consistent across shots - reference them in the prompt as @Image1, @Video1 and @Audio1.",
+        "description": "Sand.ai の 480B 動画モデル MAGI-2 を使い、最大 10 枚の参照画像、5 本の参照動画、5 本の参照音声から、4〜30 秒のネイティブ音声付き 1080p 動画を生成します。登場人物、場所、カメラワーク、声をショットをまたいで一貫させる用途に使え、プロンプト内では @Image1、@Video1、@Audio1 として参照します。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","参照動画から生成"],
@@ -10046,43 +10242,6 @@
         },
         "thumbnail": ["output/api_magi2_r2v.mp4"],
         "minComfyUIVersion": "0.46.4"
-      },
-      {
-        "name": "video_wan2_2_14B_i2v",
-        "title": "Wan 2.2 14B 画像から動画へ",
-        "description": "Wan 2.2を使用して、正確なモーション制御とスタイル保持で静止画像を動的なビデオに変換します。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "hoverDissolve",
-        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan2_2",
-        "tags": ["画像から動画へ","動画"],
-        "models": ["Wan","Wan2.2"],
-        "date": "2025-07-29",
-        "size": 38010460570,
-        "usage": 7782,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 97,
-              "nodeType": "LoadImage",
-              "file": "video_wan2_2_14B_i2v_input_image.jpg",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 108,
-              "nodeType": "SaveVideo",
-              "file": "video_wan2_2_14B_i2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "openSource": true,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["output/video_wan2_2_14B_i2v.mp4"],
-        "minComfyUIVersion": "0.16.4"
       },
       {
         "name": "video_minimax_h3_r2v",
@@ -10237,41 +10396,6 @@
         },
         "thumbnail": ["output/video_minimax_h3_t2v.mp4"],
         "minComfyUIVersion": "0.30.0"
-      },
-      {
-        "name": "video_ltx2_5_i2v",
-        "title": "LTX-2.5：画像から動画へ",
-        "description": "LTX-2.5を使用して単一の画像からビデオを生成し、業界をリードするピクセル品質とネイティブなマルチショット機能を備えた高忠実度のクリップを制作します。接続されたシーン全体でキャラクター、環境、照明を維持します。映画制作、VFXショット作成、高速でローカルに展開可能なビデオ生成を必要とするコンテンツパイプラインに最適です。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["画像から動画へ","Int8","動画"],
-        "models": ["LTX-2.5"],
-        "date": "2026-08-11",
-        "openSource": true,
-        "size": 56908316672,
-        "usage": 3593,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 395,
-              "nodeType": "LoadImage",
-              "file": "neon_cyborg_portrait.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 75,
-              "nodeType": "SaveVideo",
-              "file": "video_ltx2_5_i2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "thumbnail": ["output/video_ltx2_5_i2v.mp4"],
-        "minComfyUIVersion": "0.32.0"
       },
       {
         "name": "video_pika_h3_flex_ref2va",
@@ -17899,7 +18023,7 @@
       {
         "name": "api_ltx_video_compositing",
         "title": "Compositing: LTX VFX",
-        "description": "Blend a rough composite into a finished shot with LTX VFX through the partner API. Place and track your element over the footage in your editor, then send that single video: the model relights the element to the plate, adds contact shadows and reflections, softens the edges and grades the colour, while keeping the size, frame rate, frame count and audio of the input. Ideal for dropping a CG creature, a prop or a character into live-action footage, or for matching an element to a new background without a render pass.",
+        "description": "パートナー API 経由の LTX VFX で、ラフなコンポジットを完成したショットに溶け込ませます。編集ソフト上で要素をフッテージに配置してトラッキングし、その 1 本の動画を送るだけです。モデルは要素をプレートに合わせて再ライティングし、コンタクトシャドウと反射を加え、エッジをなじませ、色をグレーディングします。入力のサイズ、フレームレート、フレーム数、音声はそのまま保たれます。CG のクリーチャーや小道具、人物を実写フッテージに落とし込む用途や、レンダーパスなしで要素を新しい背景に合わせる用途に最適です。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","動画","動画編集"],
@@ -20169,7 +20293,7 @@
       {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro: テキスト読み上げ",
-        "description": "Generate speech with Fish Audio S3 Pro, the flagship text-to-speech model, in ComfyUI on day one. This graph clones a voice from a short clip and speaks with it: Load Audio feeds Instant Voice Clone, the Voice Selector in custom mode passes that voice ID to the model, and the script is shaped with plain-language [directions] and <whisper> word tags. Bypass the clone branch to use a preset voice instead. Speed, volume and text normalization are exposed; sampling controls live on the Drama 3 and s2.1-pro options of the same node. This template ships a single speaker — connect one Voice Selector per speaker and mark lines @Voice1 / @Voice2 to stage a scene, as described in the note.",
+        "description": "最高峰のテキスト読み上げモデル Fish Audio S3 Pro を、ComfyUI で提供初日から使えます。このグラフは短い音声から声をクローンして読み上げます。Load Audio が Instant Voice Clone に入力され、カスタムモードの Voice Selector がそのボイス ID をモデルに渡し、原稿は平易な言葉の [directions] と <whisper> の単語タグで演出します。クローン分岐をバイパスすればプリセットの声を使えます。速度、音量、テキスト正規化が公開されており、サンプリング設定は同じノードの Drama 3 と s2.1-pro のオプションにあります。このテンプレートは話者 1 人用です。話者ごとに Voice Selector を 1 つ接続し、ノートの説明どおりに台詞を @Voice1 / @Voice2 で示すとシーンを構成できます。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","TTS"],
@@ -20209,7 +20333,7 @@
       {
         "name": "api_fishaudio_transcribe_2_pro",
         "title": "Fish Audio Transcribe 2 Pro: 音声書き起こし",
-        "description": "Transcribe audio to text with Fish Audio Transcribe 2 Pro. Language is detected automatically across 80+ languages, precise timestamps return word-level segments for subtitles, and speaker separation is far more reliable than Transcribe 1 Pro. Switch the model widget to transcribe-1-pro when you need the previous generation. Writes the transcript as text and the timed segments as JSON.",
+        "description": "Fish Audio Transcribe 2 Pro で音声をテキストに書き起こします。言語は 80 以上の言語にわたって自動判定され、精度の高いタイムスタンプは字幕用の単語単位のセグメントを返し、話者分離は Transcribe 1 Pro よりはるかに安定しています。旧世代が必要なときはモデルのウィジェットを transcribe-1-pro に切り替えてください。書き起こしはテキストとして、時間付きセグメントは JSON として出力されます。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","音声テキスト変換"],
@@ -20851,6 +20975,38 @@
           }
         ],
         "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_stem_separation-1.png"]
+      },
+      {
+        "name": "api_bytedance_seed_tts3",
+        "title": "Seed TTS 3.0: テキスト読み上げ",
+        "description": "Seed TTS 3.0 は台本を完成した音声に変えます。538 のボイスから選び、119 の言語と方言のいずれでも読み上げ、[laughs]、[whispering]、[sighs] などのオーディオタグを文中に置いて話し方を指示できます。MP3 と SRT 字幕を同時に出力するので、タイミング調整済みの音声をそのまま編集に使えます。",
+        "tags": ["API","TTS","テキスト読み上げ"],
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-12-09",
+        "minComfyUIVersion": "0.47.6",
+        "models": ["Seed TTS 3.0"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_tts3-1.png"],
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveAudioAdvanced",
+              "file": "api_bytedance_seed_tts3.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        }
       },
       {
         "name": "api_bytedance_seed_audio1_0_t2a",
