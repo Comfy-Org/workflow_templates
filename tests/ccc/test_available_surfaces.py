@@ -88,6 +88,67 @@ class TestAvailableSurfacesFor:
             {"includeOnDistributions": ["local"], "requiresCustomNodes": ["pkg"]}
         ) == ["hub"]
 
+    @pytest.mark.parametrize(
+        "desktop_pkg",
+        [
+            "desktop-nodes",
+            "comfyui-desktop-nodes",
+            "comfy-org/desktop-nodes",
+            "Comfy-Org/desktop-nodes",
+            "DesktopLoadImage",
+        ],
+    )
+    def test_desktop_only_with_desktop_nodes_keeps_local_templates_eligible(self, desktop_pkg):
+        assert common.available_surfaces_for(
+            {
+                "includeOnDistributions": ["desktop"],
+                "requiresCustomNodes": [desktop_pkg],
+            }
+        ) == ["hub", "local_templates"]
+
+    @pytest.mark.parametrize(
+        "entry,expected",
+        [
+            (
+                {"requiresCustomNodes": ["desktop-nodes"]},
+                ["hub", "cloud_templates"],
+            ),
+            (
+                {
+                    "includeOnDistributions": ["local", "desktop"],
+                    "requiresCustomNodes": ["desktop-nodes"],
+                },
+                ["hub"],
+            ),
+            (
+                {
+                    "includeOnDistributions": ["desktop"],
+                    "requiresCustomNodes": ["desktop-nodes", "comfyui-kjnodes"],
+                },
+                ["hub"],
+            ),
+            (
+                {
+                    "includeOnDistributions": ["desktop"],
+                    "requiresCustomNodes": ["desktop-nodes"],
+                    "customNodes": ["ComfyUI-VideoHelperSuite"],
+                },
+                ["hub"],
+            ),
+            (
+                {
+                    "includeOnDistributions": ["desktop"],
+                    "requiresCustomNodes": True,
+                },
+                ["hub"],
+            ),
+        ],
+    )
+    def test_desktop_nodes_rejected_from_local_templates_when_not_exclusively_desktop(
+        self, entry, expected
+    ):
+        assert common.available_surfaces_for(entry) == expected
+
 
 class TestReconcileAvailableSurfaces:
     def test_restores_local_and_cloud_templates_on_legacy_record(self):
@@ -187,3 +248,21 @@ class TestSyncerBuildFieldsSurfaces:
         fields = syncer.build_fields("image_flux2", _base_entry(), record=record)
         assert "available_surfaces" not in fields
         assert syncer.held["image_flux2"] == ["available_surfaces"]
+
+    def test_update_preserves_local_templates_for_desktop_only_desktop_nodes_record(self):
+        syncer = _make_syncer()
+        entry = _base_entry(
+            includeOnDistributions=["desktop"],
+            requiresCustomNodes=["Comfy-Org/desktop-nodes"],
+        )
+        legacy_record = {
+            "include_on_distributions": ["desktop"],
+            "requires_custom_nodes": ["Comfy-Org/desktop-nodes"],
+            "available_surfaces": ["hub"],
+        }
+        fields = syncer.build_fields("desktop_screen_capture", entry, record=legacy_record)
+        assert fields["available_surfaces"] == ["hub", "local_templates"]
+
+        already_synced = dict(legacy_record, available_surfaces=["hub", "local_templates"])
+        fields_noop = syncer.build_fields("desktop_screen_capture", entry, record=already_synced)
+        assert "available_surfaces" not in fields_noop
