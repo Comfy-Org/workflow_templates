@@ -1,0 +1,1601 @@
+{
+  "id": "direct3d-v3-example",
+  "revision": 0,
+  "last_node_id": 26,
+  "last_link_id": 40,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        40
+      ],
+      "size": [
+        300,
+        380
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            5
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "3d_direct3d_v3_refine_input.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "3d_direct3d_v3_refine_input.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "LoadBackgroundRemovalModel",
+      "pos": [
+        320,
+        40
+      ],
+      "size": [
+        290,
+        60
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "bg_model",
+          "type": "BACKGROUND_REMOVAL",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadBackgroundRemovalModel"
+      },
+      "widgets_values": [
+        "birefnet.safetensors"
+      ],
+      "widgets_values_named": {
+        "bg_removal_name": "birefnet.safetensors"
+      }
+    },
+    {
+      "id": 3,
+      "type": "RemoveBackground",
+      "pos": [
+        320,
+        140
+      ],
+      "size": [
+        290,
+        78
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 2
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RemoveBackground"
+      },
+      "widgets_values": [
+        1024
+      ],
+      "widgets_values_named": {
+        "resolution": 1024
+      }
+    },
+    {
+      "id": 4,
+      "type": "Load3DAdvanced",
+      "pos": [
+        0,
+        460
+      ],
+      "size": [
+        300,
+        600
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": []
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": []
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Resource Folder": "",
+        "Node name for S&R": "Load3DAdvanced",
+        "Camera Config": {
+          "cameraType": "perspective",
+          "fov": 35,
+          "hasCustomUp": false,
+          "state": {
+            "position": {
+              "x": 2.532960772514344,
+              "y": 1.9456093907356258,
+              "z": 2.5369184762239465
+            },
+            "target": {
+              "x": -0.02451455593109131,
+              "y": -0.01933819055557251,
+              "z": -0.020556852221488953
+            },
+            "zoom": 1,
+            "cameraType": "perspective",
+            "quaternion": {
+              "x": -0.22752845777722128,
+              "y": 0.37089677683664624,
+              "z": 0.09424537303715917,
+              "w": 0.8954240288794985
+            },
+            "fov": 35,
+            "aspect": 1,
+            "near": 0.01,
+            "far": 10000,
+            "frustum": {
+              "left": -5,
+              "right": 5,
+              "top": 5,
+              "bottom": -5
+            }
+          }
+        },
+        "Light Config": {
+          "intensity": 3,
+          "hdri": {
+            "enabled": false,
+            "hdriPath": "",
+            "showAsBackground": false,
+            "intensity": 1
+          }
+        },
+        "Scene Config": {
+          "showGrid": true,
+          "backgroundColor": "#282828",
+          "backgroundImage": "",
+          "backgroundRenderMode": "tiled",
+          "models": [
+            {
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "quaternion": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            }
+          ]
+        }
+      },
+      "widgets_values": [
+        "3d_direct3d_v3_refine_input.obj",
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "model_file": "3d_direct3d_v3_refine_input.obj",
+        "viewport_state": "",
+        "width": 1024,
+        "height": 1024
+      }
+    },
+    {
+      "id": 5,
+      "type": "Get3DComponents",
+      "pos": [
+        320,
+        460
+      ],
+      "size": [
+        260,
+        50
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_STL,FILE_3D",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Get3DComponents"
+      }
+    },
+    {
+      "id": 6,
+      "type": "CLIPVisionLoader",
+      "pos": [
+        680,
+        40
+      ],
+      "size": [
+        420,
+        60
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP_VISION",
+          "type": "CLIP_VISION",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPVisionLoader"
+      },
+      "widgets_values": [
+        "dino_v3_vit_h.safetensors"
+      ],
+      "widgets_values_named": {
+        "clip_name": "dino_v3_vit_h.safetensors"
+      }
+    },
+    {
+      "id": 7,
+      "type": "UNETLoader",
+      "pos": [
+        680,
+        140
+      ],
+      "size": [
+        420,
+        82
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "title": "Load Direct3D-V3 512",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "direct3d_v3_512_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "direct3d_v3_512_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 8,
+      "type": "UNETLoader",
+      "pos": [
+        680,
+        260
+      ],
+      "size": [
+        420,
+        82
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "title": "Load Direct3D-V3 1024",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "direct3d_v3_1024_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "direct3d_v3_1024_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 9,
+      "type": "UNETLoader",
+      "pos": [
+        680,
+        380
+      ],
+      "size": [
+        420,
+        82
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            39
+          ]
+        }
+      ],
+      "title": "Load Direct3D-V3 1536",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "direct3d_v3_1536_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "direct3d_v3_1536_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 10,
+      "type": "Direct3DV3Conditioning",
+      "pos": [
+        680,
+        520
+      ],
+      "size": [
+        420,
+        300
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_vision",
+          "type": "CLIP_VISION",
+          "link": 4
+        },
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 7
+        },
+        {
+          "name": "front_image",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "name": "front_mask",
+          "shape": 7,
+          "type": "MASK",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            10,
+            13
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Direct3DV3Conditioning"
+      },
+      "widgets_values": [
+        "512",
+        "off"
+      ],
+      "widgets_values_named": {
+        "resolution": "512",
+        "extra_views": "off"
+      }
+    },
+    {
+      "id": 11,
+      "type": "CFGOverride",
+      "pos": [
+        1201.3333740234373,
+        31.636363636363637
+      ],
+      "size": [
+        320,
+        110
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CFGOverride"
+      },
+      "widgets_values": [
+        4,
+        0.1,
+        0.9
+      ],
+      "widgets_values_named": {
+        "cfg": 4,
+        "start_percent": 0.1,
+        "end_percent": 0.9
+      }
+    },
+    {
+      "id": 12,
+      "type": "KSampler",
+      "pos": [
+        1541.3333740234373,
+        31.636363636363637
+      ],
+      "size": [
+        320,
+        300
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 9
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 10
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 11
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        2026,
+        "fixed",
+        15,
+        1,
+        "lcm",
+        "simple",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 2026,
+        "control_after_generate": "fixed",
+        "steps": 15,
+        "cfg": 1,
+        "sampler_name": "lcm",
+        "scheduler": "simple",
+        "denoise": 1
+      }
+    },
+    {
+      "id": 13,
+      "type": "Direct3DV3UpsampleStage",
+      "pos": [
+        2260,
+        343.6363636363636
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 13
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            17,
+            20
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            18
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Direct3DV3UpsampleStage"
+      },
+      "widgets_values": [
+        "1024"
+      ],
+      "widgets_values_named": {
+        "resolution": "1024"
+      }
+    },
+    {
+      "id": 14,
+      "type": "CFGOverride",
+      "pos": [
+        2260,
+        43.636363636363626
+      ],
+      "size": [
+        320,
+        110
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CFGOverride"
+      },
+      "widgets_values": [
+        4,
+        0.1,
+        0.9
+      ],
+      "widgets_values_named": {
+        "cfg": 4,
+        "start_percent": 0.1,
+        "end_percent": 0.9
+      }
+    },
+    {
+      "id": 15,
+      "type": "KSampler",
+      "pos": [
+        2600,
+        43.636363636363626
+      ],
+      "size": [
+        320,
+        300
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 16
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 17
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 18
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        2026,
+        "fixed",
+        15,
+        1,
+        "lcm",
+        "simple",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 2026,
+        "control_after_generate": "fixed",
+        "steps": 15,
+        "cfg": 1,
+        "sampler_name": "lcm",
+        "scheduler": "simple",
+        "denoise": 1
+      }
+    },
+    {
+      "id": 16,
+      "type": "Direct3DV3UpsampleStage",
+      "pos": [
+        2980,
+        343.6363636363636
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 20
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            24
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            25
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Direct3DV3UpsampleStage"
+      },
+      "widgets_values": [
+        "1536"
+      ],
+      "widgets_values_named": {
+        "resolution": "1536"
+      }
+    },
+    {
+      "id": 17,
+      "type": "CFGOverride",
+      "pos": [
+        2980,
+        43.636363636363626
+      ],
+      "size": [
+        320,
+        110
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 40
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            23
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CFGOverride"
+      },
+      "widgets_values": [
+        4,
+        0.1,
+        0.9
+      ],
+      "widgets_values_named": {
+        "cfg": 4,
+        "start_percent": 0.1,
+        "end_percent": 0.9
+      }
+    },
+    {
+      "id": 18,
+      "type": "KSampler",
+      "pos": [
+        3320,
+        43.636363636363626
+      ],
+      "size": [
+        320,
+        300
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 23
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 24
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 25
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 26
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            27
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        2026,
+        "fixed",
+        15,
+        1,
+        "lcm",
+        "simple",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 2026,
+        "control_after_generate": "fixed",
+        "steps": 15,
+        "cfg": 1,
+        "sampler_name": "lcm",
+        "scheduler": "simple",
+        "denoise": 1
+      }
+    },
+    {
+      "id": 19,
+      "type": "Direct3DV3Decode",
+      "pos": [
+        3700,
+        43.636363636363626
+      ],
+      "size": [
+        320,
+        50
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            28
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Direct3DV3Decode"
+      }
+    },
+    {
+      "id": 20,
+      "type": "RemeshMesh",
+      "pos": [
+        3700,
+        133.63636363636363
+      ],
+      "size": [
+        320,
+        330
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 28
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            29
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RemeshMesh"
+      },
+      "widgets_values": [
+        1536,
+        "solid",
+        20,
+        false,
+        1,
+        0,
+        false,
+        0,
+        0,
+        20000000
+      ],
+      "widgets_values_named": {
+        "resolution": 1536,
+        "sign_mode": "solid",
+        "sign_mode.fill": 20,
+        "sign_mode.qef": false,
+        "band": 1,
+        "project_back": 0,
+        "fix_poles": false,
+        "smooth_iters": 0,
+        "drop_small_components": 0,
+        "precluster_max_verts": 20000000
+      }
+    },
+    {
+      "id": 21,
+      "type": "DecimateMesh",
+      "pos": [
+        3700,
+        503.6363636363636
+      ],
+      "size": [
+        320,
+        110
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            30
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DecimateMesh"
+      },
+      "widgets_values": [
+        2000000,
+        "midpoint"
+      ],
+      "widgets_values_named": {
+        "target_face_count": 2000000,
+        "placement_mode": "midpoint"
+      }
+    },
+    {
+      "id": 22,
+      "type": "SaveGLB",
+      "pos": [
+        4060,
+        43.636363636363626
+      ],
+      "size": [
+        788.2387757071126,
+        992.5539574566048
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 30
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveGLB",
+        "Last Time Model File": "3d/direct3d_v3_00009_.glb",
+        "Last Time Model Folder": "output",
+        "Camera Config": {
+          "cameraType": "perspective",
+          "fov": 35,
+          "hasCustomUp": false,
+          "state": {
+            "position": {
+              "x": -0.20842762919650756,
+              "y": 1.1073564989969769,
+              "z": 3.902085814319063
+            },
+            "target": {
+              "x": -0.018017202615737915,
+              "y": -0.025540292263031006,
+              "z": -0.004501238465309143
+            },
+            "zoom": 1,
+            "cameraType": "perspective",
+            "quaternion": {
+              "x": -0.14046043502895744,
+              "y": -0.024107223642444334,
+              "z": -0.003421050832487757,
+              "w": 0.9897868479480473
+            },
+            "fov": 35,
+            "aspect": 0.9106078665077473,
+            "near": 0.01,
+            "far": 10000,
+            "frustum": {
+              "left": -5,
+              "right": 5,
+              "top": 5,
+              "bottom": -5
+            }
+          }
+        },
+        "Light Config": {
+          "intensity": 3,
+          "hdri": {
+            "enabled": false,
+            "hdriPath": "",
+            "showAsBackground": false,
+            "intensity": 1
+          }
+        },
+        "Scene Config": {
+          "showGrid": true,
+          "backgroundColor": "#282828",
+          "backgroundImage": "",
+          "backgroundRenderMode": "tiled",
+          "models": [
+            {
+              "position": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "quaternion": {
+                "x": 0,
+                "y": 0,
+                "z": 0,
+                "w": 1
+              },
+              "scale": {
+                "x": 1,
+                "y": 1,
+                "z": 1
+              }
+            }
+          ]
+        }
+      },
+      "widgets_values": [
+        "3d/3d_direct3d_v3_refine",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/3d_direct3d_v3_refine",
+        "image": ""
+      }
+    },
+    {
+      "id": 25,
+      "type": "ModelAttentionBackend",
+      "pos": [
+        2960.093590048332,
+        -134.4395305650762
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 39
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "links": [
+            40
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ModelAttentionBackend"
+      },
+      "widgets_values": [
+        "comfy kitchen attention"
+      ],
+      "widgets_values_named": {
+        "attention": "comfy kitchen attention"
+      }
+    },
+    {
+      "id": 26,
+      "type": "MarkdownNote",
+      "pos": [
+        -420,
+        -134.4395305650762
+      ],
+      "size": [
+        360,
+        300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "## 3d_direct3d_v3_refine\n\n## Input Assets\n- [3d_direct3d_v3_refine_input.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/3d_direct3d_v3_refine_input.png): front clay render of the object\n- [3d_direct3d_v3_refine_input.obj](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/3d_direct3d_v3_refine_input.obj): the coarse mesh to refine\n\n## How to use\n\nLoad the coarse mesh in `Load 3D (Advanced)` and the clay render in `Load Image`, check the stage combos on `Direct3DV3Conditioning` and the two `Direct3DV3UpsampleStage` nodes, then queue the prompt.\n\n## Build notes\n\nBuilt from the PR #18144 example workflow (direct3d_v3_refine_example.json); not cloned from a shipped template."
+      ],
+      "widgets_values_named": {
+        "text": "## 3d_direct3d_v3_refine\n\n## Input Assets\n- [direct3d_6_normal.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/direct3d_6_normal.png)\n- [3d/direct3d_6.obj](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/3d/direct3d_6.obj)\n\n## How to use\n\nLoad the inputs above, check the switches on `Direct3DV3Conditioning`, then queue the prompt.\n\n## Build notes\n\nBuilt from the PR #18144 example workflow (direct3d_v3_refine_example.json); not cloned from a shipped template."
+      },
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Note: how to use"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      1,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      3,
+      4,
+      0,
+      5,
+      0,
+      "FILE_3D"
+    ],
+    [
+      8,
+      7,
+      0,
+      11,
+      0,
+      "MODEL"
+    ],
+    [
+      9,
+      11,
+      0,
+      12,
+      0,
+      "MODEL"
+    ],
+    [
+      13,
+      10,
+      0,
+      13,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      14,
+      12,
+      0,
+      13,
+      1,
+      "LATENT"
+    ],
+    [
+      15,
+      8,
+      0,
+      14,
+      0,
+      "MODEL"
+    ],
+    [
+      16,
+      14,
+      0,
+      15,
+      0,
+      "MODEL"
+    ],
+    [
+      20,
+      13,
+      0,
+      16,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      21,
+      15,
+      0,
+      16,
+      1,
+      "LATENT"
+    ],
+    [
+      23,
+      17,
+      0,
+      18,
+      0,
+      "MODEL"
+    ],
+    [
+      27,
+      18,
+      0,
+      19,
+      0,
+      "LATENT"
+    ],
+    [
+      30,
+      21,
+      0,
+      22,
+      0,
+      "MESH"
+    ],
+    [
+      10,
+      10,
+      0,
+      12,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      11,
+      10,
+      1,
+      12,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      12,
+      10,
+      2,
+      12,
+      3,
+      "LATENT"
+    ],
+    [
+      17,
+      13,
+      0,
+      15,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      18,
+      13,
+      1,
+      15,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      19,
+      13,
+      2,
+      15,
+      3,
+      "LATENT"
+    ],
+    [
+      24,
+      16,
+      0,
+      18,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      25,
+      16,
+      1,
+      18,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      26,
+      16,
+      2,
+      18,
+      3,
+      "LATENT"
+    ],
+    [
+      4,
+      6,
+      0,
+      10,
+      0,
+      "CLIP_VISION"
+    ],
+    [
+      7,
+      5,
+      0,
+      10,
+      1,
+      "MESH"
+    ],
+    [
+      5,
+      1,
+      0,
+      10,
+      2,
+      "IMAGE"
+    ],
+    [
+      6,
+      3,
+      0,
+      10,
+      3,
+      "MASK"
+    ],
+    [
+      28,
+      19,
+      0,
+      20,
+      0,
+      "MESH"
+    ],
+    [
+      29,
+      20,
+      0,
+      21,
+      0,
+      "MESH"
+    ],
+    [
+      39,
+      9,
+      0,
+      25,
+      0,
+      "MODEL"
+    ],
+    [
+      40,
+      25,
+      0,
+      17,
+      0,
+      "MODEL"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Inputs",
+      "bounding": [
+        -20,
+        -20,
+        640,
+        1100
+      ],
+      "color": "#A88",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Models and image conditioning",
+      "bounding": [
+        660,
+        -20,
+        460,
+        860
+      ],
+      "color": "#8A8",
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Stage 1: 512",
+      "bounding": [
+        1181.3333740234373,
+        -28.36363636363636,
+        700,
+        480
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Stage 2: 1024",
+      "bounding": [
+        2240,
+        -16.363636363636374,
+        700,
+        480
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Stage 3: 1536",
+      "bounding": [
+        2960,
+        -16.363636363636374,
+        700,
+        480
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5000000000000004,
+      "offset": [
+        488.50510499102256,
+        636.0730553832996
+      ]
+    },
+    "frontendVersion": "1.59.8",
+    "VHS_latentpreview": true,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4
+}
