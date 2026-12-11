@@ -1,0 +1,272 @@
+{
+  "id": "08153261-221b-4f86-a4a3-1762c30df86d",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        -3030,
+        5410
+      ],
+      "size": [
+        290,
+        520
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.47.3"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "spartan_oath_poster.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "spartan_oath_poster.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "SaveVideo",
+      "pos": [
+        -2250,
+        5410
+      ],
+      "size": [
+        643.9882593932884,
+        106
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.47.3"
+      },
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "video/HappyWan",
+        "auto",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/HappyWan",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "type": "MarkdownNote",
+      "pos": [
+        -3540,
+        5410
+      ],
+      "size": [
+        450,
+        800
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: Input Asset",
+      "widgets_values": [
+        "**Input Asset**\n\n- [spartan_oath_poster.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/spartan_oath_poster.png) — required workflow input (`input/spartan_oath_poster.png`)\n\n## Prompt tips\n\nDescribe motion, camera and sound rather than restating the still: what moves, what stays locked, how the camera behaves, and what the scene should sound like. First frame and last frame cannot be combined with reference images in one request.\n\nRuns are not deterministic: the same prompt and seed produce a slightly different clip each time, so treat the seed as a re-run trigger only.\n\n## Last frame output\n\nNext to the video the node returns `last_frame`: the final frame of the clip, exported as an image. Connect it to the `first_frame` input of a following Image to Video run (or feed it in as a reference image) so the next clip starts exactly where this one ended, with the same subject, framing and light — that is how longer continuous shots are built from short passes without re-describing the scene each time.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+      ],
+      "widgets_values_named": {
+        "text": "**Input Asset**\n\n- [spartan_oath_poster.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/spartan_oath_poster.png) — required workflow input (`input/spartan_oath_poster.png`)\n\n## Prompt tips\n\nDescribe motion, camera and sound rather than restating the still: what moves, what stays locked, how the camera behaves, and what the scene should sound like. First frame and last frame cannot be combined with reference images in one request.\n\nRuns are not deterministic: the same prompt and seed produce a slightly different clip each time, so treat the seed as a re-run trigger only.\n\n## Last frame output\n\nNext to the video the node returns `last_frame`: the final frame of the clip, exported as an image. Connect it to the `first_frame` input of a following Image to Video run (or feed it in as a reference image) so the next clip starts exactly where this one ended, with the same subject, framing and light — that is how longer continuous shots are built from short passes without re-describing the scene each time.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 5,
+      "type": "HappyWanImageToVideoApi",
+      "pos": [
+        -2695,
+        5410
+      ],
+      "size": [
+        400,
+        324
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "HappyWanImageToVideoApi"
+      },
+      "inputs": [
+        {
+          "name": "model.first_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "model.last_frame",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "widgets_values": [
+        "happywan",
+        "Generate a 5-second video using the input image as the first frame: a photoreal movie key-art poster of a marble Spartan rider on a marble warhorse, and during the shot the poster becomes reality. One continuous camera move, no cuts.\n\nPoster-to-reality rule, which is the point of this clip: the first frames are exactly the poster — flat charcoal backdrop, faint grid, translucent huge lettering. As the horse rears and they break into a gallop, the lettering dissolves: the huge word first thins and breaks into drifting dust from its cropped edges inward, then the letterspaced line and the small paragraph crumble and are carried off by wind; at the same time the flat backdrop gains real depth, resolving into a storm-lit dusty plain with a horizon, and the marble surfaces crack open into living weathered bronze and horsehide. By the last frame nothing of the poster remains — no letters, no grid, no flat backdrop.\n\nBeats:\n[0-1.4s] Still the poster: dust motes drift through the light shaft, his gloved fist closes on the rein, the horse's lowered head lifts, a few strands of the gold crest stir.\n[1.4-3.2s] The horse rears up on both hind legs and strikes the air with its forelegs, and the rider leans back to haul on the rein; as the forelegs come up, the huge word starts to come apart into dust at its edges and the flat grid backdrop begins to slide with real parallax behind them.\n[3.2-5s] The forelegs slam down and they lunge forward into a gallop; the last letters break into ash and stream away, the backdrop resolves into a real dusty plain under a storm-lit sky, the marble gives way to bronze and hide, the camera tracks low beside them through the dust, and the frame holds on them galloping.\n\nLocks: keep the pair's identity, the helmet and crest, the cloak, the spear and the horse's tack as in the input image; keep the cool bronze-and-charcoal palette at the start.\n\nAudio design: stone grinding and cracking, a leather rein snapping taut, the horse's scream as it rears, four hooves hitting gravel, wind and a low drone under it; no dialogue, no music melody.\n\nNegative constraints: no hard cuts; the lettering must never re-form and must be entirely gone by the end; no new text or numbers; no logo; no slow motion; no camera shake; no extra characters or animals; the horse's anatomy must stay correct while rearing and galloping.",
+        "720P",
+        "adaptive",
+        "auto",
+        true,
+        42,
+        "randomize",
+        false,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "model": "happywan",
+        "model.prompt": "Generate a 5-second video using the input image as the first frame: a photoreal movie key-art poster of a marble Spartan rider on a marble warhorse, and during the shot the poster becomes reality. One continuous camera move, no cuts.\n\nPoster-to-reality rule, which is the point of this clip: the first frames are exactly the poster — flat charcoal backdrop, faint grid, translucent huge lettering. As the horse rears and they break into a gallop, the lettering dissolves: the huge word first thins and breaks into drifting dust from its cropped edges inward, then the letterspaced line and the small paragraph crumble and are carried off by wind; at the same time the flat backdrop gains real depth, resolving into a storm-lit dusty plain with a horizon, and the marble surfaces crack open into living weathered bronze and horsehide. By the last frame nothing of the poster remains — no letters, no grid, no flat backdrop.\n\nBeats:\n[0-1.4s] Still the poster: dust motes drift through the light shaft, his gloved fist closes on the rein, the horse's lowered head lifts, a few strands of the gold crest stir.\n[1.4-3.2s] The horse rears up on both hind legs and strikes the air with its forelegs, and the rider leans back to haul on the rein; as the forelegs come up, the huge word starts to come apart into dust at its edges and the flat grid backdrop begins to slide with real parallax behind them.\n[3.2-5s] The forelegs slam down and they lunge forward into a gallop; the last letters break into ash and stream away, the backdrop resolves into a real dusty plain under a storm-lit sky, the marble gives way to bronze and hide, the camera tracks low beside them through the dust, and the frame holds on them galloping.\n\nLocks: keep the pair's identity, the helmet and crest, the cloak, the spear and the horse's tack as in the input image; keep the cool bronze-and-charcoal palette at the start.\n\nAudio design: stone grinding and cracking, a leather rein snapping taut, the horse's scream as it rears, four hooves hitting gravel, wind and a low drone under it; no dialogue, no music melody.\n\nNegative constraints: no hard cuts; the lettering must never re-form and must be entirely gone by the end; no new text or numbers; no logo; no slow motion; no camera shake; no extra characters or animals; the horse's anatomy must stay correct while rearing and galloping.",
+        "model.resolution": "720P",
+        "model.ratio": "adaptive",
+        "model.duration": "auto",
+        "model.audio": true,
+        "model.seed": 42,
+        "control_after_generate#1": "randomize",
+        "model.watermark": false,
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 6,
+      "type": "SaveImage",
+      "pos": [
+        -2250,
+        5852.165195341848
+      ],
+      "size": [
+        643.9882593932883,
+        391.5585768974265
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_happywan_t2v_last_frame"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_happywan_t2v_last_frame"
+      }
+    }
+  ],
+  "links": [
+    [
+      5,
+      5,
+      1,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      1,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      5,
+      0,
+      3,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6965221709356174,
+      "offset": [
+        4024.289702046472,
+        -4976.540183955788
+      ]
+    },
+    "frontendVersion": "1.61.13"
+  },
+  "version": 0.4
+}
