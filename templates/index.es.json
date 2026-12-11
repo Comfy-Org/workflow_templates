@@ -87,7 +87,7 @@
       },
       {
         "name": "image_ideogram_4_6_text_to_image",
-        "title": "Ideogram 4.6: Texto a imagen",
+        "title": "Ideogram 4.6 Dev: Texto a imagen",
         "description": "Genera una imagen a partir de un texto con los pesos abiertos de Ideogram 4.6 (int8). Un paso de magic prompt reescribe tu descripción antes del muestreo y el modelo dibuja tipografía larga y bien ajustada, así que carteles, portadas y gráficos con maquetación salen con el texto bien escrito.",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -114,7 +114,7 @@
       },
       {
         "name": "image_ideogram_4_6_image_edit",
-        "title": "Ideogram 4.6: Edición de imagen",
+        "title": "Ideogram 4.6 Dev: Edición de imagen",
         "description": "Edita una imagen existente con los pesos abiertos de Ideogram 4.6 (int8) describiendo el cambio con palabras. El grafo recodifica el original como referencia, aplica el magic prompt a tu instrucción y un paso de snapback devuelve cada píxel que el modelo no debía tocar.",
         "mediaType": "image",
         "mediaSubtype": "webp",
@@ -131,7 +131,7 @@
             {
               "nodeId": 55,
               "nodeType": "LoadImage",
-              "file": "studio_portrait_young.png",
+              "file": "portrait_young_man.png",
               "mediaType": "image"
             }
           ],
@@ -1258,7 +1258,7 @@
         "openSource": true,
         "username": "ComfyUI",
         "thumbnail": ["input/product_mug_studio.png","output/image_qwen_image_edit_2511_product_colourways.png"],
-        "minComfyUIVersion": "0.23.0",
+        "minComfyUIVersion": "0.27.0",
         "io": {
           "inputs": [
             {
@@ -9812,9 +9812,81 @@
         "minComfyUIVersion": "0.21.0"
       },
       {
+        "name": "video_ltx2_5_i2v",
+        "title": "LTX-2.5: imagen a vídeo",
+        "description": "Generar un vídeo a partir de una sola imagen usando LTX-2.5, produciendo un clip de alta fidelidad con calidad de píxel líder en la industria y capacidad nativa de múltiples tomas que mantiene el personaje, el entorno y la iluminación en escenas conectadas. Ideal para producción cinematográfica, creación de tomas VFX y pipelines de contenido que requieren generación de vídeo rápida y desplegable localmente.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Imagen a Video","Int8","Video"],
+        "models": ["LTX-2.5"],
+        "date": "2026-08-11",
+        "openSource": true,
+        "size": 56908316672,
+        "usage": 3593,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 395,
+              "nodeType": "LoadImage",
+              "file": "neon_cyborg_portrait.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 75,
+              "nodeType": "SaveVideo",
+              "file": "video_ltx2_5_i2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/video_ltx2_5_i2v.mp4"],
+        "minComfyUIVersion": "0.32.0"
+      },
+      {
+        "name": "video_wan2_2_14B_i2v",
+        "title": "Wan 2.2 14B imagen a vídeo",
+        "description": "Transformar imágenes estáticas en videos dinámicos con control de movimiento preciso y preservación de estilo usando Wan 2.2.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "hoverDissolve",
+        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan2_2",
+        "tags": ["Imagen a Video","Video"],
+        "models": ["Wan","Wan2.2"],
+        "date": "2025-07-29",
+        "size": 38010460570,
+        "usage": 7782,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 97,
+              "nodeType": "LoadImage",
+              "file": "video_wan2_2_14B_i2v_input_image.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 108,
+              "nodeType": "SaveVideo",
+              "file": "video_wan2_2_14B_i2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "openSource": true,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["output/video_wan2_2_14B_i2v.mp4"],
+        "minComfyUIVersion": "0.16.4"
+      },
+      {
         "name": "api_magi2_i2v",
         "title": "MAGI-2: imagen a vídeo",
-        "description": "Animate a first frame, or a first and last frame, into a 1080p video of 4 to 30 seconds with native audio using MAGI-2, Sand.ai's 480B video model. Keeps a supplied composition exactly where you put it while the camera, subject motion and sound all follow the prompt.",
+        "description": "Anima un primer fotograma, o un primer y un último fotograma, y conviértelo en un vídeo de 1080p de 4 a 30 segundos con audio nativo usando MAGI-2, el modelo de vídeo de 480B de Sand.ai. Mantiene la composición que le des exactamente donde la colocaste, mientras la cámara, el movimiento del sujeto y el sonido siguen el prompt.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Imagen a Video"],
@@ -10016,9 +10088,133 @@
         "minComfyUIVersion": "0.47.4"
       },
       {
+        "name": "api_bfl_flux3_1_t2v",
+        "title": "FLUX 3.1 Video: texto a vídeo",
+        "description": "Genera un clip con audio sincronizado a partir de un texto con FLUX 3.1 Video. El prompt se expande en un plano continuo con movimiento, física y sonido: el modo `quality` da el mejor resultado y `fast` responde antes y cuesta menos por segundo. Elige relación de aspecto de 9:21 a 21:9, de 5 a 20 segundos y de 720p a 2160p. No necesita archivos de entrada, así que es la vía más rápida para probar una idea, un look o un diseño de sonido.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Texto a Video"],
+        "models": ["FLUX 3.1 Video"],
+        "logos": [
+          {
+            "provider": "Black Forest Labs"
+          }
+        ],
+        "date": "2026-12-10",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveVideo",
+              "file": "api_bfl_flux3_1_t2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_bfl_flux3_1_t2v.mp4"],
+        "minComfyUIVersion": "0.48.2"
+      },
+      {
+        "name": "api_bfl_flux3_1_i2v",
+        "title": "FLUX 3.1 Video: imagen a vídeo",
+        "description": "Anima una imagen fija con FLUX 3.1 Video: la imagen conectada se convierte en el primer fotograma y el prompt decide qué se mueve, cómo se comporta la cámara y cómo suena el clip. Usa `quality` para el mejor resultado o `fast` para iterar, y ajusta la relación de aspecto, la duración (5 a 20 segundos) y la resolución hasta 2160p. Ideal para dar vida a pósters, fotos de producto y retratos de personajes con audio propio.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Imagen a Video"],
+        "models": ["FLUX 3.1 Video"],
+        "logos": [
+          {
+            "provider": "Black Forest Labs"
+          }
+        ],
+        "date": "2026-12-10",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "opera_box_dog_reader.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveVideo",
+              "file": "api_bfl_flux3_1_i2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_bfl_flux3_1_i2v.mp4"],
+        "minComfyUIVersion": "0.48.2"
+      },
+      {
+        "name": "api_bfl_flux3_1_r2v",
+        "title": "FLUX 3.1 Video: referencia a vídeo",
+        "description": "Dirige un clip a partir de referencias con FLUX 3.1 Video: las imágenes aportan sujetos y escenarios, un clip aporta su movimiento o se edita en el lugar, y el audio se convierte en banda sonora o voz. Menciónalos en el prompt como @Image1, @Video1 o @Audio1; puedes combinar hasta ocho referencias en una ejecución. El modo `quality` maneja mejor las referencias y la salida es un único clip con audio sincronizado.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Generación de vídeo con referencias"],
+        "models": ["FLUX 3.1 Video"],
+        "logos": [
+          {
+            "provider": "Black Forest Labs"
+          }
+        ],
+        "date": "2026-12-10",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "x_robot.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 11,
+              "nodeType": "LoadImage",
+              "file": "retro_industrial_cityscape.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 12,
+              "nodeType": "LoadImage",
+              "file": "fox_samurai_katana.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveVideo",
+              "file": "api_bfl_flux3_1_r2v.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_bfl_flux3_1_r2v.mp4"],
+        "minComfyUIVersion": "0.48.2"
+      },
+      {
         "name": "api_magi2_r2v",
         "title": "MAGI-2: referencia a vídeo",
-        "description": "Generate a 1080p video of 4 to 30 seconds with native audio from up to ten reference images, five reference videos and five reference audio clips using MAGI-2, Sand.ai's 480B video model. Use it to hold a character, a location, a camera move or a voice consistent across shots - reference them in the prompt as @Image1, @Video1 and @Audio1.",
+        "description": "Genera un vídeo de 1080p de 4 a 30 segundos con audio nativo a partir de hasta diez imágenes de referencia, cinco vídeos de referencia y cinco clips de audio de referencia usando MAGI-2, el modelo de vídeo de 480B de Sand.ai. Úsalo para mantener un personaje, un lugar, un movimiento de cámara o una voz coherentes entre planos: referéncialos en el prompt como @Image1, @Video1 y @Audio1.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Generación de vídeo con referencias"],
@@ -10055,43 +10251,6 @@
         },
         "thumbnail": ["output/api_magi2_r2v.mp4"],
         "minComfyUIVersion": "0.46.4"
-      },
-      {
-        "name": "video_wan2_2_14B_i2v",
-        "title": "Wan 2.2 14B imagen a vídeo",
-        "description": "Transformar imágenes estáticas en videos dinámicos con control de movimiento preciso y preservación de estilo usando Wan 2.2.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "hoverDissolve",
-        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan2_2",
-        "tags": ["Imagen a Video","Video"],
-        "models": ["Wan","Wan2.2"],
-        "date": "2025-07-29",
-        "size": 38010460570,
-        "usage": 7782,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 97,
-              "nodeType": "LoadImage",
-              "file": "video_wan2_2_14B_i2v_input_image.jpg",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 108,
-              "nodeType": "SaveVideo",
-              "file": "video_wan2_2_14B_i2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "openSource": true,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["output/video_wan2_2_14B_i2v.mp4"],
-        "minComfyUIVersion": "0.16.4"
       },
       {
         "name": "video_minimax_h3_r2v",
@@ -10246,41 +10405,6 @@
         },
         "thumbnail": ["output/video_minimax_h3_t2v.mp4"],
         "minComfyUIVersion": "0.30.0"
-      },
-      {
-        "name": "video_ltx2_5_i2v",
-        "title": "LTX-2.5: imagen a vídeo",
-        "description": "Generar un vídeo a partir de una sola imagen usando LTX-2.5, produciendo un clip de alta fidelidad con calidad de píxel líder en la industria y capacidad nativa de múltiples tomas que mantiene el personaje, el entorno y la iluminación en escenas conectadas. Ideal para producción cinematográfica, creación de tomas VFX y pipelines de contenido que requieren generación de vídeo rápida y desplegable localmente.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Imagen a Video","Int8","Video"],
-        "models": ["LTX-2.5"],
-        "date": "2026-08-11",
-        "openSource": true,
-        "size": 56908316672,
-        "usage": 3593,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 395,
-              "nodeType": "LoadImage",
-              "file": "neon_cyborg_portrait.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 75,
-              "nodeType": "SaveVideo",
-              "file": "video_ltx2_5_i2v.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "thumbnail": ["output/video_ltx2_5_i2v.mp4"],
-        "minComfyUIVersion": "0.32.0"
       },
       {
         "name": "video_pika_h3_flex_ref2va",
@@ -17908,7 +18032,7 @@
       {
         "name": "api_ltx_video_compositing",
         "title": "Compositing: LTX VFX",
-        "description": "Blend a rough composite into a finished shot with LTX VFX through the partner API. Place and track your element over the footage in your editor, then send that single video: the model relights the element to the plate, adds contact shadows and reflections, softens the edges and grades the colour, while keeping the size, frame rate, frame count and audio of the input. Ideal for dropping a CG creature, a prop or a character into live-action footage, or for matching an element to a new background without a render pass.",
+        "description": "Integra un compuesto preliminar en un plano acabado con LTX VFX a través de la API de socio. Coloca y haz seguimiento de tu elemento sobre el metraje en tu editor y envía ese único vídeo: el modelo vuelve a iluminar el elemento según el plano, añade sombras de contacto y reflejos, suaviza los bordes y hace el etalonaje del color, manteniendo el tamaño, la frecuencia de fotogramas, el número de fotogramas y el audio de la entrada. Ideal para insertar una criatura CG, un objeto o un personaje en metraje real, o para ajustar un elemento a un fondo nuevo sin un render pass.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Video","Edición de video"],
@@ -20178,7 +20302,7 @@
       {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro: Texto a voz",
-        "description": "Generate speech with Fish Audio S3 Pro, the flagship text-to-speech model, in ComfyUI on day one. This graph clones a voice from a short clip and speaks with it: Load Audio feeds Instant Voice Clone, the Voice Selector in custom mode passes that voice ID to the model, and the script is shaped with plain-language [directions] and <whisper> word tags. Bypass the clone branch to use a preset voice instead. Speed, volume and text normalization are exposed; sampling controls live on the Drama 3 and s2.1-pro options of the same node. This template ships a single speaker — connect one Voice Selector per speaker and mark lines @Voice1 / @Voice2 to stage a scene, as described in the note.",
+        "description": "Genera voz con Fish Audio S3 Pro, el modelo insignia de texto a voz, en ComfyUI desde el primer día. Este grafo clona una voz a partir de un clip corto y habla con ella: Load Audio alimenta a Instant Voice Clone, el Voice Selector en modo personalizado pasa ese ID de voz al modelo y el guion se matiza con [indicaciones] en lenguaje natural y etiquetas de palabra <whisper>. Omite la rama de clonación para usar una voz predefinida. La velocidad, el volumen y la normalización de texto están expuestos; los controles de muestreo viven en las opciones Drama 3 y s2.1-pro del mismo nodo. Esta plantilla trae un solo hablante: conecta un Voice Selector por hablante y marca las líneas @Voice1 / @Voice2 para montar una escena, como se describe en la nota.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","TTS"],
@@ -20218,7 +20342,7 @@
       {
         "name": "api_fishaudio_transcribe_2_pro",
         "title": "Fish Audio Transcribe 2 Pro: Voz a texto",
-        "description": "Transcribe audio to text with Fish Audio Transcribe 2 Pro. Language is detected automatically across 80+ languages, precise timestamps return word-level segments for subtitles, and speaker separation is far more reliable than Transcribe 1 Pro. Switch the model widget to transcribe-1-pro when you need the previous generation. Writes the transcript as text and the timed segments as JSON.",
+        "description": "Transcribe audio a texto con Fish Audio Transcribe 2 Pro. El idioma se detecta automáticamente en más de 80 idiomas, las marcas de tiempo precisas devuelven segmentos a nivel de palabra para subtítulos y la separación de hablantes es mucho más fiable que en Transcribe 1 Pro. Cambia el widget de modelo a transcribe-1-pro cuando necesites la generación anterior. Escribe la transcripción como texto y los segmentos con tiempos como JSON.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Voz a texto"],
@@ -20860,6 +20984,38 @@
           }
         ],
         "thumbnail": ["thumbnail/api_bytedance_seed_audio1_5_stem_separation-1.png"]
+      },
+      {
+        "name": "api_bytedance_seed_tts3",
+        "title": "Seed TTS 3.0: Texto a voz",
+        "description": "Con Seed TTS 3.0 convierte un guion en voz terminada: elige una de las 538 voces y cualquiera de los 119 idiomas y dialectos, y dirige la interpretación con etiquetas de audio como [laughs], [whispering] o [sighs] dentro del texto. El nodo devuelve el MP3 y los subtítulos SRT, así que el resultado ya trae los tiempos para tu edición.",
+        "tags": ["API","TTS","Texto a voz"],
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "date": "2026-12-09",
+        "minComfyUIVersion": "0.47.6",
+        "models": ["Seed TTS 3.0"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "thumbnail": ["thumbnail/api_bytedance_seed_tts3-1.png"],
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveAudioAdvanced",
+              "file": "api_bytedance_seed_tts3.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        }
       },
       {
         "name": "api_bytedance_seed_audio1_0_t2a",
