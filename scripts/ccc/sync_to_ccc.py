@@ -620,7 +620,8 @@ class Syncer:
                  template_map: dict | None = None, adopt_unmapped: bool = False,
                  records: dict | None = None, force_media: bool = False,
                  refresh_covers: bool = False, allow_foreign: bool = False,
-                 no_graph: bool = False, no_media: bool = False):
+                 no_graph: bool = False, no_media: bool = False,
+                 no_samples: bool = False):
         self.repo = repo
         self.cat = cat
         self.change_id = change_id
@@ -657,6 +658,10 @@ class Syncer:
         # overnight. `--no-media` leaves every attachment and cover ref alone and rewrites only
         # the fields, so those batches can run separately (and re-runnably).
         self.no_media = no_media
+        # Sample inputs go through the same media endpoint as covers; a 31 MB .glb is refused
+        # ("empty or oversized upload"), which would block the field write for that record.
+        # `--no-samples` (implied by `--no-media`) records the fields and leaves attachments be.
+        self.no_samples = no_samples or no_media
         self._oi = None
         self._oi_loaded = False
         self._oi_lock = threading.Lock()
@@ -1149,7 +1154,7 @@ class Syncer:
         # named `input/<file>`. Detected here so a record that is otherwise current still gets
         # its bytes uploaded instead of reporting "unchanged".
         have = {a.get("name") for a in (doc.get("attachments") or []) if isinstance(a, dict)}
-        lacking = [] if self.no_media else [p.get("file") for p in ((fields.get("io") or {}).get("inputs") or [])
+        lacking = [] if (self.no_media or self.no_samples) else [p.get("file") for p in ((fields.get("io") or {}).get("inputs") or [])
                    if isinstance(p, dict) and p.get("file")
                    and f"input/{p['file']}" not in have
                    and self.sample_input_file(stem, p.get("file")) is not None]
@@ -1370,7 +1375,7 @@ class Syncer:
                           "file_version_uid": resp["revision_uid"], "name": resp["name"]}
 
         # Sample inputs: upload the bytes and keep an attachment named `input/<file>` per port.
-        if sample_uploads:
+        if sample_uploads and not (self.no_media or self.no_samples):
             attachments = [a for a in (doc.get("attachments") or []) if isinstance(a, dict)]
             by_name = {a.get("name"): a for a in attachments if a.get("name")}
             for index, role, name, src in sample_uploads:
@@ -1507,6 +1512,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--adopt-unmapped", action="store_true",
                     help="bootstrap only: pair an unmapped template with a legacy record by slug "
                          "prefix / exact title. Off by default because it can pair the wrong record.")
+    ap.add_argument("--no-samples", action="store_true",
+                    help="skip sample-input uploads (oversized ones are refused by the API)")
     ap.add_argument("--no-media", action="store_true",
                     help="field backfill only: leave attachments and covers untouched")
     ap.add_argument("--no-graph", action="store_true",
@@ -1583,7 +1590,7 @@ def main(argv: list[str] | None = None) -> int:
                     force_media=args.force_media or bool(args.changed_files),
                     refresh_covers=args.refresh_covers,
                     allow_foreign=args.allow_foreign, no_graph=args.no_graph,
-                    no_media=args.no_media)
+                    no_media=args.no_media, no_samples=args.no_samples)
     syncer.bulk = len(stems) > 10          # one live sweep instead of a search per stem
     syncer.draft_bulk = len(stems) > 3     # one staging sweep instead of a search per stem
     print(f"object_info: {'loaded' if syncer.object_info() else 'UNAVAILABLE'}")

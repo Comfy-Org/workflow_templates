@@ -226,6 +226,7 @@ def run_sync_to_ccc(
     allow_foreign: bool = False,
     no_graph: bool = False,
     no_media: bool = False,
+    no_samples: bool = False,
     repo: Path,
     map_path: Path,
     records_path: Path,
@@ -252,6 +253,8 @@ def run_sync_to_ccc(
         argv.append("--no-graph")
     if no_media:
         argv.append("--no-media")
+    if no_samples:
+        argv.append("--no-samples")
     if stems:
         argv += ["--stems", *stems]
     if changed_files:
@@ -523,6 +526,7 @@ def cmd_push(args: argparse.Namespace) -> int:
         allow_foreign=bool(getattr(args, "allow_foreign", False)),
         no_graph=bool(getattr(args, "no_graph", False)),
         no_media=bool(getattr(args, "no_media", False)),
+        no_samples=bool(getattr(args, "no_samples", False)),
         repo=repo, map_path=map_path, records_path=records_path,
     )
 
@@ -610,6 +614,8 @@ def main(argv: list[str] | None = None) -> int:
     p_push.add_argument("--kind", default="", choices=["", "fix", "sync", "feat"],
                         help="label the change id: fix = correcting existing catalog data, "
                              "sync = routine, feat = new page")
+    p_push.add_argument("--no-samples", action="store_true",
+                        help="skip sample-input uploads (oversized ones are refused by the API)")
     p_push.add_argument("--no-media", action="store_true",
                         help="field backfill only: leave attachments and covers untouched")
     p_push.add_argument("--no-graph", action="store_true",
