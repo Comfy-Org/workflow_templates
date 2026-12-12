@@ -159,6 +159,60 @@ def works_on_cloud_for(entry: dict | None, ledger=None) -> bool:
     return True
 
 
+LOCAL_DISTRIBUTIONS = ("local", "desktop", "mac", "windows")
+TEMPLATE_SURFACES = ("cloud_templates", "local_templates")
+
+# Pinned Comfy-Org/desktop-nodes package IDs (lowercased) and node classes allowed on
+# Desktop-only `local_templates` workflows (`includeOnDistributions == ["desktop"]`),
+# matching `allowsDesktopCustomNodes` in `services/catalog/ccc/template_graph.go`.
+DESKTOP_CUSTOM_NODE_PACKAGES = frozenset({
+    "desktop-nodes",
+    "comfyui-desktop-nodes",
+    "comfy-org/desktop-nodes",
+})
+DESKTOP_CUSTOM_NODE_CLASSES = frozenset({
+    "DesktopClipboardImage",
+    "DesktopLoadImage",
+    "DesktopLoadVideo",
+    "DesktopModelDownloader",
+    "DesktopNotification",
+    "DesktopOpenFolder",
+    "DesktopSaveImage",
+    "DesktopSaveVideo",
+    "DesktopScreenCapture",
+    "DesktopSystemInfo",
+})
+
+
+def _is_desktop_custom_node_ref(item: object) -> bool:
+    if not isinstance(item, str):
+        return False
+    trimmed = item.strip()
+    if not trimmed:
+        return False
+    return (
+        trimmed.lower() in DESKTOP_CUSTOM_NODE_PACKAGES
+        or trimmed in DESKTOP_CUSTOM_NODE_CLASSES
+    )
+
+
+def _allows_desktop_custom_nodes(
+    listed: list[str],
+    requires: object,
+    custom: object,
+) -> bool:
+    if not listed or any(d != "desktop" for d in listed):
+        return False
+    if requires is True:
+        return False
+    declared: list[object] = []
+    if isinstance(requires, (list, tuple)):
+        declared.extend(requires)
+    if isinstance(custom, (list, tuple)):
+        declared.extend(custom)
+    return bool(declared) and all(_is_desktop_custom_node_ref(pkg) for pkg in declared)
+
+
 def available_surfaces_for(entry: dict | None) -> list[str]:
     """Catalog surfaces a template should appear on (policy 2026-12-09).
 
@@ -180,8 +234,9 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     * a missing / null / empty `includeOnDistributions` puts a template on both lists;
     * otherwise `cloud_templates` needs `"cloud"`, and `local_templates` needs one of
       local/desktop/mac/windows;
-    * `local_templates` never carries a template that requires custom nodes — Local hides those,
-      and the catalog rejects the combination outright.
+    * `local_templates` excludes templates that require custom nodes, except Desktop-only
+      templates (`includeOnDistributions == ["desktop"]`) that only reference
+      `Comfy-Org/desktop-nodes` (`allowsDesktopCustomNodes`).
 
     Pure function of the index entry; no I/O.
     """
@@ -194,15 +249,59 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
         or (isinstance(custom, (list, tuple)) and len(custom) > 0)
     )
     distributions = entry.get("includeOnDistributions")
-    listed = [d for d in distributions if isinstance(d, str)] if isinstance(distributions, (list, tuple)) else []
+    listed = (
+        [d.strip().lower() for d in distributions if isinstance(d, str) and d.strip()]
+        if isinstance(distributions, (list, tuple))
+        else []
+    )
+    allows_local = not listed or any(d in LOCAL_DISTRIBUTIONS for d in listed)
+    allows_cloud = not listed or "cloud" in listed
+    allows_desktop_custom = _allows_desktop_custom_nodes(listed, requires, custom)
     surfaces = ["hub"]
-    if not needs_custom and distributions != ["cloud"]:
+    if not needs_custom and allows_local:
         surfaces.append("desktop_starters")
-    if not listed or "cloud" in listed:
+    if allows_cloud:
         surfaces.append("cloud_templates")
-    if (not listed or any(d in ("local", "desktop", "mac", "windows") for d in listed)) and not needs_custom:
+    if allows_local and (not needs_custom or allows_desktop_custom):
         surfaces.append("local_templates")
     return surfaces
+
+
+def reconcile_available_surfaces(
+    existing: list[str] | None,
+    want: list[str],
+    *,
+    works_on_cloud: bool = True,
+) -> list[str]:
+    """Merge derived template surfaces onto an existing record's `available_surfaces`.
+
+    * Always restores missing wanted surfaces (`hub`, `desktop_starters`, `cloud_templates`,
+      `local_templates`) so legacy records that only carry `["hub", "desktop_starters"]` gain
+      `local_templates` and `cloud_templates` on sync.
+    * Removes a template surface (`cloud_templates`, `local_templates`) when it is disallowed by
+      `works_on_cloud` or `want` (e.g. `include_on_distributions` or custom-node restrictions), so
+      CCC `/draft/publish` never rejects the record.
+    * Preserves any other human-curated surfaces already ticked in the admin.
+    """
+    effective_want = [
+        s for s in want
+        if not (s == "cloud_templates" and works_on_cloud is False)
+    ]
+    if not existing:
+        return list(effective_want)
+
+    deduped: list[str] = []
+    for surface in existing:
+        if not isinstance(surface, str) or surface in deduped:
+            continue
+        if surface in TEMPLATE_SURFACES and surface not in effective_want:
+            continue
+        deduped.append(surface)
+
+    for surface in effective_want:
+        if surface not in deduped:
+            deduped.append(surface)
+    return deduped
 
 
 def sha8(path: Path) -> str:
