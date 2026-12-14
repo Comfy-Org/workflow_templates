@@ -1,0 +1,5523 @@
+{
+  "id": "4c2e9a71-6d13-4e59-a2b7-9f0c5d3e8b42",
+  "revision": 0,
+  "last_node_id": 169,
+  "last_link_id": 116,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        -1080,
+        370
+      ],
+      "size": [
+        460,
+        260
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "Full body game sprite of a young forest ranger in a green hooded cloak holding a wooden bow, standing in a calm front-facing idle pose, centered with generous empty margin, flat cel-shaded illustration with bold clean outlines and a strong simple silhouette, bright readable colors, no ground shadow, isolated on a flat solid medium gray background, no text, no border, no frame"
+      ],
+      "widgets_values_named": {
+        "value": "Full body game sprite of a young forest ranger in a green hooded cloak holding a wooden bow, standing in a calm front-facing idle pose, centered with generous empty margin, flat cel-shaded illustration with bold clean outlines and a strong simple silhouette, bright readable colors, no ground shadow, isolated on a flat solid medium gray background, no text, no border, no frame"
+      },
+      "title": "Prompt"
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "pos": [
+        -520,
+        340
+      ],
+      "size": [
+        340,
+        130
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            2,
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "models": [
+          {
+            "name": "qwen_3_4b.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
+      "widgets_values": [
+        "qwen_3_4b.safetensors",
+        "flux2",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen_3_4b.safetensors",
+        "type": "flux2",
+        "device": "default"
+      }
+    },
+    {
+      "id": 3,
+      "type": "UNETLoader",
+      "pos": [
+        -520,
+        500
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "models": [
+          {
+            "name": "flux-2-klein-base-4b.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/diffusion_models/flux-2-klein-base-4b.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "widgets_values": [
+        "flux-2-klein-base-4b.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "flux-2-klein-base-4b.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 4,
+      "type": "VAELoader",
+      "pos": [
+        -520,
+        610
+      ],
+      "size": [
+        340,
+        58
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "models": [
+          {
+            "name": "flux2-vae.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
+      "widgets_values": [
+        "flux2-vae.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "flux2-vae.safetensors"
+      }
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "pos": [
+        0,
+        330
+      ],
+      "size": [
+        420,
+        230
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 1,
+          "widget": {
+            "name": "text"
+          }
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "color": "#232",
+        "bgcolor": "#353"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text": ""
+      },
+      "title": "CLIP Text Encode (Positive Prompt)"
+    },
+    {
+      "id": 6,
+      "type": "CLIPTextEncode",
+      "pos": [
+        0,
+        600
+      ],
+      "size": [
+        420,
+        170
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "color": "#322",
+        "bgcolor": "#533"
+      },
+      "widgets_values": [
+        "photo, realistic, blurry, painterly texture, complex background, gradient background, drop shadow, text, watermark, multiple characters, cropped feet, cropped head"
+      ],
+      "widgets_values_named": {
+        "text": "photo, realistic, blurry, painterly texture, complex background, gradient background, drop shadow, text, watermark, multiple characters, cropped feet, cropped head"
+      },
+      "title": "CLIP Text Encode (Negative Prompt)"
+    },
+    {
+      "id": 7,
+      "type": "EmptyFlux2LatentImage",
+      "pos": [
+        600,
+        330
+      ],
+      "size": [
+        300,
+        160
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyFlux2LatentImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1
+      ],
+      "widgets_values_named": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      }
+    },
+    {
+      "id": 8,
+      "type": "Flux2Scheduler",
+      "pos": [
+        600,
+        520
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Flux2Scheduler",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        20,
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "steps": 20,
+        "width": 1024,
+        "height": 1024
+      }
+    },
+    {
+      "id": 9,
+      "type": "KSamplerSelect",
+      "pos": [
+        600,
+        660
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "euler"
+      ],
+      "widgets_values_named": {
+        "sampler_name": "euler"
+      }
+    },
+    {
+      "id": 10,
+      "type": "RandomNoise",
+      "pos": [
+        600,
+        780
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        424242,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "noise_seed": 424242,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 11,
+      "type": "CFGGuider",
+      "pos": [
+        940,
+        340
+      ],
+      "size": [
+        270,
+        120
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 4
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 5
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CFGGuider",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        5
+      ],
+      "widgets_values_named": {
+        "cfg": 5
+      }
+    },
+    {
+      "id": 12,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1260,
+        340
+      ],
+      "size": [
+        320,
+        210
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 10
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 11
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 9
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 8
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            12
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 13,
+      "type": "VAEDecode",
+      "pos": [
+        1260,
+        600
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 12
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            14,
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 14,
+      "type": "LoadBackgroundRemovalModel",
+      "pos": [
+        -520,
+        700
+      ],
+      "size": [
+        340,
+        82
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "bg_model",
+          "type": "BACKGROUND_REMOVAL",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadBackgroundRemovalModel",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "models": [
+          {
+            "name": "birefnet.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors",
+            "directory": "background_removal"
+          }
+        ]
+      },
+      "widgets_values": [
+        "birefnet.safetensors"
+      ],
+      "widgets_values_named": {
+        "bg_removal_name": "birefnet.safetensors"
+      }
+    },
+    {
+      "id": 15,
+      "type": "RemoveBackground",
+      "pos": [
+        1700,
+        520
+      ],
+      "size": [
+        300,
+        160
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 15
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RemoveBackground",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        1024
+      ],
+      "widgets_values_named": {
+        "resolution": 1024
+      },
+      "title": "Remove Background (BiRefNet)"
+    },
+    {
+      "id": 16,
+      "type": "ImageScale",
+      "pos": [
+        1700,
+        280
+      ],
+      "size": [
+        260,
+        180
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Downscale to 64 px Grid"
+    },
+    {
+      "id": 17,
+      "type": "ImageQuantize",
+      "pos": [
+        2010,
+        320
+      ],
+      "size": [
+        250,
+        120
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            18
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageQuantize",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        32,
+        "none"
+      ],
+      "widgets_values_named": {
+        "colors": 32,
+        "dither": "none"
+      },
+      "title": "Quantize to 32 Colors"
+    },
+    {
+      "id": 18,
+      "type": "ImageScaleBy",
+      "pos": [
+        2310,
+        330
+      ],
+      "size": [
+        240,
+        100
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            27
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScaleBy",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "nearest-exact",
+        8.0
+      ],
+      "widgets_values_named": {
+        "upscale_method": "nearest-exact",
+        "scale_by": 8.0
+      },
+      "title": "Nearest Upscale 8x"
+    },
+    {
+      "id": 19,
+      "type": "MaskToImage",
+      "pos": [
+        2240,
+        740
+      ],
+      "size": [
+        240,
+        80
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskToImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Mask to Image"
+    },
+    {
+      "id": 20,
+      "type": "ImageScale",
+      "pos": [
+        2520,
+        700
+      ],
+      "size": [
+        260,
+        180
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            22
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Downscale Mask to 64 px Grid"
+    },
+    {
+      "id": 21,
+      "type": "ImageToMask",
+      "pos": [
+        2830,
+        740
+      ],
+      "size": [
+        220,
+        90
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            23
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageToMask",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "red"
+      ],
+      "widgets_values_named": {
+        "channel": "red"
+      },
+      "title": "Image to Mask (red)"
+    },
+    {
+      "id": 22,
+      "type": "ThresholdMask",
+      "pos": [
+        3100,
+        760
+      ],
+      "size": [
+        220,
+        106
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ThresholdMask",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        0.5
+      ],
+      "widgets_values_named": {
+        "value": 0.5
+      },
+      "title": "Threshold Alpha (0.5)"
+    },
+    {
+      "id": 23,
+      "type": "MaskToImage",
+      "pos": [
+        3370,
+        740
+      ],
+      "size": [
+        240,
+        80
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 24
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskToImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Mask to Image"
+    },
+    {
+      "id": 24,
+      "type": "ImageScale",
+      "pos": [
+        3660,
+        700
+      ],
+      "size": [
+        260,
+        180
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "nearest-exact",
+        512,
+        512,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "nearest-exact",
+        "width": 512,
+        "height": 512,
+        "crop": "disabled"
+      },
+      "title": "Nearest Upscale Alpha 8x"
+    },
+    {
+      "id": 25,
+      "type": "ImageToMask",
+      "pos": [
+        3970,
+        740
+      ],
+      "size": [
+        220,
+        90
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 26
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            28,
+            114
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageToMask",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "red"
+      ],
+      "widgets_values_named": {
+        "channel": "red"
+      },
+      "title": "Image to Mask (red)"
+    },
+    {
+      "id": 26,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        4250,
+        470
+      ],
+      "size": [
+        260,
+        100
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 27
+        },
+        {
+          "name": "alpha",
+          "type": "MASK",
+          "link": 28
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            29,
+            115
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Composite RGBA"
+    },
+    {
+      "id": 27,
+      "type": "SaveImage",
+      "pos": [
+        4570,
+        470
+      ],
+      "size": [
+        360,
+        420
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "image_game_sprite_walk_pipeline_sprite"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "image_game_sprite_walk_pipeline_sprite"
+      },
+      "title": "Save Generated Sprite"
+    },
+    {
+      "id": 29,
+      "type": "InvertMask",
+      "pos": [
+        1970,
+        740
+      ],
+      "size": [
+        220,
+        80
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Invert Mask (foreground)"
+    },
+    {
+      "id": 103,
+      "type": "EmptyImage",
+      "pos": [
+        5000,
+        580
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            30
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        512,
+        512,
+        1,
+        0
+      ],
+      "widgets_values_named": {
+        "width": 512,
+        "height": 512,
+        "batch_size": 1,
+        "color": 0
+      },
+      "title": "Backdrop"
+    },
+    {
+      "id": 104,
+      "type": "InvertMask",
+      "pos": [
+        5410,
+        580
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 114
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            31
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Keep Sprite Alpha"
+    },
+    {
+      "id": 105,
+      "type": "ImageCompositeMasked",
+      "pos": [
+        5000,
+        824
+      ],
+      "size": [
+        360,
+        178
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "destination",
+          "type": "IMAGE",
+          "link": 30
+        },
+        {
+          "name": "source",
+          "type": "IMAGE",
+          "link": 115
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 31
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            34
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageCompositeMasked",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        0,
+        0,
+        false
+      ],
+      "widgets_values_named": {
+        "x": 0,
+        "y": 0,
+        "resize_source": false
+      },
+      "title": "Flatten on Backdrop"
+    },
+    {
+      "id": 106,
+      "type": "UNETLoader",
+      "pos": [
+        5860,
+        160
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 31,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            35,
+            37
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "models": [
+          {
+            "name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "widgets_values": [
+        "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "title": "H3 Diffusion Model"
+    },
+    {
+      "id": 107,
+      "type": "CLIPLoader",
+      "pos": [
+        5860,
+        372
+      ],
+      "size": [
+        360,
+        178
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            32
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "models": [
+          {
+            "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      },
+      "title": "H3 Text Encoder"
+    },
+    {
+      "id": 108,
+      "type": "VAELoader",
+      "pos": [
+        5860,
+        610
+      ],
+      "size": [
+        360,
+        126
+      ],
+      "flags": {},
+      "order": 33,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            33,
+            44
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "models": [
+          {
+            "name": "minimax_h3_video_vae_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
+      "widgets_values": [
+        "minimax_h3_video_vae_int8_convrot.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+      },
+      "title": "H3 Video VAE"
+    },
+    {
+      "id": 109,
+      "type": "MiniMaxH3ImageToVideo",
+      "pos": [
+        6300,
+        160
+      ],
+      "size": [
+        400,
+        300
+      ],
+      "flags": {},
+      "order": 34,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 32
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 33
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 116,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "link": 34
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            36
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            42
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ImageToVideo",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "",
+        512,
+        512,
+        22
+      ],
+      "widgets_values_named": {
+        "prompt": "",
+        "width": 512,
+        "height": 512,
+        "length": 22
+      },
+      "title": "Animate Sprite"
+    },
+    {
+      "id": 110,
+      "type": "BasicGuider",
+      "pos": [
+        6300,
+        520
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 35,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 35
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 36
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            39
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Guider"
+    },
+    {
+      "id": 111,
+      "type": "RandomNoise",
+      "pos": [
+        6300,
+        680
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 36,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            38
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        777,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "noise_seed": 777,
+        "control_after_generate": "fixed"
+      },
+      "title": "Seed"
+    },
+    {
+      "id": 112,
+      "type": "KSamplerSelect",
+      "pos": [
+        6300,
+        892
+      ],
+      "size": [
+        360,
+        126
+      ],
+      "flags": {},
+      "order": 37,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            40
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "res_multistep"
+      ],
+      "widgets_values_named": {
+        "sampler_name": "res_multistep"
+      },
+      "title": "Sampler"
+    },
+    {
+      "id": 113,
+      "type": "BasicScheduler",
+      "pos": [
+        6300,
+        1078
+      ],
+      "size": [
+        360,
+        178
+      ],
+      "flags": {},
+      "order": 38,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 37
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            41
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicScheduler",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "simple",
+        20,
+        1.0
+      ],
+      "widgets_values_named": {
+        "scheduler": "simple",
+        "steps": 20,
+        "denoise": 1.0
+      },
+      "title": "Scheduler"
+    },
+    {
+      "id": 114,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        6300,
+        1316
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 39,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 38
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 39
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 40
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 41
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 42
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            43
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Sample Frames"
+    },
+    {
+      "id": 115,
+      "type": "VAEDecode",
+      "pos": [
+        6300,
+        1476
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 40,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 43
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 44
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            45,
+            47,
+            49,
+            51,
+            53,
+            55,
+            57,
+            59
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Decode Frames"
+    },
+    {
+      "id": 116,
+      "type": "ImageFromBatch",
+      "pos": [
+        6760,
+        160
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 41,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 45
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            46
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        0,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 0,
+        "length": 1
+      },
+      "title": "Pick Frame 1"
+    },
+    {
+      "id": 124,
+      "type": "ImageScale",
+      "pos": [
+        6760,
+        524
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 42,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 46
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            61
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Frame 1 at 64 px"
+    },
+    {
+      "id": 117,
+      "type": "ImageFromBatch",
+      "pos": [
+        7170,
+        160
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 43,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 47
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            48
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        3,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 3,
+        "length": 1
+      },
+      "title": "Pick Frame 2"
+    },
+    {
+      "id": 125,
+      "type": "ImageScale",
+      "pos": [
+        7170,
+        524
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 44,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 48
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            62
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Frame 2 at 64 px"
+    },
+    {
+      "id": 118,
+      "type": "ImageFromBatch",
+      "pos": [
+        7580,
+        160
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 45,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 49
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            50
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        6,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 6,
+        "length": 1
+      },
+      "title": "Pick Frame 3"
+    },
+    {
+      "id": 126,
+      "type": "ImageScale",
+      "pos": [
+        7580,
+        524
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 46,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 50
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            64
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Frame 3 at 64 px"
+    },
+    {
+      "id": 119,
+      "type": "ImageFromBatch",
+      "pos": [
+        7990,
+        160
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 47,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 51
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            52
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        9,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 9,
+        "length": 1
+      },
+      "title": "Pick Frame 4"
+    },
+    {
+      "id": 127,
+      "type": "ImageScale",
+      "pos": [
+        7990,
+        524
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 48,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 52
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            66
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Frame 4 at 64 px"
+    },
+    {
+      "id": 120,
+      "type": "ImageFromBatch",
+      "pos": [
+        6760,
+        342
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 49,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 53
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            54
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        12,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 12,
+        "length": 1
+      },
+      "title": "Pick Frame 5"
+    },
+    {
+      "id": 128,
+      "type": "ImageScale",
+      "pos": [
+        6760,
+        758
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 50,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 54
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            68
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Frame 5 at 64 px"
+    },
+    {
+      "id": 121,
+      "type": "ImageFromBatch",
+      "pos": [
+        7170,
+        342
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 51,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 55
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            56
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        15,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 15,
+        "length": 1
+      },
+      "title": "Pick Frame 6"
+    },
+    {
+      "id": 129,
+      "type": "ImageScale",
+      "pos": [
+        7170,
+        758
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 52,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 56
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            70
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Frame 6 at 64 px"
+    },
+    {
+      "id": 122,
+      "type": "ImageFromBatch",
+      "pos": [
+        7580,
+        342
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 53,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 57
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            58
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        18,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 18,
+        "length": 1
+      },
+      "title": "Pick Frame 7"
+    },
+    {
+      "id": 130,
+      "type": "ImageScale",
+      "pos": [
+        7580,
+        758
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 54,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 58
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            72
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Frame 7 at 64 px"
+    },
+    {
+      "id": 123,
+      "type": "ImageFromBatch",
+      "pos": [
+        7990,
+        342
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 55,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 59
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            60
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        21,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 21,
+        "length": 1
+      },
+      "title": "Pick Frame 8"
+    },
+    {
+      "id": 131,
+      "type": "ImageScale",
+      "pos": [
+        6760,
+        1000
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 56,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 60
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            74
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Frame 8 at 64 px"
+    },
+    {
+      "id": 132,
+      "type": "ImageBatch",
+      "pos": [
+        7170,
+        1000
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 57,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 61
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 62
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            63
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Collect Frames"
+    },
+    {
+      "id": 133,
+      "type": "ImageBatch",
+      "pos": [
+        7580,
+        1000
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 58,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 63
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 64
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            65
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 134,
+      "type": "ImageBatch",
+      "pos": [
+        7990,
+        1000
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 59,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 65
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 66
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            67
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 135,
+      "type": "ImageBatch",
+      "pos": [
+        6760,
+        1234
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 60,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 67
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 68
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            69
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 136,
+      "type": "ImageBatch",
+      "pos": [
+        7170,
+        1234
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 61,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 69
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 70
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            71
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 137,
+      "type": "ImageBatch",
+      "pos": [
+        7580,
+        1234
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 62,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 71
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 72
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            73
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 138,
+      "type": "ImageBatch",
+      "pos": [
+        7990,
+        1234
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 63,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 73
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 74
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            76,
+            83
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 139,
+      "type": "LoadBackgroundRemovalModel",
+      "pos": [
+        5860,
+        796
+      ],
+      "size": [
+        360,
+        126
+      ],
+      "flags": {},
+      "order": 64,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "bg_model",
+          "type": "BACKGROUND_REMOVAL",
+          "links": [
+            75
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadBackgroundRemovalModel",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0",
+        "models": [
+          {
+            "name": "birefnet.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors",
+            "directory": "background_removal"
+          }
+        ]
+      },
+      "widgets_values": [
+        "birefnet.safetensors"
+      ],
+      "widgets_values_named": {
+        "bg_removal_name": "birefnet.safetensors"
+      },
+      "title": "Background Removal Model"
+    },
+    {
+      "id": 140,
+      "type": "RemoveBackground",
+      "pos": [
+        6760,
+        1364
+      ],
+      "size": [
+        360,
+        126
+      ],
+      "flags": {},
+      "order": 65,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 75
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 76
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            77
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RemoveBackground",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        512
+      ],
+      "widgets_values_named": {
+        "resolution": 512
+      },
+      "title": "Cut Out Frames"
+    },
+    {
+      "id": 141,
+      "type": "InvertMask",
+      "pos": [
+        7170,
+        1364
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 66,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 77
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            78
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InvertMask",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "Keep Sprite"
+    },
+    {
+      "id": 142,
+      "type": "ThresholdMask",
+      "pos": [
+        7580,
+        1364
+      ],
+      "size": [
+        360,
+        126
+      ],
+      "flags": {},
+      "order": 67,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 78
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            79
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ThresholdMask",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        0.5
+      ],
+      "widgets_values_named": {
+        "value": 0.5
+      },
+      "title": "Hard Alpha"
+    },
+    {
+      "id": 143,
+      "type": "MaskToImage",
+      "pos": [
+        7990,
+        1364
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 68,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 79
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            80
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskToImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 144,
+      "type": "ImageScale",
+      "pos": [
+        6760,
+        1520
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 69,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 80
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            81
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "area",
+        64,
+        64,
+        "disabled"
+      ],
+      "widgets_values_named": {
+        "upscale_method": "area",
+        "width": 64,
+        "height": 64,
+        "crop": "disabled"
+      },
+      "title": "Downscale Alpha to 64 px"
+    },
+    {
+      "id": 145,
+      "type": "ImageToMask",
+      "pos": [
+        7170,
+        1520
+      ],
+      "size": [
+        360,
+        126
+      ],
+      "flags": {},
+      "order": 70,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 81
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            82
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageToMask",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "red"
+      ],
+      "widgets_values_named": {
+        "channel": "red"
+      }
+    },
+    {
+      "id": 146,
+      "type": "ThresholdMask",
+      "pos": [
+        7580,
+        1520
+      ],
+      "size": [
+        360,
+        126
+      ],
+      "flags": {},
+      "order": 71,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 82
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            84
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ThresholdMask",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        0.5
+      ],
+      "widgets_values_named": {
+        "value": 0.5
+      }
+    },
+    {
+      "id": 147,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        7990,
+        1520
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 72,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 83
+        },
+        {
+          "name": "alpha",
+          "type": "MASK",
+          "link": 84
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            113
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {},
+      "title": "RGBA Frames"
+    },
+    {
+      "id": 148,
+      "type": "ImageFromBatch",
+      "pos": [
+        6760,
+        1800
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 73,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 85
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            93
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        0,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 0,
+        "length": 1
+      },
+      "title": "Cell 1"
+    },
+    {
+      "id": 149,
+      "type": "ImageFromBatch",
+      "pos": [
+        7170,
+        1800
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 74,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 86
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            94
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        1,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 1,
+        "length": 1
+      },
+      "title": "Cell 2"
+    },
+    {
+      "id": 150,
+      "type": "ImageFromBatch",
+      "pos": [
+        7580,
+        1800
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 75,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 87
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            96
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        2,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 2,
+        "length": 1
+      },
+      "title": "Cell 3"
+    },
+    {
+      "id": 151,
+      "type": "ImageFromBatch",
+      "pos": [
+        7990,
+        1800
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 76,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 88
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            98
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        3,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 3,
+        "length": 1
+      },
+      "title": "Cell 4"
+    },
+    {
+      "id": 152,
+      "type": "ImageFromBatch",
+      "pos": [
+        6760,
+        1982
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 77,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 89
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            99
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        4,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 4,
+        "length": 1
+      },
+      "title": "Cell 5"
+    },
+    {
+      "id": 153,
+      "type": "ImageFromBatch",
+      "pos": [
+        7170,
+        1982
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 78,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 90
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            100
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        5,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 5,
+        "length": 1
+      },
+      "title": "Cell 6"
+    },
+    {
+      "id": 154,
+      "type": "ImageFromBatch",
+      "pos": [
+        7580,
+        1982
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 79,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 91
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            102
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        6,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 6,
+        "length": 1
+      },
+      "title": "Cell 7"
+    },
+    {
+      "id": 155,
+      "type": "ImageFromBatch",
+      "pos": [
+        7990,
+        1982
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 80,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 92
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            104
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        7,
+        1
+      ],
+      "widgets_values_named": {
+        "batch_index": 7,
+        "length": 1
+      },
+      "title": "Cell 8"
+    },
+    {
+      "id": 156,
+      "type": "ImageStitch",
+      "pos": [
+        6760,
+        2164
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 81,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 93
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 94
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            95
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageStitch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "right",
+        false,
+        0,
+        "white"
+      ],
+      "widgets_values_named": {
+        "direction": "right",
+        "match_image_size": false,
+        "spacing_width": 0,
+        "spacing_color": "white"
+      }
+    },
+    {
+      "id": 157,
+      "type": "ImageStitch",
+      "pos": [
+        7170,
+        2164
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 82,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 95
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 96
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            97
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageStitch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "right",
+        false,
+        0,
+        "white"
+      ],
+      "widgets_values_named": {
+        "direction": "right",
+        "match_image_size": false,
+        "spacing_width": 0,
+        "spacing_color": "white"
+      }
+    },
+    {
+      "id": 158,
+      "type": "ImageStitch",
+      "pos": [
+        7580,
+        2164
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 83,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 97
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 98
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            105
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageStitch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "right",
+        false,
+        0,
+        "white"
+      ],
+      "widgets_values_named": {
+        "direction": "right",
+        "match_image_size": false,
+        "spacing_width": 0,
+        "spacing_color": "white"
+      }
+    },
+    {
+      "id": 159,
+      "type": "ImageStitch",
+      "pos": [
+        7990,
+        2164
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 84,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 99
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 100
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            101
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageStitch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "right",
+        false,
+        0,
+        "white"
+      ],
+      "widgets_values_named": {
+        "direction": "right",
+        "match_image_size": false,
+        "spacing_width": 0,
+        "spacing_color": "white"
+      }
+    },
+    {
+      "id": 160,
+      "type": "ImageStitch",
+      "pos": [
+        6760,
+        2398
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 85,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 101
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 102
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            103
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageStitch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "right",
+        false,
+        0,
+        "white"
+      ],
+      "widgets_values_named": {
+        "direction": "right",
+        "match_image_size": false,
+        "spacing_width": 0,
+        "spacing_color": "white"
+      }
+    },
+    {
+      "id": 161,
+      "type": "ImageStitch",
+      "pos": [
+        7170,
+        2398
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 86,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 103
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 104
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            106
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageStitch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "right",
+        false,
+        0,
+        "white"
+      ],
+      "widgets_values_named": {
+        "direction": "right",
+        "match_image_size": false,
+        "spacing_width": 0,
+        "spacing_color": "white"
+      }
+    },
+    {
+      "id": 162,
+      "type": "ImageStitch",
+      "pos": [
+        7580,
+        2398
+      ],
+      "size": [
+        360,
+        204
+      ],
+      "flags": {},
+      "order": 87,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 105
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 106
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            107
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageStitch",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "down",
+        false,
+        0,
+        "white"
+      ],
+      "widgets_values_named": {
+        "direction": "down",
+        "match_image_size": false,
+        "spacing_width": 0,
+        "spacing_color": "white"
+      },
+      "title": "Build 4 x 2 Sprite Sheet"
+    },
+    {
+      "id": 163,
+      "type": "SplitImageWithAlpha",
+      "pos": [
+        7990,
+        2398
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 88,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 107
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            108
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            110
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SplitImageWithAlpha",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 164,
+      "type": "ImageQuantize",
+      "pos": [
+        6760,
+        2632
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 89,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 108
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            109
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageQuantize",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        32,
+        "none"
+      ],
+      "widgets_values_named": {
+        "colors": 32,
+        "dither": "none"
+      },
+      "title": "Quantize Sheet to 32 Colors"
+    },
+    {
+      "id": 165,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        7170,
+        2632
+      ],
+      "size": [
+        360,
+        100
+      ],
+      "flags": {},
+      "order": 90,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 109
+        },
+        {
+          "name": "alpha",
+          "type": "MASK",
+          "link": 110
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            111
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 166,
+      "type": "ImageScaleBy",
+      "pos": [
+        7580,
+        2632
+      ],
+      "size": [
+        360,
+        152
+      ],
+      "flags": {},
+      "order": 91,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 111
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            112
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScaleBy",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "nearest-exact",
+        4.0
+      ],
+      "widgets_values_named": {
+        "upscale_method": "nearest-exact",
+        "scale_by": 4.0
+      },
+      "title": "Nearest Upscale 4x"
+    },
+    {
+      "id": 167,
+      "type": "SaveImage",
+      "pos": [
+        7990,
+        2632
+      ],
+      "size": [
+        380,
+        440
+      ],
+      "flags": {},
+      "order": 92,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 112
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "image_game_sprite_walk_pipeline"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "image_game_sprite_walk_pipeline"
+      },
+      "title": "Save Sprite Sheet"
+    },
+    {
+      "id": 168,
+      "type": "SaveAnimatedWEBP",
+      "pos": [
+        6760,
+        3102
+      ],
+      "size": [
+        380,
+        200
+      ],
+      "flags": {},
+      "order": 93,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 113
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveAnimatedWEBP",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "widgets_values": [
+        "image_game_sprite_walk_pipeline_loop",
+        8.0,
+        true,
+        90,
+        "default"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "image_game_sprite_walk_pipeline_loop",
+        "fps": 8.0,
+        "lossless": true,
+        "quality": 90,
+        "method": "default"
+      },
+      "title": "Save Loop Preview"
+    },
+    {
+      "id": 30,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        5000,
+        -400
+      ],
+      "size": [
+        420,
+        220
+      ],
+      "flags": {},
+      "order": 94,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            116
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline",
+        "cnr_id": "comfy-core",
+        "ver": "0.48.0"
+      },
+      "title": "Motion Prompt",
+      "widgets_values": [
+        "pixel art game sprite of a forest ranger in a green hooded cloak walking in place, side view, walk cycle loop, flat black background, fixed camera"
+      ],
+      "widgets_values_named": {
+        "value": "pixel art game sprite of a forest ranger in a green hooded cloak walking in place, side view, walk cycle loop, flat black background, fixed camera"
+      }
+    },
+    {
+      "id": 169,
+      "type": "MarkdownNote",
+      "pos": [
+        8560,
+        300
+      ],
+      "size": [
+        620,
+        760
+      ],
+      "flags": {},
+      "order": 95,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: Game Sprite Walk Pipeline",
+      "properties": {},
+      "color": "#222",
+      "bgcolor": "#000",
+      "widgets_values": [
+        "## Game Character Walk Cycle Pipeline (RGBA)\n\nDescribe a character in **Character Prompt**, describe the motion in **Motion Prompt**, then run. One pass writes a transparent 512 x 512 idle sprite, animates it into a walk cycle and returns an 8-frame 4 x 2 sprite sheet plus a looping animated preview.\n\n**How it works:** stage one renders the character with FLUX.2 [Klein] 4B, cuts it out with BiRefNet, snaps it to a 64 px pixel grid on 32 colors and rebuilds the transparent 512 x 512 sprite on that grid. The sprite is flattened onto a black square and becomes the first frame for MiniMax H3 image to video (24 fps, 22 frames). Stage two samples eight frames evenly across the clip, reduces each to the same 64 px grid, cuts every frame out with BiRefNet, snaps the whole sheet to 32 shared colors and lays it out 4 x 2. The sheet is scaled 4x with nearest-neighbor so each cell is 256 px, a native 64 px frame.\n\n**Tips**\n- Keep the character prompt to one full-body figure in a calm neutral pose facing the direction you want to walk, with wide empty margin. The walk comes from the motion prompt, not the still.\n- Keep the motion prompt short: name the motion and the view, for example `walking in place, side view, walk cycle loop, fixed camera`. Ask for walking in place so the character stays inside every cell.\n- The two stages share no seed: fix the **Sampler** seed to reproduce the sprite, and the **Seed** on the animation side to reproduce the take.\n- The sheet is 1024 x 512 and fully transparent. Slice it into 8 cells of 256 x 256, or downscale 4x for a native 64 px sheet.\n\n## Model Links\n\n- [Hugging Face:Comfy-Org/BiRefNet](https://huggingface.co/Comfy-Org/BiRefNet)\n- [Hugging Face:Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n- [Hugging Face:Comfy-Org/flux2-dev](https://huggingface.co/Comfy-Org/flux2-dev)\n- [Hugging Face:Comfy-Org/flux2-klein-4B](https://huggingface.co/Comfy-Org/flux2-klein-4B)\n\n### Alternative Repos\n\n- [ModelScope:Comfy-Org/BiRefNet](https://modelscope.cn/models/Comfy-Org/BiRefNet)\n- [ModelScope:Comfy-Org/MiniMax-H3](https://modelscope.cn/models/Comfy-Org/MiniMax-H3)\n- [ModelScope:Comfy-Org/flux2-dev](https://modelscope.cn/models/Comfy-Org/flux2-dev)\n- [ModelScope:Comfy-Org/flux2-klein-4B](https://modelscope.cn/models/Comfy-Org/flux2-klein-4B)\n\n**background_removal**\n\n- [birefnet.safetensors](https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors) (423.9 MB)\n\n**diffusion_models**\n\n- [flux-2-klein-base-4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/diffusion_models/flux-2-klein-base-4b.safetensors) (7.22 GB)\n- [minimax_h3_fl2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) (19.53 GB)\n\n**text_encoders**\n\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) (14.61 GB)\n- [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors) (7.49 GB)\n\n**vae**\n\n- [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors) (320.6 MB)\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) (2.62 GB)\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 background_removal/\n│   │   └── birefnet.safetensors\n│   ├── 📂 diffusion_models/\n│   │   ├── flux-2-klein-base-4b.safetensors\n│   │   └── minimax_h3_fl2va_pruned_int8_convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   ├── qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n│   │   └── qwen_3_4b.safetensors\n│   └── 📂 vae/\n│       ├── flux2-vae.safetensors\n│       └── minimax_h3_video_vae_int8_convrot.safetensors\n```\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "## Game Character Walk Cycle Pipeline (RGBA)\n\nDescribe a character in **Character Prompt**, describe the motion in **Motion Prompt**, then run. One pass writes a transparent 512 x 512 idle sprite, animates it into a walk cycle and returns an 8-frame 4 x 2 sprite sheet plus a looping animated preview.\n\n**How it works:** stage one renders the character with FLUX.2 [Klein] 4B, cuts it out with BiRefNet, snaps it to a 64 px pixel grid on 32 colors and rebuilds the transparent 512 x 512 sprite on that grid. The sprite is flattened onto a black square and becomes the first frame for MiniMax H3 image to video (24 fps, 22 frames). Stage two samples eight frames evenly across the clip, reduces each to the same 64 px grid, cuts every frame out with BiRefNet, snaps the whole sheet to 32 shared colors and lays it out 4 x 2. The sheet is scaled 4x with nearest-neighbor so each cell is 256 px, a native 64 px frame.\n\n**Tips**\n- Keep the character prompt to one full-body figure in a calm neutral pose facing the direction you want to walk, with wide empty margin. The walk comes from the motion prompt, not the still.\n- Keep the motion prompt short: name the motion and the view, for example `walking in place, side view, walk cycle loop, fixed camera`. Ask for walking in place so the character stays inside every cell.\n- The two stages share no seed: fix the **Sampler** seed to reproduce the sprite, and the **Seed** on the animation side to reproduce the take.\n- The sheet is 1024 x 512 and fully transparent. Slice it into 8 cells of 256 x 256, or downscale 4x for a native 64 px sheet.\n\n## Model Links\n\n- [Hugging Face:Comfy-Org/BiRefNet](https://huggingface.co/Comfy-Org/BiRefNet)\n- [Hugging Face:Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n- [Hugging Face:Comfy-Org/flux2-dev](https://huggingface.co/Comfy-Org/flux2-dev)\n- [Hugging Face:Comfy-Org/flux2-klein-4B](https://huggingface.co/Comfy-Org/flux2-klein-4B)\n\n### Alternative Repos\n\n- [ModelScope:Comfy-Org/BiRefNet](https://modelscope.cn/models/Comfy-Org/BiRefNet)\n- [ModelScope:Comfy-Org/MiniMax-H3](https://modelscope.cn/models/Comfy-Org/MiniMax-H3)\n- [ModelScope:Comfy-Org/flux2-dev](https://modelscope.cn/models/Comfy-Org/flux2-dev)\n- [ModelScope:Comfy-Org/flux2-klein-4B](https://modelscope.cn/models/Comfy-Org/flux2-klein-4B)\n\n**background_removal**\n\n- [birefnet.safetensors](https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors) (423.9 MB)\n\n**diffusion_models**\n\n- [flux-2-klein-base-4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/diffusion_models/flux-2-klein-base-4b.safetensors) (7.22 GB)\n- [minimax_h3_fl2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors) (19.53 GB)\n\n**text_encoders**\n\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) (14.61 GB)\n- [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors) (7.49 GB)\n\n**vae**\n\n- [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors) (320.6 MB)\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) (2.62 GB)\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 background_removal/\n│   │   └── birefnet.safetensors\n│   ├── 📂 diffusion_models/\n│   │   ├── flux-2-klein-base-4b.safetensors\n│   │   └── minimax_h3_fl2va_pruned_int8_convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   ├── qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n│   │   └── qwen_3_4b.safetensors\n│   └── 📂 vae/\n│       ├── flux2-vae.safetensors\n│       └── minimax_h3_video_vae_int8_convrot.safetensors\n```\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      2,
+      0,
+      5,
+      1,
+      "CLIP"
+    ],
+    [
+      3,
+      2,
+      0,
+      6,
+      0,
+      "CLIP"
+    ],
+    [
+      4,
+      3,
+      0,
+      11,
+      0,
+      "MODEL"
+    ],
+    [
+      5,
+      5,
+      0,
+      11,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      6,
+      0,
+      11,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      7,
+      0,
+      12,
+      4,
+      "LATENT"
+    ],
+    [
+      8,
+      8,
+      0,
+      12,
+      3,
+      "SIGMAS"
+    ],
+    [
+      9,
+      9,
+      0,
+      12,
+      2,
+      "SAMPLER"
+    ],
+    [
+      10,
+      10,
+      0,
+      12,
+      0,
+      "NOISE"
+    ],
+    [
+      11,
+      11,
+      0,
+      12,
+      1,
+      "GUIDER"
+    ],
+    [
+      12,
+      12,
+      0,
+      13,
+      0,
+      "LATENT"
+    ],
+    [
+      13,
+      4,
+      0,
+      13,
+      1,
+      "VAE"
+    ],
+    [
+      14,
+      13,
+      0,
+      15,
+      1,
+      "IMAGE"
+    ],
+    [
+      15,
+      14,
+      0,
+      15,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      16,
+      13,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
+      16,
+      0,
+      17,
+      0,
+      "IMAGE"
+    ],
+    [
+      18,
+      17,
+      0,
+      18,
+      0,
+      "IMAGE"
+    ],
+    [
+      19,
+      15,
+      0,
+      29,
+      0,
+      "MASK"
+    ],
+    [
+      20,
+      29,
+      0,
+      19,
+      0,
+      "MASK"
+    ],
+    [
+      21,
+      19,
+      0,
+      20,
+      0,
+      "IMAGE"
+    ],
+    [
+      22,
+      20,
+      0,
+      21,
+      0,
+      "IMAGE"
+    ],
+    [
+      23,
+      21,
+      0,
+      22,
+      0,
+      "MASK"
+    ],
+    [
+      24,
+      22,
+      0,
+      23,
+      0,
+      "MASK"
+    ],
+    [
+      25,
+      23,
+      0,
+      24,
+      0,
+      "IMAGE"
+    ],
+    [
+      26,
+      24,
+      0,
+      25,
+      0,
+      "IMAGE"
+    ],
+    [
+      27,
+      18,
+      0,
+      26,
+      0,
+      "IMAGE"
+    ],
+    [
+      28,
+      25,
+      0,
+      26,
+      1,
+      "MASK"
+    ],
+    [
+      29,
+      26,
+      0,
+      27,
+      0,
+      "IMAGE"
+    ],
+    [
+      30,
+      103,
+      0,
+      105,
+      0,
+      "IMAGE"
+    ],
+    [
+      31,
+      104,
+      0,
+      105,
+      2,
+      "MASK"
+    ],
+    [
+      32,
+      107,
+      0,
+      109,
+      0,
+      "CLIP"
+    ],
+    [
+      33,
+      108,
+      0,
+      109,
+      1,
+      "VAE"
+    ],
+    [
+      34,
+      105,
+      0,
+      109,
+      3,
+      "IMAGE"
+    ],
+    [
+      35,
+      106,
+      0,
+      110,
+      0,
+      "MODEL"
+    ],
+    [
+      36,
+      109,
+      0,
+      110,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      37,
+      106,
+      0,
+      113,
+      0,
+      "MODEL"
+    ],
+    [
+      38,
+      111,
+      0,
+      114,
+      0,
+      "NOISE"
+    ],
+    [
+      39,
+      110,
+      0,
+      114,
+      1,
+      "GUIDER"
+    ],
+    [
+      40,
+      112,
+      0,
+      114,
+      2,
+      "SAMPLER"
+    ],
+    [
+      41,
+      113,
+      0,
+      114,
+      3,
+      "SIGMAS"
+    ],
+    [
+      42,
+      109,
+      1,
+      114,
+      4,
+      "LATENT"
+    ],
+    [
+      43,
+      114,
+      0,
+      115,
+      0,
+      "LATENT"
+    ],
+    [
+      44,
+      108,
+      0,
+      115,
+      1,
+      "VAE"
+    ],
+    [
+      45,
+      115,
+      0,
+      116,
+      0,
+      "IMAGE"
+    ],
+    [
+      46,
+      116,
+      0,
+      124,
+      0,
+      "IMAGE"
+    ],
+    [
+      47,
+      115,
+      0,
+      117,
+      0,
+      "IMAGE"
+    ],
+    [
+      48,
+      117,
+      0,
+      125,
+      0,
+      "IMAGE"
+    ],
+    [
+      49,
+      115,
+      0,
+      118,
+      0,
+      "IMAGE"
+    ],
+    [
+      50,
+      118,
+      0,
+      126,
+      0,
+      "IMAGE"
+    ],
+    [
+      51,
+      115,
+      0,
+      119,
+      0,
+      "IMAGE"
+    ],
+    [
+      52,
+      119,
+      0,
+      127,
+      0,
+      "IMAGE"
+    ],
+    [
+      53,
+      115,
+      0,
+      120,
+      0,
+      "IMAGE"
+    ],
+    [
+      54,
+      120,
+      0,
+      128,
+      0,
+      "IMAGE"
+    ],
+    [
+      55,
+      115,
+      0,
+      121,
+      0,
+      "IMAGE"
+    ],
+    [
+      56,
+      121,
+      0,
+      129,
+      0,
+      "IMAGE"
+    ],
+    [
+      57,
+      115,
+      0,
+      122,
+      0,
+      "IMAGE"
+    ],
+    [
+      58,
+      122,
+      0,
+      130,
+      0,
+      "IMAGE"
+    ],
+    [
+      59,
+      115,
+      0,
+      123,
+      0,
+      "IMAGE"
+    ],
+    [
+      60,
+      123,
+      0,
+      131,
+      0,
+      "IMAGE"
+    ],
+    [
+      61,
+      124,
+      0,
+      132,
+      0,
+      "IMAGE"
+    ],
+    [
+      62,
+      125,
+      0,
+      132,
+      1,
+      "IMAGE"
+    ],
+    [
+      63,
+      132,
+      0,
+      133,
+      0,
+      "IMAGE"
+    ],
+    [
+      64,
+      126,
+      0,
+      133,
+      1,
+      "IMAGE"
+    ],
+    [
+      65,
+      133,
+      0,
+      134,
+      0,
+      "IMAGE"
+    ],
+    [
+      66,
+      127,
+      0,
+      134,
+      1,
+      "IMAGE"
+    ],
+    [
+      67,
+      134,
+      0,
+      135,
+      0,
+      "IMAGE"
+    ],
+    [
+      68,
+      128,
+      0,
+      135,
+      1,
+      "IMAGE"
+    ],
+    [
+      69,
+      135,
+      0,
+      136,
+      0,
+      "IMAGE"
+    ],
+    [
+      70,
+      129,
+      0,
+      136,
+      1,
+      "IMAGE"
+    ],
+    [
+      71,
+      136,
+      0,
+      137,
+      0,
+      "IMAGE"
+    ],
+    [
+      72,
+      130,
+      0,
+      137,
+      1,
+      "IMAGE"
+    ],
+    [
+      73,
+      137,
+      0,
+      138,
+      0,
+      "IMAGE"
+    ],
+    [
+      74,
+      131,
+      0,
+      138,
+      1,
+      "IMAGE"
+    ],
+    [
+      75,
+      139,
+      0,
+      140,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      76,
+      138,
+      0,
+      140,
+      1,
+      "IMAGE"
+    ],
+    [
+      77,
+      140,
+      0,
+      141,
+      0,
+      "MASK"
+    ],
+    [
+      78,
+      141,
+      0,
+      142,
+      0,
+      "MASK"
+    ],
+    [
+      79,
+      142,
+      0,
+      143,
+      0,
+      "MASK"
+    ],
+    [
+      80,
+      143,
+      0,
+      144,
+      0,
+      "IMAGE"
+    ],
+    [
+      81,
+      144,
+      0,
+      145,
+      0,
+      "IMAGE"
+    ],
+    [
+      82,
+      145,
+      0,
+      146,
+      0,
+      "MASK"
+    ],
+    [
+      83,
+      138,
+      0,
+      147,
+      0,
+      "IMAGE"
+    ],
+    [
+      84,
+      146,
+      0,
+      147,
+      1,
+      "MASK"
+    ],
+    [
+      85,
+      147,
+      0,
+      148,
+      0,
+      "IMAGE"
+    ],
+    [
+      86,
+      147,
+      0,
+      149,
+      0,
+      "IMAGE"
+    ],
+    [
+      87,
+      147,
+      0,
+      150,
+      0,
+      "IMAGE"
+    ],
+    [
+      88,
+      147,
+      0,
+      151,
+      0,
+      "IMAGE"
+    ],
+    [
+      89,
+      147,
+      0,
+      152,
+      0,
+      "IMAGE"
+    ],
+    [
+      90,
+      147,
+      0,
+      153,
+      0,
+      "IMAGE"
+    ],
+    [
+      91,
+      147,
+      0,
+      154,
+      0,
+      "IMAGE"
+    ],
+    [
+      92,
+      147,
+      0,
+      155,
+      0,
+      "IMAGE"
+    ],
+    [
+      93,
+      148,
+      0,
+      156,
+      0,
+      "IMAGE"
+    ],
+    [
+      94,
+      149,
+      0,
+      156,
+      1,
+      "IMAGE"
+    ],
+    [
+      95,
+      156,
+      0,
+      157,
+      0,
+      "IMAGE"
+    ],
+    [
+      96,
+      150,
+      0,
+      157,
+      1,
+      "IMAGE"
+    ],
+    [
+      97,
+      157,
+      0,
+      158,
+      0,
+      "IMAGE"
+    ],
+    [
+      98,
+      151,
+      0,
+      158,
+      1,
+      "IMAGE"
+    ],
+    [
+      99,
+      152,
+      0,
+      159,
+      0,
+      "IMAGE"
+    ],
+    [
+      100,
+      153,
+      0,
+      159,
+      1,
+      "IMAGE"
+    ],
+    [
+      101,
+      159,
+      0,
+      160,
+      0,
+      "IMAGE"
+    ],
+    [
+      102,
+      154,
+      0,
+      160,
+      1,
+      "IMAGE"
+    ],
+    [
+      103,
+      160,
+      0,
+      161,
+      0,
+      "IMAGE"
+    ],
+    [
+      104,
+      155,
+      0,
+      161,
+      1,
+      "IMAGE"
+    ],
+    [
+      105,
+      158,
+      0,
+      162,
+      0,
+      "IMAGE"
+    ],
+    [
+      106,
+      161,
+      0,
+      162,
+      1,
+      "IMAGE"
+    ],
+    [
+      107,
+      162,
+      0,
+      163,
+      0,
+      "IMAGE"
+    ],
+    [
+      108,
+      163,
+      0,
+      164,
+      0,
+      "IMAGE"
+    ],
+    [
+      109,
+      164,
+      0,
+      165,
+      0,
+      "IMAGE"
+    ],
+    [
+      110,
+      163,
+      1,
+      165,
+      1,
+      "MASK"
+    ],
+    [
+      111,
+      165,
+      0,
+      166,
+      0,
+      "IMAGE"
+    ],
+    [
+      112,
+      166,
+      0,
+      167,
+      0,
+      "IMAGE"
+    ],
+    [
+      113,
+      147,
+      0,
+      168,
+      0,
+      "IMAGE"
+    ],
+    [
+      114,
+      25,
+      0,
+      104,
+      0,
+      "MASK"
+    ],
+    [
+      115,
+      26,
+      0,
+      105,
+      1,
+      "IMAGE"
+    ],
+    [
+      116,
+      30,
+      0,
+      109,
+      2,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Prompt",
+      "bounding": [
+        -1120,
+        300,
+        540,
+        360
+      ],
+      "color": "#A88",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "Models",
+      "bounding": [
+        -560,
+        300,
+        420,
+        520
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "Conditioning",
+      "bounding": [
+        -40,
+        290,
+        500,
+        520
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "Sampling",
+      "bounding": [
+        560,
+        290,
+        1060,
+        640
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "Sprite Post-Processing",
+      "bounding": [
+        1660,
+        240,
+        2800,
+        660
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "Output",
+      "bounding": [
+        4530,
+        430,
+        420,
+        480
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 11,
+      "title": "Sprite Input",
+      "bounding": [
+        4960,
+        90,
+        850,
+        962
+      ],
+      "color": "#A88",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 12,
+      "title": "Models",
+      "bounding": [
+        5820,
+        90,
+        440,
+        882
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 13,
+      "title": "Motion",
+      "bounding": [
+        6260,
+        90,
+        480,
+        1536
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 14,
+      "title": "Frames at 64 px",
+      "bounding": [
+        6720,
+        90,
+        1670,
+        1164
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 15,
+      "title": "Cut Out and Grid",
+      "bounding": [
+        6720,
+        930,
+        1670,
+        844
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 16,
+      "title": "Sprite Sheet",
+      "bounding": [
+        6720,
+        1730,
+        1690,
+        1622
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 20,
+      "title": "Motion Prompt",
+      "bounding": [
+        4960,
+        -460,
+        500,
+        320
+      ],
+      "color": "#A88",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "definitions": {},
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.34,
+      "offset": [
+        1900,
+        260
+      ]
+    },
+    "frontendVersion": "1.61.17"
+  },
+  "version": 0.4
+}
