@@ -203,10 +203,15 @@ save is never refused with "include_on_distributions keeps this template off <su
 
 | entry | `cloud_templates` | `local_templates` | `desktop_starters` |
 |---|---|---|---|
-| absent / `null` / `[]` | yes | yes (unless custom nodes) | yes (unless custom nodes) |
-| `["cloud"]` | yes | no | no |
-| `["local"]` / `["mac"]` / `["windows"]` / `["desktop"]` | no | yes (unless custom nodes) | yes (unless custom nodes) |
-| needs custom nodes | yes | **no** (Local hides those, and the catalog rejects it) | no |
+| absent / `null` / `[]` | yes | yes (unless custom nodes) | never (admin-only) |
+| `["cloud"]` | yes | no | never (admin-only) |
+| `["local"]` / `["mac"]` / `["windows"]` / `["desktop"]` | no | yes (unless custom nodes) | never (admin-only) |
+| needs custom nodes | yes | **no** (Local hides those, and the catalog rejects it) | never (admin-only) |
+
+`desktop_starters` is **opt-in**: a person ticks it in `comfy.org/admin`, and the sync never derives
+or adds it (`hub` is always written). A record that already carries `desktop_starters` keeps it —
+the update merge below never removes it. (The 2026-12-11 backfill derived it for every
+non-custom-node template and had to be reverted on 39 pages.)
 
 On update the sync only ever **adds** a surface the record lacks; it never removes one a person
 ticked in the admin — with one derived exception: `cloud_templates` follows `works_on_cloud`, so a
