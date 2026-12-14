@@ -3830,7 +3830,7 @@
       {
         "name": "api_qwen3_t2i",
         "title": "千問圖片 3.0 專業版：文生圖",
-        "description": "使用千問圖像3.0專業版模型，從文字提示產生詳細、可投入生產的圖像，支援高達4.5k個令牌，適用於海報、資訊圖表和故事板等複雜佈局。它能渲染清晰的10px文字、逼真的紋理，並原生支援12種語言和超過100種藝術風格，還可選擇1-3張參考圖片進行融合編輯。非常適合行銷材料、教育圖表和UI設計模型。",
+        "description": "使用 Qwen Image 3.0 Pro 模型，從文字提示產生詳細、可投入生產的圖像，支援高達4.5k 個 Token，適用於海報、資訊圖表和故事板等複雜佈局。它能渲染清晰的10px文字、逼真的紋理，並原生支援12種語言和超過100種藝術風格，還可選擇1-3張參考圖片進行融合編輯。非常適合行銷材料、教育圖表和UI設計模型。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","文字轉圖像"],
@@ -21063,6 +21063,33 @@
         "minComfyUIVersion": "0.33.1"
       },
       {
+        "name": "audio_ace_music_flash",
+        "title": "ACE Music V1 Flash：文字轉音樂",
+        "description": "用一句描述生成含人聲的完整歌曲。模型先寫出樂譜與製作方案，再據此演唱——最長 10 分鐘、48 kHz 立體聲，支援 30 種語言；歌詞留空即為純器樂。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["音樂","文字轉音樂"],
+        "models": ["ACE Music"],
+        "date": "2026-12-11",
+        "openSource": true,
+        "size": 6871947674,
+        "usage": 7000,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.49.0",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "SaveAudioAdvanced",
+              "file": "audio_ace_music_flash.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/audio_ace_music_flash.png"]
+      },
+      {
         "name": "audio_ace_step1_5_xl_sft",
         "title": "ACE-Step 1.5XL SFT：文生音樂",
         "description": "使用4B參數SFT模型從文字提示詞產生高品質音樂。透過CFG控制輸出以實現精確的提示詞遵循。",
@@ -22123,6 +22150,108 @@
             }
           ]
         }
+      },
+      {
+        "name": "3d_seed3d_3_0_image_to_model",
+        "title": "Seed3D 3.0：圖生 3D 模型",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "用 ByteDance Seed3D 3.0 圖生帶貼圖的 3D 模型：正面視圖必填，補一張背面視圖可補足正面看不到的一側。幾何精細度共五檔並可指定目標面數，貼圖可選 4K 或 8K，節點同時輸出基礎色、金屬度與粗糙度貼圖。",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["ByteDance","Seed3D"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "minComfyUIVersion": "0.49.0",
+        "date": "2026-12-11",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "3d_seed3d_3_0_image_to_model_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/seed3d_3_0.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/seed3d_3_0_base_color.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/seed3d_3_0_metallic.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/roughness.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_model-1.mp4","thumbnail/3d_seed3d_3_0_image_to_model-2.mp4"],
+        "includeOnDistributions": ["cloud"]
+      },
+      {
+        "name": "3d_seed3d_3_0_image_to_mesh",
+        "title": "Seed3D 3.0：圖生 3D 網格",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "用 ByteDance Seed3D 3.0 圖生不帶貼圖的純網格，適合 3D 列印與 DCC 重拓撲：幾何精細度共五檔並可指定目標面數，匯出可選 GLB，也可匯出按公釐縮放到列印尺寸的 STL / 3MF。",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["ByteDance","Seed3D"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "minComfyUIVersion": "0.48.3",
+        "date": "2026-12-11",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "3d_seed3d_3_0_image_to_mesh_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/seed3d_3_0_mesh.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_mesh-1.mp4","thumbnail/3d_seed3d_3_0_image_to_mesh-2.mp4"],
+        "includeOnDistributions": ["cloud"]
       },
       {
         "name": "api_meshy_image_to_relief",
@@ -24637,7 +24766,7 @@
       {
         "name": "api_openrouter_kimi_k3",
         "title": "Kimi: K3",
-        "description": "使用Kimi K3產生詳細的圖片描述和創意簡報，這是一款多模態模型，具有百萬級令牌上下文視窗，用於統一的文字和圖片理解。輸入一張圖片和一個文字提示詞，即可產生細緻的視覺分析或批次描述。非常適合簡化多鏡頭視覺系列、為基於節點的工作流程產生自動化腳本提示詞，以及透過圖片意見回饋迭代優化創意概念。",
+        "description": "使用Kimi K3產生詳細的圖片描述和創意簡報，這是一款多模態模型，具有百萬級 Token 上下文視窗，用於統一的文字和圖片理解。輸入一張圖片和一個文字提示詞，即可產生細緻的視覺分析或批次描述。非常適合簡化多鏡頭視覺系列、為基於節點的工作流程產生自動化腳本提示詞，以及透過圖片意見回饋迭代優化創意概念。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","文字產生"],

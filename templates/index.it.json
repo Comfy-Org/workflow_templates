@@ -9669,7 +9669,7 @@
       {
         "name": "api_nano_banana_pro_3_layer_split",
         "title": "Scomposizione in livelli: Nano Banana 3",
-        "description": "Scomponi un'immagine in livelli modificabili con Nano Banana 3: una chiamata restituisce uno sfondo pulito e un livello trasparente per ogni soggetto. Ideale per iterare un design e ritoccare elemento per elemento.",
+        "description": "Scomponi un'immagine in livelli modificabili con Nano Banana 3: una sola chiamata restituisce uno sfondo pulito più ogni soggetto sul proprio livello trasparente a tutta tela, da tre a sei immagini in totale. Se chiedi un solo soggetto, lo stesso nodo lo isola su un PNG trasparente. Ideale per iterare un design, scomporre asset e-commerce e ritoccare elemento per elemento.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["API","Scomposizione in livelli"],
@@ -21063,6 +21063,33 @@
         "minComfyUIVersion": "0.33.1"
       },
       {
+        "name": "audio_ace_music_flash",
+        "title": "ACE Music V1 Flash: Da testo a musica",
+        "description": "Genera una canzone completa con voce da una sola descrizione. Il modello scrive prima uno spartito e un piano, poi canta: fino a 10 minuti in stereo a 48 kHz, in 30 lingue, oppure strumentale se lasci vuoti i testi.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Musica","Da testo a musica"],
+        "models": ["ACE Music"],
+        "date": "2026-12-11",
+        "openSource": true,
+        "size": 6871947674,
+        "usage": 7000,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.49.0",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "SaveAudioAdvanced",
+              "file": "audio_ace_music_flash.mp3",
+              "mediaType": "audio"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/audio_ace_music_flash.png"]
+      },
+      {
         "name": "audio_ace_step1_5_xl_sft",
         "title": "ACE-Step 1.5XL SFT: Da testo a musica",
         "description": "Genera musica di alta qualità da prompt testuali usando un modello SFT da 4B parametri. Controlla l'output con CFG per una precisa aderenza al prompt.",
@@ -22123,6 +22150,108 @@
             }
           ]
         }
+      },
+      {
+        "name": "3d_seed3d_3_0_image_to_model",
+        "title": "Seed3D 3.0: Da immagine a modello 3D",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Trasforma la foto di un oggetto in un modello 3D texturizzato con ByteDance Seed3D 3.0. La vista frontale è obbligatoria e una vista posteriore completa il lato che la frontale non mostra. Il dettaglio geometrico ha cinque livelli con un numero di facce target, le texture escono in 4K o 8K e il nodo restituisce anche le mappe base color, metallico e rugosità.",
+        "tags": ["3D","API","Da immagine a 3D"],
+        "models": ["ByteDance","Seed3D"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "minComfyUIVersion": "0.49.0",
+        "date": "2026-12-11",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "3d_seed3d_3_0_image_to_model_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/seed3d_3_0.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/seed3d_3_0_base_color.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/seed3d_3_0_metallic.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/roughness.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_model-1.mp4","thumbnail/3d_seed3d_3_0_image_to_model-2.mp4"],
+        "includeOnDistributions": ["cloud"]
+      },
+      {
+        "name": "3d_seed3d_3_0_image_to_mesh",
+        "title": "Seed3D 3.0: Da immagine a mesh",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Trasforma la foto di un oggetto in una mesh 3D senza texture con ByteDance Seed3D 3.0, il percorso della mesh di base per stampa 3D e retopologia in DCC. Il dettaglio geometrico ha cinque livelli con un numero di facce target e la mesh si esporta in GLB oppure in STL / 3MF scalato a una dimensione stampabile in millimetri.",
+        "tags": ["3D","API","Da immagine a 3D"],
+        "models": ["ByteDance","Seed3D"],
+        "logos": [
+          {
+            "provider": "ByteDance"
+          }
+        ],
+        "minComfyUIVersion": "0.48.3",
+        "date": "2026-12-11",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "3d_seed3d_3_0_image_to_mesh_input_image.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/seed3d_3_0_mesh.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_mesh-1.mp4","thumbnail/3d_seed3d_3_0_image_to_mesh-2.mp4"],
+        "includeOnDistributions": ["cloud"]
       },
       {
         "name": "api_meshy_image_to_relief",
