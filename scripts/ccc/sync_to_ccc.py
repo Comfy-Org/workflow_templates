@@ -864,9 +864,11 @@ class Syncer:
         (see `common.works_on_cloud_for`); a ledger `works_on_cloud` override wins.
         `available_surfaces` is derived (see `common.available_surfaces_for`): on create the
         full list is written; on update only a template surface the rule says belongs (and the
-        record lacks) is ever added — never removing hub, desktop_starters, or any surface a
-        person set by hand. `sort_order` is the template's position inside its category in
-        index.json, fill-only, because the Templates windows order by it.
+        record lacks) is ever added — never removing hub or any surface a person set by hand.
+        `desktop_starters` is opt-in (ticked in comfy.org/admin): the rule never adds it, and a
+        record that already carries it keeps it untouched. `sort_order` is the template's
+        position inside its category in index.json, fill-only, because the Templates windows
+        order by it.
 
         A map entry may additionally say `catalog_owned: [...]`: those fields are authored on
         comfy.org and are dropped here, so the sync can never replace them with older repo text.
@@ -962,7 +964,8 @@ class Syncer:
             existing_surfaces = list((record or {}).get("available_surfaces") or [])
             # `cloud_templates` is the one surface derived from works_on_cloud: a template the
             # ledger marks not-on-Cloud loses it. Everything else is only ever added, so a
-            # surface a person ticked in the admin survives.
+            # surface a person ticked in the admin survives — notably `desktop_starters`, which
+            # the rule never adds and which stays untouched when the record already carries it.
             if fields["works_on_cloud"] is False:
                 existing_surfaces = [s for s in existing_surfaces if s != "cloud_templates"]
             missing = [s for s in want_surfaces if s not in existing_surfaces]

@@ -162,11 +162,8 @@ def works_on_cloud_for(entry: dict | None, ledger=None) -> bool:
 def available_surfaces_for(entry: dict | None) -> list[str]:
     """Catalog surfaces a template should appear on (policy 2026-12-09).
 
-    Base is `["hub"]`. Three derived places:
+    Base is `["hub"]`, plus up to two derived template surfaces:
 
-    * `desktop_starters` — the starter list on the Comfy Desktop Home screen. Added unless the
-      template needs custom nodes (`requiresCustomNodes` true / non-empty, or `customNodes`
-      non-empty — a custom-node template cannot run in Comfy Desktop) or is cloud-only.
     * `cloud_templates` — the Templates dialog in Comfy Cloud; `local_templates` — the Templates
       window in Local ComfyUI and Desktop. These are the schema's `template: true` surfaces: the
       website maps them in `catalog-surfaces.ts` (`templateListIds`) and the endpoint that serves
@@ -183,6 +180,10 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     * `local_templates` never carries a template that requires custom nodes — Local hides those,
       and the catalog rejects the combination outright.
 
+    `desktop_starters` (the starter list on the Comfy Desktop Home screen) is never derived: it is
+    opt-in, ticked by a person in comfy.org/admin. The sync never adds it, and a record that
+    already carries it keeps it (the update merge only adds missing surfaces).
+
     Pure function of the index entry; no I/O.
     """
     entry = entry or {}
@@ -196,8 +197,6 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     distributions = entry.get("includeOnDistributions")
     listed = [d for d in distributions if isinstance(d, str)] if isinstance(distributions, (list, tuple)) else []
     surfaces = ["hub"]
-    if not needs_custom and distributions != ["cloud"]:
-        surfaces.append("desktop_starters")
     if not listed or "cloud" in listed:
         surfaces.append("cloud_templates")
     if (not listed or any(d in ("local", "desktop", "mac", "windows") for d in listed)) and not needs_custom:
