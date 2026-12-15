@@ -1,46 +1,19 @@
 {
   "id": "a9d253cf-13c7-40ca-b1ee-ccba89ad9d25",
   "revision": 0,
-  "last_node_id": 77,
-  "last_link_id": 106,
+  "last_node_id": 84,
+  "last_link_id": 111,
   "nodes": [
-    {
-      "id": 77,
-      "type": "MarkdownNote",
-      "pos": [
-        -1040,
-        -420
-      ],
-      "size": [
-        520,
-        760
-      ],
-      "flags": {},
-      "order": 0,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Note: how to use",
-      "properties": {},
-      "color": "#222",
-      "bgcolor": "#000",
-      "widgets_values": [
-        "# LTX Video AlphaGen — Matte from a Masked Subject\n\n## Input Asset\n- [woman_holding_lilies.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/woman_holding_lilies.mp4)\n\n## What it does\nExtract a grayscale alpha matte from a clip with LTX Video AlphaGen. The mask comes from a frame of the video: here WeVisOne-VL Segment picks the women and flowers on the first frame (`batch_index`), and that rough mask tells AlphaGen which subject to keep. The matte lines up with the source frame for frame; the audio is not kept.\n\n## How it works\n`Get Video Components` splits the clip into frames; `time_stamp` × `fps` picks frame 0 for `ImageFromBatch`, which the `WeVisOne-VL Segment` subgraph turns into a `MASK`. That mask feeds `mask_1` on AlphaGen (`mask_count` = 1, `mask_1` frame = 0). The matte output goes to `Save Video`.\n\n- Raise `mask_count` to send up to 5 masks spread over the clip when the subject moves or the shot cuts.\n- `time_stamp` × `fps` gives the frame index: raise `time_stamp` to take the mask from another moment in the clip.\n- `seed` only decides whether the node re-runs: results are non-deterministic.\n\n## Limits\n- Video up to 3072 frames at 1080p, 2800 at 1440p, 720 at 4K; short side at least 480.\n- Masks must be pure white (keep) and black (rest).\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
-      ],
-      "widgets_values_named": {
-        "text": "# LTX Video AlphaGen — Matte from a Masked Subject\n\n## Input Asset\n- [woman_holding_lilies.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/woman_holding_lilies.mp4)\n\n## What it does\nExtract a grayscale alpha matte from a clip with LTX Video AlphaGen. The mask comes from a frame of the video: here WeVisOne-VL Segment picks the women and flowers on the first frame (`batch_index`), and that rough mask tells AlphaGen which subject to keep. The matte lines up with the source frame for frame; the audio is not kept.\n\n## How it works\n`Get Video Components` splits the clip into frames; `time_stamp` × `fps` picks frame 0 for `ImageFromBatch`, which the `WeVisOne-VL Segment` subgraph turns into a `MASK`. That mask feeds `mask_1` on AlphaGen (`mask_count` = 1, `mask_1` frame = 0). The matte output goes to `Save Video`.\n\n- Raise `mask_count` to send up to 5 masks spread over the clip when the subject moves or the shot cuts.\n- `time_stamp` × `fps` gives the frame index: raise `time_stamp` to take the mask from another moment in the clip.\n- `seed` only decides whether the node re-runs: results are non-deterministic.\n\n## Limits\n- Video up to 3072 frames at 1080p, 2800 at 1440p, 720 at 4K; short side at least 480.\n- Masks must be pure white (keep) and black (rest).\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
-      }
-    },
     {
       "id": 3,
       "type": "LoadVideo",
       "pos": [
-        -440,
-        -420
+        -2044.1226295432405,
+        279.3102186639119
       ],
       "size": [
-        476,
-        680
+        475.73164246148394,
+        680.1333226507389
       ],
       "flags": {},
       "order": 0,
@@ -60,11 +33,11 @@
         }
       ],
       "widgets_values": [
-        "woman_holding_lilies.mp4",
+        "kling45_i2v_lily_romantic_12s_480p.mp4",
         "image"
       ],
       "widgets_values_named": {
-        "file": "woman_holding_lilies.mp4",
+        "file": "kling45_i2v_lily_romantic_12s_480p.mp4",
         "upload": "image"
       }
     },
@@ -72,15 +45,15 @@
       "id": 50,
       "type": "67bdb611-2d0f-4861-bac1-69e7a954c5a5",
       "pos": [
-        1406,
-        -420
+        -579.9659148376268,
+        519.2475973230707
       ],
       "size": [
         330,
         380
       ],
       "flags": {},
-      "order": 6,
+      "order": 9,
       "mode": 0,
       "properties": {
         "previewExposures": []
@@ -136,14 +109,14 @@
       ],
       "widgets_values": [
         "segmentation",
-        "women and flowers",
+        "flowers",
         false,
         4096,
         "wevisone_vl_2b_int8_convrot.safetensors"
       ],
       "widgets_values_named": {
         "task": "segmentation",
-        "query": "women and flowers",
+        "query": "flowers",
         "individual_masks": false,
         "max_length": 4096,
         "clip_name": "wevisone_vl_2b_int8_convrot.safetensors"
@@ -155,15 +128,15 @@
       "id": 52,
       "type": "ImageFromBatch",
       "pos": [
-        996,
-        -420
+        -892.909122832034,
+        519.2475973230707
       ],
       "size": [
         270,
         82
       ],
       "flags": {},
-      "order": 4,
+      "order": 7,
       "mode": 0,
       "properties": {
         "Node name for S&R": "ImageFromBatch"
@@ -205,15 +178,15 @@
       "id": 53,
       "type": "GetVideoComponents",
       "pos": [
-        176,
-        -420
+        -1237.8785371202066,
+        279.3102186639119
       ],
       "size": [
-        194,
+        193.530859375,
         106
       ],
       "flags": {},
-      "order": 2,
+      "order": 5,
       "mode": 0,
       "properties": {
         "Node name for S&R": "GetVideoComponents"
@@ -261,15 +234,15 @@
       "id": 55,
       "type": "MaskPreview",
       "pos": [
-        1876,
-        -420
+        -207.02270684321968,
+        519.2475973230707
       ],
       "size": [
-        362,
-        380
+        361.9130678710937,
+        380.00000000000006
       ],
       "flags": {},
-      "order": 7,
+      "order": 10,
       "mode": 0,
       "properties": {
         "Node name for S&R": "MaskPreview"
@@ -295,15 +268,15 @@
       "id": 57,
       "type": "SaveVideo",
       "pos": [
-        2788,
-        -420
+        782.3526085888859,
+        279.3102186639119
       ],
       "size": [
-        682,
-        620
+        708.0228157962056,
+        652.182735977774
       ],
       "flags": {},
-      "order": 9,
+      "order": 12,
       "mode": 0,
       "properties": {},
       "inputs": [
@@ -321,13 +294,13 @@
         }
       ],
       "widgets_values": [
-        "video/LTX_VFX_alpha_gen",
+        "video/ComfyUI",
         "auto",
         "auto",
         "auto"
       ],
       "widgets_values_named": {
-        "filename_prefix": "video/LTX_VFX_alpha_gen",
+        "filename_prefix": "video/ComfyUI",
         "format": "auto",
         "format.codec": "auto",
         "codec": "auto"
@@ -337,8 +310,8 @@
       "id": 58,
       "type": "PrimitiveFloat",
       "pos": [
-        176,
-        -220
+        -1227.8785371202066,
+        519.2475973230707
       ],
       "size": [
         270,
@@ -374,17 +347,17 @@
       "id": 60,
       "type": "ComfyMathExpression",
       "pos": [
-        586,
-        -420
+        -1227.8785371202066,
+        633.2475973230707
       ],
       "size": [
-        270,
+        270.00000000000006,
         148
       ],
       "flags": {
         "collapsed": false
       },
-      "order": 3,
+      "order": 6,
       "mode": 0,
       "properties": {
         "Node name for S&R": "ComfyMathExpression"
@@ -445,15 +418,15 @@
       "id": 63,
       "type": "PreviewImage",
       "pos": [
-        1406,
-        20
+        -892.909122832034,
+        655.4929546416861
       ],
       "size": [
         270,
-        244
+        243.75464268138484
       ],
       "flags": {},
-      "order": 5,
+      "order": 8,
       "mode": 0,
       "properties": {
         "Node name for S&R": "PreviewImage"
@@ -479,15 +452,15 @@
       "id": 76,
       "type": "LtxApiVideoAlphaGen",
       "pos": [
-        2378,
-        -420
+        437.67979897963676,
+        279.3102186639119
       ],
       "size": [
         270,
         150
       ],
       "flags": {},
-      "order": 8,
+      "order": 11,
       "mode": 0,
       "properties": {
         "Node name for S&R": "LtxApiVideoAlphaGen"
@@ -522,19 +495,97 @@
         }
       ],
       "widgets_values": [
-        3990743120,
-        "randomize",
+        42,
+        "fixed",
         "1",
         0
       ],
       "widgets_values_named": {
-        "seed": 3990743120,
-        "control_after_generate": "randomize",
+        "seed": 42,
+        "control_after_generate": "fixed",
         "mask_count": "1",
         "mask_count.frame_1": 0
       },
       "color": "#432",
       "bgcolor": "#653"
+    },
+    {
+      "id": 82,
+      "type": "MarkdownNote",
+      "pos": [
+        -2661.7359013850764,
+        279.3102186639119
+      ],
+      "size": [
+        580.0000000000002,
+        705.1283274648645
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "# LTX Video AlphaGen — Matte from a Masked Subject\n\n## Input Asset\n- [woman_holding_lilies.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/woman_holding_lilies.mp4)\n\n## What it does\nExtract a grayscale alpha matte from a clip with LTX Video AlphaGen. The mask comes from a frame of the video: here WeVisOne-VL Segment picks the women and flowers on the first frame (`batch_index`), and that rough mask tells AlphaGen which subject to keep. The matte lines up with the source frame for frame; the audio is not kept.\n\n## How it works\n`Get Video Components` splits the clip into frames; `time_stamp` × `fps` picks frame 0 for `ImageFromBatch`, which the `WeVisOne-VL Segment` subgraph turns into a `MASK`. That mask feeds `mask_1` on AlphaGen (`mask_count` = 1, `mask_1` frame = 0). The matte output goes to `Save Video`.\n\n- Raise `mask_count` to send up to 5 masks spread over the clip when the subject moves or the shot cuts.\n- `time_stamp` × `fps` gives the frame index: raise `time_stamp` to take the mask from another moment in the clip.\n- `seed` only decides whether the node re-runs: results are non-deterministic.\n\n## Limits\n- Video up to 3072 frames at 1080p, 2800 at 1440p, 720 at 4K; short side at least 480.\n- Masks must be pure white (keep) and black (rest).\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+      ],
+      "widgets_values_named": {
+        "text": "# LTX Video AlphaGen — Matte from a Masked Subject\n\n## Input Asset\n- [woman_holding_lilies.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/woman_holding_lilies.mp4)\n\n## What it does\nExtract a grayscale alpha matte from a clip with LTX Video AlphaGen. The mask comes from a frame of the video: here WeVisOne-VL Segment picks the women and flowers on the first frame (`batch_index`), and that rough mask tells AlphaGen which subject to keep. The matte lines up with the source frame for frame; the audio is not kept.\n\n## How it works\n`Get Video Components` splits the clip into frames; `time_stamp` × `fps` picks frame 0 for `ImageFromBatch`, which the `WeVisOne-VL Segment` subgraph turns into a `MASK`. That mask feeds `mask_1` on AlphaGen (`mask_count` = 1, `mask_1` frame = 0). The matte output goes to `Save Video`.\n\n- Raise `mask_count` to send up to 5 masks spread over the clip when the subject moves or the shot cuts.\n- `time_stamp` × `fps` gives the frame index: raise `time_stamp` to take the mask from another moment in the clip.\n- `seed` only decides whether the node re-runs: results are non-deterministic.\n\n## Limits\n- Video up to 3072 frames at 1080p, 2800 at 1440p, 720 at 4K; short side at least 480.\n- Masks must be pure white (keep) and black (rest).\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 83,
+      "type": "MarkdownNote",
+      "pos": [
+        -892.909122832034,
+        985.8021112927995
+      ],
+      "size": [
+        270,
+        68.96886409827016
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "Select and use [Partial Execution](https://docs.comfy.org/interface/features/partial-execution) to preview the extacted frame first"
+      ],
+      "widgets_values_named": {
+        "text": "Select and use [Partial Execution](https://docs.comfy.org/interface/features/partial-execution) to preview the extacted frame first"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 84,
+      "type": "MarkdownNote",
+      "pos": [
+        -571.2750716599596,
+        985.8021112927995
+      ],
+      "size": [
+        321.30915682233285,
+        68.96886409827013
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "update the `query` input to match the object you want to mask"
+      ],
+      "widgets_values_named": {
+        "text": "update the `query` input to match the object you want to mask"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
     }
   ],
   "links": [
@@ -619,20 +670,20 @@
       "VIDEO"
     ],
     [
-      105,
-      76,
-      0,
-      57,
-      0,
-      "VIDEO"
-    ],
-    [
       106,
       60,
       1,
       76,
       2,
       "INT"
+    ],
+    [
+      105,
+      76,
+      0,
+      57,
+      0,
+      "VIDEO"
     ]
   ],
   "groups": [
@@ -640,10 +691,10 @@
       "id": 4,
       "title": "Mask from a frame",
       "bounding": [
-        966,
-        -470,
-        1302,
-        1003
+        -1237.8785371202066,
+        449.2475973230706,
+        1402.7688981480806,
+        482.2453573186152
       ],
       "color": "#3f789e",
       "flags": {}
@@ -656,8 +707,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 5,
-          "lastNodeId": 76,
-          "lastLinkId": 106,
+          "lastNodeId": 84,
+          "lastLinkId": 111,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -1320,10 +1371,10 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.42,
+      "scale": 0.46375767257492584,
       "offset": [
-        496.8,
-        236.4
+        2159.591411518993,
+        176.6398462165921
       ]
     },
     "linkPresentation": {
@@ -1335,7 +1386,8 @@
         "hidden": true,
         "label": "fps"
       }
-    }
+    },
+    "frontendVersion": "1.61.17"
   },
   "version": 0.4
 }
