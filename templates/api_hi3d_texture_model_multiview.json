@@ -1,0 +1,593 @@
+{
+  "id": "4867508d-6918-4adb-bb09-4b965754ea1f",
+  "revision": 0,
+  "last_node_id": 8,
+  "last_link_id": 6,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        420,
+        1074
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "# Hi3D 3.0: Texture Model (Multi-View)\n\nRepaint an existing GLB model from a front view plus optional back, left and right views. The geometry is kept; the views only guide the texture.\n\n## Input Asset\n\n- [toy.glb](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/toy.glb): the geometry to paint\n- [api_hunyuan3d_3_6_multiview_to_model_front.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_front.png) and the left / right / back views beside it: colour reference\n\n## Views\n\n`front` is required. `back`, `left` and `right` are optional: wire any combination or delete the loaders you do not need.\n\n## Controls\n\n- `pbr`: adds a metallic-roughness map on top of the base colour.\n- `seed`: only decides whether the node re-runs; results are non-deterministic.\n- Input must be a GLB file; the node checks the format before upload.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "# Hi3D 3.0: Texture Model (Multi-View)\n\nRepaint an existing GLB model from a front view plus optional back, left and right views. The geometry is kept; the views only guide the texture.\n\n## Input Asset\n\n- [toy.glb](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/toy.glb): the geometry to paint\n- [api_hunyuan3d_3_6_multiview_to_model_front.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_front.png) and the left / right / back views beside it: colour reference\n\n## Views\n\n`front` is required. `back`, `left` and `right` are optional: wire any combination or delete the loaders you do not need.\n\n## Controls\n\n- `pbr`: adds a metallic-roughness map on top of the base colour.\n- `seed`: only decides whether the node re-runs; results are non-deterministic.\n- Input must be a GLB file; the node checks the format before upload.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "Load3D",
+      "pos": [
+        520,
+        0
+      ],
+      "size": [
+        380,
+        620
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Resource Folder": "",
+        "Node name for S&R": "Load3D",
+        "Camera Config": {
+          "cameraType": "perspective",
+          "fov": 35,
+          "hasCustomUp": false
+        },
+        "Light Config": {
+          "intensity": 3,
+          "hdri": {
+            "enabled": false,
+            "hdriPath": "",
+            "showAsBackground": false,
+            "intensity": 1
+          }
+        }
+      },
+      "inputs": [
+        {
+          "localized_name": "model_file",
+          "name": "model_file",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_file"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "LOAD_3D",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "width",
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "height",
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "mask",
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        },
+        {
+          "localized_name": "mesh_path",
+          "name": "mesh_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "localized_name": "normal",
+          "name": "normal",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "camera_info",
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "localized_name": "recording_video",
+          "name": "recording_video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "model_3d",
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "model_3d_info",
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "toy.glb",
+        "upload3dmodel",
+        "uploadExtraResources",
+        "clear",
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "model_file": "toy.glb",
+        "upload 3d model": "upload3dmodel",
+        "upload extra resources": "uploadExtraResources",
+        "clear": "clear",
+        "image": "",
+        "width": 1024,
+        "height": 1024
+      }
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        670
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_hunyuan3d_3_6_multiview_to_model_front.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_hunyuan3d_3_6_multiview_to_model_front.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        1100
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_hunyuan3d_3_6_multiview_to_model_back.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_hunyuan3d_3_6_multiview_to_model_back.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        1530
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_hunyuan3d_3_6_multiview_to_model_left.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_hunyuan3d_3_6_multiview_to_model_left.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        1960
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_hunyuan3d_3_6_multiview_to_model_right.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_hunyuan3d_3_6_multiview_to_model_right.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Hi3DTextureModelMultiViewNode",
+      "pos": [
+        1040,
+        0
+      ],
+      "size": [
+        360,
+        260
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Hi3DTextureModelMultiViewNode"
+      },
+      "inputs": [
+        {
+          "localized_name": "model_3d",
+          "name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D",
+          "link": 1
+        },
+        {
+          "localized_name": "front",
+          "name": "front",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "localized_name": "pbr",
+          "name": "pbr",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "pbr"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "back",
+          "name": "back",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "localized_name": "left",
+          "name": "left",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "localized_name": "right",
+          "name": "right",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "GLB",
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "widgets_values": [
+        true,
+        42,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "pbr": true,
+        "seed": 42,
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 8,
+      "type": "SaveGLB",
+      "pos": [
+        1540,
+        0
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "localized_name": "mesh",
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 6
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "PREVIEW_3D",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "3d/api_hi3d_texture_model_multiview",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/api_hi3d_texture_model_multiview",
+        "image": ""
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      6,
+      7,
+      0,
+      "FILE_3D"
+    ],
+    [
+      2,
+      3,
+      0,
+      7,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      0,
+      7,
+      4,
+      "IMAGE"
+    ],
+    [
+      4,
+      5,
+      0,
+      7,
+      5,
+      "IMAGE"
+    ],
+    [
+      5,
+      6,
+      0,
+      7,
+      6,
+      "IMAGE"
+    ],
+    [
+      6,
+      7,
+      0,
+      8,
+      0,
+      "FILE_3D_GLB"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

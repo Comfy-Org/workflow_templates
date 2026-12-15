@@ -1,0 +1,484 @@
+{
+  "id": "0bcc8a86-231f-4817-950e-1fdd4841a6ce",
+  "revision": 0,
+  "last_node_id": 7,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        420,
+        1326
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "# Hi3D 3.0: Multi-View to Model\n\nBuild a 3D mesh from a front view plus optional back, left and right views. Extra angles fill in the surfaces one picture cannot see.\n\n## Input Asset\n\n- [api_hunyuan3d_3_6_multiview_to_model_front.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_front.png)\n- [api_hunyuan3d_3_6_multiview_to_model_left.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_left.png)\n- [api_hunyuan3d_3_6_multiview_to_model_right.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_right.png)\n- [api_hunyuan3d_3_6_multiview_to_model_back.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_back.png)\n\n## Views\n\n`front` is the only required view. `back`, `left` and `right` are optional: wire any combination or delete the loaders you do not need.\n\n## Controls\n\n- `model`: `Quality` (face_count up to 2000000) or `Master` (up to 5000000).\n- `texture`: `geometry only`, `texture`, or `texture + PBR` (adds a metallic-roughness map).\n- `remove_background`: on cuts the subject out; off rebuilds the whole scene.\n- `format`: `GLB` keeps the texture, `STL` has no texture and is meant for slicers.\n- `seed`: only decides whether the node re-runs; results are non-deterministic.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "# Hi3D 3.0: Multi-View to Model\n\nBuild a 3D mesh from a front view plus optional back, left and right views. Extra angles fill in the surfaces one picture cannot see.\n\n## Input Asset\n\n- [api_hunyuan3d_3_6_multiview_to_model_front.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_front.png)\n- [api_hunyuan3d_3_6_multiview_to_model_left.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_left.png)\n- [api_hunyuan3d_3_6_multiview_to_model_right.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_right.png)\n- [api_hunyuan3d_3_6_multiview_to_model_back.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/api_hunyuan3d_3_6_multiview_to_model_back.png)\n\n## Views\n\n`front` is the only required view. `back`, `left` and `right` are optional: wire any combination or delete the loaders you do not need.\n\n## Controls\n\n- `model`: `Quality` (face_count up to 2000000) or `Master` (up to 5000000).\n- `texture`: `geometry only`, `texture`, or `texture + PBR` (adds a metallic-roughness map).\n- `remove_background`: on cuts the subject out; off rebuilds the whole scene.\n- `format`: `GLB` keeps the texture, `STL` has no texture and is meant for slicers.\n- `seed`: only decides whether the node re-runs; results are non-deterministic.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        0
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_hunyuan3d_3_6_multiview_to_model_front.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_hunyuan3d_3_6_multiview_to_model_front.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        430
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_hunyuan3d_3_6_multiview_to_model_back.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_hunyuan3d_3_6_multiview_to_model_back.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        860
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_hunyuan3d_3_6_multiview_to_model_left.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_hunyuan3d_3_6_multiview_to_model_left.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        1290
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_hunyuan3d_3_6_multiview_to_model_right.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "api_hunyuan3d_3_6_multiview_to_model_right.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 6,
+      "type": "Hi3DMultiViewToModelNode",
+      "pos": [
+        960,
+        0
+      ],
+      "size": [
+        340,
+        360
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Hi3DMultiViewToModelNode"
+      },
+      "inputs": [
+        {
+          "localized_name": "front",
+          "name": "front",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "texture",
+          "name": "model.texture",
+          "type": "COMBO",
+          "widget": {
+            "name": "model.texture"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "face_count",
+          "name": "model.face_count",
+          "type": "INT",
+          "widget": {
+            "name": "model.face_count"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "remove_background",
+          "name": "model.remove_background",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "model.remove_background"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "format",
+          "name": "model.format",
+          "type": "COMBO",
+          "widget": {
+            "name": "model.format"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "model.seed",
+          "type": "INT",
+          "widget": {
+            "name": "model.seed"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "back",
+          "name": "back",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "localized_name": "left",
+          "name": "left",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "localized_name": "right",
+          "name": "right",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "model_3d",
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "widgets_values": [
+        "Quality",
+        "texture + PBR",
+        2000000,
+        true,
+        "GLB",
+        42,
+        "randomize",
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "model": "Quality",
+        "model.texture": "texture + PBR",
+        "model.face_count": 2000000,
+        "model.remove_background": true,
+        "model.format": "GLB",
+        "model.seed": 42,
+        "control_after_generate#1": "randomize",
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 7,
+      "type": "SaveGLB",
+      "pos": [
+        1440,
+        0
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "localized_name": "mesh",
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 5
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "PREVIEW_3D",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "3d/api_hi3d_multiview_to_model",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/api_hi3d_multiview_to_model",
+        "image": ""
+      }
+    }
+  ],
+  "links": [
+    [
+      5,
+      6,
+      0,
+      7,
+      0,
+      "FILE_3D"
+    ],
+    [
+      1,
+      2,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      6,
+      7,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      0,
+      6,
+      8,
+      "IMAGE"
+    ],
+    [
+      4,
+      5,
+      0,
+      6,
+      9,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}
