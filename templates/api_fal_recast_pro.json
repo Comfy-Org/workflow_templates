@@ -1,0 +1,251 @@
+{
+  "id": "79195fb5-be7b-4c39-be86-177c175dd59e",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        100,
+        120
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "widgets_values": [
+        "singer_on_stage.mp4",
+        "image"
+      ],
+      "widgets_values_named": {
+        "file": "singer_on_stage.mp4",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        230
+      ],
+      "size": [
+        270,
+        102
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "singer_recast_reference.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "singer_recast_reference.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "RecastProNode",
+      "pos": [
+        510,
+        120
+      ],
+      "size": [
+        400,
+        224
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RecastProNode"
+      },
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        },
+        {
+          "name": "reference_images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "reference_images.image_1",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "reference_images.image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "widgets_values": [
+        "Replace the woman in the video with the woman from @Image1. Keep the motion, camera, cuts and audio identical.",
+        true,
+        "720p",
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "prompt": "Replace the woman in the video with the woman from @Image1. Keep the motion, camera, cuts and audio identical.",
+        "keep_original_outfit": true,
+        "resolution": "720p",
+        "seed": 42,
+        "control_after_generate": "fixed"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        1050,
+        120
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_fal_recast_pro",
+        "mp4",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_fal_recast_pro",
+        "format": "mp4",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "MarkdownNote",
+      "pos": [
+        -500,
+        120
+      ],
+      "size": [
+        520,
+        850
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "## Recast Pro: Character Replacement\n\nSwap the people in a video for the people in your photos. The motion, the camera, the cuts and the original sound stay the same.\n\n## Input Asset\n- [singer_on_stage.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/singer_on_stage.mp4)\n- [singer_recast_reference.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/singer_recast_reference.png)\n\n## How to use\n1. Load Video: the source clip, 5 to 45 seconds long, at least 256 x 256.\n2. Load Image: the person to put into the clip. Connect more photos for more people, in socket order: `@Image1` is the first photo.\n3. Recast Pro: describe the swap and choose a resolution.\n4. Save Video: writes the MP4 with the original audio.\n\n## Prompt\nName the photos by slot and say what must stay: `Replace the woman in the video with the woman from @Image1. Keep the motion, camera, cuts and audio identical.`\nLeave the prompt empty to let the node swap the main subject on its own.\n\n## Settings\n- keep_original_outfit: on keeps the replaced person's wardrobe, off lets the model dress the new person like the reference.\n- resolution: 480p, 720p or 1080p. Match the source clip.\n- seed: 42, fixed for reproducible demos."
+      ],
+      "widgets_values_named": {
+        "text": "## Recast Pro: Character Replacement\n\nSwap the people in a video for the people in your photos. The motion, the camera, the cuts and the original sound stay the same.\n\n## Input Asset\n- [singer_on_stage.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/singer_on_stage.mp4)\n- [singer_recast_reference.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/singer_recast_reference.png)\n\n## How to use\n1. Load Video: the source clip, 5 to 45 seconds long, at least 256 x 256.\n2. Load Image: the person to put into the clip. Connect more photos for more people, in socket order: `@Image1` is the first photo.\n3. Recast Pro: describe the swap and choose a resolution.\n4. Save Video: writes the MP4 with the original audio.\n\n## Prompt\nName the photos by slot and say what must stay: `Replace the woman in the video with the woman from @Image1. Keep the motion, camera, cuts and audio identical.`\nLeave the prompt empty to let the node swap the main subject on its own.\n\n## Settings\n- keep_original_outfit: on keeps the replaced person's wardrobe, off lets the model dress the new person like the reference.\n- resolution: 480p, 720p or 1080p. Match the source clip.\n- seed: 42, fixed for reproducible demos."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      2,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "frontendVersion": "1.61.17"
+  },
+  "version": 0.4
+}
