@@ -4739,9 +4739,9 @@
         "title": "Image Segmentation: WeVisOne-VL",
         "task": "Remove Background",
         "model": "WeVisOne-VL",
-        "freshness": "new",
+        "freshness": "recent",
         "usage": 164,
-        "recommend": "medium",
+        "recommend": "low",
         "description": "Segment whatever a text query names in an image with WeVisOne-VL: hand it a short phrase such as human and it returns per-instance alpha mattes, boxes and points, previews the matte over the picture and gives you foreground and background cutouts. Drop the matte into a background-removal, masking or compositing chain.",
         "io": {
           "inputs": ["image: Input image"],
@@ -5683,6 +5683,27 @@
         }
       },
       {
+        "name": "api_seedance2_5_r2v",
+        "title": "Seedance 2.5: Reference to Video",
+        "task": "Reference to Video",
+        "model": "Seedance 2.5",
+        "freshness": "current",
+        "usage": 1238,
+        "recommend": "top",
+        "description": "Generate reference-driven videos with Seedance 2.5 by supplying up to 20 images, 6 video clips, and 6 audio clips to control character consistency, visual style, and motion rhythm in a single 4–30 second output with synchronized sound and lip-synced dialogue. Ideal for e-commerce product showcases, brand advertising, and character-driven short series.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.33.2",
+        "capabilities": {
+          "workflow": ["api", "reference-to-video"],
+          "model_options": {
+            "ByteDance2ReferenceNodeV2": ["Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
+        }
+      },
+      {
         "name": "api_kling45_preview_i2v",
         "title": "Kling 4.5 Preview: Image to Video",
         "task": "Image to Video",
@@ -5690,7 +5711,7 @@
         "freshness": "new",
         "usage": 0,
         "recommend": "medium",
-        "description": "Stage a samurai standoff and blade duel on a burning battlefield from one reference frame with Kling 4.5 Preview Image to Video. The image locks both fighters, the smoking plain and the sunset light while the default prompt drives a beat-by-beat edit: wide standoff, shot and reverse-shot close-ups, a head-on charge and a locked-blade stare, with native audio. Runs 3 to 45 seconds; a 480p result is a draft that Draft to Final renders at 1080p.",
+        "description": "Animate a still image into a multi-shot video with Kling 4.5 Preview Image to Video. A first frame, an optional last frame and one prompt drive the camera moves, cuts, action and native audio over clips from 3 to 45 seconds. The image locks the subject and styling; run at 480p as a draft, then render the same video at 1080p with Draft to Final.",
         "io": {
           "inputs": ["image: Reference image", "text: Motion or style prompt"],
           "outputs": ["video: Animated video"]
@@ -5708,14 +5729,68 @@
         "freshness": "new",
         "usage": 0,
         "recommend": "medium",
-        "description": "Turn a prompt into a multi-shot film with Kling 4.5 Preview Text to Video. The default 12-second prompt tells a five-beat night story: a man sets a very tall ladder beside a streetlamp, climbs into the night sky, touches a dark unlit moon and lights it, and the whole city glows with moonlight. Runs 3 to 45 seconds with native audio; a 480p result is a draft that Draft to Final renders at 1080p.",
+        "description": "Generate a multi-shot video from a text prompt with Kling 4.5 Preview Text to Video. One prompt drives the shots, camera moves, action and native audio over clips from 3 to 45 seconds, with aspect ratios from 16:9 and 9:16 to 21:9 and 3:4. Run at 480p as a draft, then render the same video at 1080p with Draft to Final.",
         "io": {
           "inputs": ["text: Video prompt"],
           "outputs": ["video: Generated video"]
         },
-        "minComfyUIVersion": "0.48.3",
+        "minComfyUIVersion": "0.49.0",
         "capabilities": {
           "workflow": ["api", "text-to-video"]
+        }
+      },
+      {
+        "name": "api_pixverse_v7_t2v",
+        "title": "PixVerse V7: Text to Video",
+        "task": "Text to Video",
+        "model": "PixVerse",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Generate videos up to 60 seconds at up to 2k from a text prompt with PixVerse V7, with native audio and a native camera-move prompt. No input files required. Supports 16:9, 9:16, 1:1 and other aspect ratios — ideal for cinematic shots, social clips and short-form storytelling.",
+        "io": {
+          "inputs": ["text: Video prompt"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.49.1",
+        "capabilities": {
+          "workflow": ["api", "text-to-video"]
+        }
+      },
+      {
+        "name": "api_pixverse_v7_i2v",
+        "title": "PixVerse V7: Image to Video",
+        "task": "Image to Video",
+        "model": "PixVerse",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Animate one image into a clip up to 60 seconds at up to 2k with PixVerse V7, keeping the image's aspect ratio, with prompt-driven camera moves and cuts, native audio, and four quality levels from 480p to 2k.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.49.1",
+        "capabilities": {
+          "workflow": ["api", "image-to-video"]
+        }
+      },
+      {
+        "name": "api_pixverse_v7_r2v",
+        "title": "PixVerse V7: Reference to Video",
+        "task": "Reference to Video",
+        "model": "PixVerse",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Turn reference images, videos and audio into one clip up to 60 seconds at up to 2k with PixVerse V7, naming each reference in the prompt as @Image1, @Video1 or @Audio1, with native audio and aspect ratios from 16:9 to 9:16.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.49.1",
+        "capabilities": {
+          "workflow": ["api", "reference-to-video"]
         }
       },
       {
@@ -5866,27 +5941,6 @@
         }
       },
       {
-        "name": "api_seedance2_5_r2v",
-        "title": "Seedance 2.5: Reference to Video",
-        "task": "Reference to Video",
-        "model": "Seedance 2.5",
-        "freshness": "current",
-        "usage": 1238,
-        "recommend": "top",
-        "description": "Generate reference-driven videos with Seedance 2.5 by supplying up to 20 images, 6 video clips, and 6 audio clips to control character consistency, visual style, and motion rhythm in a single 4–30 second output with synchronized sound and lip-synced dialogue. Ideal for e-commerce product showcases, brand advertising, and character-driven short series.",
-        "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
-        },
-        "minComfyUIVersion": "0.33.2",
-        "capabilities": {
-          "workflow": ["api", "reference-to-video"],
-          "model_options": {
-            "ByteDance2ReferenceNodeV2": ["Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
-          }
-        }
-      },
-      {
         "name": "api_wan3_0_i2v",
         "title": "Wan3.0: Image to Video",
         "task": "Image to Video",
@@ -6011,7 +6065,7 @@
         "title": "FastVideo FastH3: Image to Video",
         "task": "Image to Video",
         "model": "MiniMax H3",
-        "freshness": "recent",
+        "freshness": "current",
         "usage": 2232,
         "recommend": "top",
         "description": "Generate video with synchronized native audio from a single still image using MiniMax H3 and the FastH3 8-step checkpoint. One image produces one video output with matching voice, sound effects, and music in a single pass. Ideal for animating portraits, bringing product shots to life, and quick social media clips.",
@@ -6467,7 +6521,7 @@
         "title": "FastVideo FastH3: Text to Video",
         "task": "Text to Video",
         "model": "MiniMax H3",
-        "freshness": "recent",
+        "freshness": "current",
         "usage": 323,
         "recommend": "medium",
         "description": "Generate synchronized video and audio directly from text using a distilled eight-step model, producing one video output with no file inputs required. Ideal for rapid text-to-video prototyping, audio-visual content creation, and creative storytelling where fast generation matters more than maximum detail.",
@@ -10316,7 +10370,7 @@
         "title": "Video Upscale: RelayVSR 4x",
         "task": "Video Upscale",
         "model": "RelayVSR",
-        "freshness": "new",
+        "freshness": "recent",
         "usage": 483,
         "recommend": "medium",
         "description": "Upscale real footage 4x with RelayVSR: a large Wan-based model writes reference latents for sparse keyframes and a compact Flash decoder carries them across every frame, so a long clip is restored in one streaming pass at one sampling step. Output is exactly 4x the input at the source frame rate, with the audio track kept. Aimed at finishing 480p-768p generations and re-mastering older footage.",
@@ -12735,10 +12789,7 @@
         },
         "minComfyUIVersion": "0.42.5",
         "capabilities": {
-          "workflow": ["api", "image-to-3d"],
-          "model_options": {
-            "MeshyImageToModelSmartTopologyNode": ["meshy-t2.5"]
-          }
+          "workflow": ["api", "image-to-3d"]
         }
       },
       {
@@ -13068,10 +13119,7 @@
         },
         "minComfyUIVersion": "0.42.5",
         "capabilities": {
-          "workflow": ["api", "text-to-3d"],
-          "model_options": {
-            "MeshyTextToModelSmartTopologyNode": ["meshy-t2.5"]
-          }
+          "workflow": ["api", "text-to-3d"]
         }
       },
       {
