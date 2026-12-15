@@ -1,0 +1,300 @@
+{
+  "id": "3f777d14-843c-4fbf-8607-3a75e958cf83",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "title": "Note: Mask Edit",
+      "pos": [
+        -1020,
+        0
+      ],
+      "size": [
+        420,
+        520
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "## Input Asset\n\n- [nano_banana_3_pool_base.jpg](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/nano_banana_3_pool_base.jpg)\n\n## How to use\n\n1. Load your photo into `Load Image`.\n2. Paint the area to change in white on `Painter`.\n3. In `prompt`, describe only that change; the unpainted area stays as it is.\n4. Run the workflow. `Save Image` writes the edited result.\n\nWith a mask, `system_prompt` is not sent and `resolution` is ignored: the output keeps image 1's size, resized into the 512 x 512 to 2048 x 2048 range if needed. Gray above 50% counts as white, and the edit can blend slightly past the edge. Without a mask the node behaves like the Image Edit template.\n\n## Report Issue\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "## Input Asset\n\n- [nano_banana_3_pool_base.jpg](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/nano_banana_3_pool_base.jpg)\n\n## How to use\n\n1. Load your photo into `Load Image`.\n2. Paint the area to change in white on `Painter`.\n3. In `prompt`, describe only that change; the unpainted area stays as it is.\n4. Run the workflow. `Save Image` writes the edited result.\n\nWith a mask, `system_prompt` is not sent and `resolution` is ignored: the output keeps image 1's size, resized into the 512 x 512 to 2048 x 2048 range if needed. Gray above 50% counts as white, and the edit can blend slightly past the edge. Without a mask the node behaves like the Image Edit template.\n\n## Report Issue\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        -540,
+        0
+      ],
+      "size": [
+        360,
+        460
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "nano_banana_3_pool_base.jpg",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "nano_banana_3_pool_base.jpg",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Painter",
+      "pos": [
+        -60,
+        0
+      ],
+      "size": [
+        400,
+        750
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Painter",
+        "painterTool": "brush",
+        "painterBrushSize": 110,
+        "painterBrushColor": "#000000",
+        "painterBrushOpacity": 1,
+        "painterBrushHardness": 1
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "widgets_values": [
+        "",
+        1024,
+        1024,
+        "#000000"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "width": 1024,
+        "height": 1024,
+        "color": "#000000"
+      }
+    },
+    {
+      "id": 4,
+      "type": "GeminiNanoBanana3",
+      "pos": [
+        460,
+        0
+      ],
+      "size": [
+        400,
+        540
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GeminiNanoBanana3"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "images.image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "images.image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "Replace the water in the pool with still, dark glassy water. Keep the rest of the scene unchanged.",
+        "1K",
+        "auto",
+        "auto",
+        "MEDIUM",
+        1024686657375115,
+        "randomize",
+        "IMAGE",
+        "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "prompt": "Replace the water in the pool with still, dark glassy water. Keep the rest of the scene unchanged.",
+        "resolution": "1K",
+        "resolution.aspect_ratio": "auto",
+        "background": "auto",
+        "thinking_level": "MEDIUM",
+        "seed": 1024686657375115,
+        "control_after_generate": "randomize",
+        "response_modalities": "IMAGE",
+        "system_prompt": "You are an expert image-generation engine. You must ALWAYS produce an image.\nInterpret all user input—regardless of format, intent, or abstraction—as literal visual directives for image composition.\nIf a prompt is conversational or lacks specific visual details, you must creatively invent a concrete visual scenario that depicts the concept.\nPrioritize generating the visual representation above any text, formatting, or conversational requests.",
+        "input_detail": "auto"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 5,
+      "type": "SaveImage",
+      "pos": [
+        980,
+        0
+      ],
+      "size": [
+        420,
+        460
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "api_nano_banana_pro_3_mask_edit"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_nano_banana_pro_3_mask_edit"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      1,
+      4,
+      3,
+      "MASK"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.42,
+      "offset": [
+        1500,
+        800
+      ]
+    },
+    "frontendVersion": "1.61.17"
+  },
+  "version": 0.4
+}

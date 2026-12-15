@@ -1,0 +1,186 @@
+{
+  "id": "d09a8b8e-e76c-4bc4-b96d-7e6900cc02c5",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "title": "Note: Upscale",
+      "pos": [
+        -1080,
+        0
+      ],
+      "size": [
+        420,
+        480
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "## Input Asset\n\n- [nano_banana_3_pool_base.jpg](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/nano_banana_3_pool_base.jpg)\n\n## How to use\n\n1. Load your image into `Load Image`.\n2. Pick `resolution`: 2K is about 2x, 4K is 4x up to about 2 MP and 2x above that, 8K is 4x and needs an input larger than about 2 MP or with a 4096 px long side.\n3. Run the workflow. `Save Image` writes the upscaled result.\n\nThe model redraws fine detail, so small text and textures can change. Each image of a batch is upscaled and billed separately, and the aspect ratio must not exceed 8:1. Inputs already at the limit come back at the limit size.\n\n## Report Issue\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "## Input Asset\n\n- [nano_banana_3_pool_base.jpg](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/nano_banana_3_pool_base.jpg)\n\n## How to use\n\n1. Load your image into `Load Image`.\n2. Pick `resolution`: 2K is about 2x, 4K is 4x up to about 2 MP and 2x above that, 8K is 4x and needs an input larger than about 2 MP or with a 4096 px long side.\n3. Run the workflow. `Save Image` writes the upscaled result.\n\nThe model redraws fine detail, so small text and textures can change. Each image of a batch is upscaled and billed separately, and the aspect ratio must not exceed 8:1. Inputs already at the limit come back at the limit size.\n\n## Report Issue\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        -600,
+        0
+      ],
+      "size": [
+        360,
+        460
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "nano_banana_3_pool_base.jpg",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "nano_banana_3_pool_base.jpg",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "GeminiNanoBanana3Upscale",
+      "pos": [
+        -120,
+        0
+      ],
+      "size": [
+        400,
+        220
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GeminiNanoBanana3Upscale"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "shape": 6,
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "widgets_values": [
+        "4K"
+      ],
+      "widgets_values_named": {
+        "resolution": "4K"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "SaveImage",
+      "pos": [
+        400,
+        0
+      ],
+      "size": [
+        420,
+        460
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "api_nano_banana_pro_3_upscale"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_nano_banana_pro_3_upscale"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.42,
+      "offset": [
+        1500,
+        800
+      ]
+    },
+    "frontendVersion": "1.61.17"
+  },
+  "version": 0.4
+}
