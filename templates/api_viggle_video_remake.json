@@ -1,0 +1,235 @@
+{
+  "id": "fe473512-475f-4a9f-ac91-da6a3bc5b371",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        -980,
+        60
+      ],
+      "size": [
+        320,
+        250
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "viggle_remake_driving.mp4",
+        "image"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        -980,
+        400
+      ],
+      "size": [
+        320,
+        320
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "viggle_remake_character.png",
+        "image"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "ViggleRemakeNode",
+      "pos": [
+        -560,
+        60
+      ],
+      "size": [
+        380,
+        220
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        },
+        {
+          "name": "character",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ViggleRemakeNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.3.0"
+      },
+      "widgets_values": [
+        "normal",
+        42,
+        "fixed"
+      ],
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        -110,
+        60
+      ],
+      "size": [
+        560,
+        420
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "api_viggle_video_remake",
+        "auto",
+        "auto"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "MarkdownNote",
+      "pos": [
+        -1500,
+        60
+      ],
+      "size": [
+        460,
+        620
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "## api_viggle_video_remake\n\n## Input Assets\n- [viggle_remake_driving.mp4](input/viggle_remake_driving.mp4)\n- [viggle_remake_character.png](input/viggle_remake_character.png)\n\n## How to use\nLoad a 5-16 s clip in `LoadVideo` (up to 100 MB) and one character image in `LoadImage`,\nthen queue. The output keeps the clip's motion, camera, timing and audio; it renders at\n24 fps. `mode` on Viggle Remake has three tiers:\n\n- `normal` - cheapest (480p, one character), may restyle the scene\n- `planner` - about 736p, up to 10 characters, each mapped to a person with a `targets` line\n- `agent` - about 736p, 5-60 s clips, driven by a plain-words `instruction`\n\n## Prompt\nNo text prompt in the `normal` tier - the edit is defined by the character image. Switch\n`mode` to `planner` or `agent` to describe which person is replaced.\n\n## Default parameters\n- mode: normal · seed: 42 (fixed; results are non-deterministic regardless of seed)\n\n## Weights and requirements\nRuns on Comfy Cloud through the partner API node `ViggleRemakeNode`; no local weights.\nBilled per second of the driving video (0.0143 USD/s on normal, 0.0715 on planner,\n0.143 on agent at the time of writing - see the pricing page).\n\n## Known limits\n- Driving video: 5-16 s for normal and planner, 5-60 s for agent; 100 MB after MP4/H.264.\n- Odd source dimensions are cropped by one pixel before upload.\n- Output is always 24 fps and follows the driving clip's length.\n"
+      ],
+      "widgets_values_named": {
+        "text": "## api_viggle_video_remake\n\n## Input Assets\n- [viggle_remake_driving.mp4](input/viggle_remake_driving.mp4)\n- [viggle_remake_character.png](input/viggle_remake_character.png)\n\n## How to use\nLoad a 5-16 s clip in `LoadVideo` (up to 100 MB) and one character image in `LoadImage`,\nthen queue. The output keeps the clip's motion, camera, timing and audio; it renders at\n24 fps. `mode` on Viggle Remake has three tiers:\n\n- `normal` - cheapest (480p, one character), may restyle the scene\n- `planner` - about 736p, up to 10 characters, each mapped to a person with a `targets` line\n- `agent` - about 736p, 5-60 s clips, driven by a plain-words `instruction`\n\n## Prompt\nNo text prompt in the `normal` tier - the edit is defined by the character image. Switch\n`mode` to `planner` or `agent` to describe which person is replaced.\n\n## Default parameters\n- mode: normal · seed: 42 (fixed; results are non-deterministic regardless of seed)\n\n## Weights and requirements\nRuns on Comfy Cloud through the partner API node `ViggleRemakeNode`; no local weights.\nBilled per second of the driving video (0.0143 USD/s on normal, 0.0715 on planner,\n0.143 on agent at the time of writing - see the pricing page).\n\n## Known limits\n- Driving video: 5-16 s for normal and planner, 5-60 s for agent; 100 MB after MP4/H.264.\n- Odd source dimensions are cropped by one pixel before upload.\n- Output is always 24 fps and follows the driving clip's length.\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000",
+      "title": "Note: how to use"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.75,
+      "offset": [
+        1500,
+        -60
+      ]
+    },
+    "frontendVersion": "1.55.18"
+  },
+  "version": 0.4
+}
