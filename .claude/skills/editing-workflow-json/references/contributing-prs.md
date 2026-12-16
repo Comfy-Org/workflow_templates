@@ -47,7 +47,9 @@ locales are required before merge:
 4. Run the sync again so `index.<locale>.json` picks the translations up.
 
 Never leave a locale holding the English string: it reads as a broken product in that market, and machine translation
-gets product verbs wrong (`Video Translate` → "move the video"). Review the verb, not just the brand prefix.
+gets product verbs wrong (`Video Translate` → "move the video"). Review the verb, not just the brand prefix, and scan
+**every** locale of the entry (`scripts/data/i18n.json` → `templates[<name>]`), not just `zh`: one bad seed
+machine-translates a feature name the same wrong way into all 13 at once, and the gallery shows that title.
 See `docs/I18N_GUIDE.md`.
 
 ### Assets
@@ -110,7 +112,7 @@ to approve the workflows, not that CI passed.
   `references/<topic>.md` and add a routing row.
 - Every reference and script named in `SKILL.md` must exist; a dangling reference is a review blocker.
 - Scripts are runnable, deterministic, exit non-zero on a broken invariant, and take file paths as arguments — no
-  hard-coded `/Users/<name>/...`.
+  hard-coded personal absolute paths.
 - Skills are English. Workflow note copy is English. No dates or PR numbers in the body (that turns a skill into a
   log).
 

@@ -91,3 +91,34 @@ Serialization facts (mirror an existing subgraph in the same file):
 * Moving a subgraph inside another means its former inputs become inputs of the outer subgraph: rebuild the outer
   `inputs[]` in the **slot order the instance declares** and re-point the boundary inner links (`origin_id: -10`,
   `origin_slot: <index>`) at that order, or the instance's wires land on the wrong sockets.
+
+### Instancing one subgraph N times (per-instance promoted widgets)
+
+One card plus a picker beats N copies of the same card: define the work once in `definitions.subgraphs[]`, drop the
+same subgraph id on the canvas several times, and promote only the widgets that must differ per instance.
+
+* Instance node = `{type: <subgraph uuid>, inputs: [{name, type, link}], outputs: [...], properties: {proxyWidgets: [...]}}`;
+  each `proxyWidgets` entry is `[<inner node id as a string>, <widget name>]` (`["3", "seed"]`, `["1", "choice"]`).
+  The instance's `widgets_values` is positional in **proxyWidgets order** — a seed that owns a control widget needs
+  `["3", "control_after_generate"]` listed right after `["3", "seed"]`, with `"fixed"`/`"randomize"` in the values.
+* The definition itself does not change per instance. Anything the instance must own (seed, prompt/choice,
+  `filename_prefix`) has to be a promoted widget, or every instance writes the same values and the same output file.
+* A subgraph whose terminal node is a save node needs no subgraph output, but exposing one IMAGE output (left
+  unconnected) keeps the card inspectable and gives the flattened prompt a stable terminal node.
+* Verify by expansion, not by eye: load in the frontend, `graphToPrompt()`, then assert the expected count of the
+  inner node type and that the per-instance values are all distinct. Flattened ids look like `<instance>:<inner>`, and
+  that prefix is what a per-instance assertion keys on.
+
+### Offering N variants from one card (picker, not N cards)
+
+N cards means N paid API calls per run and a canvas nobody reads. One card with a list lets the user pick
+variant 1, 2, 3… and run only that one prompt:
+
+* `Custom Combo` (widget `choice`) outputs STRING + INT index. `widgets_values` is
+  `[<current choice>, <index>, <option text>…, ""]` — the **trailing empty string is mandatory** (the widget's
+  "new option" row); CI's widget-slot check blocks a file without it, while a local run only warns.
+* Keep one line per variant so the dropdown stays readable while the prompt stays complete —
+  `<Label>: <action> Beats: <beats>` — and let `Replace Text` (`StringReplace`) substitute the selected line into a
+  single `{EXPRESSION}` placeholder that feeds the model's prompt socket.
+* Build the scaffold with **one** slot. Three separate `{name}`/`{action}`/`{beats}` placeholders would need three
+  combos or a lookup table, and core has no index→string lookup node.

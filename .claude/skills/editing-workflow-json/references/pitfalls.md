@@ -12,11 +12,29 @@ Every bug that cost a real round-trip. Read before "simplifying" a working chain
 - **A delegated "layout verified" is not evidence.** A child can measure at the wrong zoom or screenshot pre-paint. Re-run the pairwise rect check and take one fresh full-canvas screenshot; twice it said zero overlaps over crossing wires.`
 - **The user's hand-edited screenshot is the spec.** Diff group list, grouped vs loose, group order, sampler values; reproduce theirs, say what differed.`
 - **ngrok frontend needs ~5 min to boot headless.** Canvas ~160 s, `window.app` ~310 s; a 180 s `wait_for_function` reports false "frontend broken". Budget 420 s, drive `/prompt` from the host meanwhile.`
+- **A `main.py --comfy-api-base <url>` process is a frontend-only proxy, not the backend.** It serves the UI and
+  forwards `/object_info` and `/prompt` to that base, so it has no queue of its own and dies silently when the base
+  is gone. The real backend is the Desktop app's own install (`<ComfyUI-Installs>/…/.venv/bin/python -s
+  ComfyUI/main.py`, macOS port 8189) or a runner instance; resolve the owner with `lsof -nP -iTCP:<port>
+  -sTCP:LISTEN` before killing or pointing a script at it. Node-size and note-height measurements only need a
+  frontend; anything that must execute needs the backend.`
 - **No full-repo UUID greps.** `grep -r` over `the ComfyUI checkout` times out (60s+); scope to `comfy/`, `comfy_extras/`. No clone → unresolved UUID node names are normal, infer from structure.`
 - **Leave `last_node_id` / `last_link_id` alone** unless ADDING nodes; widget edits don't need them.`
 - **Lossless round-trip.** Exports can end at `}` with no trailing `\n` (Ming Image). Check `json.dumps(d, indent=2, ensure_ascii=False) == raw`, write back the same way, else the file shows as fully modified.`
 - **Placeholder notes: fill, don't add.** About-notes ship as `widgets_values: ["update here\n"]` (`title: "Note: About Ming Image"`); scaffolds end with `Add note here` / `update here`. Replace that line, keep `## Input Asset` / `## Report Issue`.`
+- **A loader with no outgoing link is a dead reference, and it inflates the download list.** Before writing the Model
+Links note or the index `size`, collect every link endpoint (`src` id, `dst` id) and flag any model-loader node
+(`UNETLoader` / `VAELoader` / `LoraLoaderModelOnly` / `ConditioningLoader`) whose id is not a `src`: an unconnected
+spare `VAELoader` makes the note list a 336 MB file "used by the refine pass" that nothing decodes with. Either wire
+it or delete the node and drop its row from the note, tree and byte total; both passes decoding from the fine-tuned
+VAE is the normal shape, so a second `VAELoader` in a two-pass graph is the suspicious one.`
+- **Node names written into note copy come from `display_name=`, not the class.** `grep -rh -A2 'node_id="<Class>"'`
+  before naming a node: `ConditioningLoader` renders as **Load Conditioning**, `ResizeAndPadImage` as **Resize And Pad
+  Image**, `SaveImageAdvanced` as **Save Image (Advanced)**, `SaveGLB` as **Save 3D Model**. Guessing from the class name
+  ships copy that points at a node the user cannot find in search.`
 - **Note `widgets_values` is an ARRAY, not a string**, plus `widgets_values_named: {"text": …}` — same string in both. Dynamic-combo nodes: array only leaves sub-widgets unnamed and the frontend won't re-derive names on save — check `serialize()`.`
+- **`widgets_values_named` is a SECOND copy of every widget, and converters read it.** Editing only `widgets_values` (or only the named map) leaves a stale value that survives serialization: the node panel shows the new text, the API prompt still carries the old one (`value_not_in_list: vae_name: 'Old.safetensors' not in (list of length N)`), and the run dies on a node nobody touched. After any widget edit, diff the two (`[n for n in nodes if n.get('widgets_values_named')]` → compare positionally) and fix both; a positional copy is safe for scalar widgets, leave dynamic-combo keys alone.`
+- **Top-level workflow `id` must be a GUID.** The app validates the whole document with zod (`Invalid workflow against zod schema: Validation error: Invalid GUID at "id"`) and refuses to load a graph whose `id` is a hand-written slug. Fresh exports carry a UUID; a graph assembled or renamed by script must get `str(uuid.uuid4())`. Repo `templates/*.json` use an 8-hex id — a different schema, so never copy one into an app-side file.`
 - **Structural transforms break links before widgets.** After node swap/migration/subgraph wrap: `audit_links.py` → `linkfixer_audit.test.ts` → frontend `node.inputs` readback (`-` where you wrote a link = wrong socket name) → `validate_templates.py`. "Opens fine"/clean validation log prove only the three-way invariant, not semantics.`
 - **Dangling-link sweep trap.** Removing `links[]` rows without recomputing `outputs[].links` leaves phantom ids (toast-invisible); deleting a link the new node needs (prompt/seed/width) drops a real feed. Re-attach by name; when deleting, normalise all three sides in one pass.`
 - **API-prompt dynamic-combo input is FLAT DOTTED KEYS, never nested.** `{"sign_mode": "solid", "sign_mode.fill": 20.0, "sign_mode.qef": false}`; nesting makes the executor see it as absent → `RemeshMesh.execute() missing 1 required positional argument: 'sign_mode'`. Same for `mode`/`mode.num_iterations`, any `IO.DynamicCombo`.`
@@ -28,3 +46,4 @@ Every bug that cost a real round-trip. Read before "simplifying" a working chain
 - **`validate_thumbnails.py` needs BOTH `-1` and `-2` thumbnails for `thumbnailVariant: compareSlider` / `hoverDissolve`**, even when only the result is captured: 400x400 `templates/<name>-N.webp` (all 917 webp assets are 400x400), center-crop, `quality=90, method=6`.`
 - **The user's name for a workflow is not what the graph does.** "The i2v workflow" folder held a `Text to Image (MiniMax H3)` subgraph with no `LoadImage`. Read subgraph `name`, loader set, save node first, then say which graph you change.`
 - **Queue UI workflows with `a small headless-run script (kept outside this repo)`**, not a browser driver named for an earlier template (wrong pipeline). It needs playwright — run it from the workstation that has it, not the GPU box.`
+- **Editing the workflow file on disk does not touch the open tab.** The frontend holds its own in-memory copy, so after a JSON edit the user keeps seeing the old note while the file on disk is already correct. Confirm by `stat` + printing the new text from the file, then tell them to re-open it (Workflow → Open, or drag the file onto the canvas and confirm discarding) and warn that Save in the stale tab overwrites the edit. Offer the copy as plain text in a fenced block so they can paste it by hand — that ends the loop faster than more file edits.`

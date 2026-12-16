@@ -9,8 +9,9 @@ Shipped `api_*` audio templates (`api_fishaudio_voice_clone_tts`, `api_elevenlab
 
 **Colors — a spotlight, not a legend**
 
-The palette is closed. `LGraphCanvas.node_colors` maps nine names to a title/body/frame triple; nothing else is a
-colour you may write.
+The palette is closed: `LGraphCanvas.node_colors` (`src/lib/litegraph/src/LGraphCanvas.ts`) maps nine names to a
+title / body / group-frame triple. Nothing else is a colour you may write, and **hex↔name claims must be read from
+that table, not from a doc** — it is how "red for the hero node" turned out to mean the *yellow* API-node pair.
 
 | name | node `color` / `bgcolor` | group `color` |
 |---|---|---|
@@ -38,8 +39,9 @@ How much colour a template may spend — **the default is none**, colour is only
 - **Never one colour per group.** Not per module, not per row, not green/purple/cyan frames to "separate" stages:
   separators are gaps and titles. Varied frames give the eye nothing to land on and compete with the wires the user
   is trying to follow; readers scan a template for *where do I start*, which one bright frame answers and nine tinted
-  ones do not. The user's words: "在组里面不要使用不同的颜色 … 只给核心组添加一些比较显眼的颜色，对于其他组保持黑色或默认颜色".
-  Exactly two exceptions exist: the core group (red, one only) and bypassed paths (grey).
+  ones do not. The user's words: never different colours inside the groups — only the core group gets a noticeable
+  colour, every other group stays black or the default. Exactly two exceptions exist: the core group (red, one only)
+  and bypassed paths (grey).
 - **Red is for the core group, and sparingly.** A second red frame demotes both to decoration. Red reads as the
   entry point, so it belongs where the user actually starts (the prompt / the single sampler), never on a stage that
   merely looks important.
@@ -58,6 +60,18 @@ How much colour a template may spend — **the default is none**, colour is only
   a warning for manual review (confirm the node is a partner/API node, do not strip it). Run it on the file you
   touched — the repo still ships older graphs that predate the rule, so a directory-wide failure count is not a gate.
 
+**Multi-case templates (one graph, N runnable cases)**
+
+Trigger: a template that demonstrates several independent ways to use one node family — `api_gemini_decision` / `api_typesafe_jev_decision` (yes/no · score-and-compare · classify · pick-from-batch), or any "pick the case you need" graph.
+
+- **A caption note belongs to its case, not to the canvas.** One banner note explains the family (title block, 1600 wide, top-left); then every case gets its own caption **directly on top of its own frame** (gap 20). Stacking every case note in one leftmost column is wrong for this shape: case 2's note ends up screens below case 2's frame and the reader cannot tell which note explains what.
+- **Blocks on a 2-column grid**: block = caption (560 wide, 20 px above its frame) + frame; two blocks per row, `block_gap` 140, `row_gap` 90. Both frames in a row start at the same y (the row's caption band = tallest caption in that row), both blocks in a column start at the same x. Frame width follows its own content — a 3-column case ≈ 1245, a 4-column case ≈ 1880; don't force one width, the narrow/wide pairing repeats every row.
+- **Never space by `node.size`.** Rendered boxes are taller than stored: `MarkdownNote` +30, `LoadImage` +36, `ImageBatch` +48, `ComfySwitchNode` +52, `PreviewImage` +30, `ComfyMathExpression` +46. A 4-case graph laid out on stored sizes had 5 overlaps of 12 px where the boxes looked 50 px apart. Measure the DOM box first (`scripts/measure_nodes.py`), lay out by it, and leave `size` alone — writing the DOM height back into `size` makes the next render taller again (Math 150 → 196 → 226).
+- **Caption height = measured need, not the authored box.** `scripts/measure_notes_true.py` inflates the note, reflows, and reports what the copy actually needs at that width (a 2291-char banner at 3250 wide needed 671 while 420 was authored → ~250 px of text clipped).
+- **Two passes.** Lay out from the measured geometry, re-measure, lay out again: pass 1 leaves row tops ragged (caption chrome 30 px) and the banner clipped, pass 2 lands caption→frame at 16–20 px and node gaps at 64–78 px.
+- **One height per row.** After the nodes are placed, take each row's tallest frame and give every frame in that row the same height — grow the short one; the padding reads as breathing room, a ragged bottom reads as a bug. A 2-column case grid with Case 1/3 at 846 and Case 2/4 at 974 must end up 974 on both sides. Only a frame whose content genuinely needs ≥1.5× keeps its own height (a 1010 px `Save Video` beside 620 px prompt frames), and even then the row still shares one top edge. Verify with one line: frames sharing `bounding[1]` must share `bounding[3]` unless the difference is deliberate and ≥1.5×.
+- **Check the numbers, then look.** 0 rendered overlaps, caption→frame 16–40, equal row tops, unchanged `links` count, 0 dangling link endpoints; then `scripts/shoot_graph.py <wf> <png>` (keeps notes, unlike the preview-only shooter) and actually read the PNG — coordinates alone hide a clipped note or a frame hugging the wrong nodes.
+
 **Geometry**
 
 - **Notes leftmost column**: `MarkdownNote`s flush on the canvas's left edge, edges aligned, stacked; groups to their right — never right of or below the groups.
@@ -66,9 +80,12 @@ How much colour a template may spend — **the default is none**, colour is only
 - **No node outside a group**: a loose bridge node reads as floating in an empty gap once the real 30 px gaps exist → give it a narrow group in the same band (`MOSS Control`). Padding left ≥ 70, right ≥ 40, bottom ≥ 190; `group.x <= node.x`, `node.x + w <= group.x + group.w` for every non-note node ("the node is outside the group"). Tail: `SaveImage` + `ImageCompare` outside, right of `Sampling and Output` (its right column ends at `VAEDecode`).
 - **Columns = data flow, left to right**: scheduler/sigma → sampler → `VAEDecode` in `Sampling and Output`; `Sampling` over `VAE Decode` over `Save` in one column reads as a confusing vertical stack. Internal columns evenly spaced between the side margins, never one x, one `size[0]` (group inner width) each, never content-sized.
 - **Gaps** (`audio_ace_step_1_5_split`, signed off): group↔group **30**, note↔group **80**, node in group **L/R 70 / top 90** (bottom 30–50), stacked column nodes **47–70 (≈50)**, ungrouped column beside a group **80** horizontal / **60** between nodes; stacked nodes ~70, not 50 (an erroring node adds a banner row and closes a 50 px gap).
-- **Frames align**: primary groups share one top edge, bottoms lined up (pad the shorter); optional/experimental groups underneath, same left/right edges. `y2 + gap <= y1` per band pair — node-only checks pass on frames 40px apart; aux top = `band_top + band_height + 30`. Centre columns vertically: `y0 = group_top + (group_h - content_h) / 2`, never from a fixed top margin (a stack that hugs the top reads as uneven margins).
+- **Frames align, and heights equalise**: primary groups share one top edge, bottoms lined up (pad the shorter); optional/experimental groups underneath, same left/right edges. **A small height difference is a mistake, not a design choice** — when frames in one row differ by under ~40% / 150 px, every frame in that row takes the taller height; only a frame whose content genuinely needs ≥1.5× keeps its own height (a 1010 px `Save Video` beside 620 px prompt frames), and even then the row shares one top edge. `y2 + gap <= y1` per band pair — node-only checks pass on frames 40px apart; aux top = `band_top + band_height + 30`. Centre columns vertically: `y0 = group_top + (group_h - content_h) / 2`, never from a fixed top margin (a stack that hugs the top reads as uneven margins).
 - **`ImageCompare` for any input-image template** (image edit, control adapters, upscalers, style transfer): `image_a` = source, `image_b` = result, no widgets, ~300–500 wide, ~500x710, outside and right of `SaveImage`; 700+ tall nodes get their own frame (~400 px hole in Main Path). Registry `"thumbnailVariant": "compareSlider"`, `-1` = after, `-2` = before; text-to-image: none.
 - **Never hand-place**: `scripts/layout_grid.py <workflow.json> <spec.json> [--write]` — notes leftmost; per-row column widths, shared top/bottom per row, margins 70/90/70/40, uniform centred columns; a third entry (`["Sampling and Output", 1200, 2]`) gives two equal internal columns. Prints overlap count, unplaced nodes, ragged columns; exits 1 without `--write`; groups must still contain their nodes.
+  - Membership comes from *existing* group boxes, so a groupless export needs `scripts/make_groups.py <in> <out> <members.json>` first (member ids → provisional frames, spread far apart so a padded box can't swallow a neighbour).
+  - `margin` is `[left, top, right, bottom]`, so inner node width is `colw - ml - mr` (140 with the default) — a 480-wide column yields 340-wide nodes, not 370.
+  - A multi-column group's height is computed from its **first** column only; check the last node of every other column still ends inside the frame before shipping.
 
 **Node sizes**
 
@@ -92,7 +109,7 @@ How much colour a template may spend — **the default is none**, colour is only
 
 Never hand-type a group's size; compute it from final node sizes: `grp.pos = [minX - 40, groupTop]`, `grp.size = [maxRight - grp.pos[0] + 80, maxBottom - groupTop + 40]`, so every node sits inside the frame.
 
-**Re-grouping a loose draft** (frames onto an existing graph): membership from the links, not the old ragged boxes; run *measure → rebuild* twice — rendered heights change with node width, so pass 1 lands gaps at 68–76 px instead of 70. Verify with `[data-node-id]` rects at `ds.scale = 1`; at runtime `g.pos` / `g.size` (`g.bounding` is serialized JSON only). **Retitle preset nodes ("Normal steps" / "Turbo CFG") rather than nesting a sub-group in a same-colour parent** (~46 px inner padding; two stacked blue frames read as a bug).
+**Re-grouping a loose draft** (frames onto an existing graph): membership from the links, not the old ragged boxes; run *measure → rebuild* twice — rendered heights change with node width, so pass 1 lands gaps at 68–76 px instead of 70. Verify with `[data-node-id]` rects at `ds.scale = 1`; at runtime `g.pos` / `g.size` (`g.bounding` is serialized JSON only), and `await app.graphToPrompt()` returning every non-note node proves the re-layout left the graph runnable. **Retitle preset nodes ("Normal steps" / "Turbo CFG") rather than nesting a sub-group in a same-colour parent** (~46 px inner padding; two stacked blue frames read as a bug) — label the pair in the house form, `Int (Turbo steps)` / `Float (Normal CFG)`: the display name stays, only the parenthetical hint is added or fixed. Keep the generator idempotent — regenerate from the file you last shipped and rebuild the note instead of appending a second one.
 
 **Note height: measure it, don't inherit it.** A note shorter than its rendered copy is clipped; in Nodes 2.0 the body is `.comfy-markdown-content` with `size-full` + `overflow-y-auto`, so `scrollHeight == clientHeight` and the overflow probe is useless — required height = **last child's** `getBoundingClientRect().bottom` minus the container's `top`, ÷ `canvas.ds.scale`, plus the node's chrome (`node.size[1] - containerHeight/scale`). 21-line Model Links + storage-tree + Report Issue note: 520 wide → 655 tall, 560 wide → 645 (520x530 shipped, ~120px cut off). Off-screen nodes report `0` for every rect ("measurement is impossible on this build") — center the node in graph units (`canvas.ds.offset = [cw/(2*scale) - (pos[0]+size[0]/2), ch/(2*scale) - (pos[1]+size[1]/2)]`) and budget ~30–60 px of bottom slack.
 
@@ -110,3 +127,7 @@ Trigger: a hand-made export plus sorting/grouping an export into the team's habi
 4. **Pin reproducibility**: `seed` = a concrete number + `control_after_generate: "fixed"`, `SaveImage.filename_prefix` = the workflow's own name, never `output`; several output files: name each after what it consumes, share a timestamp.
 5. **A base/dev plus a distilled/turbo checkpoint becomes two files**, identical layout, differing only in `UNETLoader` and sampler values (Fibo 2.0: dev 50 steps / guidance 5.0, edit turbo 4 steps / guidance 1.0, both `euler` + `simple`; turbo ignores `negative_prompt`); each note says which checkpoint it loads.
 6. **Verify**: `python3 a small instance-validation script (kept outside this repo) <wf.json> --oi /tmp/oi.json`, then one real run — `/usr/bin/python3 a small headless-run script (kept outside this repo) <wf.json> --out <dir>`. Never queued = not delivered.
+7. **Tidy means regroup, not delete.** A bypassed branch (`mode: 4` — e.g. a `Load Image` wired into an i2v latent on a t2v graph) keeps its own frame, titled `Optional image input (bypassed, Ctrl-B to enable)`; deleting it shrinks what the graph can do, which is not what "tidy this up" asked for. A debug peek node (`PreviewAny` on a rewritten prompt) goes into its own `Debug preview` frame at the far right and gets a sane size — a 1180×510 string printer is ~4× too big; its deletion is the one worth asking about. An oversized sink (`Save Video` at 960 wide) trims to ~460 on these graphs.
+8. **Geometry self-check before handing back** — all four green: no two node rects intersect; no two group frames intersect (frame padding is what collides: when the lower frame's `top - 55` crosses the frame above, push the lower node down instead of shaving the frame); every node sits fully inside exactly one frame; `len(links)` unchanged. Print the canvas bbox so the user knows how big it became.
+9. **A socket label ending in `×N` is a link count**, not a multiplier: `source_image ×2` means that single output feeds two inputs. Read it correctly when the user sends a screenshot; never "fix" it.
+10. **Resolve every loader filename before you touch the canvas.** Check each `UNETLoader`/`CLIPLoader`/`VAELoader`/`LoraLoader` widget value against the target instance (`curl /object_info/<Loader>` → combo list, or `ls` on the shared models dir). A name that is absent is one of two things, and both need saying out loud instead of a silent rewire: a rename away from the release spelling (hyphen vs underscore — hardlink both, keep the template on the release spelling) or a private/distilled checkpoint that was never published (a graph asking for `fastpan2_*` when only `pan2_*` exists on disk and in `Comfy-Org/PAN2`). Cleaning the layout of an unrunnable graph is not a deliverable.
