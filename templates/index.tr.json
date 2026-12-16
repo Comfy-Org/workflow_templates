@@ -20268,7 +20268,7 @@
     "moduleName": "default",
     "type": "audio",
     "category": "Temel",
-    "icon": "icon-[lucide--mic]",
+    "icon": "icon-[lucide--mic-vocal]",
     "title": "Konuşma ve Ses",
     "templates": [
       {
@@ -21980,8 +21980,80 @@
     "type": "3d",
     "category": "Temel",
     "icon": "icon-[lucide--box]",
-    "title": "3B Model",
+    "title": "3D ve Dokular",
     "templates": [
+      {
+        "name": "image_tatami_t2mat",
+        "title": "Comfy Tatami: Text to Material",
+        "description": "Takes a text prompt as input and generates the corresponding PBR material maps: base color, normal, height, roughness and ambient occlusion.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Görüntü","Metinden Görüntüye","3D Dokulama"],
+        "models": ["Comfy Tatami","Marigold v2","Qwen-Image-Edit","MiniMax H3 Image"],
+        "date": "2026-12-16",
+        "openSource": true,
+        "size": 79076021940,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["output/image_tatami_t2mat.png"],
+        "minComfyUIVersion": "0.49.0"
+      },
+      {
+        "name": "image_tatami_i2mat",
+        "title": "Comfy Tatami: Image to Material",
+        "description": "Takes a top-down view texture image as input and generates the corresponding PBR material maps: base color, normal, height, roughness and ambient occlusion.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Görüntü","Görüntü Düzenleme","3D Dokulama"],
+        "models": ["Comfy Tatami","Marigold v2","Qwen-Image-Edit"],
+        "date": "2026-12-16",
+        "openSource": true,
+        "size": 29786859674,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 99,
+              "nodeType": "LoadImage",
+              "file": "stratified_sandstone.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/stratified_sandstone.png","output/image_tatami_i2mat.png"],
+        "minComfyUIVersion": "0.49.0"
+      },
+      {
+        "name": "3d_triposplat_image_to_gaussian_splat",
+        "title": "TripoSplat: Görüntüden Gaussian Splat'a",
+        "description": "Tek bir 2D görüntü yükleyin. Kontrol edilebilir yoğunluk ve işleme bütçesi ile yüksek kaliteli bir 3D Gauss sıçraması temsili oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Görüntüden 3B'ye"],
+        "models": ["TripoSplat"],
+        "date": "2026-06-02",
+        "openSource": true,
+        "size": 3972844749,
+        "usage": 196,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 99,
+              "nodeType": "LoadImage",
+              "file": "white-hotel-on-rocky-island.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.23.0"
+      },
       {
         "name": "3d_pixal3d_trellis2_image_to_model",
         "title": "Pixal3D & TRELLIS.2: Görselden Modele",
@@ -22009,56 +22081,49 @@
         "minComfyUIVersion": "0.42.0"
       },
       {
-        "name": "3d_pixal3d_multi_views",
-        "title": "Pixal3D: Çoklu Görünümden 3D'ye",
-        "description": "Kendi ayrı görünüm görsellerinizi yükleyebilir veya tek bir karışık çoklu görünüm dönüş sayfası kullanabilirsiniz. İş akışı ön, arka, sol ve sağ görünümleri hazırlar, ardından Pixal3D Multi-View ile dokulu bir 3D model oluşturur.",
+        "name": "api_tripo3_5_image_to_model",
+        "title": "Tripo H3.5: Görüntüden Modele",
+        "description": "Tripo H3.5 ile yüksek yoğunluklu geometri ve PBR malzemelere sahip, üretime hazır bir 3D model oluşturmak için bir referans görseli yükleyin. İsteğe bağlı upscale adımı küçük kaynak görsellerdeki ayrıntıları korur.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","Görüntüden 3B'ye","Int8"],
-        "models": ["Pixal3D"],
-        "minComfyUIVersion": "0.42.0",
-        "date": "2026-09-09",
-        "openSource": true,
-        "size": 9341553869,
-        "usage": 222,
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 312,
         "searchRank": 0,
         "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
         "io": {
           "inputs": [
             {
-              "nodeId": 364,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "character_turnaround_4view_sheet.png",
+              "file": "api_tripo3_5_image_to_model_input.png",
               "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
             }
           ]
         }
-      },
-      {
-        "name": "3d_idol_image_to_gaussian_splat",
-        "title": "Idol: Görselden Gaussian Splat'e",
-        "description": "Idol (Comfy-Org'un TripoSplat ince ayarı) ile tek bir görseli 3D Gaussian splat'e dönüştürün: BiRefNet arka planı kaldırır, DINOv3 ve Flux2 VAE görünümü kodlar ve tek geçişte 262k noktalı bir splat çözülür. .spz splat, yörünge önizlemesi ve deneysel .glb mesh dışa aktarır. En iyi stilize karakterler ve nesneler için.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Görüntüden 3B'ye"],
-        "models": ["Idol","TripoSplat"],
-        "date": "2026-11-03",
-        "openSource": true,
-        "size": 3758096384,
-        "usage": 124,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 99,
-              "nodeType": "LoadImage",
-              "file": "polar_bear_bass_player.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.23.0"
       },
       {
         "name": "3d_ultratex_texture_3d_model",
@@ -22121,17 +22186,17 @@
         "thumbnail": ["thumbnail/3d_ultratex_texture_3d_model-1.mp4","thumbnail/3d_ultratex_texture_3d_model-2.mp4"]
       },
       {
-        "name": "3d_triposplat_image_to_gaussian_splat",
-        "title": "TripoSplat: Görüntüden Gaussian Splat'a",
-        "description": "Tek bir 2D görüntü yükleyin. Kontrol edilebilir yoğunluk ve işleme bütçesi ile yüksek kaliteli bir 3D Gauss sıçraması temsili oluşturun.",
+        "name": "3d_idol_image_to_gaussian_splat",
+        "title": "Idol: Görselden Gaussian Splat'e",
+        "description": "Idol (Comfy-Org'un TripoSplat ince ayarı) ile tek bir görseli 3D Gaussian splat'e dönüştürün: BiRefNet arka planı kaldırır, DINOv3 ve Flux2 VAE görünümü kodlar ve tek geçişte 262k noktalı bir splat çözülür. .spz splat, yörünge önizlemesi ve deneysel .glb mesh dışa aktarır. En iyi stilize karakterler ve nesneler için.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","Görüntüden 3B'ye"],
-        "models": ["TripoSplat"],
-        "date": "2026-06-02",
+        "models": ["Idol","TripoSplat"],
+        "date": "2026-11-03",
         "openSource": true,
-        "size": 3972844749,
-        "usage": 196,
+        "size": 3758096384,
+        "usage": 124,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -22139,7 +22204,7 @@
             {
               "nodeId": 99,
               "nodeType": "LoadImage",
-              "file": "white-hotel-on-rocky-island.png",
+              "file": "polar_bear_bass_player.png",
               "mediaType": "image"
             }
           ]
@@ -22147,707 +22212,30 @@
         "minComfyUIVersion": "0.23.0"
       },
       {
-        "name": "api_tripo_p2_multiview_to_model",
-        "title": "Tripo P2: Çoklu Görünümden Modele",
-        "description": "Tripo P2.0 Preview kullanarak en fazla dört referans görünümünden üretime hazır 3D modeller oluşturun; geometriyi yerel dörtgen topolojisi ve 50.000 yüze kadar üçgen mesh'lerle yeniden oluşturur. Rigging'e hazır oyun karakterleri ve propları, sert yüzeyli mekanik varlıklar ve yüksek hacimli gerçek zamanlı iş akışları için idealdir.",
+        "name": "3d_pixal3d_multi_views",
+        "title": "Pixal3D: Çoklu Görünümden 3D'ye",
+        "description": "Kendi ayrı görünüm görsellerinizi yükleyebilir veya tek bir karışık çoklu görünüm dönüş sayfası kullanabilirsiniz. İş akışı ön, arka, sol ve sağ görünümleri hazırlar, ardından Pixal3D Multi-View ile dokulu bir 3D model oluşturur.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-18",
-        "openSource": false,
-        "size": 107374182,
-        "usage": 41,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "worker_doll_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 19,
-              "nodeType": "LoadImage",
-              "file": "worker_doll_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_tripo_p2_image_to_model",
-        "title": "Tripo P2: Görselden Modele",
-        "description": "Tripo P2.0 Preview kullanarak tek bir referans görüntüden üretime hazır bir 3D model oluşturun; bu araç, rigging ve animasyon için uygun temiz kenar akışına sahip yerel quad topolojisi oluşturur. 1 giriş görüntüsü alır ve yan ile arka doğruluğu artırmak için isteğe bağlı çok görünümlü referanslar kullanır. Oyun karakterleri ve propları, hard-surface mekanik varlıklar ve yüksek hacimli gerçek zamanlı pipeline'lar için idealdir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-16",
-        "openSource": false,
-        "size": 0,
-        "usage": 49,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "designer_toy_3d.png",
-              "mediaType": "image"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_1_image_to_model",
-        "title": "Tripo H3.1: Görüntüden Modele",
-        "description": "Nesnenizin bir referans görüntüsünü yükleyin. Yoğun geometri ve PBR hazır malzemelerle yüksek detaylı bir 3D model oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 40,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 10,
-              "nodeType": "LoadImage",
-              "file": "cybernetic_robot.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_5_image_to_model",
-        "title": "Tripo H3.5: Görüntüden Modele",
-        "description": "Tripo H3.5 ile yüksek yoğunluklu geometri ve PBR malzemelere sahip, üretime hazır bir 3D model oluşturmak için bir referans görseli yükleyin. İsteğe bağlı upscale adımı küçük kaynak görsellerdeki ayrıntıları korur.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 312,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_image_to_model_input.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_i2m.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_i2m.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_1_multiview_to_model",
-        "title": "Tripo H3.1: Çoklu Görünümden Modele",
-        "description": "Nesnenizin çoklu görünüm görsellerini yükleyin. Yoğun geometri ve PBR uyumlu malzemelerle yüksek detaylı 3D model oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","Görüntüden 3B'ye"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 32,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 44,
-              "nodeType": "LoadImage",
-              "file": "castle_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "castle_side_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 46,
-              "nodeType": "LoadImage",
-              "file": "castle_back_view.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_5_multiview_to_model",
-        "title": "Tripo H3.5: Çoklu Görünümden Modele",
-        "description": "Tripo H3.5 ile üretime hazır bir 3D model oluşturmak için aynı nesnenin en fazla dört görünümünü yükleyin. Ek görünümler, çukur ve gizli bölgeler dahil olmak üzere şekli daha eksiksiz kapsar.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 171,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_left.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_back.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_right.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 6,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_mv.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_mv.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_5_text_to_model",
-        "title": "Tripo H3.5: Metinden Modele",
-        "description": "Tripo H3.5 ile bir metin isteminden yüksek yoğunluklu geometri ve PBR malzemelere sahip, üretime hazır bir 3D model oluşturun. İsteğe bağlı upscale adımı, oluşturulan konsept görselini modellemeden önce keskinleştirir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","metinden 3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_t2m.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_0_image_to_model",
-        "title": "Tripo3.0: Görüntüden Modele",
-        "description": "Görselleri veya eskizleri, Tripo 3.0’ın keskin geometrisi ve üretime hazır PBR dokularıyla 3D modellere dönüştürün.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Görüntüden 3B'ye","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-12-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "3d_character_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "3d_character_back_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "LoadImage",
-              "file": "3d_character_left_view.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_multiview_to_model",
-        "title": "Tripo 2.5: Çoklu Görünüm Modele",
-        "description": "Tripo'nun gelişmiş tarayıcısı ile birden fazla açıdan 3D modeller oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Görüntüden 3B'ye","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 19,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 7,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_multiview_to_model_front_image.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_multiview_to_model_back_image.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.1"
-      },
-      {
-        "name": "api_tripo_p2_text_to_model",
-        "title": "Tripo P2: Metinden Modele",
-        "description": "Tripo P2 ile metin istemlerinden üretime hazır 3D mesh'ler oluşturun; yerel quad topolojisi ve 50.000 üçgene veya 25.000 quad'a kadar mesh bütçeleri sunar. Oyun karakterleri ve propları, hard-surface varlıklar ve temiz, rig'e hazır geometriye ihtiyaç duyan yüksek hacimli iş akışları için idealdir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","metinden 3D"],
-        "models": ["Tripo","Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-16",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_tripo_p1_image_to_model",
-        "title": "Tripo P1: Görüntüden Modele",
-        "description": "Konunuzun bir referans görüntüsünü yükleyin. Temiz topoloji ve optimize edilmiş poligon bütçesi ile oyuna hazır bir 3D model oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "knight_with_sword.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo_image_to_model",
-        "title": "Tripo 2.5: Görüntüden Modele",
-        "description": "Tripo motorunu kullanarak 2D görüntülerden profesyonel 3D varlıklar oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Görüntüden 3B'ye","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 36,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_image_to_model_input_image.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_p1_mv_to_model",
-        "title": "Tripo P1: Çoklu Görünümden Modele",
-        "description": "Bir görsel veya çoklu görünüm referansları yükleyerek kontrollü poligon sayısı ve düzenli topolojiye sahip temiz bir düşük poligonlu 3D model oluşturun, oyun motorlarına dışa aktarıma hazır.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 47,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll_left.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 48,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_1_text_to_model",
-        "title": "Tripo H3.1: Metinden Modele",
-        "description": "Yüksek yoğunluklu geometri ve PBR malzemelerle üretime hazır 3D kahraman varlıkları oluşturun. Giriş olarak metin istemlerini veya referans görsellerini alır ve yakın çekim renderlar ve oyun varlıkları için uygun ayrıntılı 3D ağlar çıktı olarak verir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","metinden 3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 11,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_0_text_to_model",
-        "title": "Tripo3.0: Metinden Modele",
-        "description": "Tripo 3.0'ın ultra yüksek çözünürlüklü geometrisi ve gerçekçi PBR malzemeleriyle metinden hassas 3D modeller üretin.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["metinden 3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-12-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_text_to_model",
-        "title": "Tripo 2.5: Metinden Modele",
-        "description": "Tripo'nun metinle yönlendirilen modellemesi ile açıklamalardan 3D nesneleri oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["metinden 3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_p1_text_to_model",
-        "title": "Tripo P1: Metinden Modele",
-        "description": "Bir 3B modelin metin açıklamasını girin. Temiz topoloji ve optimize edilmiş çokgen sayılarına sahip, oyuna hazır bir 3B model oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","metinden 3D"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 7,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "utility_sam3d_body",
-        "title": "SAM 3D Body: Videodan 3D İnsan Mesh Çıkarımı",
-        "description": "Tek bir video karesinden SAM 3D Body kullanarak tam vücut 3D insan ağını çıkarın; poz ve şekil tahminini iyileştirmek için bir metin istemiyle yönlendirin. İş akışı bir video ve bir metin istemi yükler, ardından kurtarılan insan rigini gösteren yeniden yapılandırılmış bir video çıktısı verir. Hareket yakalama prototipleme, biyomekanik analiz ve karakter animasyonu ön görselleştirme için idealdir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D"],
-        "models": ["SAM 3D Body"],
-        "date": "2026-08-25",
+        "tags": ["3D","Görüntüden 3B'ye","Int8"],
+        "models": ["Pixal3D"],
+        "minComfyUIVersion": "0.42.0",
+        "date": "2026-09-09",
         "openSource": true,
-        "size": 5476083302,
-        "usage": 109,
+        "size": 9341553869,
+        "usage": 222,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 85,
-              "nodeType": "LoadVideo",
-              "file": "woman_holding_water_glass.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.34.0"
-      },
-      {
-        "name": "3d_hunyuan3d-v2.1",
-        "title": "Hunyuan3D 2.1: tek görselden 3D model",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Hunyuan3D 2.1 ile tek bir fotoğraftan 3D model oluşturun: tek girdi görseli, doku ve malzeme içermeyen ham beyaz bir mesh geometrisine dönüştürün. Hızlı 3D konsept çalışmaları, blockout prototipleri ve doku kaplama ya da retopoloji öncesi varlık hazırlığı için idealdir.",
-        "tags": ["Görüntüden 3B'ye","3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "size": 4939212390,
-        "usage": 161,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
+              "nodeId": 364,
               "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d-v2.1_input_image.png",
+              "file": "character_turnaround_4view_sheet.png",
               "mediaType": "image"
             }
           ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0",
-        "openSource": true,
-        "searchRank": 0
-      },
-      {
-        "name": "3d_hunyuan3d_multiview_to_model",
-        "title": "Hunyuan3D 2.0 MV",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Hunyuan3D 2.0 MV kullanarak birden fazla görünümden 3D modeller oluşturun.",
-        "tags": ["3D","Görüntüden 3B'ye"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "thumbnailVariant": "hoverDissolve",
-        "size": 4928474972,
-        "usage": 75,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_front_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 78,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_left_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 80,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_back_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 87,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_right_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.3.28"
-      },
-      {
-        "name": "3d_hunyuan3d_image_to_model",
-        "title": "Hunyuan3D 2.0",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Hunyuan3D 2.0'ın şekil difüzyonu hattıyla tek bir görselden dokulamaya hazır 3D mesh üretin; geometri verilen görsele hizalanır ve doku içermeyen beyaz bir mesh çıkar. 3D varlık prototiplemesi, oyun ve AR içeriği hazırlığı ile sonradan doku boyama veya elle detaylandırma için temel olarak idealdir.",
-        "tags": ["Görüntüden 3B'ye","3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "size": 4939212390,
-        "usage": 16,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_image_to_model_input_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0",
-        "openSource": true,
-        "searchRank": 0
-      },
-      {
-        "name": "api_hunyuan3d_image_to_model",
-        "title": "Hy3D: Görüntüden Modele",
-        "description": "Geometri ve PBR dokularına sahip bir 3D model oluşturmak için bir görsel yükleyin.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Hunyuan3D"],
-        "date": "2026-05-21",
-        "openSource": false,
-        "usage": 26,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "pink_robot_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 10,
-              "nodeType": "LoadImage",
-              "file": "pink_robot_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "size": 0,
-        "searchRank": 0,
-        "minComfyUIVersion": "0.23.0"
+        }
       },
       {
         "name": "api_hunyuan3d_3_6_image_to_model",
@@ -22914,6 +22302,69 @@
               "nodeType": "SaveImage",
               "file": "3d/hunyuan3d_3_6_i2m_normal.png",
               "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_5_multiview_to_model",
+        "title": "Tripo H3.5: Çoklu Görünümden Modele",
+        "description": "Tripo H3.5 ile üretime hazır bir 3D model oluşturmak için aynı nesnenin en fazla dört görünümünü yükleyin. Ek görünümler, çukur ve gizli bölgeler dahil olmak üzere şekli daha eksiksiz kapsar.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 171,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
             }
           ]
         }
@@ -23006,251 +22457,163 @@
         }
       },
       {
-        "name": "api_hunyuan3d_3_6_text_to_model",
-        "title": "Hy3D 3.6: Metinden Modele",
-        "description": "Hy3D 3.6 ile dokulu bir 3D model oluşturmak için bir nesneyi metin isteminde tanımlayın. Çıktı olarak bir GLB ağı, dokusuyla birlikte bir OBJ ve doku haritası üretir.",
+        "name": "api_patina_material_extract",
+        "title": "Patina: Malzeme Çıkarma",
+        "description": "Patina ile bir yüzey fotoğrafından kesintisiz döşenebilen PBR malzeme çıkarın. İstem hangi yüzeyin çıkarılacağını ve hangi yapının korunacağını belirler; temel doku ile basecolor, normal, roughness, metalness, height haritaları piksel piksel hizalı olarak döner. Aradığınız malzemenin fotoğrafta zaten bulunduğu durumlar için: tuğla duvarlar, döşemeler, sıva, kumaş.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API","metinden 3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-11-30",
+        "tags": ["3D","API"],
+        "models": ["Patina"],
+        "date": "2026-10-27",
         "openSource": false,
-        "usage": 0,
-        "username": "ComfyUI",
         "size": 0,
+        "usage": 31,
         "searchRank": 0,
-        "minComfyUIVersion": "0.46.5",
+        "username": "ComfyUI",
         "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_chair_webbing.png",
+              "mediaType": "image"
+            }
+          ],
           "outputs": [
             {
-              "nodeId": 3,
-              "nodeType": "SaveGLB",
-              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "SaveGLB",
-              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
+              "nodeId": 23,
               "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_texture.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 6,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_metallic.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 7,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_normal.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_roughness.png",
+              "file": "api_patina_material_extract.png",
               "mediaType": "image"
             }
           ]
-        }
+        },
+        "thumbnail": ["output/api_patina_material_extract.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "3d_hunyuan3d_multiview_to_model_turbo",
-        "title": "Hunyuan3D 2.0 MV Turbo",
+        "name": "3d_hunyuan3d-v2.1",
+        "title": "Hunyuan3D 2.1: tek görselden 3D model",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "Hunyuan3D 2.0 MV Turbo kullanarak birden fazla görünümden 3D modeller oluşturun.",
+        "description": "Hunyuan3D 2.1 ile tek bir fotoğraftan 3D model oluşturun: tek girdi görseli, doku ve malzeme içermeyen ham beyaz bir mesh geometrisine dönüştürün. Hızlı 3D konsept çalışmaları, blockout prototipleri ve doku kaplama ya da retopoloji öncesi varlık hazırlığı için idealdir.",
         "tags": ["Görüntüden 3B'ye","3D"],
         "models": ["Hunyuan3D","Tencent"],
         "date": "2025-03-01",
         "tutorialUrl": "",
-        "thumbnailVariant": "hoverDissolve",
-        "size": 4928474972,
-        "usage": 29,
+        "size": 4939212390,
+        "usage": 161,
         "io": {
           "inputs": [
             {
-              "nodeId": 56,
+              "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 82,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_back_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 85,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_left_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 87,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_right_view.png",
+              "file": "3d_hunyuan3d-v2.1_input_image.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.3.28"
+        "minComfyUIVersion": "0.36.0",
+        "openSource": true,
+        "searchRank": 0
       },
       {
-        "name": "api_hunyuan3d_smart_topology",
-        "title": "Hy3D: Akıllı Topoloji",
-        "description": "Yüksek poligonlu bir 3D model dosyası yükleyin. Belirtilen bir indirgeme seviyesi ile düşük poligonlu, topolojik olarak optimize edilmiş bir 3D model oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
-        "openSource": false,
-        "size": 0,
-        "usage": 17,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.16.4",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_retopo_uv",
-        "title": "Hy3D: Model Retopolojisi ve UV Açma",
-        "description": "Yoğun bir ağ (AI üretimi veya fotogrametri taramalarından) girin ve iyi topoloji ve açılmış UV'ye sahip hafif bir model oluşturun. 3D oyun varlıklarını optimize etmek için mükemmeldir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
-        "openSource": false,
-        "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "shane",
-        "minComfyUIVersion": "0.16.4",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 265,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_text_to_model",
-        "title": "Hy3D: Metinden Modele",
-        "description": "Ayrıntılı bir 3D model varlığı oluşturmak için bir metin istemi girin veya bir referans görüntü yükleyin.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","metinden 3D"],
-        "models": ["Hunyuan3D"],
-        "date": "2026-01-26",
-        "openSource": false,
-        "usage": 12,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_hunyuan3d_part",
-        "title": "Hy3D: 3D Parça Ayrıştırma",
-        "description": "Yeniden kullanım ve düzenleme için tamamen ayrıştırılmış bir 3D varlık oluşturarak, bir 3D modeli yükleyin ve otomatik olarak bileşen parçalarına bölün.",
+        "name": "api_patina_material_t2m",
+        "title": "Patina: Metinden Malzeme",
+        "description": "Patina ile bir metinden eksiksiz, kesintisiz döşenebilen PBR malzeme üretin. Tek çalıştırma temel dokuyu ve basecolor, normal, roughness, metalness, height haritalarını piksel piksel hizalı olarak döndürür; set doğrudan 3D malzemeye aktarılabilir. Ahşap, taş, metal, kumaş ve seramik karo gibi düzenli yüzeylerde en iyi sonucu verir; bir görsel (isteğe bağlı maskeyle) bağlayarak yeni üretmek yerine mevcut yüzeyi yeniden boyayabilirsiniz.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-02-13",
+        "models": ["Patina"],
+        "date": "2026-10-27",
         "openSource": false,
         "size": 0,
-        "usage": 12,
+        "usage": 16,
         "searchRank": 0,
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.14.0",
         "io": {
-          "inputs": [
+          "outputs": [
             {
-              "nodeId": 36,
-              "nodeType": "Load3D",
-              "file": "motor_cycle.fbx",
-              "mediaType": "3d"
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_material_t2m.png",
+              "mediaType": "image"
             }
           ]
-        }
+        },
+        "thumbnail": ["output/api_patina_material_t2m.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "api_hunyuan3d_model2uv",
-        "title": "Hy3D: UV Açma",
-        "description": "UV açma işlemi gerçekleştirmek için bir 3D model yükleyin. Doku kaplama için optimize edilmiş UV düzeniyle işlenmiş bir model oluşturun.",
+        "name": "api_hi3d_image_to_model",
+        "title": "Hi3D 3.0: Görüntüden Modele",
+        "description": "Hi3D 3.0 ile bir nesnenin tek görüntüsünü dokulu bir 3D modele dönüştürün. Flash, Quality veya Master kademesini seçin, yalnızca geometri ya da PBR doku belirleyin ve GLB veya STL olarak kaydedin.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
         "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "searchRank": 0,
+        "usage": 0,
         "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_hunyuan3d_model2uv-1.png","thumbnail/api_hunyuan3d_model2uv-2.png"],
-        "minComfyUIVersion": "0.14.0",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
         "io": {
           "inputs": [
             {
-              "nodeId": 13,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "minotaur_guard.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_image_to_model.glb",
               "mediaType": "3d"
             }
           ]
-        }
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_patina_material_i2m",
+        "title": "Patina: Görselden Malzeme",
+        "description": "Patina ile bir yüzey fotoğrafını kesintisiz döşenebilen PBR malzemeye dönüştürün. Kaynak görsel deseni belirler, Patina onu tekrarlanabilir bir malzeme olarak yeniden çizer ve basecolor, normal, roughness, metalness, height haritalarını piksel piksel hizalı döndürür. Tuğla, taş, ahşap, sıva, kumaş ve seramik karo için tasarlandı; maske ile görselin yalnızca bir bölümü yeniden boyanabilir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Patina"],
+        "date": "2026-10-27",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_brick_wall.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_material_i2m.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_patina_material_i2m.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
         "name": "api_meshy7_5_text_to_model",
@@ -23283,132 +22646,6 @@
           ]
         },
         "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy7_5_image_to_model",
-        "title": "Meshy 7.5: Görüntüden Modele",
-        "description": "Meshy 7.5 ile tek bir fotoğrafı, renderı veya konsept taslağı dokulu bir 3D modele dönüştürün. Ağ, görüntünün silüetini ve oranlarını izler; doku 2k, 4k veya 8k'da isteğe bağlıdır ve Ultra modu ince yüzey ayrıntılarını dokuda taklit etmek yerine gerçek geometri olarak yeniden kurar.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.47.5",
-        "date": "2026-12-13",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "salvage_diver.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 17,
-              "nodeType": "Save3DAdvanced",
-              "file": "3d/api_meshy7_5_image_to_model.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider",
-        "thumbnail": ["thumbnail/api_meshy7_5_image_to_model-1.mp4","thumbnail/api_meshy7_5_image_to_model-2.mp4"]
-      },
-      {
-        "name": "api_meshy7_5_multi_image_to_model",
-        "title": "Meshy 7.5: Çoklu Görüntüden Modele",
-        "description": "Aynı öznenin iki ile dört arası görünümünü Meshy 7.5'e verin; tek görüntü yolunun tahmin etmek zorunda kaldığı arka ve yanları okuyacak şekilde hepsini tek bir dokulu ağta birleştirir. Ultra modu iyileştirme geçişini 2k veya 4k'da çalıştırır; 4k yalnızca Meshy 7.5 ve latest sürümlerinde kullanılabilir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.47.5",
-        "date": "2026-12-13",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 18,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_side.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 19,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_back.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 17,
-              "nodeType": "Save3DAdvanced",
-              "file": "3d/api_meshy7_5_multi_image_to_model.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy7_1_image_to_model",
-        "title": "Meshy 7.1: görüntüden 3D",
-        "description": "Meshy 7.1'in Ultra 4K geometri modunu kullanarak tek bir görüntüden 3D model oluşturun. Bu mod, 4096³ mesh üreterek dikiş, ahşap damarı ve pul gibi ince yüzey detaylarının doku yerine gerçek geometri olmasını sağlar. Tek bir giriş görüntüsü alır. Yüksek sadakatli varlık oluşturma, detaylı prop modelleme ve ürün görselleştirme için idealdir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","Görüntüden 3B'ye"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.37.0",
-        "date": "2026-09-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 89,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "clay_heart_girl.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_meshy7_1_image_to_model-1.mp4","thumbnail/api_meshy7_1_image_to_model-2.mp4"]
       },
       {
         "name": "3d_seed3d_3_0_image_to_model",
@@ -23470,6 +22707,100 @@
         "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_model-1.mp4","thumbnail/3d_seed3d_3_0_image_to_model-2.mp4"]
       },
       {
+        "name": "api_hi3d_multiview_to_model",
+        "title": "Hi3D 3.0: Çoklu Görünümden Modele",
+        "description": "Hi3D 3.0 ile ön görünüme isteğe bağlı arka, sol ve sağ görünümleri ekleyerek bir 3D modeli yeniden oluşturun. Quality ve Master kademeleri yüz sayısını belirler; ek açılar gizli yüzeyleri tamamlar.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_multiview_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy7_5_image_to_model",
+        "title": "Meshy 7.5: Görüntüden Modele",
+        "description": "Meshy 7.5 ile tek bir fotoğrafı, renderı veya konsept taslağı dokulu bir 3D modele dönüştürün. Ağ, görüntünün silüetini ve oranlarını izler; doku 2k, 4k veya 8k'da isteğe bağlıdır ve Ultra modu ince yüzey ayrıntılarını dokuda taklit etmek yerine gerçek geometri olarak yeniden kurar.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.47.5",
+        "date": "2026-12-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "salvage_diver.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/api_meshy7_5_image_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["thumbnail/api_meshy7_5_image_to_model-1.mp4","thumbnail/api_meshy7_5_image_to_model-2.mp4"]
+      },
+      {
         "name": "3d_seed3d_3_0_image_to_mesh",
         "title": "Seed3D 3.0: Görselden 3D Mesh",
         "mediaType": "image",
@@ -23511,9 +22842,50 @@
         "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_mesh-1.mp4","thumbnail/3d_seed3d_3_0_image_to_mesh-2.mp4"]
       },
       {
-        "name": "api_meshy_image_to_relief",
-        "title": "Meshy: Görselden Rölyefe",
-        "description": "Bir fotoğrafı 3D baskı, lazer kazıma ve CNC işleme için rölyef 3D modeline ve 16 bit derinlik haritasına dönüştürür. Rölyef yüksekliği görüntünün parlaklığını izler; açık zeminde koyu bir desen en iyi şekilde kabarır. Oyma modu, derinlik, taban, kavis ve ağ çözünürlüğü üretilecek fiziksel parçayı tanımlar.",
+        "name": "api_hi3d_texture_model",
+        "title": "Hi3D 3.0: Modeli Dokulandır",
+        "description": "Hi3D 3.0 ile mevcut bir GLB modelini tek bir referans görüntüden yeniden boyayın. Geometri korunur; kademe, PBR haritaları ve doku çözünürlüğü yüzeyi değiştirir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","3D Dokulama","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "dragon_geometry.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "dragon_reference.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_texture_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy7_5_multi_image_to_model",
+        "title": "Meshy 7.5: Çoklu Görüntüden Modele",
+        "description": "Aynı öznenin iki ile dört arası görünümünü Meshy 7.5'e verin; tek görüntü yolunun tahmin etmek zorunda kaldığı arka ve yanları okuyacak şekilde hepsini tek bir dokulu ağta birleştirir. Ultra modu iyileştirme geçişini 2k veya 4k'da çalıştırır; 4k yalnızca Meshy 7.5 ve latest sürümlerinde kullanılabilir.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API","Görüntüden 3B'ye"],
@@ -23523,56 +22895,11 @@
             "provider": "Meshy"
           }
         ],
-        "minComfyUIVersion": "0.46.3",
-        "date": "2026-11-24",
+        "minComfyUIVersion": "0.47.5",
+        "date": "2026-12-13",
         "openSource": false,
         "size": 0,
-        "usage": 23,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "frost_furred_yeti.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 4,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_image_to_relief.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "SaveImageAdvanced",
-              "file": "3d/api_meshy_image_to_relief/depth.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_meshy_image_to_relief.mp4"]
-      },
-      {
-        "name": "api_meshy7_image_to_model",
-        "title": "Meshy 7: Görüntüden 3D",
-        "description": "Meshy 7 ile tek bir Görseli üretime hazır bir 3D modele dönüştürün; referansınızın geometrisini, oranlarını ve yüzey Detaylarını sadık bir şekilde yansıtan dokulu bir ağ oluşturun. Yüz ifadesini koruyan karakter büstleri, parçaları doğru yerleştirilmiş karmaşık mekanik montajlar ve oyma madeni paralar veya süslü aksesuarlar gibi yoğun yüzey kabartmaları için idealdir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Görüntüden 3B'ye"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "date": "2026-08-24",
-        "openSource": false,
-        "size": 0,
-        "usage": 29,
+        "usage": 0,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -23580,19 +22907,362 @@
             {
               "nodeId": 8,
               "nodeType": "LoadImage",
-              "file": "marble_robot_bust.png",
+              "file": "api_meshy7_5_mi2m_crab_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 18,
+              "nodeType": "LoadImage",
+              "file": "api_meshy7_5_mi2m_crab_side.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "api_meshy7_5_mi2m_crab_back.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/api_meshy7_5_multi_image_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_tripo3_5_text_to_model",
+        "title": "Tripo H3.5: Metinden Modele",
+        "description": "Tripo H3.5 ile bir metin isteminden yüksek yoğunluklu geometri ve PBR malzemelere sahip, üretime hazır bir 3D model oluşturun. İsteğe bağlı upscale adımı, oluşturulan konsept görselini modellemeden önce keskinleştirir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","metinden 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_t2m.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_3_6_text_to_model",
+        "title": "Hy3D 3.6: Metinden Modele",
+        "description": "Hy3D 3.6 ile dokulu bir 3D model oluşturmak için bir nesneyi metin isteminde tanımlayın. Çıktı olarak bir GLB ağı, dokusuyla birlikte bir OBJ ve doku haritası üretir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","metinden 3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_texture.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_metallic.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_normal.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_roughness.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_patina_pbr_maps",
+        "title": "Patina: PBR Haritaları",
+        "description": "Patina ile tek bir görselden PBR harita seti üretin: basecolor, normal, roughness, metalness ve height, tamamı görselin içeriğinden türetilir. Yeniden üretim ve döşeme yok: eşit ışıklı bir yüzey fotoğrafı ya da mevcut bir basecolor verin, ihtiyaç duyduğunuz haritaları seçin.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Patina"],
+        "date": "2026-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_pbr_webbing_basecolor.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_pbr_maps.png",
               "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.37.0"
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "api_meshy_t2_5_smart_topology_i2m",
-        "title": "Meshy T2.5: Görselden Modele (Akıllı Topoloji)",
-        "description": "Meshy T2.5 ile tek bir Görselden oyuna hazır bir 3D model Oluştur. Meshy T2.5, yoğun bir mesh oluşturup sonradan yeniden topolojilemek yerine belirlediğiniz üçgen bütçesinde mesh oluşturur, böylece sonuç doğrudan bir oyun motoruna aktarılabilir. PBR haritalarla doku kaplama isteğe bağlıdır ve 2k, 4k veya 8k olarak çalışır. Konsept sanatı, ürün fotoğraflarını ve heykelleri motora hazır proplara dönüştürmek için idealdir.",
+        "name": "api_hi3d_texture_model_multiview",
+        "title": "Hi3D 3.0: Modeli Dokulandır (Çoklu Görünüm)",
+        "description": "Hi3D 3.0 ile mevcut bir GLB modelini ön görünüme isteğe bağlı arka, sol ve sağ görünümleri ekleyerek yeniden boyayın. Geometri aynı kalır ve metalik-pürüzlülük haritası eklenebilir.",
         "mediaType": "image",
         "mediaSubtype": "webp",
+        "tags": ["3D","3D Dokulama","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "miner_geometry.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_texture_model_multiview.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "utility_sam3d_body",
+        "title": "SAM 3D Body: Videodan 3D İnsan Mesh Çıkarımı",
+        "description": "Tek bir video karesinden SAM 3D Body kullanarak tam vücut 3D insan ağını çıkarın; poz ve şekil tahminini iyileştirmek için bir metin istemiyle yönlendirin. İş akışı bir video ve bir metin istemi yükler, ardından kurtarılan insan rigini gösteren yeniden yapılandırılmış bir video çıktısı verir. Hareket yakalama prototipleme, biyomekanik analiz ve karakter animasyonu ön görselleştirme için idealdir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D"],
+        "models": ["SAM 3D Body"],
+        "date": "2026-08-25",
+        "openSource": true,
+        "size": 5476083302,
+        "usage": 109,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 85,
+              "nodeType": "LoadVideo",
+              "file": "woman_holding_water_glass.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.34.0"
+      },
+      {
+        "name": "api_hi3d_image_to_relief",
+        "title": "Hi3D 3.0: Görüntüden Rölyefe",
+        "description": "Hi3D 3.0 ile tek bir fotoğrafı yazdırılabilir bir rölyef ağına dönüştürün. Genişlik ve yükseklik milimetre cinsindendir; kabartma veya oyma stili ve isteğe bağlı taban ile GLB veya STL olarak kaydedilir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "kid_inventor.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_image_to_relief.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model",
+        "title": "Hunyuan3D 2.0 MV",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Hunyuan3D 2.0 MV kullanarak birden fazla görünümden 3D modeller oluşturun.",
+        "tags": ["3D","Görüntüden 3B'ye"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "thumbnailVariant": "hoverDissolve",
+        "size": 4928474972,
+        "usage": 75,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_front_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 78,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_left_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 80,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_back_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 87,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_right_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.28"
+      },
+      {
+        "name": "api_hi3d_split_model",
+        "title": "Hi3D 3.0: Modeli Böl",
+        "description": "Hi3D 3.0 ile bir 3D modeli yazdırılabilir parçalara ayırın. Karakter modu bir figürü top, kırlangıç kuyruğu veya pim eklemlerle en fazla altı parçaya böler; genel mod herhangi bir ağı şekle göre ayırır.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "toy_knight.glb",
+              "mediaType": "3d"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_split_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_meshy7_1_image_to_model",
+        "title": "Meshy 7.1: görüntüden 3D",
+        "description": "Meshy 7.1'in Ultra 4K geometri modunu kullanarak tek bir görüntüden 3D model oluşturun. Bu mod, 4096³ mesh üreterek dikiş, ahşap damarı ve pul gibi ince yüzey detaylarının doku yerine gerçek geometri olmasını sağlar. Tek bir giriş görüntüsü alır. Yüksek sadakatli varlık oluşturma, detaylı prop modelleme ve ürün görselleştirme için idealdir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
         "tags": ["API","Görüntüden 3B'ye"],
         "models": ["Meshy"],
         "logos": [
@@ -23600,19 +23270,194 @@
             "provider": "Meshy"
           }
         ],
-        "minComfyUIVersion": "0.42.5",
-        "date": "2026-10-23",
+        "minComfyUIVersion": "0.37.0",
+        "date": "2026-09-23",
         "openSource": false,
         "size": 0,
-        "usage": 27,
+        "usage": 89,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 2,
+              "nodeId": 8,
               "nodeType": "LoadImage",
-              "file": "abstract_3d_toy_van_game_asset.png",
+              "file": "clay_heart_girl.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_meshy7_1_image_to_model-1.mp4","thumbnail/api_meshy7_1_image_to_model-2.mp4"]
+      },
+      {
+        "name": "api_hi3d_multicolor_model",
+        "title": "Hi3D 3.0: Çok Renkli Model",
+        "description": "Hi3D 3.0 ile dokulu bir 3D modeli çok malzemeli baskı için birkaç düz renge indirin; renk bölgesi başına bir ağ olacak şekilde GLB veya 3MF çıktısı verir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "toy_rocket.glb",
+              "mediaType": "3d"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_multicolor_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "3d_moge_perspective_to_mesh",
+        "title": "MoGe: Perspektif Geometri Tahmini",
+        "description": "Perspektif geometrisini tahmin etmek için bir görsel yükleyin. Girdiden 3D derinlik haritası ve yüzey normalleri oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Görüntüden 3B'ye"],
+        "models": ["MoGe"],
+        "date": "2026-05-15",
+        "openSource": true,
+        "size": 644245094,
+        "usage": 41,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "modern_living_room.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.0"
+      },
+      {
+        "name": "api_tripo_p2_image_to_model",
+        "title": "Tripo P2: Görselden Modele",
+        "description": "Tripo P2.0 Preview kullanarak tek bir referans görüntüden üretime hazır bir 3D model oluşturun; bu araç, rigging ve animasyon için uygun temiz kenar akışına sahip yerel quad topolojisi oluşturur. 1 giriş görüntüsü alır ve yan ile arka doğruluğu artırmak için isteğe bağlı çok görünümlü referanslar kullanır. Oyun karakterleri ve propları, hard-surface mekanik varlıklar ve yüksek hacimli gerçek zamanlı pipeline'lar için idealdir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 49,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "designer_toy_3d.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model_turbo",
+        "title": "Hunyuan3D 2.0 MV Turbo",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Hunyuan3D 2.0 MV Turbo kullanarak birden fazla görünümden 3D modeller oluşturun.",
+        "tags": ["Görüntüden 3B'ye","3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "thumbnailVariant": "hoverDissolve",
+        "size": 4928474972,
+        "usage": 29,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 82,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_back_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 85,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_left_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 87,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_right_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.28"
+      },
+      {
+        "name": "api_tripo_p2_multiview_to_model",
+        "title": "Tripo P2: Çoklu Görünümden Modele",
+        "description": "Tripo P2.0 Preview kullanarak en fazla dört referans görünümünden üretime hazır 3D modeller oluşturun; geometriyi yerel dörtgen topolojisi ve 50.000 yüze kadar üçgen mesh'lerle yeniden oluşturur. Rigging'e hazır oyun karakterleri ve propları, sert yüzeyli mekanik varlıklar ve yüksek hacimli gerçek zamanlı iş akışları için idealdir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-18",
+        "openSource": false,
+        "size": 107374182,
+        "usage": 41,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "worker_doll_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "worker_doll_back.png",
               "mediaType": "image"
             }
           ]
@@ -23672,44 +23517,117 @@
         "minComfyUIVersion": "0.46.3"
       },
       {
-        "name": "api_meshy_text_to_model",
-        "title": "Meshy 6: Metinden Modele",
-        "description": "Meshy 6 kullanarak metin istemlerinden yüksek kaliteli 3D modeller oluşturun. İnce geometriye sahip karakterler, keskin kenarlı mekanik nesneler veya oyun için hazır düşük poligonlu varlıklar oluşturun.",
+        "name": "api_tripo3_1_image_to_model",
+        "title": "Tripo H3.1: Görüntüden Modele",
+        "description": "Nesnenizin bir referans görüntüsünü yükleyin. Yoğun geometri ve PBR hazır malzemelerle yüksek detaylı bir 3D model oluşturun.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","metinden 3D","API"],
-        "models": ["Meshy"],
-        "date": "2026-01-19",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
         "openSource": false,
         "size": 0,
-        "usage": 20,
+        "usage": 40,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
-          "outputs": [
+          "inputs": [
             {
-              "nodeId": 7,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_text_to_model_from_fbx.glb",
-              "mediaType": "3d"
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "cybernetic_robot.png",
+              "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.46.3"
+        "minComfyUIVersion": "0.35.1"
       },
       {
-        "name": "api_meshy_t2_5_smart_topology_t2m",
-        "title": "Meshy T2.5: Metinden Modele (Akıllı Topoloji)",
-        "description": "Meshy T2.5 ile bir istemden oyuna hazır 3D model Oluşturun. Meshy T2.5, yoğun bir mesh oluşturup sonradan yeniden topolojilemek yerine, belirlediğiniz üçgen bütçesinde mesh oluşturur, böylece sonuç doğrudan bir oyun motoruna aktarılabilir. Girdi dosyası Gerekli değildir. Öngörülebilir üçgen sayısına ihtiyaç duyan proplar, çevre süslemeleri ve düşük poligonlu oyun Varlıkları için idealdir.",
+        "name": "api_meshy7_image_to_model",
+        "title": "Meshy 7: Görüntüden 3D",
+        "description": "Meshy 7 ile tek bir Görseli üretime hazır bir 3D modele dönüştürün; referansınızın geometrisini, oranlarını ve yüzey Detaylarını sadık bir şekilde yansıtan dokulu bir ağ oluşturun. Yüz ifadesini koruyan karakter büstleri, parçaları doğru yerleştirilmiş karmaşık mekanik montajlar ve oyma madeni paralar veya süslü aksesuarlar gibi yoğun yüzey kabartmaları için idealdir.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["API","metinden 3D"],
+        "tags": ["API","Görüntüden 3B'ye"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "date": "2026-08-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 29,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "marble_robot_bust.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.37.0"
+      },
+      {
+        "name": "api_tripo3_1_multiview_to_model",
+        "title": "Tripo H3.1: Çoklu Görünümden Modele",
+        "description": "Nesnenizin çoklu görünüm görsellerini yükleyin. Yoğun geometri ve PBR uyumlu malzemelerle yüksek detaylı 3D model oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","Görüntüden 3B'ye"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 32,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 44,
+              "nodeType": "LoadImage",
+              "file": "castle_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "castle_side_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 46,
+              "nodeType": "LoadImage",
+              "file": "castle_back_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_meshy_t2_5_smart_topology_i2m",
+        "title": "Meshy T2.5: Görselden Modele (Akıllı Topoloji)",
+        "description": "Meshy T2.5 ile tek bir Görselden oyuna hazır bir 3D model Oluştur. Meshy T2.5, yoğun bir mesh oluşturup sonradan yeniden topolojilemek yerine belirlediğiniz üçgen bütçesinde mesh oluşturur, böylece sonuç doğrudan bir oyun motoruna aktarılabilir. PBR haritalarla doku kaplama isteğe bağlıdır ve 2k, 4k veya 8k olarak çalışır. Konsept sanatı, ürün fotoğraflarını ve heykelleri motora hazır proplara dönüştürmek için idealdir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Görüntüden 3B'ye"],
         "models": ["Meshy"],
         "logos": [
           {
@@ -23720,164 +23638,7 @@
         "date": "2026-10-23",
         "openSource": false,
         "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy_image_to_model",
-        "title": "Meshy 6: Görüntüden Modele",
-        "description": "Bir görsel yükleyin ve Meshy 6 ile 3D model oluşturun. Üretim kalitesinde geometri ve temiz topoloji ile karakterler, nesneler veya mekanik parçalar oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Görüntüden 3B'ye","API"],
-        "models": ["Meshy"],
-        "date": "2026-01-19",
-        "openSource": false,
-        "usage": 16,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "robot-warrior.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.33.4"
-      },
-      {
-        "name": "api_meshy7_text_to_model",
-        "title": "Meshy 7: metinden 3D",
-        "description": "Meshy 7 ile tek bir referans görüntüden üretime hazır 3D modeller oluşturun. Bu görüntüden 3D model, girdinin oranlarını, parça yerleşimini ve yüzey detaylarını sadık bir şekilde eşleştirerek geometri hizalamasında yeni bir standart belirler. Konsept sanatı dönüşleri, eskizlerden karakter ve aksesuar modelleme ve orijinal tasarım amacını korumanın kritik olduğu her iş akışı için idealdir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "date": "2026-08-24",
-        "openSource": false,
-        "size": 0,
-        "usage": 19,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 7,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy7_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy7_text_to_model_from_fbx.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.46.3"
-      },
-      {
-        "name": "api_meshy7_1_text_to_model",
-        "title": "Meshy 7.1: Metinden Modele",
-        "description": "Meshy 7.1 ile metin istemlerinden ayrıntılı 3D modeller oluşturun; dikiş, ahşap damarı ve pul gibi ince yüzey ayrıntılarını gerçek geometri olarak yakalayan isteğe bağlı Ultra 4K geometri modu ile. Oyun varlığı oluşturma, ürün görselleştirme ve 3D baskı hazırlığı için idealdir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","metinden 3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.37.0",
-        "date": "2026-09-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_meshy7_1_text_to_model-1.mp4","thumbnail/api_meshy7_1_text_to_model-2.mp4"]
-      },
-      {
-        "name": "3d_moge_perspective_to_mesh",
-        "title": "MoGe: Perspektif Geometri Tahmini",
-        "description": "Perspektif geometrisini tahmin etmek için bir görsel yükleyin. Girdiden 3D derinlik haritası ve yüzey normalleri oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Görüntüden 3B'ye"],
-        "models": ["MoGe"],
-        "date": "2026-05-15",
-        "openSource": true,
-        "size": 644245094,
-        "usage": 41,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 9,
-              "nodeType": "LoadImage",
-              "file": "modern_living_room.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.22.0"
-      },
-      {
-        "name": "3d_moge_panorama_to_mesh",
-        "title": "MoGe: Panoramadan Ağa",
-        "description": "360° eşdikdörtgen bir panoramik görüntü yükleyin ve köşe renkleriyle dokulu bir GLB ağı oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Görüntüden 3B'ye"],
-        "models": ["MoGe"],
-        "date": "2026-05-19",
-        "openSource": true,
-        "size": 644245094,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 28,
-              "nodeType": "LoadImage",
-              "file": "lego_street_panorama.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.22.0"
-      },
-      {
-        "name": "api_rodin3d_gen2_5_image_to_3d",
-        "title": "Rodin Gen2.5: Görselden Modele",
-        "description": "Ayarlanabilir kalite ve gelişmiş doku ile 3D model oluşturmak için tek veya çok görünümlü görseller yükleyin",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Rodin"],
-        "logos": [
-          {
-            "provider": "Rodin"
-          }
-        ],
-        "date": "2026-05-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 20,
+        "usage": 27,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -23885,124 +23646,44 @@
             {
               "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "bull_robot.png",
+              "file": "abstract_3d_toy_van_game_asset.png",
               "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.22.2"
+        "thumbnailVariant": "compareSlider"
       },
       {
-        "name": "api_rodin_multiview_to_model",
-        "title": "Rodin: Çoklu Görünüm Modele",
-        "description": "Rodin'in çoklu açı yeniden oluşturması kullanarak kapsamlı 3D modelleri oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Görüntüden 3B'ye","3D","API"],
-        "models": ["Rodin"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 40,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_left.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 41,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_front.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_back.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_rodin_gen2",
-        "title": "Rodin: Gen-2 Görüntüden Modele",
-        "description": "Rodin Gen2 kullanarak fotoğraflardan detaylı 4X mesh kalitesinde 3D modeller oluşturun",
+        "name": "api_hunyuan3d_image_to_model",
+        "title": "Hy3D: Görüntüden Modele",
+        "description": "Geometri ve PBR dokularına sahip bir 3D model oluşturmak için bir görsel yükleyin.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API","Görüntüden 3B'ye"],
-        "models": ["Rodin"],
-        "date": "2025-09-27",
-        "tutorialUrl": "",
+        "models": ["Hunyuan3D"],
+        "date": "2026-05-21",
         "openSource": false,
-        "size": 0,
-        "usage": 12,
+        "usage": 26,
         "io": {
           "inputs": [
             {
-              "nodeId": 82,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "api_rodin_gen2_input_image.png",
+              "file": "pink_robot_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "pink_robot_back.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0",
-        "searchRank": 0
-      },
-      {
-        "name": "api_rodin_image_to_model",
-        "title": "Rodin: Görüntüden Modele",
-        "description": "Rodin AI kullanarak tek fotoğraflardan detaylı 3D modeller oluşturun.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Görüntüden 3B'ye","3D","API"],
-        "models": ["Rodin"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
         "size": 0,
-        "usage": 4,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 49,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_image_to_model_input_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_rodin3d_gen2_5_text_to_3d",
-        "title": "Rodin Gen2.5: Metinden Modele",
-        "description": "Bir metin açıklaması girin veya referans görseller yükleyin. Dokularla ayrıntılı bir 3D model oluşturun, birden fazla formatta dışa aktarılabilir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","metinden 3D"],
-        "models": ["Rodin"],
-        "logos": [
-          {
-            "provider": "Rodin"
-          }
-        ],
-        "date": "2026-05-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 1,
         "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.22.2"
+        "minComfyUIVersion": "0.23.0"
       },
       {
         "name": "templates_shane_single_image_to_3d_model",
@@ -24046,135 +23727,31 @@
         "minComfyUIVersion": "0.23.0"
       },
       {
-        "name": "api_patina_material_t2m",
-        "title": "Patina: Metinden Malzeme",
-        "description": "Patina ile bir metinden eksiksiz, kesintisiz döşenebilen PBR malzeme üretin. Tek çalıştırma temel dokuyu ve basecolor, normal, roughness, metalness, height haritalarını piksel piksel hizalı olarak döndürür; set doğrudan 3D malzemeye aktarılabilir. Ahşap, taş, metal, kumaş ve seramik karo gibi düzenli yüzeylerde en iyi sonucu verir; bir görsel (isteğe bağlı maskeyle) bağlayarak yeni üretmek yerine mevcut yüzeyi yeniden boyayabilirsiniz.",
+        "name": "3d_hunyuan3d_image_to_model",
+        "title": "Hunyuan3D 2.0",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
+        "description": "Hunyuan3D 2.0'ın şekil difüzyonu hattıyla tek bir görselden dokulamaya hazır 3D mesh üretin; geometri verilen görsele hizalanır ve doku içermeyen beyaz bir mesh çıkar. 3D varlık prototiplemesi, oyun ve AR içeriği hazırlığı ile sonradan doku boyama veya elle detaylandırma için temel olarak idealdir.",
+        "tags": ["Görüntüden 3B'ye","3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "size": 4939212390,
         "usage": 16,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_t2m.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_patina_material_t2m.png"],
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_material_i2m",
-        "title": "Patina: Görselden Malzeme",
-        "description": "Patina ile bir yüzey fotoğrafını kesintisiz döşenebilen PBR malzemeye dönüştürün. Kaynak görsel deseni belirler, Patina onu tekrarlanabilir bir malzeme olarak yeniden çizer ve basecolor, normal, roughness, metalness, height haritalarını piksel piksel hizalı döndürür. Tuğla, taş, ahşap, sıva, kumaş ve seramik karo için tasarlandı; maske ile görselin yalnızca bir bölümü yeniden boyanabilir.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
-        "usage": 15,
-        "searchRank": 0,
-        "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 30,
+              "nodeId": 56,
               "nodeType": "LoadImage",
-              "file": "patina_brick_wall.jpg",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_i2m.png",
+              "file": "3d_hunyuan3d_image_to_model_input_image.png",
               "mediaType": "image"
             }
           ]
         },
-        "thumbnail": ["output/api_patina_material_i2m.png"],
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_pbr_maps",
-        "title": "Patina: PBR Haritaları",
-        "description": "Patina ile tek bir görselden PBR harita seti üretin: basecolor, normal, roughness, metalness ve height, tamamı görselin içeriğinden türetilir. Yeniden üretim ve döşeme yok: eşit ışıklı bir yüzey fotoğrafı ya da mevcut bir basecolor verin, ihtiyaç duyduğunuz haritaları seçin.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Patina"],
-        "date": "2026-10-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
         "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 30,
-              "nodeType": "LoadImage",
-              "file": "patina_pbr_webbing_basecolor.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_pbr_maps.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_material_extract",
-        "title": "Patina: Malzeme Çıkarma",
-        "description": "Patina ile bir yüzey fotoğrafından kesintisiz döşenebilen PBR malzeme çıkarın. İstem hangi yüzeyin çıkarılacağını ve hangi yapının korunacağını belirler; temel doku ile basecolor, normal, roughness, metalness, height haritaları piksel piksel hizalı olarak döner. Aradığınız malzemenin fotoğrafta zaten bulunduğu durumlar için: tuğla duvarlar, döşemeler, sıva, kumaş.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
-        "usage": 31,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 30,
-              "nodeType": "LoadImage",
-              "file": "patina_chair_webbing.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_extract.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_patina_material_extract.png"],
-        "minComfyUIVersion": "0.43.1"
+        "minComfyUIVersion": "0.36.0",
+        "openSource": true,
+        "searchRank": 0
       },
       {
         "name": "templates_mjm_image_to_3d",
@@ -24208,6 +23785,765 @@
         "thumbnail": ["thumbnail/templates_mjm_image_to_3d-1.png","thumbnail/templates_mjm_image_to_3d-2.png"],
         "username": "Julien | MJM",
         "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_meshy_image_to_relief",
+        "title": "Meshy: Görselden Rölyefe",
+        "description": "Bir fotoğrafı 3D baskı, lazer kazıma ve CNC işleme için rölyef 3D modeline ve 16 bit derinlik haritasına dönüştürür. Rölyef yüksekliği görüntünün parlaklığını izler; açık zeminde koyu bir desen en iyi şekilde kabarır. Oyma modu, derinlik, taban, kavis ve ağ çözünürlüğü üretilecek fiziksel parçayı tanımlar.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.46.3",
+        "date": "2026-11-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 23,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "frost_furred_yeti.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_image_to_relief.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/api_meshy_image_to_relief/depth.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_meshy_image_to_relief.mp4"]
+      },
+      {
+        "name": "3d_moge_panorama_to_mesh",
+        "title": "MoGe: Panoramadan Ağa",
+        "description": "360° eşdikdörtgen bir panoramik görüntü yükleyin ve köşe renkleriyle dokulu bir GLB ağı oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Görüntüden 3B'ye"],
+        "models": ["MoGe"],
+        "date": "2026-05-19",
+        "openSource": true,
+        "size": 644245094,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 28,
+              "nodeType": "LoadImage",
+              "file": "lego_street_panorama.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.0"
+      },
+      {
+        "name": "api_meshy_text_to_model",
+        "title": "Meshy 6: Metinden Modele",
+        "description": "Meshy 6 kullanarak metin istemlerinden yüksek kaliteli 3D modeller oluşturun. İnce geometriye sahip karakterler, keskin kenarlı mekanik nesneler veya oyun için hazır düşük poligonlu varlıklar oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","metinden 3D","API"],
+        "models": ["Meshy"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 20,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_text_to_model_from_fbx.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.46.3"
+      },
+      {
+        "name": "api_rodin3d_gen2_5_image_to_3d",
+        "title": "Rodin Gen2.5: Görselden Modele",
+        "description": "Ayarlanabilir kalite ve gelişmiş doku ile 3D model oluşturmak için tek veya çok görünümlü görseller yükleyin",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Rodin"],
+        "logos": [
+          {
+            "provider": "Rodin"
+          }
+        ],
+        "date": "2026-05-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 20,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "bull_robot.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.2"
+      },
+      {
+        "name": "api_meshy7_text_to_model",
+        "title": "Meshy 7: metinden 3D",
+        "description": "Meshy 7 ile tek bir referans görüntüden üretime hazır 3D modeller oluşturun. Bu görüntüden 3D model, girdinin oranlarını, parça yerleşimini ve yüzey detaylarını sadık bir şekilde eşleştirerek geometri hizalamasında yeni bir standart belirler. Konsept sanatı dönüşleri, eskizlerden karakter ve aksesuar modelleme ve orijinal tasarım amacını korumanın kritik olduğu her iş akışı için idealdir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "date": "2026-08-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy7_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy7_text_to_model_from_fbx.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.46.3"
+      },
+      {
+        "name": "api_tripo_multiview_to_model",
+        "title": "Tripo 2.5: Çoklu Görünüm Modele",
+        "description": "Tripo'nun gelişmiş tarayıcısı ile birden fazla açıdan 3D modeller oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Görüntüden 3B'ye","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_multiview_to_model_front_image.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_multiview_to_model_back_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.1"
+      },
+      {
+        "name": "api_hunyuan3d_smart_topology",
+        "title": "Hy3D: Akıllı Topoloji",
+        "description": "Yüksek poligonlu bir 3D model dosyası yükleyin. Belirtilen bir indirgeme seviyesi ile düşük poligonlu, topolojik olarak optimize edilmiş bir 3D model oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.16.4",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_meshy_image_to_model",
+        "title": "Meshy 6: Görüntüden Modele",
+        "description": "Bir görsel yükleyin ve Meshy 6 ile 3D model oluşturun. Üretim kalitesinde geometri ve temiz topoloji ile karakterler, nesneler veya mekanik parçalar oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Görüntüden 3B'ye","API"],
+        "models": ["Meshy"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "usage": 16,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "robot-warrior.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.33.4"
+      },
+      {
+        "name": "api_tripo_p1_image_to_model",
+        "title": "Tripo P1: Görüntüden Modele",
+        "description": "Konunuzun bir referans görüntüsünü yükleyin. Temiz topoloji ve optimize edilmiş poligon bütçesi ile oyuna hazır bir 3D model oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "knight_with_sword.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_meshy7_1_text_to_model",
+        "title": "Meshy 7.1: Metinden Modele",
+        "description": "Meshy 7.1 ile metin istemlerinden ayrıntılı 3D modeller oluşturun; dikiş, ahşap damarı ve pul gibi ince yüzey ayrıntılarını gerçek geometri olarak yakalayan isteğe bağlı Ultra 4K geometri modu ile. Oyun varlığı oluşturma, ürün görselleştirme ve 3D baskı hazırlığı için idealdir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","metinden 3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.37.0",
+        "date": "2026-09-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_meshy7_1_text_to_model-1.mp4","thumbnail/api_meshy7_1_text_to_model-2.mp4"]
+      },
+      {
+        "name": "api_tripo_image_to_model",
+        "title": "Tripo 2.5: Görüntüden Modele",
+        "description": "Tripo motorunu kullanarak 2D görüntülerden profesyonel 3D varlıklar oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Görüntüden 3B'ye","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 36,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_image_to_model_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin_multiview_to_model",
+        "title": "Rodin: Çoklu Görünüm Modele",
+        "description": "Rodin'in çoklu açı yeniden oluşturması kullanarak kapsamlı 3D modelleri oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Görüntüden 3B'ye","3D","API"],
+        "models": ["Rodin"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_left.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 41,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_front.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_back.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_tripo_p2_text_to_model",
+        "title": "Tripo P2: Metinden Modele",
+        "description": "Tripo P2 ile metin istemlerinden üretime hazır 3D mesh'ler oluşturun; yerel quad topolojisi ve 50.000 üçgene veya 25.000 quad'a kadar mesh bütçeleri sunar. Oyun karakterleri ve propları, hard-surface varlıklar ve temiz, rig'e hazır geometriye ihtiyaç duyan yüksek hacimli iş akışları için idealdir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","metinden 3D"],
+        "models": ["Tripo","Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy_t2_5_smart_topology_t2m",
+        "title": "Meshy T2.5: Metinden Modele (Akıllı Topoloji)",
+        "description": "Meshy T2.5 ile bir istemden oyuna hazır 3D model Oluşturun. Meshy T2.5, yoğun bir mesh oluşturup sonradan yeniden topolojilemek yerine, belirlediğiniz üçgen bütçesinde mesh oluşturur, böylece sonuç doğrudan bir oyun motoruna aktarılabilir. Girdi dosyası Gerekli değildir. Öngörülebilir üçgen sayısına ihtiyaç duyan proplar, çevre süslemeleri ve düşük poligonlu oyun Varlıkları için idealdir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","metinden 3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.42.5",
+        "date": "2026-10-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_tripo3_0_image_to_model",
+        "title": "Tripo3.0: Görüntüden Modele",
+        "description": "Görselleri veya eskizleri, Tripo 3.0’ın keskin geometrisi ve üretime hazır PBR dokularıyla 3D modellere dönüştürün.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Görüntüden 3B'ye","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-12-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "3d_character_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "3d_character_back_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "3d_character_left_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_hunyuan3d_retopo_uv",
+        "title": "Hy3D: Model Retopolojisi ve UV Açma",
+        "description": "Yoğun bir ağ (AI üretimi veya fotogrametri taramalarından) girin ve iyi topoloji ve açılmış UV'ye sahip hafif bir model oluşturun. 3D oyun varlıklarını optimize etmek için mükemmeldir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "shane",
+        "minComfyUIVersion": "0.16.4",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 265,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo_p1_mv_to_model",
+        "title": "Tripo P1: Çoklu Görünümden Modele",
+        "description": "Bir görsel veya çoklu görünüm referansları yükleyerek kontrollü poligon sayısı ve düzenli topolojiye sahip temiz bir düşük poligonlu 3D model oluşturun, oyun motorlarına dışa aktarıma hazır.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 47,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 48,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll_back.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_hunyuan3d_text_to_model",
+        "title": "Hy3D: Metinden Modele",
+        "description": "Ayrıntılı bir 3D model varlığı oluşturmak için bir metin istemi girin veya bir referans görüntü yükleyin.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","metinden 3D"],
+        "models": ["Hunyuan3D"],
+        "date": "2026-01-26",
+        "openSource": false,
+        "usage": 12,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_rodin_gen2",
+        "title": "Rodin: Gen-2 Görüntüden Modele",
+        "description": "Rodin Gen2 kullanarak fotoğraflardan detaylı 4X mesh kalitesinde 3D modeller oluşturun",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Görüntüden 3B'ye"],
+        "models": ["Rodin"],
+        "date": "2025-09-27",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 82,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_gen2_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0",
+        "searchRank": 0
+      },
+      {
+        "name": "api_hunyuan3d_part",
+        "title": "Hy3D: 3D Parça Ayrıştırma",
+        "description": "Yeniden kullanım ve düzenleme için tamamen ayrıştırılmış bir 3D varlık oluşturarak, bir 3D modeli yükleyin ve otomatik olarak bileşen parçalarına bölün.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-02-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.14.0",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 36,
+              "nodeType": "Load3D",
+              "file": "motor_cycle.fbx",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_1_text_to_model",
+        "title": "Tripo H3.1: Metinden Modele",
+        "description": "Yüksek yoğunluklu geometri ve PBR malzemelerle üretime hazır 3D kahraman varlıkları oluşturun. Giriş olarak metin istemlerini veya referans görsellerini alır ve yakın çekim renderlar ve oyun varlıkları için uygun ayrıntılı 3D ağlar çıktı olarak verir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","metinden 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_hunyuan3d_model2uv",
+        "title": "Hy3D: UV Açma",
+        "description": "UV açma işlemi gerçekleştirmek için bir 3D model yükleyin. Doku kaplama için optimize edilmiş UV düzeniyle işlenmiş bir model oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_hunyuan3d_model2uv-1.png","thumbnail/api_hunyuan3d_model2uv-2.png"],
+        "minComfyUIVersion": "0.14.0",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_0_text_to_model",
+        "title": "Tripo3.0: Metinden Modele",
+        "description": "Tripo 3.0'ın ultra yüksek çözünürlüklü geometrisi ve gerçekçi PBR malzemeleriyle metinden hassas 3D modeller üretin.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["metinden 3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-12-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin_image_to_model",
+        "title": "Rodin: Görüntüden Modele",
+        "description": "Rodin AI kullanarak tek fotoğraflardan detaylı 3D modeller oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Görüntüden 3B'ye","3D","API"],
+        "models": ["Rodin"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 49,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_image_to_model_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_tripo_text_to_model",
+        "title": "Tripo 2.5: Metinden Modele",
+        "description": "Tripo'nun metinle yönlendirilen modellemesi ile açıklamalardan 3D nesneleri oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["metinden 3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin3d_gen2_5_text_to_3d",
+        "title": "Rodin Gen2.5: Metinden Modele",
+        "description": "Bir metin açıklaması girin veya referans görseller yükleyin. Dokularla ayrıntılı bir 3D model oluşturun, birden fazla formatta dışa aktarılabilir.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","metinden 3D"],
+        "models": ["Rodin"],
+        "logos": [
+          {
+            "provider": "Rodin"
+          }
+        ],
+        "date": "2026-05-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.22.2"
+      },
+      {
+        "name": "api_tripo_p1_text_to_model",
+        "title": "Tripo P1: Metinden Modele",
+        "description": "Bir 3B modelin metin açıklamasını girin. Temiz topoloji ve optimize edilmiş çokgen sayılarına sahip, oyuna hazır bir 3B model oluşturun.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","metinden 3D"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.35.1"
       }
     ]
   },

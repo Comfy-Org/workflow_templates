@@ -20268,7 +20268,7 @@
     "moduleName": "default",
     "type": "audio",
     "category": "기초",
-    "icon": "icon-[lucide--mic]",
+    "icon": "icon-[lucide--mic-vocal]",
     "title": "음성 및 보이스",
     "templates": [
       {
@@ -21980,8 +21980,80 @@
     "type": "3d",
     "category": "기초",
     "icon": "icon-[lucide--box]",
-    "title": "3D 모델",
+    "title": "3D 및 텍스처",
     "templates": [
+      {
+        "name": "image_tatami_t2mat",
+        "title": "Comfy Tatami: Text to Material",
+        "description": "Takes a text prompt as input and generates the corresponding PBR material maps: base color, normal, height, roughness and ambient occlusion.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["이미지","텍스트에서 이미지로","3D 텍스처링"],
+        "models": ["Comfy Tatami","Marigold v2","Qwen-Image-Edit","MiniMax H3 Image"],
+        "date": "2026-12-16",
+        "openSource": true,
+        "size": 79076021940,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["output/image_tatami_t2mat.png"],
+        "minComfyUIVersion": "0.49.0"
+      },
+      {
+        "name": "image_tatami_i2mat",
+        "title": "Comfy Tatami: Image to Material",
+        "description": "Takes a top-down view texture image as input and generates the corresponding PBR material maps: base color, normal, height, roughness and ambient occlusion.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["이미지","이미지 편집","3D 텍스처링"],
+        "models": ["Comfy Tatami","Marigold v2","Qwen-Image-Edit"],
+        "date": "2026-12-16",
+        "openSource": true,
+        "size": 29786859674,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 99,
+              "nodeType": "LoadImage",
+              "file": "stratified_sandstone.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/stratified_sandstone.png","output/image_tatami_i2mat.png"],
+        "minComfyUIVersion": "0.49.0"
+      },
+      {
+        "name": "3d_triposplat_image_to_gaussian_splat",
+        "title": "TripoSplat: 이미지에서 가우시안 스플랫으로",
+        "description": "단일 2D 이미지를 업로드합니다. 밀도와 렌더링 예산을 제어할 수 있는 고품질 3D 가우시안 스플랫 표현을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","이미지에서 3D로"],
+        "models": ["TripoSplat"],
+        "date": "2026-06-02",
+        "openSource": true,
+        "size": 3972844749,
+        "usage": 196,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 99,
+              "nodeType": "LoadImage",
+              "file": "white-hotel-on-rocky-island.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.23.0"
+      },
       {
         "name": "3d_pixal3d_trellis2_image_to_model",
         "title": "Pixal3D & TRELLIS.2: 이미지에서 모델로",
@@ -22009,56 +22081,49 @@
         "minComfyUIVersion": "0.42.0"
       },
       {
-        "name": "3d_pixal3d_multi_views",
-        "title": "Pixal3D: 멀티 뷰에서 3D로",
-        "description": "개별 시점 이미지를 직접 업로드하거나, 하나의 혼합 멀티뷰 턴어라운드 시트를 사용할 수 있습니다. 워크플로가 정면, 후면, 좌측, 우측 뷰를 준비한 뒤 Pixal3D Multi-View로 텍스처가 입혀진 3D 모델을 재구성합니다.",
+        "name": "api_tripo3_5_image_to_model",
+        "title": "Tripo H3.5: 이미지에서 모델로",
+        "description": "참조 이미지를 업로드하면 Tripo H3.5로 고밀도 지오메트리와 PBR 재질을 갖춘 바로 사용 가능한 3D 모델을 생성합니다. 선택적인 upscale 단계는 작은 원본 이미지의 디테일을 유지합니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","이미지에서 3D로","Int8"],
-        "models": ["Pixal3D"],
-        "minComfyUIVersion": "0.42.0",
-        "date": "2026-09-09",
-        "openSource": true,
-        "size": 9341553869,
-        "usage": 222,
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 312,
         "searchRank": 0,
         "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
         "io": {
           "inputs": [
             {
-              "nodeId": 364,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "character_turnaround_4view_sheet.png",
+              "file": "api_tripo3_5_image_to_model_input.png",
               "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
             }
           ]
         }
-      },
-      {
-        "name": "3d_idol_image_to_gaussian_splat",
-        "title": "Idol: 이미지를 가우시안 스플랫으로",
-        "description": "Idol(Comfy-Org의 TripoSplat 미세 조정)을 사용하여 단일 이미지를 3D 가우시안 스플랫으로 변환합니다. BiRefNet이 배경을 제거하고, DINOv3와 Flux2 VAE가 뷰를 인코드하며, 한 번의 패스로 262k 포인트 스플랫을 디코드합니다. .spz 스플랫, 궤도 미리보기, 실험적 .glb 메시를 내보냅니다. 스타일화된 캐릭터와 소품에 가장 적합합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","이미지에서 3D로"],
-        "models": ["Idol","TripoSplat"],
-        "date": "2026-11-03",
-        "openSource": true,
-        "size": 3758096384,
-        "usage": 124,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 99,
-              "nodeType": "LoadImage",
-              "file": "polar_bear_bass_player.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.23.0"
       },
       {
         "name": "3d_ultratex_texture_3d_model",
@@ -22121,17 +22186,17 @@
         "thumbnail": ["thumbnail/3d_ultratex_texture_3d_model-1.mp4","thumbnail/3d_ultratex_texture_3d_model-2.mp4"]
       },
       {
-        "name": "3d_triposplat_image_to_gaussian_splat",
-        "title": "TripoSplat: 이미지에서 가우시안 스플랫으로",
-        "description": "단일 2D 이미지를 업로드합니다. 밀도와 렌더링 예산을 제어할 수 있는 고품질 3D 가우시안 스플랫 표현을 생성합니다.",
+        "name": "3d_idol_image_to_gaussian_splat",
+        "title": "Idol: 이미지를 가우시안 스플랫으로",
+        "description": "Idol(Comfy-Org의 TripoSplat 미세 조정)을 사용하여 단일 이미지를 3D 가우시안 스플랫으로 변환합니다. BiRefNet이 배경을 제거하고, DINOv3와 Flux2 VAE가 뷰를 인코드하며, 한 번의 패스로 262k 포인트 스플랫을 디코드합니다. .spz 스플랫, 궤도 미리보기, 실험적 .glb 메시를 내보냅니다. 스타일화된 캐릭터와 소품에 가장 적합합니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","이미지에서 3D로"],
-        "models": ["TripoSplat"],
-        "date": "2026-06-02",
+        "models": ["Idol","TripoSplat"],
+        "date": "2026-11-03",
         "openSource": true,
-        "size": 3972844749,
-        "usage": 196,
+        "size": 3758096384,
+        "usage": 124,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -22139,7 +22204,7 @@
             {
               "nodeId": 99,
               "nodeType": "LoadImage",
-              "file": "white-hotel-on-rocky-island.png",
+              "file": "polar_bear_bass_player.png",
               "mediaType": "image"
             }
           ]
@@ -22147,707 +22212,30 @@
         "minComfyUIVersion": "0.23.0"
       },
       {
-        "name": "api_tripo_p2_multiview_to_model",
-        "title": "Tripo P2: 멀티뷰에서 모델로",
-        "description": "Tripo P2.0 미리보기를 사용하여 최대 4개의 참조 뷰에서 프로덕션에 바로 사용할 수 있는 3D 모델을 생성합니다. 네이티브 쿼드 토폴로지와 최대 50,000면의 삼각형 메시로 지오메트리를 재구성합니다. 리깅이 가능한 게임 캐릭터와 소품, 하드서피스 메카니컬 에셋, 대량 실시간 파이프라인에 이상적입니다.",
+        "name": "3d_pixal3d_multi_views",
+        "title": "Pixal3D: 멀티 뷰에서 3D로",
+        "description": "개별 시점 이미지를 직접 업로드하거나, 하나의 혼합 멀티뷰 턴어라운드 시트를 사용할 수 있습니다. 워크플로가 정면, 후면, 좌측, 우측 뷰를 준비한 뒤 Pixal3D Multi-View로 텍스처가 입혀진 3D 모델을 재구성합니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-18",
-        "openSource": false,
-        "size": 107374182,
-        "usage": 41,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "worker_doll_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 19,
-              "nodeType": "LoadImage",
-              "file": "worker_doll_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_tripo_p2_image_to_model",
-        "title": "Tripo P2: 이미지에서 모델로",
-        "description": "Tripo P2.0 Preview를 사용하여 단일 레퍼런스 이미지에서 프로덕션에 바로 사용할 수 있는 3D 모델을 생성합니다. 네이티브 쿼드 토폴로지를 구축하고 리깅과 애니메이션에 적합한 깔끔한 에지 플로우를 제공합니다. 1장의 입력 이미지를 받으며, 선택적 멀티뷰 레퍼런스로 측면과 후면 정확도를 향상시킬 수 있습니다. 게임 캐릭터와 소품, 하드서피스 기계 에셋, 대량 실시간 파이프라인에 이상적입니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-16",
-        "openSource": false,
-        "size": 0,
-        "usage": 49,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "designer_toy_3d.png",
-              "mediaType": "image"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_1_image_to_model",
-        "title": "Tripo H3.1: 이미지에서 모델로",
-        "description": "객체의 레퍼런스 이미지를 업로드하세요. 밀집된 지오메트리와 PBR 준비 재질을 갖춘 고해상도 3D 모델을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 40,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 10,
-              "nodeType": "LoadImage",
-              "file": "cybernetic_robot.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_5_image_to_model",
-        "title": "Tripo H3.5: 이미지에서 모델로",
-        "description": "참조 이미지를 업로드하면 Tripo H3.5로 고밀도 지오메트리와 PBR 재질을 갖춘 바로 사용 가능한 3D 모델을 생성합니다. 선택적인 upscale 단계는 작은 원본 이미지의 디테일을 유지합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 312,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_image_to_model_input.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_i2m.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_i2m.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_1_multiview_to_model",
-        "title": "Tripo H3.1: 멀티뷰에서 모델로",
-        "description": "객체의 멀티뷰 이미지를 업로드하세요. 밀집된 지오메트리와 PBR 지원 재질로 고해상도 3D 모델을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","이미지에서 3D로"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 32,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 44,
-              "nodeType": "LoadImage",
-              "file": "castle_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "castle_side_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 46,
-              "nodeType": "LoadImage",
-              "file": "castle_back_view.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_5_multiview_to_model",
-        "title": "Tripo H3.5: 멀티뷰에서 모델로",
-        "description": "같은 물체의 최대 네 개 뷰를 업로드하면 Tripo H3.5로 바로 사용 가능한 3D 모델을 생성합니다. 뷰를 더 추가하면 움푹 들어간 부분과 가려진 영역까지 더 완전하게 형상을 담을 수 있습니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 171,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_left.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_back.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_right.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 6,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_mv.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_mv.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_5_text_to_model",
-        "title": "Tripo H3.5: 텍스트에서 모델로",
-        "description": "텍스트 프롬프트로 Tripo H3.5를 사용해 고밀도 지오메트리와 PBR 재질을 갖춘 바로 사용 가능한 3D 모델을 생성합니다. 선택적인 upscale 단계는 모델링 전에 생성된 컨셉 이미지를 선명하게 만듭니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","텍스트 기반 3D 생성"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_t2m.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_0_image_to_model",
-        "title": "Tripo3.0: 이미지에서 모델로",
-        "description": "이미지나 스케치를 Tripo 3.0의 정밀한 기하구조와 실사용 가능한 PBR 텍스처로 3D 모델로 변환하세요.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["이미지에서 3D로","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-12-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "3d_character_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "3d_character_back_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "LoadImage",
-              "file": "3d_character_left_view.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_multiview_to_model",
-        "title": "Tripo 2.5: 다중 뷰에서 모델",
-        "description": "Tripo의 고급 스캐너로 여러 각도에서 3D 모델을 구축합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["이미지에서 3D로","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 19,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 7,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_multiview_to_model_front_image.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_multiview_to_model_back_image.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.1"
-      },
-      {
-        "name": "api_tripo_p2_text_to_model",
-        "title": "Tripo P2: 텍스트에서 모델로",
-        "description": "Tripo P2로 텍스트 프롬프트에서 프로덕션에 바로 사용할 수 있는 3D 메시를 생성하세요. 네이티브 쿼드 토폴로지를 갖추고 있으며 메시 예산은 최대 50,000개의 삼각형 또는 25,000개의 쿼드를 지원합니다. 게임 캐릭터와 소품, 하드 서피스 에셋, 깔끔하고 리깅 가능한 지오메트리가 필요한 대량 파이프라인에 이상적입니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","텍스트 기반 3D 생성"],
-        "models": ["Tripo","Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-16",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_tripo_p1_image_to_model",
-        "title": "Tripo P1: 이미지에서 모델로",
-        "description": "주제의 레퍼런스 이미지를 업로드하세요. 깔끔한 토폴로지와 최적화된 폴리곤 예산으로 게임에 바로 사용할 수 있는 3D 모델을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "knight_with_sword.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo_image_to_model",
-        "title": "Tripo 2.5: 이미지에서 모델",
-        "description": "Tripo 엔진을 사용하여 2D 이미지에서 전문 3D 자산을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","이미지에서 3D로","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 36,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_image_to_model_input_image.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_p1_mv_to_model",
-        "title": "Tripo P1: 다중 뷰에서 모델로",
-        "description": "이미지 또는 다중 뷰 참조를 업로드하여 제어 가능한 폴리곤 수와 정리된 토폴로지를 가진 깨끗한 로우폴리 3D 모델을 생성하고, 게임 엔진으로 내보낼 수 있습니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 47,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll_left.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 48,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_1_text_to_model",
-        "title": "Tripo H3.1: 텍스트에서 모델로",
-        "description": "고밀도 지오메트리와 PBR 재질을 갖춘 프로덕션 준비 완료된 3D 히어로 에셋을 생성합니다. 텍스트 프롬프트 또는 참조 이미지를 입력으로 받아 클로즈업 렌더링 및 게임 에셋에 적합한 상세한 3D 메시를 출력합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","텍스트 기반 3D 생성"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 11,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_0_text_to_model",
-        "title": "Tripo3.0: 텍스트에서 모델로",
-        "description": "Tripo 3.0의 초고해상도 지오메트리와 사실적인 PBR 소재로 텍스트에서 정밀한 3D 모델을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["텍스트 기반 3D 생성","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-12-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_text_to_model",
-        "title": "Tripo 2.5: 텍스트에서 모델",
-        "description": "Tripo의 텍스트 기반 모델링으로 설명에서 3D 객체를 제작합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["텍스트 기반 3D 생성","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_p1_text_to_model",
-        "title": "Tripo P1: 텍스트를 모델로",
-        "description": "3D 모델의 텍스트 설명을 입력하세요. 깨끗한 토폴로지와 최적화된 폴리곤 수를 가진 게임 준비 완료 3D 모델을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","텍스트 기반 3D 생성"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 7,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "utility_sam3d_body",
-        "title": "SAM 3D 바디: 비디오에서 3D 인체 메시 추출",
-        "description": "SAM 3D Body를 사용하여 단일 비디오 프레임에서 전체 3D 인체 메시를 추출하고, 텍스트 프롬프트로 포즈와 형태 추정을 개선합니다. 이 워크플로는 하나의 비디오와 하나의 텍스트 프롬프트를 로드한 다음, 복원된 인체 리그를 보여주는 재구성된 비디오를 출력합니다. 모션 캡처 프로토타이핑, 생체역학 분석, 캐릭터 애니메이션 프리비주얼라이제이션에 이상적입니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D"],
-        "models": ["SAM 3D Body"],
-        "date": "2026-08-25",
+        "tags": ["3D","이미지에서 3D로","Int8"],
+        "models": ["Pixal3D"],
+        "minComfyUIVersion": "0.42.0",
+        "date": "2026-09-09",
         "openSource": true,
-        "size": 5476083302,
-        "usage": 109,
+        "size": 9341553869,
+        "usage": 222,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 85,
-              "nodeType": "LoadVideo",
-              "file": "woman_holding_water_glass.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.34.0"
-      },
-      {
-        "name": "3d_hunyuan3d-v2.1",
-        "title": "Hunyuan3D 2.1: 단일 뷰에서 모델 생성",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Hunyuan3D 2.1로 사진 한 장에서 3D 모델을 재구성합니다. 입력 이미지 한 장을 텍스처와 재질이 없는 흰색 메시 지오메트리로 변환합니다. 빠른 3D 콘셉트 작업, 블록아웃 시제작, 텍스처링이나 리토폴로지 전의 에셋 준비에 적합합니다.",
-        "tags": ["이미지에서 3D로","3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "size": 4939212390,
-        "usage": 161,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
+              "nodeId": 364,
               "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d-v2.1_input_image.png",
+              "file": "character_turnaround_4view_sheet.png",
               "mediaType": "image"
             }
           ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0",
-        "openSource": true,
-        "searchRank": 0
-      },
-      {
-        "name": "3d_hunyuan3d_multiview_to_model",
-        "title": "혼원3D 2.0 다시점",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Hunyuan3D 2.0 MV를 사용하여 여러 뷰에서 3D 모델을 생성합니다.",
-        "tags": ["3D","이미지에서 3D로"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "thumbnailVariant": "hoverDissolve",
-        "size": 4928474972,
-        "usage": 75,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_front_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 78,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_left_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 80,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_back_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 87,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_right_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.3.28"
-      },
-      {
-        "name": "3d_hunyuan3d_image_to_model",
-        "title": "Hunyuan3D 2.0",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Hunyuan3D 2.0의 형상 확산 파이프라인으로 단일 이미지에서 텍스처를 입힐 수 있는 3D 메시를 생성합니다. 지오메트리가 입력 이미지에 맞춰 정렬되고, 텍스처가 없는 흰색 메시로 출력됩니다. 3D 에셋 시제작, 게임 및 AR 콘텐츠 준비, 이후 텍스처 페인팅이나 수작업 디테일의 기반으로 적합합니다.",
-        "tags": ["이미지에서 3D로","3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "size": 4939212390,
-        "usage": 16,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_image_to_model_input_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0",
-        "openSource": true,
-        "searchRank": 0
-      },
-      {
-        "name": "api_hunyuan3d_image_to_model",
-        "title": "혼원3D: 이미지를 모델로",
-        "description": "이미지를 업로드하여 지오메트리와 PBR 텍스처가 포함된 3D 모델을 생성하세요.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Hunyuan3D"],
-        "date": "2026-05-21",
-        "openSource": false,
-        "usage": 26,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "pink_robot_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 10,
-              "nodeType": "LoadImage",
-              "file": "pink_robot_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "size": 0,
-        "searchRank": 0,
-        "minComfyUIVersion": "0.23.0"
+        }
       },
       {
         "name": "api_hunyuan3d_3_6_image_to_model",
@@ -22914,6 +22302,69 @@
               "nodeType": "SaveImage",
               "file": "3d/hunyuan3d_3_6_i2m_normal.png",
               "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_5_multiview_to_model",
+        "title": "Tripo H3.5: 멀티뷰에서 모델로",
+        "description": "같은 물체의 최대 네 개 뷰를 업로드하면 Tripo H3.5로 바로 사용 가능한 3D 모델을 생성합니다. 뷰를 더 추가하면 움푹 들어간 부분과 가려진 영역까지 더 완전하게 형상을 담을 수 있습니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 171,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
             }
           ]
         }
@@ -23006,251 +22457,163 @@
         }
       },
       {
-        "name": "api_hunyuan3d_3_6_text_to_model",
-        "title": "Hy3D 3.6: 텍스트를 모델로",
-        "description": "텍스트 프롬프트로 사물을 설명하면 Hy3D 3.6이 텍스처가 있는 3D 모델을 생성합니다. GLB 메시, 텍스처가 포함된 OBJ, 텍스처 맵을 출력합니다.",
+        "name": "api_patina_material_extract",
+        "title": "Patina: 머티리얼 추출",
+        "description": "Patina로 표면 사진에서 이음새 없이 타일링되는 PBR 머티리얼을 추출합니다. 프롬프트로 어떤 표면을 뽑아낼지, 어떤 구조를 유지할지 지정하면 기본 텍스처와 basecolor, normal, roughness, metalness, height 맵이 픽셀 단위로 정렬되어 돌아옵니다. 벽돌벽, 포장, 회반죽, 직물처럼 사진 자체에 원하는 재질이 담긴 경우에 적합합니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API","텍스트 기반 3D 생성"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-11-30",
+        "tags": ["3D","API"],
+        "models": ["Patina"],
+        "date": "2026-10-27",
         "openSource": false,
-        "usage": 0,
-        "username": "ComfyUI",
         "size": 0,
+        "usage": 31,
         "searchRank": 0,
-        "minComfyUIVersion": "0.46.5",
+        "username": "ComfyUI",
         "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_chair_webbing.png",
+              "mediaType": "image"
+            }
+          ],
           "outputs": [
             {
-              "nodeId": 3,
-              "nodeType": "SaveGLB",
-              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "SaveGLB",
-              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
+              "nodeId": 23,
               "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_texture.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 6,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_metallic.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 7,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_normal.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_roughness.png",
+              "file": "api_patina_material_extract.png",
               "mediaType": "image"
             }
           ]
-        }
+        },
+        "thumbnail": ["output/api_patina_material_extract.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "3d_hunyuan3d_multiview_to_model_turbo",
-        "title": "혼원3D 2.0 다시점 Turbo",
+        "name": "3d_hunyuan3d-v2.1",
+        "title": "Hunyuan3D 2.1: 단일 뷰에서 모델 생성",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "Hunyuan3D 2.0 MV Turbo를 사용하여 여러 뷰에서 3D 모델을 생성합니다.",
+        "description": "Hunyuan3D 2.1로 사진 한 장에서 3D 모델을 재구성합니다. 입력 이미지 한 장을 텍스처와 재질이 없는 흰색 메시 지오메트리로 변환합니다. 빠른 3D 콘셉트 작업, 블록아웃 시제작, 텍스처링이나 리토폴로지 전의 에셋 준비에 적합합니다.",
         "tags": ["이미지에서 3D로","3D"],
         "models": ["Hunyuan3D","Tencent"],
         "date": "2025-03-01",
         "tutorialUrl": "",
-        "thumbnailVariant": "hoverDissolve",
-        "size": 4928474972,
-        "usage": 29,
+        "size": 4939212390,
+        "usage": 161,
         "io": {
           "inputs": [
             {
-              "nodeId": 56,
+              "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 82,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_back_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 85,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_left_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 87,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_right_view.png",
+              "file": "3d_hunyuan3d-v2.1_input_image.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.3.28"
+        "minComfyUIVersion": "0.36.0",
+        "openSource": true,
+        "searchRank": 0
       },
       {
-        "name": "api_hunyuan3d_smart_topology",
-        "title": "혼원3D: 스마트 토폴로지",
-        "description": "고폴리곤 3D 모델 파일을 업로드하세요. 지정된 감소 수준으로 저폴리곤, 토폴로지 최적화된 3D 모델을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
-        "openSource": false,
-        "size": 0,
-        "usage": 17,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.16.4",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_retopo_uv",
-        "title": "Hy3D: 모델 리토폴로지 및 UV 전개",
-        "description": "고밀도 메시(AI 생성 또는 포토그래메트리 스캔에서)를 입력하고, 좋은 토폴로지와 전개된 UV를 가진 경량 모델을 생성합니다. 3D 게임 에셋 최적화에 매우 적합합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
-        "openSource": false,
-        "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "shane",
-        "minComfyUIVersion": "0.16.4",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 265,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_text_to_model",
-        "title": "Hy3D: 텍스트에서 모델로",
-        "description": "텍스트 프롬프트를 입력하거나 레퍼런스 이미지를 업로드하여 상세한 3D 모델 에셋을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","텍스트 기반 3D 생성"],
-        "models": ["Hunyuan3D"],
-        "date": "2026-01-26",
-        "openSource": false,
-        "usage": 12,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_hunyuan3d_part",
-        "title": "Hy3D: 3D 부품 분해",
-        "description": "3D 모델을 업로드하면 구성 부품으로 자동 분할되어 재사용 및 편집을 위한 완전히 분해된 3D 에셋이 생성됩니다.",
+        "name": "api_patina_material_t2m",
+        "title": "Patina: 텍스트에서 머티리얼",
+        "description": "Patina로 텍스트에서 이음새 없이 타일링되는 PBR 머티리얼 세트를 생성합니다. 한 번의 실행으로 기본 텍스처와 basecolor, normal, roughness, metalness, height 맵이 함께 나오며 모두 픽셀 단위로 정렬되어 있어 그대로 3D 머티리얼에 사용할 수 있습니다. 나무, 돌, 금속, 직물, 타일처럼 규칙적인 표면에 적합합니다. 이미지(필요하면 마스크도)를 연결하면 새로 생성하지 않고 기존 표면을 다시 그립니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-02-13",
+        "models": ["Patina"],
+        "date": "2026-10-27",
         "openSource": false,
         "size": 0,
-        "usage": 12,
+        "usage": 16,
         "searchRank": 0,
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.14.0",
         "io": {
-          "inputs": [
+          "outputs": [
             {
-              "nodeId": 36,
-              "nodeType": "Load3D",
-              "file": "motor_cycle.fbx",
-              "mediaType": "3d"
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_material_t2m.png",
+              "mediaType": "image"
             }
           ]
-        }
+        },
+        "thumbnail": ["output/api_patina_material_t2m.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "api_hunyuan3d_model2uv",
-        "title": "혼원3D: UV 전개",
-        "description": "UV 전개를 수행하기 위해 3D 모델을 업로드하세요. 텍스처링을 위해 최적화된 UV 레이아웃을 가진 처리된 모델을 생성합니다.",
+        "name": "api_hi3d_image_to_model",
+        "title": "Hi3D 3.0: 이미지를 모델로",
+        "description": "Hi3D 3.0으로 사물 이미지 한 장에서 텍스처가 있는 3D 모델을 만듭니다. Flash, Quality, Master 등급 중에서 고르고 지오메트리만 또는 PBR 텍스처를 선택해 GLB나 STL로 저장합니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
         "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "searchRank": 0,
+        "usage": 0,
         "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_hunyuan3d_model2uv-1.png","thumbnail/api_hunyuan3d_model2uv-2.png"],
-        "minComfyUIVersion": "0.14.0",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
         "io": {
           "inputs": [
             {
-              "nodeId": 13,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "minotaur_guard.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_image_to_model.glb",
               "mediaType": "3d"
             }
           ]
-        }
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_patina_material_i2m",
+        "title": "Patina: 이미지에서 머티리얼",
+        "description": "Patina로 표면 사진을 이음새 없이 타일링되는 PBR 머티리얼로 바꿉니다. 원본 이미지가 패턴을 정하고 Patina가 타일링 가능한 머티리얼로 다시 그리며, basecolor, normal, roughness, metalness, height 맵을 픽셀 단위로 정렬해 반환합니다. 벽돌, 돌, 나무, 회반죽, 직물, 타일 같은 표면에 적합하며, 마스크로 이미지의 일부만 다시 그릴 수 있습니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Patina"],
+        "date": "2026-10-27",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_brick_wall.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_material_i2m.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_patina_material_i2m.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
         "name": "api_meshy7_5_text_to_model",
@@ -23283,132 +22646,6 @@
           ]
         },
         "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy7_5_image_to_model",
-        "title": "Meshy 7.5: 이미지에서 모델로",
-        "description": "사진, 렌더링 이미지 또는 콘셉트 스케치 한 장을 Meshy 7.5로 텍스처가 있는 3D 모델로 만듭니다. 메시는 이미지의 실루엣과 비율을 따르며, 텍스처는 선택 사항이고 2k, 4k, 8k로 실행할 수 있습니다. Ultra 모드는 미세 표면 디테일을 텍스처로 흉내 내는 대신 실제 지오메트리로 재구축합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.47.5",
-        "date": "2026-12-13",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "salvage_diver.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 17,
-              "nodeType": "Save3DAdvanced",
-              "file": "3d/api_meshy7_5_image_to_model.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider",
-        "thumbnail": ["thumbnail/api_meshy7_5_image_to_model-1.mp4","thumbnail/api_meshy7_5_image_to_model-2.mp4"]
-      },
-      {
-        "name": "api_meshy7_5_multi_image_to_model",
-        "title": "Meshy 7.5: 다중 이미지에서 모델로",
-        "description": "같은 대상의 뷰 2~4장을 Meshy 7.5에 주면 하나의 텍스처가 있는 메시로 합쳐지며, 단일 이미지 경로가 추측해야 했던 뒤면과 측면까지 읽어냅니다. Ultra 모드는 2k 또는 4k로 정밀화 패스를 실행하고, 4k는 Meshy 7.5와 latest에서만 지원됩니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.47.5",
-        "date": "2026-12-13",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 18,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_side.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 19,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_back.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 17,
-              "nodeType": "Save3DAdvanced",
-              "file": "3d/api_meshy7_5_multi_image_to_model.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy7_1_image_to_model",
-        "title": "Meshy 7.1: 이미지 기반 3D 생성",
-        "description": "Meshy 7.1의 Ultra 4K 지오메트리 모드를 사용하여 단일 이미지에서 3D 모델을 생성합니다. 이 모드는 4096³ 메시를 생성하므로 스티칭, 나뭇결, 비늘 같은 미세한 표면 디테일이 텍스처가 아닌 실제 지오메트리가 됩니다. 입력 이미지 한 장만 필요합니다. 고충실도 에셋 제작, 정교한 소품 모델링, 제품 시각화에 이상적입니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","이미지에서 3D로"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.37.0",
-        "date": "2026-09-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 89,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "clay_heart_girl.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_meshy7_1_image_to_model-1.mp4","thumbnail/api_meshy7_1_image_to_model-2.mp4"]
       },
       {
         "name": "3d_seed3d_3_0_image_to_model",
@@ -23470,6 +22707,100 @@
         "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_model-1.mp4","thumbnail/3d_seed3d_3_0_image_to_model-2.mp4"]
       },
       {
+        "name": "api_hi3d_multiview_to_model",
+        "title": "Hi3D 3.0: 다시점에서 모델로",
+        "description": "정면 뷰에 뒷면, 왼쪽, 오른쪽 뷰를 선택적으로 더해 Hi3D 3.0으로 3D 모델을 재구성합니다. Quality와 Master 등급이 면 수를 정하고, 추가 각도가 가려진 표면을 채웁니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_multiview_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy7_5_image_to_model",
+        "title": "Meshy 7.5: 이미지에서 모델로",
+        "description": "사진, 렌더링 이미지 또는 콘셉트 스케치 한 장을 Meshy 7.5로 텍스처가 있는 3D 모델로 만듭니다. 메시는 이미지의 실루엣과 비율을 따르며, 텍스처는 선택 사항이고 2k, 4k, 8k로 실행할 수 있습니다. Ultra 모드는 미세 표면 디테일을 텍스처로 흉내 내는 대신 실제 지오메트리로 재구축합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.47.5",
+        "date": "2026-12-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "salvage_diver.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/api_meshy7_5_image_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["thumbnail/api_meshy7_5_image_to_model-1.mp4","thumbnail/api_meshy7_5_image_to_model-2.mp4"]
+      },
+      {
         "name": "3d_seed3d_3_0_image_to_mesh",
         "title": "Seed3D 3.0: 이미지 → 메시",
         "mediaType": "image",
@@ -23511,9 +22842,50 @@
         "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_mesh-1.mp4","thumbnail/3d_seed3d_3_0_image_to_mesh-2.mp4"]
       },
       {
-        "name": "api_meshy_image_to_relief",
-        "title": "Meshy: 이미지를 부조로",
-        "description": "사진 한 장으로 부조 3D 모델과 16비트 깊이 맵을 만듭니다. 3D 프린팅, 레이저 각인, CNC 조각용입니다. 부조 높이는 이미지의 밝기에 따라 정해지므로 밝은 배경의 어두운 그림이 볼록하게 올라온 것처럼 보입니다. 조각 방식, 깊이, 플레이트, 곡면, 메시 해상도로 실제 제작물을 지정합니다.",
+        "name": "api_hi3d_texture_model",
+        "title": "Hi3D 3.0: 모델 텍스처",
+        "description": "Hi3D 3.0으로 기존 GLB 모델을 참고 이미지 한 장으로 다시 칠합니다. 지오메트리는 그대로 두고 등급, PBR 맵, 텍스처 해상도가 표면을 바꿉니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","3D 텍스처링","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "dragon_geometry.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "dragon_reference.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_texture_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy7_5_multi_image_to_model",
+        "title": "Meshy 7.5: 다중 이미지에서 모델로",
+        "description": "같은 대상의 뷰 2~4장을 Meshy 7.5에 주면 하나의 텍스처가 있는 메시로 합쳐지며, 단일 이미지 경로가 추측해야 했던 뒤면과 측면까지 읽어냅니다. Ultra 모드는 2k 또는 4k로 정밀화 패스를 실행하고, 4k는 Meshy 7.5와 latest에서만 지원됩니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API","이미지에서 3D로"],
@@ -23523,56 +22895,11 @@
             "provider": "Meshy"
           }
         ],
-        "minComfyUIVersion": "0.46.3",
-        "date": "2026-11-24",
+        "minComfyUIVersion": "0.47.5",
+        "date": "2026-12-13",
         "openSource": false,
         "size": 0,
-        "usage": 23,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "frost_furred_yeti.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 4,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_image_to_relief.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "SaveImageAdvanced",
-              "file": "3d/api_meshy_image_to_relief/depth.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_meshy_image_to_relief.mp4"]
-      },
-      {
-        "name": "api_meshy7_image_to_model",
-        "title": "Meshy 7: 이미지 기반 3D 생성",
-        "description": "Meshy 7로 단일 이미지를 프로덕션 준비가 완료된 3D 모델로 변환하여 참조 이미지의 지오메트리, 비율, 표면 세부 정보를 충실히 반영하는 텍스처 메시를 생성합니다. 표정을 보존하는 캐릭터 흉상, 부품이 올바르게 배치된 복잡한 기계 어셈블리, 조각된 동전이나 화려한 소품과 같은 밀도 높은 표면 릴리프에 이상적입니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","이미지에서 3D로"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "date": "2026-08-24",
-        "openSource": false,
-        "size": 0,
-        "usage": 29,
+        "usage": 0,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -23580,19 +22907,362 @@
             {
               "nodeId": 8,
               "nodeType": "LoadImage",
-              "file": "marble_robot_bust.png",
+              "file": "api_meshy7_5_mi2m_crab_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 18,
+              "nodeType": "LoadImage",
+              "file": "api_meshy7_5_mi2m_crab_side.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "api_meshy7_5_mi2m_crab_back.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/api_meshy7_5_multi_image_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_tripo3_5_text_to_model",
+        "title": "Tripo H3.5: 텍스트에서 모델로",
+        "description": "텍스트 프롬프트로 Tripo H3.5를 사용해 고밀도 지오메트리와 PBR 재질을 갖춘 바로 사용 가능한 3D 모델을 생성합니다. 선택적인 upscale 단계는 모델링 전에 생성된 컨셉 이미지를 선명하게 만듭니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","텍스트 기반 3D 생성"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_t2m.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_3_6_text_to_model",
+        "title": "Hy3D 3.6: 텍스트를 모델로",
+        "description": "텍스트 프롬프트로 사물을 설명하면 Hy3D 3.6이 텍스처가 있는 3D 모델을 생성합니다. GLB 메시, 텍스처가 포함된 OBJ, 텍스처 맵을 출력합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","텍스트 기반 3D 생성"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_texture.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_metallic.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_normal.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_roughness.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_patina_pbr_maps",
+        "title": "Patina: PBR 맵",
+        "description": "Patina로 이미지 한 장에서 PBR 맵 세트(basecolor, normal, roughness, metalness, height)를 만듭니다. 재생성이나 타일링은 하지 않고 이미지에 있는 정보만 사용합니다. 평평한 조명의 표면 사진이나 기존 basecolor를 넣고 필요한 맵만 골라 3D 머티리얼에 바로 사용하세요.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Patina"],
+        "date": "2026-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_pbr_webbing_basecolor.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_pbr_maps.png",
               "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.37.0"
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "api_meshy_t2_5_smart_topology_i2m",
-        "title": "Meshy T2.5: 이미지를 모델로 (스마트 토폴로지)",
-        "description": "Meshy T2.5로 단일 이미지에서 게임에 바로 사용할 수 있는 3D 모델을 생성하세요. Meshy T2.5는 고밀도 메시를 생성한 후 리토폴로지하는 대신, 설정한 삼각형 예산에 맞춰 메시를 구축하므로 결과물을 게임 엔진에 바로 적용할 수 있습니다. PBR 맵 텍스처링은 선택 사항이며 2k, 4k, 8k로 실행됩니다. 컨셉 아트, 제품 사진, 스컬프트를 엔진에 바로 사용할 수 있는 소품으로 변환하는 데 이상적입니다.",
+        "name": "api_hi3d_texture_model_multiview",
+        "title": "Hi3D 3.0: 모델 텍스처 (다시점)",
+        "description": "Hi3D 3.0으로 기존 GLB 모델을 정면 뷰에 뒷면, 왼쪽, 오른쪽 뷰를 선택적으로 더해 다시 칠합니다. 지오메트리는 그대로이며 금속도-거칠기 맵을 추가할 수 있습니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
+        "tags": ["3D","3D 텍스처링","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "miner_geometry.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_texture_model_multiview.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "utility_sam3d_body",
+        "title": "SAM 3D 바디: 비디오에서 3D 인체 메시 추출",
+        "description": "SAM 3D Body를 사용하여 단일 비디오 프레임에서 전체 3D 인체 메시를 추출하고, 텍스트 프롬프트로 포즈와 형태 추정을 개선합니다. 이 워크플로는 하나의 비디오와 하나의 텍스트 프롬프트를 로드한 다음, 복원된 인체 리그를 보여주는 재구성된 비디오를 출력합니다. 모션 캡처 프로토타이핑, 생체역학 분석, 캐릭터 애니메이션 프리비주얼라이제이션에 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D"],
+        "models": ["SAM 3D Body"],
+        "date": "2026-08-25",
+        "openSource": true,
+        "size": 5476083302,
+        "usage": 109,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 85,
+              "nodeType": "LoadVideo",
+              "file": "woman_holding_water_glass.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.34.0"
+      },
+      {
+        "name": "api_hi3d_image_to_relief",
+        "title": "Hi3D 3.0: 이미지를 부조로",
+        "description": "Hi3D 3.0으로 사진 한 장을 출력 가능한 부조 메시로 만듭니다. 너비와 높이는 밀리미터 단위이며, 양각 또는 음각 스타일과 선택적 받침판을 설정해 GLB나 STL로 저장합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "kid_inventor.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_image_to_relief.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model",
+        "title": "혼원3D 2.0 다시점",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Hunyuan3D 2.0 MV를 사용하여 여러 뷰에서 3D 모델을 생성합니다.",
+        "tags": ["3D","이미지에서 3D로"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "thumbnailVariant": "hoverDissolve",
+        "size": 4928474972,
+        "usage": 75,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_front_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 78,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_left_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 80,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_back_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 87,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_right_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.28"
+      },
+      {
+        "name": "api_hi3d_split_model",
+        "title": "Hi3D 3.0: 모델 분할",
+        "description": "Hi3D 3.0으로 3D 모델을 출력 가능한 부품으로 자릅니다. 캐릭터 모드는 인체를 최대 여섯 부품으로 나누고 볼, 더브테일, 핀 조인트를 붙이며, 일반 모드는 형태를 따라 임의의 메시를 분할합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "toy_knight.glb",
+              "mediaType": "3d"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_split_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_meshy7_1_image_to_model",
+        "title": "Meshy 7.1: 이미지 기반 3D 생성",
+        "description": "Meshy 7.1의 Ultra 4K 지오메트리 모드를 사용하여 단일 이미지에서 3D 모델을 생성합니다. 이 모드는 4096³ 메시를 생성하므로 스티칭, 나뭇결, 비늘 같은 미세한 표면 디테일이 텍스처가 아닌 실제 지오메트리가 됩니다. 입력 이미지 한 장만 필요합니다. 고충실도 에셋 제작, 정교한 소품 모델링, 제품 시각화에 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
         "tags": ["API","이미지에서 3D로"],
         "models": ["Meshy"],
         "logos": [
@@ -23600,19 +23270,194 @@
             "provider": "Meshy"
           }
         ],
-        "minComfyUIVersion": "0.42.5",
-        "date": "2026-10-23",
+        "minComfyUIVersion": "0.37.0",
+        "date": "2026-09-23",
         "openSource": false,
         "size": 0,
-        "usage": 27,
+        "usage": 89,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 2,
+              "nodeId": 8,
               "nodeType": "LoadImage",
-              "file": "abstract_3d_toy_van_game_asset.png",
+              "file": "clay_heart_girl.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_meshy7_1_image_to_model-1.mp4","thumbnail/api_meshy7_1_image_to_model-2.mp4"]
+      },
+      {
+        "name": "api_hi3d_multicolor_model",
+        "title": "Hi3D 3.0: 다색 모델",
+        "description": "Hi3D 3.0으로 텍스처가 있는 3D 모델을 몇 가지 단색으로 줄여 다중 재료 인쇄에 사용합니다. GLB 또는 3MF로 출력하며 색 영역마다 하나의 메시가 됩니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "toy_rocket.glb",
+              "mediaType": "3d"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_multicolor_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "3d_moge_perspective_to_mesh",
+        "title": "MoGe: 원근 기하학 추정",
+        "description": "이미지를 업로드하여 원근법 기하학을 추정합니다. 입력에서 3D 뎁스 맵과 표면 법선을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","이미지에서 3D로"],
+        "models": ["MoGe"],
+        "date": "2026-05-15",
+        "openSource": true,
+        "size": 644245094,
+        "usage": 41,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "modern_living_room.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.0"
+      },
+      {
+        "name": "api_tripo_p2_image_to_model",
+        "title": "Tripo P2: 이미지에서 모델로",
+        "description": "Tripo P2.0 Preview를 사용하여 단일 레퍼런스 이미지에서 프로덕션에 바로 사용할 수 있는 3D 모델을 생성합니다. 네이티브 쿼드 토폴로지를 구축하고 리깅과 애니메이션에 적합한 깔끔한 에지 플로우를 제공합니다. 1장의 입력 이미지를 받으며, 선택적 멀티뷰 레퍼런스로 측면과 후면 정확도를 향상시킬 수 있습니다. 게임 캐릭터와 소품, 하드서피스 기계 에셋, 대량 실시간 파이프라인에 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 49,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "designer_toy_3d.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model_turbo",
+        "title": "혼원3D 2.0 다시점 Turbo",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Hunyuan3D 2.0 MV Turbo를 사용하여 여러 뷰에서 3D 모델을 생성합니다.",
+        "tags": ["이미지에서 3D로","3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "thumbnailVariant": "hoverDissolve",
+        "size": 4928474972,
+        "usage": 29,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 82,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_back_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 85,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_left_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 87,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_right_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.28"
+      },
+      {
+        "name": "api_tripo_p2_multiview_to_model",
+        "title": "Tripo P2: 멀티뷰에서 모델로",
+        "description": "Tripo P2.0 미리보기를 사용하여 최대 4개의 참조 뷰에서 프로덕션에 바로 사용할 수 있는 3D 모델을 생성합니다. 네이티브 쿼드 토폴로지와 최대 50,000면의 삼각형 메시로 지오메트리를 재구성합니다. 리깅이 가능한 게임 캐릭터와 소품, 하드서피스 메카니컬 에셋, 대량 실시간 파이프라인에 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-18",
+        "openSource": false,
+        "size": 107374182,
+        "usage": 41,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "worker_doll_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "worker_doll_back.png",
               "mediaType": "image"
             }
           ]
@@ -23672,44 +23517,117 @@
         "minComfyUIVersion": "0.46.3"
       },
       {
-        "name": "api_meshy_text_to_model",
-        "title": "Meshy 6: 텍스트에서 모델로",
-        "description": "Meshy 6를 사용하여 텍스트 프롬프트로 고품질 3D 모델을 생성하세요. 정교한 지오메트리를 가진 캐릭터, 날카로운 가장자리를 가진 기계적 오브젝트 또는 게임 준비가 완료된 로우폴리 에셋을 제작할 수 있습니다.",
+        "name": "api_tripo3_1_image_to_model",
+        "title": "Tripo H3.1: 이미지에서 모델로",
+        "description": "객체의 레퍼런스 이미지를 업로드하세요. 밀집된 지오메트리와 PBR 준비 재질을 갖춘 고해상도 3D 모델을 생성합니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","텍스트 기반 3D 생성","API"],
-        "models": ["Meshy"],
-        "date": "2026-01-19",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
         "openSource": false,
         "size": 0,
-        "usage": 20,
+        "usage": 40,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
-          "outputs": [
+          "inputs": [
             {
-              "nodeId": 7,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_text_to_model_from_fbx.glb",
-              "mediaType": "3d"
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "cybernetic_robot.png",
+              "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.46.3"
+        "minComfyUIVersion": "0.35.1"
       },
       {
-        "name": "api_meshy_t2_5_smart_topology_t2m",
-        "title": "Meshy T2.5: 텍스트에서 모델로 (스마트 토폴로지)",
-        "description": "Meshy T2.5로 프롬프트에서 게임에 바로 사용할 수 있는 3D 모델을 생성하세요. Meshy T2.5는 고밀도 메시를 생성한 뒤 나중에 리토폴로지하는 대신, 설정한 삼각형 예산에 맞춰 메시를 구축하므로 결과물을 게임 엔진에 바로 적용할 수 있습니다. 입력 파일이 필요 없습니다. 삼각형 수를 예측할 수 있어야 하는 소품, 환경 장식, 로우폴리 게임 에셋에 이상적입니다.",
+        "name": "api_meshy7_image_to_model",
+        "title": "Meshy 7: 이미지 기반 3D 생성",
+        "description": "Meshy 7로 단일 이미지를 프로덕션 준비가 완료된 3D 모델로 변환하여 참조 이미지의 지오메트리, 비율, 표면 세부 정보를 충실히 반영하는 텍스처 메시를 생성합니다. 표정을 보존하는 캐릭터 흉상, 부품이 올바르게 배치된 복잡한 기계 어셈블리, 조각된 동전이나 화려한 소품과 같은 밀도 높은 표면 릴리프에 이상적입니다.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["API","텍스트 기반 3D 생성"],
+        "tags": ["API","이미지에서 3D로"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "date": "2026-08-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 29,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "marble_robot_bust.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.37.0"
+      },
+      {
+        "name": "api_tripo3_1_multiview_to_model",
+        "title": "Tripo H3.1: 멀티뷰에서 모델로",
+        "description": "객체의 멀티뷰 이미지를 업로드하세요. 밀집된 지오메트리와 PBR 지원 재질로 고해상도 3D 모델을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","이미지에서 3D로"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 32,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 44,
+              "nodeType": "LoadImage",
+              "file": "castle_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "castle_side_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 46,
+              "nodeType": "LoadImage",
+              "file": "castle_back_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_meshy_t2_5_smart_topology_i2m",
+        "title": "Meshy T2.5: 이미지를 모델로 (스마트 토폴로지)",
+        "description": "Meshy T2.5로 단일 이미지에서 게임에 바로 사용할 수 있는 3D 모델을 생성하세요. Meshy T2.5는 고밀도 메시를 생성한 후 리토폴로지하는 대신, 설정한 삼각형 예산에 맞춰 메시를 구축하므로 결과물을 게임 엔진에 바로 적용할 수 있습니다. PBR 맵 텍스처링은 선택 사항이며 2k, 4k, 8k로 실행됩니다. 컨셉 아트, 제품 사진, 스컬프트를 엔진에 바로 사용할 수 있는 소품으로 변환하는 데 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","이미지에서 3D로"],
         "models": ["Meshy"],
         "logos": [
           {
@@ -23720,164 +23638,7 @@
         "date": "2026-10-23",
         "openSource": false,
         "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy_image_to_model",
-        "title": "Meshy 6: 이미지에서 모델로",
-        "description": "이미지를 업로드하고 Meshy 6로 3D 모델을 생성하세요. 프로덕션 품질의 지오메트리와 깔끔한 토폴로지로 캐릭터, 오브젝트 또는 기계 부품을 제작하세요.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","이미지에서 3D로","API"],
-        "models": ["Meshy"],
-        "date": "2026-01-19",
-        "openSource": false,
-        "usage": 16,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "robot-warrior.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.33.4"
-      },
-      {
-        "name": "api_meshy7_text_to_model",
-        "title": "Meshy 7: 텍스트 기반 3D 생성",
-        "description": "Meshy 7로 단일 레퍼런스 이미지에서 프로덕션에 바로 사용할 수 있는 3D 모델을 생성하세요. 이미지 기반 3D 생성 모델로, 입력의 비율, 부품 배치, 표면 세부 정보를 충실히 매칭하는 지오메트리 정렬의 새로운 기준을 제시합니다. 컨셉 아트 턴어라운드, 스케치에서 캐릭터 및 소품 모델링, 원본 디자인의 의도를 보존하는 것이 중요한 모든 워크플로에 적합합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "date": "2026-08-24",
-        "openSource": false,
-        "size": 0,
-        "usage": 19,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 7,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy7_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy7_text_to_model_from_fbx.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.46.3"
-      },
-      {
-        "name": "api_meshy7_1_text_to_model",
-        "title": "Meshy 7.1: 텍스트에서 모델로",
-        "description": "Meshy 7.1을 사용하여 텍스트 프롬프트에서 상세한 3D 모델을 생성합니다. 선택적 Ultra 4K 지오메트리 모드는 스티치, 나뭇결, 비늘과 같은 미세한 표면 디테일을 실제 지오메트리로 캡처합니다. 게임 에셋 제작, 제품 시각화 및 3D 프린팅 준비에 이상적입니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","텍스트 기반 3D 생성"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.37.0",
-        "date": "2026-09-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_meshy7_1_text_to_model-1.mp4","thumbnail/api_meshy7_1_text_to_model-2.mp4"]
-      },
-      {
-        "name": "3d_moge_perspective_to_mesh",
-        "title": "MoGe: 원근 기하학 추정",
-        "description": "이미지를 업로드하여 원근법 기하학을 추정합니다. 입력에서 3D 뎁스 맵과 표면 법선을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","이미지에서 3D로"],
-        "models": ["MoGe"],
-        "date": "2026-05-15",
-        "openSource": true,
-        "size": 644245094,
-        "usage": 41,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 9,
-              "nodeType": "LoadImage",
-              "file": "modern_living_room.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.22.0"
-      },
-      {
-        "name": "3d_moge_panorama_to_mesh",
-        "title": "MoGe: 파노라마에서 메시로",
-        "description": "정방형 원통 도법의 360° 파노라마 이미지를 업로드하고 정점 색상이 있는 텍스처 GLB 메시를 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","이미지에서 3D로"],
-        "models": ["MoGe"],
-        "date": "2026-05-19",
-        "openSource": true,
-        "size": 644245094,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 28,
-              "nodeType": "LoadImage",
-              "file": "lego_street_panorama.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.22.0"
-      },
-      {
-        "name": "api_rodin3d_gen2_5_image_to_3d",
-        "title": "Rodin Gen2.5: 이미지에서 모델로",
-        "description": "단일 또는 다중 뷰 이미지를 업로드하여 조정 가능한 품질과 향상된 텍스처로 3D 모델을 생성합니다",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Rodin"],
-        "logos": [
-          {
-            "provider": "Rodin"
-          }
-        ],
-        "date": "2026-05-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 20,
+        "usage": 27,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -23885,124 +23646,44 @@
             {
               "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "bull_robot.png",
+              "file": "abstract_3d_toy_van_game_asset.png",
               "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.22.2"
+        "thumbnailVariant": "compareSlider"
       },
       {
-        "name": "api_rodin_multiview_to_model",
-        "title": "Rodin: 다중 뷰에서 모델",
-        "description": "Rodin의 다각도 재구성을 사용하여 포괄적인 3D 모델을 조각합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["이미지에서 3D로","3D","API"],
-        "models": ["Rodin"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 40,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_left.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 41,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_front.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_back.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_rodin_gen2",
-        "title": "Rodin: Gen-2 이미지에서 모델",
-        "description": "Rodin Gen2를 사용하여 사진에서 4배 메시 품질의 상세한 3D 모델을 생성합니다",
+        "name": "api_hunyuan3d_image_to_model",
+        "title": "혼원3D: 이미지를 모델로",
+        "description": "이미지를 업로드하여 지오메트리와 PBR 텍스처가 포함된 3D 모델을 생성하세요.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API","이미지에서 3D로"],
-        "models": ["Rodin"],
-        "date": "2025-09-27",
-        "tutorialUrl": "",
+        "models": ["Hunyuan3D"],
+        "date": "2026-05-21",
         "openSource": false,
-        "size": 0,
-        "usage": 12,
+        "usage": 26,
         "io": {
           "inputs": [
             {
-              "nodeId": 82,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "api_rodin_gen2_input_image.png",
+              "file": "pink_robot_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "pink_robot_back.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0",
-        "searchRank": 0
-      },
-      {
-        "name": "api_rodin_image_to_model",
-        "title": "Rodin: 이미지에서 모델",
-        "description": "Rodin AI를 사용하여 단일 사진에서 상세한 3D 모델을 생성합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["이미지에서 3D로","3D","API"],
-        "models": ["Rodin"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
         "size": 0,
-        "usage": 4,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 49,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_image_to_model_input_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_rodin3d_gen2_5_text_to_3d",
-        "title": "Rodin Gen2.5: 텍스트를 모델로",
-        "description": "텍스트 설명을 입력하거나 참조 이미지를 업로드하세요. 텍스처가 포함된 상세한 3D 모델을 생성하고 여러 형식으로 내보낼 수 있습니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","텍스트 기반 3D 생성"],
-        "models": ["Rodin"],
-        "logos": [
-          {
-            "provider": "Rodin"
-          }
-        ],
-        "date": "2026-05-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 1,
         "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.22.2"
+        "minComfyUIVersion": "0.23.0"
       },
       {
         "name": "templates_shane_single_image_to_3d_model",
@@ -24046,135 +23727,31 @@
         "minComfyUIVersion": "0.23.0"
       },
       {
-        "name": "api_patina_material_t2m",
-        "title": "Patina: 텍스트에서 머티리얼",
-        "description": "Patina로 텍스트에서 이음새 없이 타일링되는 PBR 머티리얼 세트를 생성합니다. 한 번의 실행으로 기본 텍스처와 basecolor, normal, roughness, metalness, height 맵이 함께 나오며 모두 픽셀 단위로 정렬되어 있어 그대로 3D 머티리얼에 사용할 수 있습니다. 나무, 돌, 금속, 직물, 타일처럼 규칙적인 표면에 적합합니다. 이미지(필요하면 마스크도)를 연결하면 새로 생성하지 않고 기존 표면을 다시 그립니다.",
+        "name": "3d_hunyuan3d_image_to_model",
+        "title": "Hunyuan3D 2.0",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
+        "description": "Hunyuan3D 2.0의 형상 확산 파이프라인으로 단일 이미지에서 텍스처를 입힐 수 있는 3D 메시를 생성합니다. 지오메트리가 입력 이미지에 맞춰 정렬되고, 텍스처가 없는 흰색 메시로 출력됩니다. 3D 에셋 시제작, 게임 및 AR 콘텐츠 준비, 이후 텍스처 페인팅이나 수작업 디테일의 기반으로 적합합니다.",
+        "tags": ["이미지에서 3D로","3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "size": 4939212390,
         "usage": 16,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_t2m.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_patina_material_t2m.png"],
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_material_i2m",
-        "title": "Patina: 이미지에서 머티리얼",
-        "description": "Patina로 표면 사진을 이음새 없이 타일링되는 PBR 머티리얼로 바꿉니다. 원본 이미지가 패턴을 정하고 Patina가 타일링 가능한 머티리얼로 다시 그리며, basecolor, normal, roughness, metalness, height 맵을 픽셀 단위로 정렬해 반환합니다. 벽돌, 돌, 나무, 회반죽, 직물, 타일 같은 표면에 적합하며, 마스크로 이미지의 일부만 다시 그릴 수 있습니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
-        "usage": 15,
-        "searchRank": 0,
-        "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 30,
+              "nodeId": 56,
               "nodeType": "LoadImage",
-              "file": "patina_brick_wall.jpg",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_i2m.png",
+              "file": "3d_hunyuan3d_image_to_model_input_image.png",
               "mediaType": "image"
             }
           ]
         },
-        "thumbnail": ["output/api_patina_material_i2m.png"],
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_pbr_maps",
-        "title": "Patina: PBR 맵",
-        "description": "Patina로 이미지 한 장에서 PBR 맵 세트(basecolor, normal, roughness, metalness, height)를 만듭니다. 재생성이나 타일링은 하지 않고 이미지에 있는 정보만 사용합니다. 평평한 조명의 표면 사진이나 기존 basecolor를 넣고 필요한 맵만 골라 3D 머티리얼에 바로 사용하세요.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Patina"],
-        "date": "2026-10-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
         "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 30,
-              "nodeType": "LoadImage",
-              "file": "patina_pbr_webbing_basecolor.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_pbr_maps.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_material_extract",
-        "title": "Patina: 머티리얼 추출",
-        "description": "Patina로 표면 사진에서 이음새 없이 타일링되는 PBR 머티리얼을 추출합니다. 프롬프트로 어떤 표면을 뽑아낼지, 어떤 구조를 유지할지 지정하면 기본 텍스처와 basecolor, normal, roughness, metalness, height 맵이 픽셀 단위로 정렬되어 돌아옵니다. 벽돌벽, 포장, 회반죽, 직물처럼 사진 자체에 원하는 재질이 담긴 경우에 적합합니다.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
-        "usage": 31,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 30,
-              "nodeType": "LoadImage",
-              "file": "patina_chair_webbing.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_extract.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_patina_material_extract.png"],
-        "minComfyUIVersion": "0.43.1"
+        "minComfyUIVersion": "0.36.0",
+        "openSource": true,
+        "searchRank": 0
       },
       {
         "name": "templates_mjm_image_to_3d",
@@ -24208,6 +23785,765 @@
         "thumbnail": ["thumbnail/templates_mjm_image_to_3d-1.png","thumbnail/templates_mjm_image_to_3d-2.png"],
         "username": "Julien | MJM",
         "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_meshy_image_to_relief",
+        "title": "Meshy: 이미지를 부조로",
+        "description": "사진 한 장으로 부조 3D 모델과 16비트 깊이 맵을 만듭니다. 3D 프린팅, 레이저 각인, CNC 조각용입니다. 부조 높이는 이미지의 밝기에 따라 정해지므로 밝은 배경의 어두운 그림이 볼록하게 올라온 것처럼 보입니다. 조각 방식, 깊이, 플레이트, 곡면, 메시 해상도로 실제 제작물을 지정합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.46.3",
+        "date": "2026-11-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 23,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "frost_furred_yeti.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_image_to_relief.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/api_meshy_image_to_relief/depth.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_meshy_image_to_relief.mp4"]
+      },
+      {
+        "name": "3d_moge_panorama_to_mesh",
+        "title": "MoGe: 파노라마에서 메시로",
+        "description": "정방형 원통 도법의 360° 파노라마 이미지를 업로드하고 정점 색상이 있는 텍스처 GLB 메시를 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","이미지에서 3D로"],
+        "models": ["MoGe"],
+        "date": "2026-05-19",
+        "openSource": true,
+        "size": 644245094,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 28,
+              "nodeType": "LoadImage",
+              "file": "lego_street_panorama.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.0"
+      },
+      {
+        "name": "api_meshy_text_to_model",
+        "title": "Meshy 6: 텍스트에서 모델로",
+        "description": "Meshy 6를 사용하여 텍스트 프롬프트로 고품질 3D 모델을 생성하세요. 정교한 지오메트리를 가진 캐릭터, 날카로운 가장자리를 가진 기계적 오브젝트 또는 게임 준비가 완료된 로우폴리 에셋을 제작할 수 있습니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","텍스트 기반 3D 생성","API"],
+        "models": ["Meshy"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 20,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_text_to_model_from_fbx.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.46.3"
+      },
+      {
+        "name": "api_rodin3d_gen2_5_image_to_3d",
+        "title": "Rodin Gen2.5: 이미지에서 모델로",
+        "description": "단일 또는 다중 뷰 이미지를 업로드하여 조정 가능한 품질과 향상된 텍스처로 3D 모델을 생성합니다",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Rodin"],
+        "logos": [
+          {
+            "provider": "Rodin"
+          }
+        ],
+        "date": "2026-05-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 20,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "bull_robot.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.2"
+      },
+      {
+        "name": "api_meshy7_text_to_model",
+        "title": "Meshy 7: 텍스트 기반 3D 생성",
+        "description": "Meshy 7로 단일 레퍼런스 이미지에서 프로덕션에 바로 사용할 수 있는 3D 모델을 생성하세요. 이미지 기반 3D 생성 모델로, 입력의 비율, 부품 배치, 표면 세부 정보를 충실히 매칭하는 지오메트리 정렬의 새로운 기준을 제시합니다. 컨셉 아트 턴어라운드, 스케치에서 캐릭터 및 소품 모델링, 원본 디자인의 의도를 보존하는 것이 중요한 모든 워크플로에 적합합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "date": "2026-08-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy7_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy7_text_to_model_from_fbx.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.46.3"
+      },
+      {
+        "name": "api_tripo_multiview_to_model",
+        "title": "Tripo 2.5: 다중 뷰에서 모델",
+        "description": "Tripo의 고급 스캐너로 여러 각도에서 3D 모델을 구축합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["이미지에서 3D로","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_multiview_to_model_front_image.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_multiview_to_model_back_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.1"
+      },
+      {
+        "name": "api_hunyuan3d_smart_topology",
+        "title": "혼원3D: 스마트 토폴로지",
+        "description": "고폴리곤 3D 모델 파일을 업로드하세요. 지정된 감소 수준으로 저폴리곤, 토폴로지 최적화된 3D 모델을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.16.4",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_meshy_image_to_model",
+        "title": "Meshy 6: 이미지에서 모델로",
+        "description": "이미지를 업로드하고 Meshy 6로 3D 모델을 생성하세요. 프로덕션 품질의 지오메트리와 깔끔한 토폴로지로 캐릭터, 오브젝트 또는 기계 부품을 제작하세요.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","이미지에서 3D로","API"],
+        "models": ["Meshy"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "usage": 16,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "robot-warrior.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.33.4"
+      },
+      {
+        "name": "api_tripo_p1_image_to_model",
+        "title": "Tripo P1: 이미지에서 모델로",
+        "description": "주제의 레퍼런스 이미지를 업로드하세요. 깔끔한 토폴로지와 최적화된 폴리곤 예산으로 게임에 바로 사용할 수 있는 3D 모델을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "knight_with_sword.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_meshy7_1_text_to_model",
+        "title": "Meshy 7.1: 텍스트에서 모델로",
+        "description": "Meshy 7.1을 사용하여 텍스트 프롬프트에서 상세한 3D 모델을 생성합니다. 선택적 Ultra 4K 지오메트리 모드는 스티치, 나뭇결, 비늘과 같은 미세한 표면 디테일을 실제 지오메트리로 캡처합니다. 게임 에셋 제작, 제품 시각화 및 3D 프린팅 준비에 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","텍스트 기반 3D 생성"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.37.0",
+        "date": "2026-09-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_meshy7_1_text_to_model-1.mp4","thumbnail/api_meshy7_1_text_to_model-2.mp4"]
+      },
+      {
+        "name": "api_tripo_image_to_model",
+        "title": "Tripo 2.5: 이미지에서 모델",
+        "description": "Tripo 엔진을 사용하여 2D 이미지에서 전문 3D 자산을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","이미지에서 3D로","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 36,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_image_to_model_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin_multiview_to_model",
+        "title": "Rodin: 다중 뷰에서 모델",
+        "description": "Rodin의 다각도 재구성을 사용하여 포괄적인 3D 모델을 조각합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["이미지에서 3D로","3D","API"],
+        "models": ["Rodin"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_left.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 41,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_front.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_back.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_tripo_p2_text_to_model",
+        "title": "Tripo P2: 텍스트에서 모델로",
+        "description": "Tripo P2로 텍스트 프롬프트에서 프로덕션에 바로 사용할 수 있는 3D 메시를 생성하세요. 네이티브 쿼드 토폴로지를 갖추고 있으며 메시 예산은 최대 50,000개의 삼각형 또는 25,000개의 쿼드를 지원합니다. 게임 캐릭터와 소품, 하드 서피스 에셋, 깔끔하고 리깅 가능한 지오메트리가 필요한 대량 파이프라인에 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","텍스트 기반 3D 생성"],
+        "models": ["Tripo","Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy_t2_5_smart_topology_t2m",
+        "title": "Meshy T2.5: 텍스트에서 모델로 (스마트 토폴로지)",
+        "description": "Meshy T2.5로 프롬프트에서 게임에 바로 사용할 수 있는 3D 모델을 생성하세요. Meshy T2.5는 고밀도 메시를 생성한 뒤 나중에 리토폴로지하는 대신, 설정한 삼각형 예산에 맞춰 메시를 구축하므로 결과물을 게임 엔진에 바로 적용할 수 있습니다. 입력 파일이 필요 없습니다. 삼각형 수를 예측할 수 있어야 하는 소품, 환경 장식, 로우폴리 게임 에셋에 이상적입니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","텍스트 기반 3D 생성"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.42.5",
+        "date": "2026-10-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_tripo3_0_image_to_model",
+        "title": "Tripo3.0: 이미지에서 모델로",
+        "description": "이미지나 스케치를 Tripo 3.0의 정밀한 기하구조와 실사용 가능한 PBR 텍스처로 3D 모델로 변환하세요.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["이미지에서 3D로","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-12-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "3d_character_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "3d_character_back_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "3d_character_left_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_hunyuan3d_retopo_uv",
+        "title": "Hy3D: 모델 리토폴로지 및 UV 전개",
+        "description": "고밀도 메시(AI 생성 또는 포토그래메트리 스캔에서)를 입력하고, 좋은 토폴로지와 전개된 UV를 가진 경량 모델을 생성합니다. 3D 게임 에셋 최적화에 매우 적합합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "shane",
+        "minComfyUIVersion": "0.16.4",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 265,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo_p1_mv_to_model",
+        "title": "Tripo P1: 다중 뷰에서 모델로",
+        "description": "이미지 또는 다중 뷰 참조를 업로드하여 제어 가능한 폴리곤 수와 정리된 토폴로지를 가진 깨끗한 로우폴리 3D 모델을 생성하고, 게임 엔진으로 내보낼 수 있습니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 47,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 48,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll_back.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_hunyuan3d_text_to_model",
+        "title": "Hy3D: 텍스트에서 모델로",
+        "description": "텍스트 프롬프트를 입력하거나 레퍼런스 이미지를 업로드하여 상세한 3D 모델 에셋을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","텍스트 기반 3D 생성"],
+        "models": ["Hunyuan3D"],
+        "date": "2026-01-26",
+        "openSource": false,
+        "usage": 12,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_rodin_gen2",
+        "title": "Rodin: Gen-2 이미지에서 모델",
+        "description": "Rodin Gen2를 사용하여 사진에서 4배 메시 품질의 상세한 3D 모델을 생성합니다",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","이미지에서 3D로"],
+        "models": ["Rodin"],
+        "date": "2025-09-27",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 82,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_gen2_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0",
+        "searchRank": 0
+      },
+      {
+        "name": "api_hunyuan3d_part",
+        "title": "Hy3D: 3D 부품 분해",
+        "description": "3D 모델을 업로드하면 구성 부품으로 자동 분할되어 재사용 및 편집을 위한 완전히 분해된 3D 에셋이 생성됩니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-02-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.14.0",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 36,
+              "nodeType": "Load3D",
+              "file": "motor_cycle.fbx",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_1_text_to_model",
+        "title": "Tripo H3.1: 텍스트에서 모델로",
+        "description": "고밀도 지오메트리와 PBR 재질을 갖춘 프로덕션 준비 완료된 3D 히어로 에셋을 생성합니다. 텍스트 프롬프트 또는 참조 이미지를 입력으로 받아 클로즈업 렌더링 및 게임 에셋에 적합한 상세한 3D 메시를 출력합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","텍스트 기반 3D 생성"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_hunyuan3d_model2uv",
+        "title": "혼원3D: UV 전개",
+        "description": "UV 전개를 수행하기 위해 3D 모델을 업로드하세요. 텍스처링을 위해 최적화된 UV 레이아웃을 가진 처리된 모델을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_hunyuan3d_model2uv-1.png","thumbnail/api_hunyuan3d_model2uv-2.png"],
+        "minComfyUIVersion": "0.14.0",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_0_text_to_model",
+        "title": "Tripo3.0: 텍스트에서 모델로",
+        "description": "Tripo 3.0의 초고해상도 지오메트리와 사실적인 PBR 소재로 텍스트에서 정밀한 3D 모델을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["텍스트 기반 3D 생성","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-12-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin_image_to_model",
+        "title": "Rodin: 이미지에서 모델",
+        "description": "Rodin AI를 사용하여 단일 사진에서 상세한 3D 모델을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["이미지에서 3D로","3D","API"],
+        "models": ["Rodin"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 49,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_image_to_model_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_tripo_text_to_model",
+        "title": "Tripo 2.5: 텍스트에서 모델",
+        "description": "Tripo의 텍스트 기반 모델링으로 설명에서 3D 객체를 제작합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["텍스트 기반 3D 생성","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin3d_gen2_5_text_to_3d",
+        "title": "Rodin Gen2.5: 텍스트를 모델로",
+        "description": "텍스트 설명을 입력하거나 참조 이미지를 업로드하세요. 텍스처가 포함된 상세한 3D 모델을 생성하고 여러 형식으로 내보낼 수 있습니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","텍스트 기반 3D 생성"],
+        "models": ["Rodin"],
+        "logos": [
+          {
+            "provider": "Rodin"
+          }
+        ],
+        "date": "2026-05-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.22.2"
+      },
+      {
+        "name": "api_tripo_p1_text_to_model",
+        "title": "Tripo P1: 텍스트를 모델로",
+        "description": "3D 모델의 텍스트 설명을 입력하세요. 깨끗한 토폴로지와 최적화된 폴리곤 수를 가진 게임 준비 완료 3D 모델을 생성합니다.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","텍스트 기반 3D 생성"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.35.1"
       }
     ]
   },

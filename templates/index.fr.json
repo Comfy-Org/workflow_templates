@@ -20268,7 +20268,7 @@
     "moduleName": "default",
     "type": "audio",
     "category": "Fondations",
-    "icon": "icon-[lucide--mic]",
+    "icon": "icon-[lucide--mic-vocal]",
     "title": "Voix et parole",
     "templates": [
       {
@@ -21980,8 +21980,80 @@
     "type": "3d",
     "category": "Fondations",
     "icon": "icon-[lucide--box]",
-    "title": "Modèle 3D",
+    "title": "3D et textures",
     "templates": [
+      {
+        "name": "image_tatami_t2mat",
+        "title": "Comfy Tatami: Text to Material",
+        "description": "Takes a text prompt as input and generates the corresponding PBR material maps: base color, normal, height, roughness and ambient occlusion.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Image","Texte vers Image","Texturage 3D"],
+        "models": ["Comfy Tatami","Marigold v2","Qwen-Image-Edit","MiniMax H3 Image"],
+        "date": "2026-12-16",
+        "openSource": true,
+        "size": 79076021940,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["output/image_tatami_t2mat.png"],
+        "minComfyUIVersion": "0.49.0"
+      },
+      {
+        "name": "image_tatami_i2mat",
+        "title": "Comfy Tatami: Image to Material",
+        "description": "Takes a top-down view texture image as input and generates the corresponding PBR material maps: base color, normal, height, roughness and ambient occlusion.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["Image","Édition d'image","Texturage 3D"],
+        "models": ["Comfy Tatami","Marigold v2","Qwen-Image-Edit"],
+        "date": "2026-12-16",
+        "openSource": true,
+        "size": 29786859674,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 99,
+              "nodeType": "LoadImage",
+              "file": "stratified_sandstone.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/stratified_sandstone.png","output/image_tatami_i2mat.png"],
+        "minComfyUIVersion": "0.49.0"
+      },
+      {
+        "name": "3d_triposplat_image_to_gaussian_splat",
+        "title": "TripoSplat : de l'image au Gaussian Splat",
+        "description": "Téléchargez une seule image 2D. Générez une représentation 3D de splat gaussien de haute qualité avec une densité et un budget de rendu contrôlables.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Image en 3D"],
+        "models": ["TripoSplat"],
+        "date": "2026-06-02",
+        "openSource": true,
+        "size": 3972844749,
+        "usage": 196,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 99,
+              "nodeType": "LoadImage",
+              "file": "white-hotel-on-rocky-island.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.23.0"
+      },
       {
         "name": "3d_pixal3d_trellis2_image_to_model",
         "title": "Pixal3D & TRELLIS.2 : Contrôle d'image au modèle",
@@ -22009,56 +22081,49 @@
         "minComfyUIVersion": "0.42.0"
       },
       {
-        "name": "3d_pixal3d_multi_views",
-        "title": "Pixal3D : Des vues multiples à la 3D",
-        "description": "Vous pouvez importer vos propres images de chaque vue, ou utiliser une seule planche multi-vues combinée. Le workflow prépare les vues avant, arrière, gauche et droite, puis reconstruit un modèle 3D texturé avec Pixal3D Multi-View.",
+        "name": "api_tripo3_5_image_to_model",
+        "title": "Tripo H3.5 : De l'image au modèle",
+        "description": "Importez une image de référence pour générer un modèle 3D prêt pour la production avec Tripo H3.5, avec une géométrie haute densité et des matériaux PBR. L'étape upscale optionnelle préserve le détail des petites images sources.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","Image en 3D","Int8"],
-        "models": ["Pixal3D"],
-        "minComfyUIVersion": "0.42.0",
-        "date": "2026-09-09",
-        "openSource": true,
-        "size": 9341553869,
-        "usage": 222,
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 312,
         "searchRank": 0,
         "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
         "io": {
           "inputs": [
             {
-              "nodeId": 364,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "character_turnaround_4view_sheet.png",
+              "file": "api_tripo3_5_image_to_model_input.png",
               "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
             }
           ]
         }
-      },
-      {
-        "name": "3d_idol_image_to_gaussian_splat",
-        "title": "Idol : Contrôle d'image vers Gaussian Splat",
-        "description": "Transformez une seule image en un splat gaussien 3D avec Idol, le fine-tuning de TripoSplat par Comfy-Org : BiRefNet supprime l'arrière-plan, DINOv3 et le VAE de Flux2 encodent la vue, et une passe décode un splat de 262k points. Exporte un splat .spz, un aperçu orbital et un maillage .glb expérimental. Idéal pour les personnages et accessoires stylisés.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Image en 3D"],
-        "models": ["Idol","TripoSplat"],
-        "date": "2026-11-03",
-        "openSource": true,
-        "size": 3758096384,
-        "usage": 124,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 99,
-              "nodeType": "LoadImage",
-              "file": "polar_bear_bass_player.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.23.0"
       },
       {
         "name": "3d_ultratex_texture_3d_model",
@@ -22121,17 +22186,17 @@
         "thumbnail": ["thumbnail/3d_ultratex_texture_3d_model-1.mp4","thumbnail/3d_ultratex_texture_3d_model-2.mp4"]
       },
       {
-        "name": "3d_triposplat_image_to_gaussian_splat",
-        "title": "TripoSplat : de l'image au Gaussian Splat",
-        "description": "Téléchargez une seule image 2D. Générez une représentation 3D de splat gaussien de haute qualité avec une densité et un budget de rendu contrôlables.",
+        "name": "3d_idol_image_to_gaussian_splat",
+        "title": "Idol : Contrôle d'image vers Gaussian Splat",
+        "description": "Transformez une seule image en un splat gaussien 3D avec Idol, le fine-tuning de TripoSplat par Comfy-Org : BiRefNet supprime l'arrière-plan, DINOv3 et le VAE de Flux2 encodent la vue, et une passe décode un splat de 262k points. Exporte un splat .spz, un aperçu orbital et un maillage .glb expérimental. Idéal pour les personnages et accessoires stylisés.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","Image en 3D"],
-        "models": ["TripoSplat"],
-        "date": "2026-06-02",
+        "models": ["Idol","TripoSplat"],
+        "date": "2026-11-03",
         "openSource": true,
-        "size": 3972844749,
-        "usage": 196,
+        "size": 3758096384,
+        "usage": 124,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -22139,7 +22204,7 @@
             {
               "nodeId": 99,
               "nodeType": "LoadImage",
-              "file": "white-hotel-on-rocky-island.png",
+              "file": "polar_bear_bass_player.png",
               "mediaType": "image"
             }
           ]
@@ -22147,707 +22212,30 @@
         "minComfyUIVersion": "0.23.0"
       },
       {
-        "name": "api_tripo_p2_multiview_to_model",
-        "title": "Tripo P2 : De la multivue au modèle",
-        "description": "Générer des modèles 3D prêts pour la production à partir de jusqu'à quatre vues de référence avec Tripo P2.0 Preview, qui reconstruit la géométrie avec une topologie quadrilatère native et des maillages triangulaires allant jusqu'à 50 000 faces. Idéal pour les personnages et accessoires de jeu prêts pour le rigging, les ressources mécaniques à surface dure et les pipelines temps réel à grand volume.",
+        "name": "3d_pixal3d_multi_views",
+        "title": "Pixal3D : Des vues multiples à la 3D",
+        "description": "Vous pouvez importer vos propres images de chaque vue, ou utiliser une seule planche multi-vues combinée. Le workflow prépare les vues avant, arrière, gauche et droite, puis reconstruit un modèle 3D texturé avec Pixal3D Multi-View.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-18",
-        "openSource": false,
-        "size": 107374182,
-        "usage": 41,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "worker_doll_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 19,
-              "nodeType": "LoadImage",
-              "file": "worker_doll_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_tripo_p2_image_to_model",
-        "title": "Tripo P2 : Contrôle d'image vers modèle",
-        "description": "Générez un Modèle 3D prêt pour la production à partir d'une seule image de référence avec Tripo P2.0 Preview, qui construit une topologie native en quads avec un flux d'arêtes propre adapté au rigging et à l'animation. Il prend 1 image d'entrée, avec des références multi-vues optionnelles pour une meilleure précision latérale et arrière. Idéal pour les personnages et props de jeux, les ressources mécaniques hard-surface et les pipelines temps réel à haut volume.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-16",
-        "openSource": false,
-        "size": 0,
-        "usage": 49,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "designer_toy_3d.png",
-              "mediaType": "image"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_1_image_to_model",
-        "title": "Tripo H3.1 : De l'image au modèle",
-        "description": "Téléversez une image de référence de votre objet. Générez un Modèle 3D très détaillé avec une géométrie dense et des matériaux prêts pour le PBR.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 40,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 10,
-              "nodeType": "LoadImage",
-              "file": "cybernetic_robot.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_5_image_to_model",
-        "title": "Tripo H3.5 : De l'image au modèle",
-        "description": "Importez une image de référence pour générer un modèle 3D prêt pour la production avec Tripo H3.5, avec une géométrie haute densité et des matériaux PBR. L'étape upscale optionnelle préserve le détail des petites images sources.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 312,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_image_to_model_input.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_i2m.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_i2m.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_1_multiview_to_model",
-        "title": "Tripo H3.1 : Multivue vers Modèle",
-        "description": "Téléchargez des images multivues de votre objet. Générez un modèle 3D très détaillé avec une géométrie dense et des matériaux prêts pour le PBR.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","Image en 3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 32,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 44,
-              "nodeType": "LoadImage",
-              "file": "castle_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "castle_side_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 46,
-              "nodeType": "LoadImage",
-              "file": "castle_back_view.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_5_multiview_to_model",
-        "title": "Tripo H3.5 : Multivue vers Modèle",
-        "description": "Importez jusqu'à quatre vues du même objet pour générer un modèle 3D prêt pour la production avec Tripo H3.5. Les vues supplémentaires couvrent la forme plus complètement, y compris les zones en creux et cachées.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 171,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_left.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_back.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_right.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 6,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_mv.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_mv.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_5_text_to_model",
-        "title": "Tripo H3.5 : Texte vers Modèle",
-        "description": "Générez un modèle 3D prêt pour la production à partir d'une invite textuelle avec Tripo H3.5, avec une géométrie haute densité et des matériaux PBR. L'étape upscale optionnelle affine l'image conceptuelle générée avant sa modélisation.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","texte vers 3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_t2m.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_0_image_to_model",
-        "title": "Tripo3.0 : Image vers Modèle",
-        "description": "Transformez des images ou croquis en modèles 3D avec la géométrie précise et les textures PBR prêtes à la production de Tripo 3.0.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Image en 3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-12-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "3d_character_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "3d_character_back_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "LoadImage",
-              "file": "3d_character_left_view.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_multiview_to_model",
-        "title": "Tripo 2.5 : Multivue vers modèle",
-        "description": "Créez des modèles 3D sous plusieurs angles grâce au scanner avancé de Tripo.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Image en 3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 19,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 7,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_multiview_to_model_front_image.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_multiview_to_model_back_image.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.1"
-      },
-      {
-        "name": "api_tripo_p2_text_to_model",
-        "title": "Tripo P2 : Du texte au modèle",
-        "description": "Générez des maillages 3D prêts pour la production à partir d'invites textuelles avec Tripo P2, avec une topologie native en quad et des budgets de maillage allant jusqu'à 50 000 triangles ou 25 000 quads. Idéal pour les personnages et accessoires de jeu, les ressources de surface dure et les pipelines à grand volume nécessitant une géométrie propre et prête pour le rigging.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","texte vers 3D"],
-        "models": ["Tripo","Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-16",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_tripo_p1_image_to_model",
-        "title": "Tripo P1 : Image en Modèle",
-        "description": "Téléversez une image de référence de votre sujet. Générez un Modèle 3D prêt pour le jeu avec une topologie propre et un budget de polygones optimisé.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "knight_with_sword.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo_image_to_model",
-        "title": "Tripo 2.5 : Image vers Modèle",
-        "description": "Générez des assets 3D professionnels à partir d'images 2D avec le moteur Tripo.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Image en 3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 36,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_image_to_model_input_image.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_p1_mv_to_model",
-        "title": "Tripo P1 : De la multivue au modèle",
-        "description": "Téléchargez une image ou des références multi-vues pour générer un modèle 3D low-poly propre avec un nombre de polygones contrôlé et une topologie organisée, prêt à être exporté vers les moteurs de jeu.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 47,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll_left.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 48,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_1_text_to_model",
-        "title": "Tripo H3.1 : Texte vers Modèle",
-        "description": "Générez des assets 3D de héros prêts pour la production avec une géométrie haute densité et des matériaux PBR. Accepte des invites textuelles ou des images de référence en entrée et produit des maillages 3D détaillés adaptés aux rendus en gros plan et aux assets de jeux.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","texte vers 3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 11,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_0_text_to_model",
-        "title": "Tripo3.0 : Texte vers Modèle",
-        "description": "Générez des modèles 3D précis à partir de texte grâce à la géométrie ultra-haute résolution et aux matériaux PBR réalistes de Tripo 3.0.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["texte vers 3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-12-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_text_to_model",
-        "title": "Tripo 2.5 : Texte vers Modèle",
-        "description": "Créez des objets 3D à partir de descriptions grâce à la modélisation pilotée par texte de Tripo.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["texte vers 3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_p1_text_to_model",
-        "title": "Tripo P1 : Texte vers Modèle",
-        "description": "Saisissez une description textuelle d'un modèle 3D. Générez un modèle 3D prêt pour le jeu avec une topologie propre et des nombres de polygones optimisés.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","texte vers 3D"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 7,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "utility_sam3d_body",
-        "title": "SAM 3D Body : Extraction de maillage humain 3D à partir de vidéo",
-        "description": "Extrayez un maillage 3D complet du corps humain à partir d'une seule image vidéo à l'aide de SAM 3D Body, guidé par un prompt pour affiner l'estimation de la pose et de la forme. Le flux de travail charge une vidéo et un prompt, puis produit une vidéo reconstruite montrant le rig humain récupéré. Idéal pour le prototypage de capture de mouvement, l'analyse biomécanique et la prévisualisation d'animation de personnages.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D"],
-        "models": ["SAM 3D Body"],
-        "date": "2026-08-25",
+        "tags": ["3D","Image en 3D","Int8"],
+        "models": ["Pixal3D"],
+        "minComfyUIVersion": "0.42.0",
+        "date": "2026-09-09",
         "openSource": true,
-        "size": 5476083302,
-        "usage": 109,
+        "size": 9341553869,
+        "usage": 222,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 85,
-              "nodeType": "LoadVideo",
-              "file": "woman_holding_water_glass.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.34.0"
-      },
-      {
-        "name": "3d_hunyuan3d-v2.1",
-        "title": "Hunyuan3D 2.1 : modèle 3D à partir d'une seule vue",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Reconstruisez un modèle 3D à partir d'une seule photo avec Hunyuan3D 2.1 : l'image d'entrée est convertie en un maillage blanc brut, sans textures ni matériaux. Idéal pour le concept 3D rapide, les blockouts et la préparation d'assets avant texturing ou retopologie.",
-        "tags": ["Image en 3D","3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "size": 4939212390,
-        "usage": 161,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
+              "nodeId": 364,
               "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d-v2.1_input_image.png",
+              "file": "character_turnaround_4view_sheet.png",
               "mediaType": "image"
             }
           ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0",
-        "openSource": true,
-        "searchRank": 0
-      },
-      {
-        "name": "3d_hunyuan3d_multiview_to_model",
-        "title": "Hunyuan3D 2.0 Multivue",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Générer des modèles 3D à partir de vues multiples en utilisant Hunyuan3D 2.0 MV.",
-        "tags": ["3D","Image en 3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "thumbnailVariant": "hoverDissolve",
-        "size": 4928474972,
-        "usage": 75,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_front_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 78,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_left_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 80,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_back_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 87,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_right_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.3.28"
-      },
-      {
-        "name": "3d_hunyuan3d_image_to_model",
-        "title": "Hunyuan3D 2.0",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Générez un maillage 3D prêt à texturer à partir d'une seule image avec le pipeline de diffusion de forme de Hunyuan3D 2.0 : la géométrie s'aligne sur l'image fournie et le résultat est un maillage blanc non texturé. Idéal pour prototyper des assets 3D, préparer du contenu pour le jeu et l'AR, ou servir de base au texturing et au détaillage manuel.",
-        "tags": ["Image en 3D","3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "size": 4939212390,
-        "usage": 16,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_image_to_model_input_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0",
-        "openSource": true,
-        "searchRank": 0
-      },
-      {
-        "name": "api_hunyuan3d_image_to_model",
-        "title": "Hy3D : De l'image au modèle",
-        "description": "Téléchargez une image pour générer un modèle 3D avec géométrie et textures PBR.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Hunyuan3D"],
-        "date": "2026-05-21",
-        "openSource": false,
-        "usage": 26,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "pink_robot_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 10,
-              "nodeType": "LoadImage",
-              "file": "pink_robot_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "size": 0,
-        "searchRank": 0,
-        "minComfyUIVersion": "0.23.0"
+        }
       },
       {
         "name": "api_hunyuan3d_3_6_image_to_model",
@@ -22914,6 +22302,69 @@
               "nodeType": "SaveImage",
               "file": "3d/hunyuan3d_3_6_i2m_normal.png",
               "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_5_multiview_to_model",
+        "title": "Tripo H3.5 : Multivue vers Modèle",
+        "description": "Importez jusqu'à quatre vues du même objet pour générer un modèle 3D prêt pour la production avec Tripo H3.5. Les vues supplémentaires couvrent la forme plus complètement, y compris les zones en creux et cachées.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 171,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
             }
           ]
         }
@@ -23006,251 +22457,163 @@
         }
       },
       {
-        "name": "api_hunyuan3d_3_6_text_to_model",
-        "title": "Hy3D 3.6 : Du texte au modèle",
-        "description": "Décrivez un objet dans un prompt texte pour générer un modèle 3D texturé avec Hy3D 3.6. Génère un maillage GLB, un OBJ avec sa texture et la carte de texture.",
+        "name": "api_patina_material_extract",
+        "title": "Patina : Extraction de matériau",
+        "description": "Extrayez un matériau PBR raccordable sans couture de la photo d'une surface avec Patina. Le prompt indique quelle surface extraire et quelle structure conserver ; la texture de base revient avec les cartes basecolor, normal, roughness, metalness et height alignées au pixel près. Conçu pour les photos qui contiennent déjà le matériau recherché : murs de briques, pavés, enduit, tissu.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API","texte vers 3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-11-30",
+        "tags": ["3D","API"],
+        "models": ["Patina"],
+        "date": "2026-10-27",
         "openSource": false,
-        "usage": 0,
-        "username": "ComfyUI",
         "size": 0,
+        "usage": 31,
         "searchRank": 0,
-        "minComfyUIVersion": "0.46.5",
+        "username": "ComfyUI",
         "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_chair_webbing.png",
+              "mediaType": "image"
+            }
+          ],
           "outputs": [
             {
-              "nodeId": 3,
-              "nodeType": "SaveGLB",
-              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "SaveGLB",
-              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
+              "nodeId": 23,
               "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_texture.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 6,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_metallic.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 7,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_normal.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_roughness.png",
+              "file": "api_patina_material_extract.png",
               "mediaType": "image"
             }
           ]
-        }
+        },
+        "thumbnail": ["output/api_patina_material_extract.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "3d_hunyuan3d_multiview_to_model_turbo",
-        "title": "Hunyuan3D 2.0 Multivue Turbo",
+        "name": "3d_hunyuan3d-v2.1",
+        "title": "Hunyuan3D 2.1 : modèle 3D à partir d'une seule vue",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "Générer des modèles 3D à partir de vues multiples en utilisant Hunyuan3D 2.0 MV Turbo.",
+        "description": "Reconstruisez un modèle 3D à partir d'une seule photo avec Hunyuan3D 2.1 : l'image d'entrée est convertie en un maillage blanc brut, sans textures ni matériaux. Idéal pour le concept 3D rapide, les blockouts et la préparation d'assets avant texturing ou retopologie.",
         "tags": ["Image en 3D","3D"],
         "models": ["Hunyuan3D","Tencent"],
         "date": "2025-03-01",
         "tutorialUrl": "",
-        "thumbnailVariant": "hoverDissolve",
-        "size": 4928474972,
-        "usage": 29,
+        "size": 4939212390,
+        "usage": 161,
         "io": {
           "inputs": [
             {
-              "nodeId": 56,
+              "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 82,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_back_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 85,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_left_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 87,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_right_view.png",
+              "file": "3d_hunyuan3d-v2.1_input_image.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.3.28"
+        "minComfyUIVersion": "0.36.0",
+        "openSource": true,
+        "searchRank": 0
       },
       {
-        "name": "api_hunyuan3d_smart_topology",
-        "title": "Hy3D : Topologie Intelligente",
-        "description": "Téléchargez un fichier de modèle 3D haute polygonalisation. Générez un modèle 3D à faible polygonalisation et topologiquement optimisé avec un niveau de réduction spécifié.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
-        "openSource": false,
-        "size": 0,
-        "usage": 17,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.16.4",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_retopo_uv",
-        "title": "Hy3D : Rétopologie de Modèles et Dépliage UV",
-        "description": "Saisissez un maillage dense (issu d'une génération IA ou de scans de photogrammétrie) et créez un modèle léger avec une bonne topologie et des UV dépliés. Idéal pour l'optimisation d'assets de jeux 3D.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
-        "openSource": false,
-        "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "shane",
-        "minComfyUIVersion": "0.16.4",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 265,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_text_to_model",
-        "title": "Hy3D : Texte vers Modèle",
-        "description": "Entrez un prompt textuel ou téléversez une image de référence pour générer un modèle 3D détaillé.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","texte vers 3D"],
-        "models": ["Hunyuan3D"],
-        "date": "2026-01-26",
-        "openSource": false,
-        "usage": 12,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_hunyuan3d_part",
-        "title": "Hy3D : Décomposition de Pièces 3D",
-        "description": "Téléchargez un modèle 3D pour le segmenter automatiquement en ses parties constitutives, générant un actif 3D entièrement décomposé pour réutilisation et édition.",
+        "name": "api_patina_material_t2m",
+        "title": "Patina : Du texte au matériau",
+        "description": "Générez un matériau PBR complet et raccordable sans couture à partir d'un texte avec Patina. Une seule exécution renvoie une texture de base ainsi que les cartes basecolor, normal, roughness, metalness et height, alignées au pixel près et directement utilisables dans un matériau 3D. Idéal pour les surfaces structurées : bois, pierre, métal, tissu, carrelage ; connectez une image, éventuellement avec un masque, pour repeindre une surface existante au lieu d'en inventer une.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-02-13",
+        "models": ["Patina"],
+        "date": "2026-10-27",
         "openSource": false,
         "size": 0,
-        "usage": 12,
+        "usage": 16,
         "searchRank": 0,
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.14.0",
         "io": {
-          "inputs": [
+          "outputs": [
             {
-              "nodeId": 36,
-              "nodeType": "Load3D",
-              "file": "motor_cycle.fbx",
-              "mediaType": "3d"
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_material_t2m.png",
+              "mediaType": "image"
             }
           ]
-        }
+        },
+        "thumbnail": ["output/api_patina_material_t2m.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "api_hunyuan3d_model2uv",
-        "title": "Hy3D : Dépliage UV",
-        "description": "Téléchargez un modèle 3D pour effectuer le dépliage UV. Générez un modèle traité avec une disposition UV optimisée pour la texturation.",
+        "name": "api_hi3d_image_to_model",
+        "title": "Hi3D 3.0 : De l'image au modèle",
+        "description": "Transformez l'image d'un objet en modèle 3D texturé avec Hi3D 3.0. Choisissez le niveau Flash, Quality ou Master, géométrie seule ou texture PBR, et exportez en GLB ou STL.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
         "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "searchRank": 0,
+        "usage": 0,
         "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_hunyuan3d_model2uv-1.png","thumbnail/api_hunyuan3d_model2uv-2.png"],
-        "minComfyUIVersion": "0.14.0",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
         "io": {
           "inputs": [
             {
-              "nodeId": 13,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "minotaur_guard.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_image_to_model.glb",
               "mediaType": "3d"
             }
           ]
-        }
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_patina_material_i2m",
+        "title": "Patina : De l'image au matériau",
+        "description": "Transformez la photo d'une surface en matériau PBR raccordable sans couture avec Patina. L'image source fixe le motif et Patina la redessine en matériau répétable, en renvoyant les cartes basecolor, normal, roughness, metalness et height alignées au pixel près. Conçu pour la brique, la pierre, le bois, l'enduit, le tissu et le carrelage ; un masque permet de ne repeindre qu'une partie de l'image.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Patina"],
+        "date": "2026-10-27",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_brick_wall.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_material_i2m.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_patina_material_i2m.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
         "name": "api_meshy7_5_text_to_model",
@@ -23283,132 +22646,6 @@
           ]
         },
         "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy7_5_image_to_model",
-        "title": "Meshy 7.5 : De l'image au modèle",
-        "description": "Transformez une photo, un rendu ou une esquisse en modèle 3D texturé avec Meshy 7.5. Le maillage suit la silhouette et les proportions de l'image, la texturation est facultative et peut tourner en 2k, 4k ou 8k, et le mode Ultra reconstruit les fins détails de surface en géométrie réelle au lieu de les simuler par la texture.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.47.5",
-        "date": "2026-12-13",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "salvage_diver.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 17,
-              "nodeType": "Save3DAdvanced",
-              "file": "3d/api_meshy7_5_image_to_model.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider",
-        "thumbnail": ["thumbnail/api_meshy7_5_image_to_model-1.mp4","thumbnail/api_meshy7_5_image_to_model-2.mp4"]
-      },
-      {
-        "name": "api_meshy7_5_multi_image_to_model",
-        "title": "Meshy 7.5 : Multi-image vers modèle",
-        "description": "Donnez à Meshy 7.5 deux à quatre vues du même sujet et il les fusionne en un seul maillage texturé, qui lit le dos et les côtés que le chemin mono-image doit deviner. Le mode Ultra exécute la passe de raffinement en 2k ou 4k, et le 4k n'est disponible que sur Meshy 7.5 et latest.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.47.5",
-        "date": "2026-12-13",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 18,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_side.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 19,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_back.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 17,
-              "nodeType": "Save3DAdvanced",
-              "file": "3d/api_meshy7_5_multi_image_to_model.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy7_1_image_to_model",
-        "title": "Meshy 7.1 : image vers 3D",
-        "description": "Générer un Modèle 3D à partir d'une seule image d'entrée grâce au mode géométrie Ultra 4K de Meshy 7.1, qui produit des maillages 4096³ afin que les détails de surface fins comme les coutures, le grain du bois et les écailles deviennent une géométrie réelle plutôt qu'une texture. Nécessite une seule image d'entrée. Idéal pour la création d'actifs haute fidélité, la modélisation détaillée d'accessoires et la visualisation de produits.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","Image en 3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.37.0",
-        "date": "2026-09-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 89,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "clay_heart_girl.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_meshy7_1_image_to_model-1.mp4","thumbnail/api_meshy7_1_image_to_model-2.mp4"]
       },
       {
         "name": "3d_seed3d_3_0_image_to_model",
@@ -23470,6 +22707,100 @@
         "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_model-1.mp4","thumbnail/3d_seed3d_3_0_image_to_model-2.mp4"]
       },
       {
+        "name": "api_hi3d_multiview_to_model",
+        "title": "Hi3D 3.0 : Des vues multiples au modèle",
+        "description": "Reconstruisez un modèle 3D à partir d'une vue de face et de vues arrière, gauche et droite facultatives avec Hi3D 3.0. Les niveaux Quality et Master fixent le nombre de faces ; les angles supplémentaires couvrent les surfaces cachées.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_multiview_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy7_5_image_to_model",
+        "title": "Meshy 7.5 : De l'image au modèle",
+        "description": "Transformez une photo, un rendu ou une esquisse en modèle 3D texturé avec Meshy 7.5. Le maillage suit la silhouette et les proportions de l'image, la texturation est facultative et peut tourner en 2k, 4k ou 8k, et le mode Ultra reconstruit les fins détails de surface en géométrie réelle au lieu de les simuler par la texture.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.47.5",
+        "date": "2026-12-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "salvage_diver.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/api_meshy7_5_image_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["thumbnail/api_meshy7_5_image_to_model-1.mp4","thumbnail/api_meshy7_5_image_to_model-2.mp4"]
+      },
+      {
         "name": "3d_seed3d_3_0_image_to_mesh",
         "title": "Seed3D 3.0 : Image vers maillage",
         "mediaType": "image",
@@ -23511,9 +22842,50 @@
         "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_mesh-1.mp4","thumbnail/3d_seed3d_3_0_image_to_mesh-2.mp4"]
       },
       {
-        "name": "api_meshy_image_to_relief",
-        "title": "Meshy : de l'image au relief",
-        "description": "Transformez une photo en modèle 3D de bas-relief et en carte de profondeur 16 bits pour l'impression 3D, la gravure laser et l'usinage CNC. La hauteur du relief suit la luminosité de l'image : un motif sombre sur fond clair ressort le mieux. Le mode de sculpture, la profondeur, le socle, la courbure et la résolution du maillage décrivent la pièce à produire.",
+        "name": "api_hi3d_texture_model",
+        "title": "Hi3D 3.0 : Texturer un modèle",
+        "description": "Repeignez un modèle GLB existant à partir d'une image de référence avec Hi3D 3.0. La géométrie est conservée, seuls le niveau, les cartes PBR et la résolution de texture changent la surface.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Texturage 3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "dragon_geometry.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "dragon_reference.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_texture_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy7_5_multi_image_to_model",
+        "title": "Meshy 7.5 : Multi-image vers modèle",
+        "description": "Donnez à Meshy 7.5 deux à quatre vues du même sujet et il les fusionne en un seul maillage texturé, qui lit le dos et les côtés que le chemin mono-image doit deviner. Le mode Ultra exécute la passe de raffinement en 2k ou 4k, et le 4k n'est disponible que sur Meshy 7.5 et latest.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API","Image en 3D"],
@@ -23523,56 +22895,11 @@
             "provider": "Meshy"
           }
         ],
-        "minComfyUIVersion": "0.46.3",
-        "date": "2026-11-24",
+        "minComfyUIVersion": "0.47.5",
+        "date": "2026-12-13",
         "openSource": false,
         "size": 0,
-        "usage": 23,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "frost_furred_yeti.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 4,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_image_to_relief.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "SaveImageAdvanced",
-              "file": "3d/api_meshy_image_to_relief/depth.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_meshy_image_to_relief.mp4"]
-      },
-      {
-        "name": "api_meshy7_image_to_model",
-        "title": "Meshy 7 : Image vers 3D",
-        "description": "Transformez une seule image en un Modèle 3D prêt pour la production avec Meshy 7, en générant un MAILLAGE texturé qui reflète fidèlement la géométrie, les proportions et les Détails de surface de votre référence. Idéal pour les bustes de personnages qui préservent l'expression faciale, les assemblages mécaniques complexes avec des pièces correctement placées, et les reliefs de surface denses comme les pièces gravées ou les accessoires ornés.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","Image en 3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "date": "2026-08-24",
-        "openSource": false,
-        "size": 0,
-        "usage": 29,
+        "usage": 0,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -23580,19 +22907,362 @@
             {
               "nodeId": 8,
               "nodeType": "LoadImage",
-              "file": "marble_robot_bust.png",
+              "file": "api_meshy7_5_mi2m_crab_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 18,
+              "nodeType": "LoadImage",
+              "file": "api_meshy7_5_mi2m_crab_side.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "api_meshy7_5_mi2m_crab_back.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/api_meshy7_5_multi_image_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_tripo3_5_text_to_model",
+        "title": "Tripo H3.5 : Texte vers Modèle",
+        "description": "Générez un modèle 3D prêt pour la production à partir d'une invite textuelle avec Tripo H3.5, avec une géométrie haute densité et des matériaux PBR. L'étape upscale optionnelle affine l'image conceptuelle générée avant sa modélisation.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","texte vers 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_t2m.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_3_6_text_to_model",
+        "title": "Hy3D 3.6 : Du texte au modèle",
+        "description": "Décrivez un objet dans un prompt texte pour générer un modèle 3D texturé avec Hy3D 3.6. Génère un maillage GLB, un OBJ avec sa texture et la carte de texture.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","texte vers 3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_texture.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_metallic.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_normal.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_roughness.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_patina_pbr_maps",
+        "title": "Patina : cartes PBR",
+        "description": "Transformez une image en jeu de cartes PBR avec Patina : basecolor, normal, roughness, metalness et height, dérivées de ce que contient réellement l'image. Aucune régénération, aucun raccord sans couture : partez d'une photo de surface bien éclairée ou d'un basecolor existant et choisissez les cartes utiles.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Patina"],
+        "date": "2026-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_pbr_webbing_basecolor.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_pbr_maps.png",
               "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.37.0"
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "api_meshy_t2_5_smart_topology_i2m",
-        "title": "Meshy T2.5 : Contrôle d'image vers modèle (topologie intelligente)",
-        "description": "Générez un Modèle 3D prêt pour le jeu à partir d'une seule Contrôle d'image avec Meshy T2.5. Meshy T2.5 construit le MAILLAGE selon le budget de triangles que vous définissez au lieu de générer un maillage dense puis de le retopologiser ensuite, ce qui permet au résultat d'être directement intégré dans un moteur de jeu. La texturation avec des maps PBR est optionnelle et s'exécute en 2k, 4k ou 8k. Idéal pour transformer des concept arts, des photos de produits et des sculptures en props prêts pour le moteur.",
+        "name": "api_hi3d_texture_model_multiview",
+        "title": "Hi3D 3.0 : Texturer un modèle (vues multiples)",
+        "description": "Repeignez un modèle GLB existant à partir d'une vue de face et de vues arrière, gauche et droite facultatives avec Hi3D 3.0. La géométrie reste intacte et une carte métal-rugosité peut être ajoutée.",
         "mediaType": "image",
         "mediaSubtype": "webp",
+        "tags": ["3D","Texturage 3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "miner_geometry.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_texture_model_multiview.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "utility_sam3d_body",
+        "title": "SAM 3D Body : Extraction de maillage humain 3D à partir de vidéo",
+        "description": "Extrayez un maillage 3D complet du corps humain à partir d'une seule image vidéo à l'aide de SAM 3D Body, guidé par un prompt pour affiner l'estimation de la pose et de la forme. Le flux de travail charge une vidéo et un prompt, puis produit une vidéo reconstruite montrant le rig humain récupéré. Idéal pour le prototypage de capture de mouvement, l'analyse biomécanique et la prévisualisation d'animation de personnages.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D"],
+        "models": ["SAM 3D Body"],
+        "date": "2026-08-25",
+        "openSource": true,
+        "size": 5476083302,
+        "usage": 109,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 85,
+              "nodeType": "LoadVideo",
+              "file": "woman_holding_water_glass.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.34.0"
+      },
+      {
+        "name": "api_hi3d_image_to_relief",
+        "title": "Hi3D 3.0 : De l'image au relief",
+        "description": "Transformez une photo en maillage de relief imprimable avec Hi3D 3.0. Largeur et hauteur sont en millimètres, avec style relief ou gravure et socle facultatif, exporté en GLB ou STL.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "kid_inventor.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_image_to_relief.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model",
+        "title": "Hunyuan3D 2.0 Multivue",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des modèles 3D à partir de vues multiples en utilisant Hunyuan3D 2.0 MV.",
+        "tags": ["3D","Image en 3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "thumbnailVariant": "hoverDissolve",
+        "size": 4928474972,
+        "usage": 75,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_front_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 78,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_left_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 80,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_back_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 87,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_right_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.28"
+      },
+      {
+        "name": "api_hi3d_split_model",
+        "title": "Hi3D 3.0 : Découper un modèle",
+        "description": "Découpez un modèle 3D en pièces imprimables avec Hi3D 3.0. Le mode personnage divise une figurine en six parties au plus avec joints à rotule, queue d'aronde ou goupille ; le mode général découpe n'importe quel maillage par forme.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "toy_knight.glb",
+              "mediaType": "3d"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_split_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_meshy7_1_image_to_model",
+        "title": "Meshy 7.1 : image vers 3D",
+        "description": "Générer un Modèle 3D à partir d'une seule image d'entrée grâce au mode géométrie Ultra 4K de Meshy 7.1, qui produit des maillages 4096³ afin que les détails de surface fins comme les coutures, le grain du bois et les écailles deviennent une géométrie réelle plutôt qu'une texture. Nécessite une seule image d'entrée. Idéal pour la création d'actifs haute fidélité, la modélisation détaillée d'accessoires et la visualisation de produits.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
         "tags": ["API","Image en 3D"],
         "models": ["Meshy"],
         "logos": [
@@ -23600,19 +23270,194 @@
             "provider": "Meshy"
           }
         ],
-        "minComfyUIVersion": "0.42.5",
-        "date": "2026-10-23",
+        "minComfyUIVersion": "0.37.0",
+        "date": "2026-09-23",
         "openSource": false,
         "size": 0,
-        "usage": 27,
+        "usage": 89,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 2,
+              "nodeId": 8,
               "nodeType": "LoadImage",
-              "file": "abstract_3d_toy_van_game_asset.png",
+              "file": "clay_heart_girl.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_meshy7_1_image_to_model-1.mp4","thumbnail/api_meshy7_1_image_to_model-2.mp4"]
+      },
+      {
+        "name": "api_hi3d_multicolor_model",
+        "title": "Hi3D 3.0 : Modèle multicolore",
+        "description": "Réduisez un modèle 3D texturé à quelques couleurs unies avec Hi3D 3.0 pour l'impression multi-matériaux, en sortie GLB ou 3MF avec un maillage par zone de couleur.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "toy_rocket.glb",
+              "mediaType": "3d"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_multicolor_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "3d_moge_perspective_to_mesh",
+        "title": "MoGe : Estimation de géométrie en perspective",
+        "description": "Téléchargez une image pour estimer sa géométrie de perspective. Générez une carte de profondeur 3D et des normales de surface à partir de l'entrée.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Image en 3D"],
+        "models": ["MoGe"],
+        "date": "2026-05-15",
+        "openSource": true,
+        "size": 644245094,
+        "usage": 41,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "modern_living_room.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.0"
+      },
+      {
+        "name": "api_tripo_p2_image_to_model",
+        "title": "Tripo P2 : Contrôle d'image vers modèle",
+        "description": "Générez un Modèle 3D prêt pour la production à partir d'une seule image de référence avec Tripo P2.0 Preview, qui construit une topologie native en quads avec un flux d'arêtes propre adapté au rigging et à l'animation. Il prend 1 image d'entrée, avec des références multi-vues optionnelles pour une meilleure précision latérale et arrière. Idéal pour les personnages et props de jeux, les ressources mécaniques hard-surface et les pipelines temps réel à haut volume.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 49,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "designer_toy_3d.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model_turbo",
+        "title": "Hunyuan3D 2.0 Multivue Turbo",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "Générer des modèles 3D à partir de vues multiples en utilisant Hunyuan3D 2.0 MV Turbo.",
+        "tags": ["Image en 3D","3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "thumbnailVariant": "hoverDissolve",
+        "size": 4928474972,
+        "usage": 29,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 82,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_back_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 85,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_left_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 87,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_right_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.28"
+      },
+      {
+        "name": "api_tripo_p2_multiview_to_model",
+        "title": "Tripo P2 : De la multivue au modèle",
+        "description": "Générer des modèles 3D prêts pour la production à partir de jusqu'à quatre vues de référence avec Tripo P2.0 Preview, qui reconstruit la géométrie avec une topologie quadrilatère native et des maillages triangulaires allant jusqu'à 50 000 faces. Idéal pour les personnages et accessoires de jeu prêts pour le rigging, les ressources mécaniques à surface dure et les pipelines temps réel à grand volume.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-18",
+        "openSource": false,
+        "size": 107374182,
+        "usage": 41,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "worker_doll_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "worker_doll_back.png",
               "mediaType": "image"
             }
           ]
@@ -23672,44 +23517,117 @@
         "minComfyUIVersion": "0.46.3"
       },
       {
-        "name": "api_meshy_text_to_model",
-        "title": "Meshy 6 : Du texte au modèle",
-        "description": "Générez des modèles 3D de haute qualité à partir de prompts textuels avec Meshy 6. Créez des personnages avec une géométrie raffinée, des objets mécaniques aux arêtes vives ou des assets low-poly prêts pour le jeu.",
+        "name": "api_tripo3_1_image_to_model",
+        "title": "Tripo H3.1 : De l'image au modèle",
+        "description": "Téléversez une image de référence de votre objet. Générez un Modèle 3D très détaillé avec une géométrie dense et des matériaux prêts pour le PBR.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","texte vers 3D","API"],
-        "models": ["Meshy"],
-        "date": "2026-01-19",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
         "openSource": false,
         "size": 0,
-        "usage": 20,
+        "usage": 40,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
-          "outputs": [
+          "inputs": [
             {
-              "nodeId": 7,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_text_to_model_from_fbx.glb",
-              "mediaType": "3d"
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "cybernetic_robot.png",
+              "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.46.3"
+        "minComfyUIVersion": "0.35.1"
       },
       {
-        "name": "api_meshy_t2_5_smart_topology_t2m",
-        "title": "Meshy T2.5 : Du texte au modèle (topologie intelligente)",
-        "description": "Générez un Modèle 3D prêt pour le jeu à partir d'un prompt avec Meshy T2.5. Meshy T2.5 construit le MAILLAGE selon le budget de triangles que vous définissez au lieu de générer un maillage dense puis de le retopologiser ensuite, ce qui permet au résultat d'être intégré directement dans un moteur de jeu. Aucun fichier d'Entrée requis. Idéal pour les props, la décoration d'environnement et les Ressources de jeu low-poly qui nécessitent un nombre de triangles prévisible.",
+        "name": "api_meshy7_image_to_model",
+        "title": "Meshy 7 : Image vers 3D",
+        "description": "Transformez une seule image en un Modèle 3D prêt pour la production avec Meshy 7, en générant un MAILLAGE texturé qui reflète fidèlement la géométrie, les proportions et les Détails de surface de votre référence. Idéal pour les bustes de personnages qui préservent l'expression faciale, les assemblages mécaniques complexes avec des pièces correctement placées, et les reliefs de surface denses comme les pièces gravées ou les accessoires ornés.",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["API","texte vers 3D"],
+        "tags": ["API","Image en 3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "date": "2026-08-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 29,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "marble_robot_bust.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.37.0"
+      },
+      {
+        "name": "api_tripo3_1_multiview_to_model",
+        "title": "Tripo H3.1 : Multivue vers Modèle",
+        "description": "Téléchargez des images multivues de votre objet. Générez un modèle 3D très détaillé avec une géométrie dense et des matériaux prêts pour le PBR.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","Image en 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 32,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 44,
+              "nodeType": "LoadImage",
+              "file": "castle_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "castle_side_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 46,
+              "nodeType": "LoadImage",
+              "file": "castle_back_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_meshy_t2_5_smart_topology_i2m",
+        "title": "Meshy T2.5 : Contrôle d'image vers modèle (topologie intelligente)",
+        "description": "Générez un Modèle 3D prêt pour le jeu à partir d'une seule Contrôle d'image avec Meshy T2.5. Meshy T2.5 construit le MAILLAGE selon le budget de triangles que vous définissez au lieu de générer un maillage dense puis de le retopologiser ensuite, ce qui permet au résultat d'être directement intégré dans un moteur de jeu. La texturation avec des maps PBR est optionnelle et s'exécute en 2k, 4k ou 8k. Idéal pour transformer des concept arts, des photos de produits et des sculptures en props prêts pour le moteur.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","Image en 3D"],
         "models": ["Meshy"],
         "logos": [
           {
@@ -23720,164 +23638,7 @@
         "date": "2026-10-23",
         "openSource": false,
         "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy_image_to_model",
-        "title": "Meshy 6 : De l'image au modèle",
-        "description": "Téléchargez une image et générez un modèle 3D avec Meshy 6. Créez des personnages, des objets ou des pièces mécaniques avec une géométrie de qualité production et une topologie propre.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Image en 3D","API"],
-        "models": ["Meshy"],
-        "date": "2026-01-19",
-        "openSource": false,
-        "usage": 16,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "robot-warrior.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.33.4"
-      },
-      {
-        "name": "api_meshy7_text_to_model",
-        "title": "Meshy 7: texte vers 3D",
-        "description": "Générez des Modèles 3D prêts pour la production à partir d'une seule image de référence avec Meshy 7, un modèle d'image vers 3D qui établit une nouvelle norme en matière d'alignement géométrique, en reproduisant fidèlement les proportions, le placement des pièces et les Détails de surface de l'Entrée. Idéal pour les turnarounds d'art conceptuel, la modélisation de personnages et d'accessoires à partir d'esquisses, et tout flux de travail où la préservation de l'intention du design original est essentielle.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "date": "2026-08-24",
-        "openSource": false,
-        "size": 0,
-        "usage": 19,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 7,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy7_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy7_text_to_model_from_fbx.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.46.3"
-      },
-      {
-        "name": "api_meshy7_1_text_to_model",
-        "title": "Meshy 7.1 : Du texte au modèle",
-        "description": "Générer des modèles 3D détaillés à partir d'invites textuelles avec Meshy 7.1, avec un mode de géométrie Ultra 4K optionnel qui capture les détails fins de surface comme les coutures, le grain du bois et les écailles en tant que géométrie réelle. Idéal pour la création d'actifs de jeu, la visualisation de produits et la préparation d'impression 3D.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","texte vers 3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.37.0",
-        "date": "2026-09-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_meshy7_1_text_to_model-1.mp4","thumbnail/api_meshy7_1_text_to_model-2.mp4"]
-      },
-      {
-        "name": "3d_moge_perspective_to_mesh",
-        "title": "MoGe : Estimation de géométrie en perspective",
-        "description": "Téléchargez une image pour estimer sa géométrie de perspective. Générez une carte de profondeur 3D et des normales de surface à partir de l'entrée.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Image en 3D"],
-        "models": ["MoGe"],
-        "date": "2026-05-15",
-        "openSource": true,
-        "size": 644245094,
-        "usage": 41,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 9,
-              "nodeType": "LoadImage",
-              "file": "modern_living_room.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.22.0"
-      },
-      {
-        "name": "3d_moge_panorama_to_mesh",
-        "title": "MoGe : Panorama vers Maillage",
-        "description": "Téléchargez une image panoramique équirectangulaire à 360° et générez un maillage GLB texturé avec des couleurs de sommet.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","Image en 3D"],
-        "models": ["MoGe"],
-        "date": "2026-05-19",
-        "openSource": true,
-        "size": 644245094,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 28,
-              "nodeType": "LoadImage",
-              "file": "lego_street_panorama.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.22.0"
-      },
-      {
-        "name": "api_rodin3d_gen2_5_image_to_3d",
-        "title": "Rodin Gen2.5 : Contrôle d'image vers modèle",
-        "description": "Téléversez des images à vue unique ou multiple pour créer un modèle 3D avec une qualité réglable et une texture améliorée",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","Image en 3D"],
-        "models": ["Rodin"],
-        "logos": [
-          {
-            "provider": "Rodin"
-          }
-        ],
-        "date": "2026-05-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 20,
+        "usage": 27,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -23885,124 +23646,44 @@
             {
               "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "bull_robot.png",
+              "file": "abstract_3d_toy_van_game_asset.png",
               "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.22.2"
+        "thumbnailVariant": "compareSlider"
       },
       {
-        "name": "api_rodin_multiview_to_model",
-        "title": "Rodin: Multivue vers Modèle",
-        "description": "Sculptez des Modèles 3D complets grâce à la reconstruction multi-angle de Rodin.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Image en 3D","3D","API"],
-        "models": ["Rodin"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 40,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_left.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 41,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_front.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_back.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_rodin_gen2",
-        "title": "Rodin: Gen-2 Image vers Modèle",
-        "description": "Générez des modèles 3D détaillés avec une qualité de maillage 4X à partir de photos avec Rodin Gen2",
+        "name": "api_hunyuan3d_image_to_model",
+        "title": "Hy3D : De l'image au modèle",
+        "description": "Téléchargez une image pour générer un modèle 3D avec géométrie et textures PBR.",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API","Image en 3D"],
-        "models": ["Rodin"],
-        "date": "2025-09-27",
-        "tutorialUrl": "",
+        "models": ["Hunyuan3D"],
+        "date": "2026-05-21",
         "openSource": false,
-        "size": 0,
-        "usage": 12,
+        "usage": 26,
         "io": {
           "inputs": [
             {
-              "nodeId": 82,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "api_rodin_gen2_input_image.png",
+              "file": "pink_robot_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "pink_robot_back.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0",
-        "searchRank": 0
-      },
-      {
-        "name": "api_rodin_image_to_model",
-        "title": "Rodin: Image vers Modèle",
-        "description": "Générez des modèles 3D détaillés à partir de photos uniques avec Rodin AI.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["Image en 3D","3D","API"],
-        "models": ["Rodin"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
         "size": 0,
-        "usage": 4,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 49,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_image_to_model_input_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_rodin3d_gen2_5_text_to_3d",
-        "title": "Rodin Gen2.5 : Texte vers Modèle",
-        "description": "Saisissez une description textuelle ou téléversez des images de référence. Générez un modèle 3D détaillé avec textures, exportable dans plusieurs formats.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","texte vers 3D"],
-        "models": ["Rodin"],
-        "logos": [
-          {
-            "provider": "Rodin"
-          }
-        ],
-        "date": "2026-05-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 1,
         "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.22.2"
+        "minComfyUIVersion": "0.23.0"
       },
       {
         "name": "templates_shane_single_image_to_3d_model",
@@ -24046,135 +23727,31 @@
         "minComfyUIVersion": "0.23.0"
       },
       {
-        "name": "api_patina_material_t2m",
-        "title": "Patina : Du texte au matériau",
-        "description": "Générez un matériau PBR complet et raccordable sans couture à partir d'un texte avec Patina. Une seule exécution renvoie une texture de base ainsi que les cartes basecolor, normal, roughness, metalness et height, alignées au pixel près et directement utilisables dans un matériau 3D. Idéal pour les surfaces structurées : bois, pierre, métal, tissu, carrelage ; connectez une image, éventuellement avec un masque, pour repeindre une surface existante au lieu d'en inventer une.",
+        "name": "3d_hunyuan3d_image_to_model",
+        "title": "Hunyuan3D 2.0",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
+        "description": "Générez un maillage 3D prêt à texturer à partir d'une seule image avec le pipeline de diffusion de forme de Hunyuan3D 2.0 : la géométrie s'aligne sur l'image fournie et le résultat est un maillage blanc non texturé. Idéal pour prototyper des assets 3D, préparer du contenu pour le jeu et l'AR, ou servir de base au texturing et au détaillage manuel.",
+        "tags": ["Image en 3D","3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "size": 4939212390,
         "usage": 16,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_t2m.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_patina_material_t2m.png"],
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_material_i2m",
-        "title": "Patina : De l'image au matériau",
-        "description": "Transformez la photo d'une surface en matériau PBR raccordable sans couture avec Patina. L'image source fixe le motif et Patina la redessine en matériau répétable, en renvoyant les cartes basecolor, normal, roughness, metalness et height alignées au pixel près. Conçu pour la brique, la pierre, le bois, l'enduit, le tissu et le carrelage ; un masque permet de ne repeindre qu'une partie de l'image.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
-        "usage": 15,
-        "searchRank": 0,
-        "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 30,
+              "nodeId": 56,
               "nodeType": "LoadImage",
-              "file": "patina_brick_wall.jpg",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_i2m.png",
+              "file": "3d_hunyuan3d_image_to_model_input_image.png",
               "mediaType": "image"
             }
           ]
         },
-        "thumbnail": ["output/api_patina_material_i2m.png"],
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_pbr_maps",
-        "title": "Patina : cartes PBR",
-        "description": "Transformez une image en jeu de cartes PBR avec Patina : basecolor, normal, roughness, metalness et height, dérivées de ce que contient réellement l'image. Aucune régénération, aucun raccord sans couture : partez d'une photo de surface bien éclairée ou d'un basecolor existant et choisissez les cartes utiles.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Patina"],
-        "date": "2026-10-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
         "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 30,
-              "nodeType": "LoadImage",
-              "file": "patina_pbr_webbing_basecolor.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_pbr_maps.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_material_extract",
-        "title": "Patina : Extraction de matériau",
-        "description": "Extrayez un matériau PBR raccordable sans couture de la photo d'une surface avec Patina. Le prompt indique quelle surface extraire et quelle structure conserver ; la texture de base revient avec les cartes basecolor, normal, roughness, metalness et height alignées au pixel près. Conçu pour les photos qui contiennent déjà le matériau recherché : murs de briques, pavés, enduit, tissu.",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
-        "usage": 31,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 30,
-              "nodeType": "LoadImage",
-              "file": "patina_chair_webbing.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_extract.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_patina_material_extract.png"],
-        "minComfyUIVersion": "0.43.1"
+        "minComfyUIVersion": "0.36.0",
+        "openSource": true,
+        "searchRank": 0
       },
       {
         "name": "templates_mjm_image_to_3d",
@@ -24208,6 +23785,765 @@
         "thumbnail": ["thumbnail/templates_mjm_image_to_3d-1.png","thumbnail/templates_mjm_image_to_3d-2.png"],
         "username": "Julien | MJM",
         "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_meshy_image_to_relief",
+        "title": "Meshy : de l'image au relief",
+        "description": "Transformez une photo en modèle 3D de bas-relief et en carte de profondeur 16 bits pour l'impression 3D, la gravure laser et l'usinage CNC. La hauteur du relief suit la luminosité de l'image : un motif sombre sur fond clair ressort le mieux. Le mode de sculpture, la profondeur, le socle, la courbure et la résolution du maillage décrivent la pièce à produire.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.46.3",
+        "date": "2026-11-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 23,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "frost_furred_yeti.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_image_to_relief.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/api_meshy_image_to_relief/depth.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_meshy_image_to_relief.mp4"]
+      },
+      {
+        "name": "3d_moge_panorama_to_mesh",
+        "title": "MoGe : Panorama vers Maillage",
+        "description": "Téléchargez une image panoramique équirectangulaire à 360° et générez un maillage GLB texturé avec des couleurs de sommet.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Image en 3D"],
+        "models": ["MoGe"],
+        "date": "2026-05-19",
+        "openSource": true,
+        "size": 644245094,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 28,
+              "nodeType": "LoadImage",
+              "file": "lego_street_panorama.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.0"
+      },
+      {
+        "name": "api_meshy_text_to_model",
+        "title": "Meshy 6 : Du texte au modèle",
+        "description": "Générez des modèles 3D de haute qualité à partir de prompts textuels avec Meshy 6. Créez des personnages avec une géométrie raffinée, des objets mécaniques aux arêtes vives ou des assets low-poly prêts pour le jeu.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","texte vers 3D","API"],
+        "models": ["Meshy"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 20,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_text_to_model_from_fbx.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.46.3"
+      },
+      {
+        "name": "api_rodin3d_gen2_5_image_to_3d",
+        "title": "Rodin Gen2.5 : Contrôle d'image vers modèle",
+        "description": "Téléversez des images à vue unique ou multiple pour créer un modèle 3D avec une qualité réglable et une texture améliorée",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Rodin"],
+        "logos": [
+          {
+            "provider": "Rodin"
+          }
+        ],
+        "date": "2026-05-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 20,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "bull_robot.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.2"
+      },
+      {
+        "name": "api_meshy7_text_to_model",
+        "title": "Meshy 7: texte vers 3D",
+        "description": "Générez des Modèles 3D prêts pour la production à partir d'une seule image de référence avec Meshy 7, un modèle d'image vers 3D qui établit une nouvelle norme en matière d'alignement géométrique, en reproduisant fidèlement les proportions, le placement des pièces et les Détails de surface de l'Entrée. Idéal pour les turnarounds d'art conceptuel, la modélisation de personnages et d'accessoires à partir d'esquisses, et tout flux de travail où la préservation de l'intention du design original est essentielle.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "date": "2026-08-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy7_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy7_text_to_model_from_fbx.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.46.3"
+      },
+      {
+        "name": "api_tripo_multiview_to_model",
+        "title": "Tripo 2.5 : Multivue vers modèle",
+        "description": "Créez des modèles 3D sous plusieurs angles grâce au scanner avancé de Tripo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image en 3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_multiview_to_model_front_image.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_multiview_to_model_back_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.1"
+      },
+      {
+        "name": "api_hunyuan3d_smart_topology",
+        "title": "Hy3D : Topologie Intelligente",
+        "description": "Téléchargez un fichier de modèle 3D haute polygonalisation. Générez un modèle 3D à faible polygonalisation et topologiquement optimisé avec un niveau de réduction spécifié.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.16.4",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_meshy_image_to_model",
+        "title": "Meshy 6 : De l'image au modèle",
+        "description": "Téléchargez une image et générez un modèle 3D avec Meshy 6. Créez des personnages, des objets ou des pièces mécaniques avec une géométrie de qualité production et une topologie propre.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Image en 3D","API"],
+        "models": ["Meshy"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "usage": 16,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "robot-warrior.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.33.4"
+      },
+      {
+        "name": "api_tripo_p1_image_to_model",
+        "title": "Tripo P1 : Image en Modèle",
+        "description": "Téléversez une image de référence de votre sujet. Générez un Modèle 3D prêt pour le jeu avec une topologie propre et un budget de polygones optimisé.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "knight_with_sword.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_meshy7_1_text_to_model",
+        "title": "Meshy 7.1 : Du texte au modèle",
+        "description": "Générer des modèles 3D détaillés à partir d'invites textuelles avec Meshy 7.1, avec un mode de géométrie Ultra 4K optionnel qui capture les détails fins de surface comme les coutures, le grain du bois et les écailles en tant que géométrie réelle. Idéal pour la création d'actifs de jeu, la visualisation de produits et la préparation d'impression 3D.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","texte vers 3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.37.0",
+        "date": "2026-09-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_meshy7_1_text_to_model-1.mp4","thumbnail/api_meshy7_1_text_to_model-2.mp4"]
+      },
+      {
+        "name": "api_tripo_image_to_model",
+        "title": "Tripo 2.5 : Image vers Modèle",
+        "description": "Générez des assets 3D professionnels à partir d'images 2D avec le moteur Tripo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","Image en 3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 36,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_image_to_model_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin_multiview_to_model",
+        "title": "Rodin: Multivue vers Modèle",
+        "description": "Sculptez des Modèles 3D complets grâce à la reconstruction multi-angle de Rodin.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image en 3D","3D","API"],
+        "models": ["Rodin"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_left.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 41,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_front.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_back.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_tripo_p2_text_to_model",
+        "title": "Tripo P2 : Du texte au modèle",
+        "description": "Générez des maillages 3D prêts pour la production à partir d'invites textuelles avec Tripo P2, avec une topologie native en quad et des budgets de maillage allant jusqu'à 50 000 triangles ou 25 000 quads. Idéal pour les personnages et accessoires de jeu, les ressources de surface dure et les pipelines à grand volume nécessitant une géométrie propre et prête pour le rigging.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","texte vers 3D"],
+        "models": ["Tripo","Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy_t2_5_smart_topology_t2m",
+        "title": "Meshy T2.5 : Du texte au modèle (topologie intelligente)",
+        "description": "Générez un Modèle 3D prêt pour le jeu à partir d'un prompt avec Meshy T2.5. Meshy T2.5 construit le MAILLAGE selon le budget de triangles que vous définissez au lieu de générer un maillage dense puis de le retopologiser ensuite, ce qui permet au résultat d'être intégré directement dans un moteur de jeu. Aucun fichier d'Entrée requis. Idéal pour les props, la décoration d'environnement et les Ressources de jeu low-poly qui nécessitent un nombre de triangles prévisible.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","texte vers 3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.42.5",
+        "date": "2026-10-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_tripo3_0_image_to_model",
+        "title": "Tripo3.0 : Image vers Modèle",
+        "description": "Transformez des images ou croquis en modèles 3D avec la géométrie précise et les textures PBR prêtes à la production de Tripo 3.0.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image en 3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-12-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "3d_character_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "3d_character_back_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "3d_character_left_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_hunyuan3d_retopo_uv",
+        "title": "Hy3D : Rétopologie de Modèles et Dépliage UV",
+        "description": "Saisissez un maillage dense (issu d'une génération IA ou de scans de photogrammétrie) et créez un modèle léger avec une bonne topologie et des UV dépliés. Idéal pour l'optimisation d'assets de jeux 3D.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "shane",
+        "minComfyUIVersion": "0.16.4",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 265,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo_p1_mv_to_model",
+        "title": "Tripo P1 : De la multivue au modèle",
+        "description": "Téléchargez une image ou des références multi-vues pour générer un modèle 3D low-poly propre avec un nombre de polygones contrôlé et une topologie organisée, prêt à être exporté vers les moteurs de jeu.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 47,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 48,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll_back.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_hunyuan3d_text_to_model",
+        "title": "Hy3D : Texte vers Modèle",
+        "description": "Entrez un prompt textuel ou téléversez une image de référence pour générer un modèle 3D détaillé.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","texte vers 3D"],
+        "models": ["Hunyuan3D"],
+        "date": "2026-01-26",
+        "openSource": false,
+        "usage": 12,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_rodin_gen2",
+        "title": "Rodin: Gen-2 Image vers Modèle",
+        "description": "Générez des modèles 3D détaillés avec une qualité de maillage 4X à partir de photos avec Rodin Gen2",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","Image en 3D"],
+        "models": ["Rodin"],
+        "date": "2025-09-27",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 82,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_gen2_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0",
+        "searchRank": 0
+      },
+      {
+        "name": "api_hunyuan3d_part",
+        "title": "Hy3D : Décomposition de Pièces 3D",
+        "description": "Téléchargez un modèle 3D pour le segmenter automatiquement en ses parties constitutives, générant un actif 3D entièrement décomposé pour réutilisation et édition.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-02-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.14.0",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 36,
+              "nodeType": "Load3D",
+              "file": "motor_cycle.fbx",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_1_text_to_model",
+        "title": "Tripo H3.1 : Texte vers Modèle",
+        "description": "Générez des assets 3D de héros prêts pour la production avec une géométrie haute densité et des matériaux PBR. Accepte des invites textuelles ou des images de référence en entrée et produit des maillages 3D détaillés adaptés aux rendus en gros plan et aux assets de jeux.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","texte vers 3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_hunyuan3d_model2uv",
+        "title": "Hy3D : Dépliage UV",
+        "description": "Téléchargez un modèle 3D pour effectuer le dépliage UV. Générez un modèle traité avec une disposition UV optimisée pour la texturation.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_hunyuan3d_model2uv-1.png","thumbnail/api_hunyuan3d_model2uv-2.png"],
+        "minComfyUIVersion": "0.14.0",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_0_text_to_model",
+        "title": "Tripo3.0 : Texte vers Modèle",
+        "description": "Générez des modèles 3D précis à partir de texte grâce à la géométrie ultra-haute résolution et aux matériaux PBR réalistes de Tripo 3.0.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["texte vers 3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-12-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin_image_to_model",
+        "title": "Rodin: Image vers Modèle",
+        "description": "Générez des modèles 3D détaillés à partir de photos uniques avec Rodin AI.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["Image en 3D","3D","API"],
+        "models": ["Rodin"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 49,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_image_to_model_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_tripo_text_to_model",
+        "title": "Tripo 2.5 : Texte vers Modèle",
+        "description": "Créez des objets 3D à partir de descriptions grâce à la modélisation pilotée par texte de Tripo.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["texte vers 3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin3d_gen2_5_text_to_3d",
+        "title": "Rodin Gen2.5 : Texte vers Modèle",
+        "description": "Saisissez une description textuelle ou téléversez des images de référence. Générez un modèle 3D détaillé avec textures, exportable dans plusieurs formats.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","texte vers 3D"],
+        "models": ["Rodin"],
+        "logos": [
+          {
+            "provider": "Rodin"
+          }
+        ],
+        "date": "2026-05-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.22.2"
+      },
+      {
+        "name": "api_tripo_p1_text_to_model",
+        "title": "Tripo P1 : Texte vers Modèle",
+        "description": "Saisissez une description textuelle d'un modèle 3D. Générez un modèle 3D prêt pour le jeu avec une topologie propre et des nombres de polygones optimisés.",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","texte vers 3D"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.35.1"
       }
     ]
   },

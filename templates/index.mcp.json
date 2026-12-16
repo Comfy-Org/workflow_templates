@@ -12522,79 +12522,43 @@
     ]
   },
   {
-    "category": "3D Model",
+    "category": "3D & Textures",
     "description": "General-purpose workflow templates for native 3D model generation, including image-to-3D and other core 3D workflows supported out of the box.",
     "templates": [
       {
-        "name": "3d_pixal3d_trellis2_image_to_model",
-        "title": "Pixal3D & TRELLIS.2: Image to Model",
-        "task": "Image to 3D",
-        "model": "Pixal3D",
-        "freshness": "current",
-        "usage": 498,
-        "recommend": "medium",
-        "description": "Upload a single image. Generate a high-fidelity 3D model with PBR textures using either Pixal3D or TRELLIS.2, toggled by a single switch. Both pipelines share the same DINOv3 encoder and shape/texture VAEs; Pixal3D adds MoGe camera estimation for pixel-aligned geometry. Includes background removal and a complete mesh post-processing pipeline: remesh, decimate, UV unwrap, and texture baking.",
-        "io": {
-          "inputs": ["image: Input image"],
-          "outputs": ["model: Generated 3D model", "image: Generated image"]
-        },
-        "minComfyUIVersion": "0.42.0",
-        "capabilities": {
-          "workflow": ["image-to-3d", "int8"]
-        }
-      },
-      {
-        "name": "3d_pixal3d_multi_views",
-        "title": "Pixal3D: Multi Views to 3D",
-        "task": "Image to 3D",
-        "model": "Pixal3D",
-        "freshness": "current",
-        "usage": 222,
-        "recommend": "medium",
-        "description": "Upload your own separate view images, or use one mixed multi-view turnaround sheet. The workflow prepares front, back, left and right views, then reconstructs a textured 3D model with Pixal3D Multi-View.",
-        "io": {
-          "inputs": ["image: Input image"],
-          "outputs": ["model: Generated 3D model", "image: Generated image"]
-        },
-        "minComfyUIVersion": "0.42.0",
-        "capabilities": {
-          "workflow": ["image-to-3d", "int8"]
-        }
-      },
-      {
-        "name": "3d_idol_image_to_gaussian_splat",
-        "title": "Idol: Image to Gaussian Splat",
-        "task": "Image to 3D",
-        "model": "TripoSplat",
-        "freshness": "recent",
-        "usage": 124,
-        "recommend": "low",
-        "description": "Turn a single image into a 3D Gaussian splat with Idol, Comfy-Org's fine-tune of TripoSplat: BiRefNet removes the backdrop, DINOv3 and the Flux2 VAE encode the view, and one pass decodes a 262k-point splat. Exports a .spz splat, an orbit preview and an experimental .glb mesh. Best on stylized characters and props.",
-        "io": {
-          "inputs": ["image×4: Multi-view images"],
-          "outputs": ["model: 3D scene"]
-        },
-        "minComfyUIVersion": "0.23.0",
-        "capabilities": {
-          "workflow": ["image-to-3d"]
-        }
-      },
-      {
-        "name": "3d_ultratex_texture_3d_model",
-        "title": "UltraTex: Texture a 3D Model",
-        "task": "3D Generation",
-        "model": "UltraTex",
+        "name": "image_tatami_t2mat",
+        "title": "Comfy Tatami: Text to Material",
+        "task": "Text to Image",
+        "model": "Comfy Tatami",
         "freshness": "new",
-        "usage": 134,
+        "usage": 0,
         "recommend": "medium",
-        "description": "Texture an untextured mesh from a single reference image. UltraTex renders the mesh into six world-normal views, paints albedo and metallic/roughness with two UltraTex LoRA passes on FLUX.2 Klein 9B, then bakes the result onto the mesh UVs and exports a PBR GLB with its PNG maps.",
+        "description": "Takes a text prompt as input and generates the corresponding PBR material maps: base color, normal, height, roughness and ambient occlusion.",
         "io": {
-          "inputs": ["image: Reference image", "3d: Untextured mesh"],
-          "outputs": ["3d: Textured PBR GLB", "image: Albedo map", "image: Roughness map", "image: Metallic map"]
+          "inputs": ["text: Prompt"],
+          "outputs": ["image: Generated image"]
         },
-        "minComfyUIVersion": "0.46.0",
+        "minComfyUIVersion": "0.49.0",
         "capabilities": {
-          "workflow": ["3d-texturing"]
+          "workflow": ["text-to-image", "3d-texturing"]
+        }
+      },
+      {
+        "name": "image_tatami_i2mat",
+        "title": "Comfy Tatami: Image to Material",
+        "task": "Image Edit",
+        "model": "Comfy Tatami",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Takes a top-down view texture image as input and generates the corresponding PBR material maps: base color, normal, height, roughness and ambient occlusion.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.49.0",
+        "capabilities": {
+          "workflow": ["image-edit", "3d-texturing"]
         }
       },
       {
@@ -12616,57 +12580,21 @@
         }
       },
       {
-        "name": "api_tripo_p2_multiview_to_model",
-        "title": "Tripo P2: Multiview to Model",
-        "task": "3D Generation",
-        "model": "Tripo P2",
-        "freshness": "recent",
-        "usage": 41,
-        "recommend": "not_recommended",
-        "description": "Generate production-ready 3D models from up to four reference views using Tripo P2.0 Preview, which reconstructs geometry with native quad topology and triangle meshes up to 50,000 faces. Ideal for game characters and props ready for rigging, hard-surface mechanical assets, and high-volume real-time pipelines.",
-        "io": {
-          "inputs": ["image×2: Input image"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.36.0",
-        "capabilities": {
-          "workflow": ["api"]
-        }
-      },
-      {
-        "name": "api_tripo_p2_image_to_model",
-        "title": "Tripo P2: Image to Model",
+        "name": "3d_pixal3d_trellis2_image_to_model",
+        "title": "Pixal3D & TRELLIS.2: Image to Model",
         "task": "Image to 3D",
-        "model": "Tripo P2",
+        "model": "Pixal3D",
         "freshness": "current",
-        "usage": 49,
-        "recommend": "not_recommended",
-        "description": "Generate a production-ready 3D model from a single reference image using Tripo P2.0 Preview, which builds native quad topology with clean edge flow suited for rigging and animation. It takes 1 input image, with optional multi-view references for better side and back accuracy. Ideal for game characters and props, hard-surface mechanical assets, and high-volume real-time pipelines.",
+        "usage": 498,
+        "recommend": "medium",
+        "description": "Upload a single image. Generate a high-fidelity 3D model with PBR textures using either Pixal3D or TRELLIS.2, toggled by a single switch. Both pipelines share the same DINOv3 encoder and shape/texture VAEs; Pixal3D adds MoGe camera estimation for pixel-aligned geometry. Includes background removal and a complete mesh post-processing pipeline: remesh, decimate, UV unwrap, and texture baking.",
         "io": {
           "inputs": ["image: Input image"],
-          "outputs": ["model: Generated 3D model"]
+          "outputs": ["model: Generated 3D model", "image: Generated image"]
         },
-        "minComfyUIVersion": "0.36.0",
+        "minComfyUIVersion": "0.42.0",
         "capabilities": {
-          "workflow": ["api", "image-to-3d"]
-        }
-      },
-      {
-        "name": "api_tripo3_1_image_to_model",
-        "title": "Tripo H3.1: Image to Model",
-        "task": "Image to 3D",
-        "model": "Tripo",
-        "freshness": "established",
-        "usage": 40,
-        "recommend": "not_recommended",
-        "description": "Upload a reference image of your object. Generate a high-detail 3D model with dense geometry and PBR-ready materials.",
-        "io": {
-          "inputs": ["image: Reference image of the object for 3D model generation"],
-          "outputs": ["model: Generated 3D model with dense geometry and PBR textures using Tripo H3.1"]
-        },
-        "minComfyUIVersion": "0.35.1",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"]
+          "workflow": ["image-to-3d", "int8"]
         }
       },
       {
@@ -12688,19 +12616,73 @@
         }
       },
       {
-        "name": "api_tripo3_1_multiview_to_model",
-        "title": "Tripo H3.1: Multiview to Model",
-        "task": "Image to 3D",
-        "model": "Tripo",
-        "freshness": "established",
-        "usage": 32,
-        "recommend": "not_recommended",
-        "description": "Upload multiview images of your object. Generate a high-detail 3D model with dense geometry and PBR-ready materials.",
+        "name": "3d_ultratex_texture_3d_model",
+        "title": "UltraTex: Texture a 3D Model",
+        "task": "3D Generation",
+        "model": "UltraTex",
+        "freshness": "new",
+        "usage": 134,
+        "recommend": "medium",
+        "description": "Texture an untextured mesh from a single reference image. UltraTex renders the mesh into six world-normal views, paints albedo and metallic/roughness with two UltraTex LoRA passes on FLUX.2 Klein 9B, then bakes the result onto the mesh UVs and exports a PBR GLB with its PNG maps.",
         "io": {
-          "inputs": ["image×4: Multi-view images (front, left, back, right) of the object"],
-          "outputs": ["model: Generated 3D model in GLB format with PBR materials"]
+          "inputs": ["image: Reference image", "3d: Untextured mesh"],
+          "outputs": ["3d: Textured PBR GLB", "image: Albedo map", "image: Roughness map", "image: Metallic map"]
         },
-        "minComfyUIVersion": "0.35.1",
+        "minComfyUIVersion": "0.46.0",
+        "capabilities": {
+          "workflow": ["3d-texturing"]
+        }
+      },
+      {
+        "name": "3d_idol_image_to_gaussian_splat",
+        "title": "Idol: Image to Gaussian Splat",
+        "task": "Image to 3D",
+        "model": "TripoSplat",
+        "freshness": "recent",
+        "usage": 124,
+        "recommend": "low",
+        "description": "Turn a single image into a 3D Gaussian splat with Idol, Comfy-Org's fine-tune of TripoSplat: BiRefNet removes the backdrop, DINOv3 and the Flux2 VAE encode the view, and one pass decodes a 262k-point splat. Exports a .spz splat, an orbit preview and an experimental .glb mesh. Best on stylized characters and props.",
+        "io": {
+          "inputs": ["image×4: Multi-view images"],
+          "outputs": ["model: 3D scene"]
+        },
+        "minComfyUIVersion": "0.23.0",
+        "capabilities": {
+          "workflow": ["image-to-3d"]
+        }
+      },
+      {
+        "name": "3d_pixal3d_multi_views",
+        "title": "Pixal3D: Multi Views to 3D",
+        "task": "Image to 3D",
+        "model": "Pixal3D",
+        "freshness": "current",
+        "usage": 222,
+        "recommend": "medium",
+        "description": "Upload your own separate view images, or use one mixed multi-view turnaround sheet. The workflow prepares front, back, left and right views, then reconstructs a textured 3D model with Pixal3D Multi-View.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["model: Generated 3D model", "image: Generated image"]
+        },
+        "minComfyUIVersion": "0.42.0",
+        "capabilities": {
+          "workflow": ["image-to-3d", "int8"]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_3_6_image_to_model",
+        "title": "Hy3D 3.6: Image to Model",
+        "task": "Image to 3D",
+        "model": "Hunyuan3D",
+        "freshness": "new",
+        "usage": 118,
+        "recommend": "medium",
+        "description": "Upload a front-view image to reconstruct a textured 3D model with Hy3D 3.6. Optional left, right and back views improve coverage. Outputs a GLB mesh, an OBJ with its texture, and the texture map.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["model: Generated 3D model", "image: Generated image"]
+        },
+        "minComfyUIVersion": "0.46.5",
         "capabilities": {
           "workflow": ["api", "image-to-3d"]
         }
@@ -12717,315 +12699,6 @@
         "io": {
           "inputs": ["image×4: Input image"],
           "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.46.5",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"]
-        }
-      },
-      {
-        "name": "api_tripo3_5_text_to_model",
-        "title": "Tripo H3.5: Text to Model",
-        "task": "Text to 3D",
-        "model": "Tripo",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Generate a production-ready 3D model from a text prompt with Tripo H3.5, with high-density geometry and PBR materials. The optional upscale step sharpens the generated concept image before it is modelled.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.46.5",
-        "capabilities": {
-          "workflow": ["api", "text-to-3d"]
-        }
-      },
-      {
-        "name": "api_tripo3_0_image_to_model",
-        "title": "Tripo3.0: Image to Model",
-        "task": "Image to 3D",
-        "model": "Tripo",
-        "freshness": "established",
-        "usage": 13,
-        "recommend": "not_recommended",
-        "description": "Transform images or sketches into 3D models with Tripo 3.0's sharp geometry and production-ready PBR textures.",
-        "io": {
-          "inputs": ["image: Reference image or sketch to convert to 3D"],
-          "outputs": ["model: Generated 3D model in GLB format with textures"]
-        },
-        "minComfyUIVersion": "0.36.0",
-        "capabilities": {
-          "workflow": ["image-to-3d", "api"]
-        }
-      },
-      {
-        "name": "api_tripo_multiview_to_model",
-        "title": "Tripo 2.5: Multiview to Model",
-        "task": "Image to 3D",
-        "model": "Tripo",
-        "freshness": "established",
-        "usage": 19,
-        "recommend": "not_recommended",
-        "description": "Build 3D models from multiple angles with Tripo's advanced scanner.",
-        "io": {
-          "inputs": ["image×2: Multi-view images (front view plus at least one additional angle)"],
-          "outputs": ["model: Generated 3D model in GLB format"]
-        },
-        "minComfyUIVersion": "0.46.1",
-        "capabilities": {
-          "workflow": ["image-to-3d", "api"]
-        }
-      },
-      {
-        "name": "api_tripo_p2_text_to_model",
-        "title": "Tripo P2: Text to Model",
-        "task": "Text to 3D",
-        "model": "Tripo",
-        "freshness": "current",
-        "usage": 13,
-        "recommend": "not_recommended",
-        "description": "Generate production-ready 3D meshes from text prompts with Tripo P2, featuring native quad topology and mesh budgets up to 50,000 triangles or 25,000 quads. Ideal for game characters and props, hard-surface assets, and high-volume pipelines needing clean, rig-ready geometry.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.36.0",
-        "capabilities": {
-          "workflow": ["api", "text-to-3d"]
-        }
-      },
-      {
-        "name": "api_tripo_p1_image_to_model",
-        "title": "Tripo P1: Image to Model",
-        "task": "Image to 3D",
-        "model": "Tripo P1",
-        "freshness": "established",
-        "usage": 14,
-        "recommend": "not_recommended",
-        "description": "Upload a reference image of your subject. Generate a game-ready 3D model with clean topology and optimized polygon budgets",
-        "io": {
-          "inputs": ["image: Reference image of the subject for game-ready 3D model generation"],
-          "outputs": ["model: Generated game-ready 3D model with clean topology using Tripo P1"]
-        },
-        "minComfyUIVersion": "0.35.1",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"]
-        }
-      },
-      {
-        "name": "api_tripo_image_to_model",
-        "title": "Tripo 2.5: Image to Model",
-        "task": "Image to 3D",
-        "model": "Tripo",
-        "freshness": "established",
-        "usage": 14,
-        "recommend": "not_recommended",
-        "description": "Generate professional 3D assets from 2D images using Tripo engine.",
-        "io": {
-          "inputs": ["image: Reference image to convert to 3D model"],
-          "outputs": ["model: Generated 3D model in GLB format"]
-        },
-        "minComfyUIVersion": "0.36.0",
-        "capabilities": {
-          "workflow": ["image-to-3d", "api"]
-        }
-      },
-      {
-        "name": "api_tripo_p1_mv_to_model",
-        "title": "Tripo P1: Multiview to Model",
-        "task": "Image to 3D",
-        "model": "Tripo P1",
-        "freshness": "established",
-        "usage": 12,
-        "recommend": "not_recommended",
-        "description": "Upload an image or multi-view references to generate a clean low-poly 3D model with controlled polygon count and organized topology, ready for export to game engines.",
-        "io": {
-          "inputs": ["image×3: Multi-view reference images (front, side, back) of the object"],
-          "outputs": ["model: Generated 3D model in GLB format with optimized topology"]
-        },
-        "minComfyUIVersion": "0.35.1",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"],
-          "model_options": {
-            "TripoP1MultiviewToModelNode": ["P2"]
-          }
-        }
-      },
-      {
-        "name": "api_tripo3_1_text_to_model",
-        "title": "Tripo H3.1: Text to Model",
-        "task": "Text to 3D",
-        "model": "Tripo",
-        "freshness": "established",
-        "usage": 11,
-        "recommend": "not_recommended",
-        "description": "Generate production-ready 3D hero assets with high-density geometry and PBR materials. Takes text prompts or reference images as input and outputs detailed 3D meshes suitable for close-up renders and game assets.",
-        "io": {
-          "inputs": ["text: Text prompt describing the desired 3D model"],
-          "outputs": ["model: Generated 3D model in GLB format with PBR materials"]
-        },
-        "minComfyUIVersion": "0.35.1",
-        "capabilities": {
-          "workflow": ["api", "text-to-3d"]
-        }
-      },
-      {
-        "name": "api_tripo3_0_text_to_model",
-        "title": "Tripo3.0: Text to Model",
-        "task": "Text to 3D",
-        "model": "Tripo",
-        "freshness": "established",
-        "usage": 8,
-        "recommend": "not_recommended",
-        "description": "Generate precise 3D models from text with Tripo 3.0's ultra-high resolution geometry and realistic PBR materials.",
-        "io": {
-          "inputs": ["text: Text prompt describing the desired 3D model"],
-          "outputs": ["model: Generated 3D model in GLB format with PBR materials"]
-        },
-        "minComfyUIVersion": "0.36.0",
-        "capabilities": {
-          "workflow": ["text-to-3d", "api"]
-        }
-      },
-      {
-        "name": "api_tripo_text_to_model",
-        "title": "Tripo 2.5: Text to Model",
-        "task": "Text to 3D",
-        "model": "Tripo",
-        "freshness": "established",
-        "usage": 8,
-        "recommend": "not_recommended",
-        "description": "Craft 3D objects from descriptions with Tripo's text-driven modeling.",
-        "io": {
-          "inputs": ["text: Text prompt describing the desired 3D model"],
-          "outputs": ["model: Generated 3D model in GLB format"]
-        },
-        "minComfyUIVersion": "0.36.0",
-        "capabilities": {
-          "workflow": ["text-to-3d", "api"]
-        }
-      },
-      {
-        "name": "api_tripo_p1_text_to_model",
-        "title": "Tripo P1: Text to Model",
-        "task": "Text to 3D",
-        "model": "Tripo P1",
-        "freshness": "established",
-        "usage": 7,
-        "recommend": "not_recommended",
-        "description": "Input a text description of a 3D model. Generate a game-ready 3D model with clean topology and optimized polygon counts",
-        "io": {
-          "inputs": ["text: Text prompt describing the desired 3D model"],
-          "outputs": ["model: Generated 3D model with textures in GLB format"]
-        },
-        "minComfyUIVersion": "0.35.1",
-        "capabilities": {
-          "workflow": ["api", "text-to-3d"]
-        }
-      },
-      {
-        "name": "utility_sam3d_body",
-        "title": "SAM 3D Body: 3D Human Mesh Extraction From Video",
-        "task": "3D Generation",
-        "model": "SAM 3D Body",
-        "freshness": "current",
-        "usage": 109,
-        "recommend": "low",
-        "description": "Extract a full-body 3D human mesh from a single video frame using SAM 3D Body, guided by a text prompt to refine pose and shape estimation. The workflow loads one video and one text prompt, then outputs a reconstructed video showing the recovered human rig. Ideal for motion capture prototyping, biomechanics analysis, and character animation previsualization.",
-        "io": {
-          "inputs": ["video: Input video", "text: Prompt"],
-          "outputs": ["video: Generated video", "model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.34.0"
-      },
-      {
-        "name": "3d_hunyuan3d-v2.1",
-        "title": "HY 3D 2.1: Single View to Model",
-        "task": "Image to 3D",
-        "model": "Hunyuan3D",
-        "freshness": "established",
-        "usage": 161,
-        "recommend": "low",
-        "description": "Reconstruct a 3D model from a single photo using Hunyuan3D 2.1, converting one input image into a raw white-mesh geometry without textures or materials. Ideal for rapid 3D concepting, blockout prototyping, and asset preparation before texturing or retopology.",
-        "io": {
-          "inputs": ["image: Reference image for 3D"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.36.0",
-        "capabilities": {
-          "workflow": ["image-to-3d"]
-        }
-      },
-      {
-        "name": "3d_hunyuan3d_multiview_to_model",
-        "title": "HY 3D 2.0 MV",
-        "task": "Image to 3D",
-        "model": "Hunyuan3D",
-        "freshness": "established",
-        "usage": 75,
-        "recommend": "low",
-        "description": "Generate 3D models from multiple views using Hunyuan3D 2.0 MV.",
-        "io": {
-          "inputs": ["image: Reference image for 3D"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.3.28",
-        "capabilities": {
-          "workflow": ["image-to-3d"]
-        }
-      },
-      {
-        "name": "3d_hunyuan3d_image_to_model",
-        "title": "HY 3D 2.0",
-        "task": "Image to 3D",
-        "model": "Hunyuan3D",
-        "freshness": "established",
-        "usage": 16,
-        "recommend": "not_recommended",
-        "description": "Generate a textured-ready 3D mesh from a single image using Hunyuan3D 2.0's shape diffusion pipeline, which aligns geometry to the given image and outputs an untextured white mesh. Ideal for 3D asset prototyping, game and AR content prep, and as a base for later texture painting or handcrafted detailing.",
-        "io": {
-          "inputs": ["image: Reference image for 3D"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.36.0",
-        "capabilities": {
-          "workflow": ["image-to-3d"]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_image_to_model",
-        "title": "Hy3D: Image to Model",
-        "task": "Image to 3D",
-        "model": "Hunyuan3D",
-        "freshness": "established",
-        "usage": 26,
-        "recommend": "not_recommended",
-        "description": "Upload an image to generate a 3D model with geometry and PBR textures.",
-        "io": {
-          "inputs": ["image×4: One or more reference images (front required; left, right, back optional) for 3D model generation"],
-          "outputs": ["model: Generated 3D model with geometry and PBR textures using Hunyuan3D"]
-        },
-        "minComfyUIVersion": "0.23.0",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"],
-          "model_options": {
-            "TencentImageToModelNode": ["3.0", "3.1"]
-          }
-        }
-      },
-      {
-        "name": "api_hunyuan3d_3_6_image_to_model",
-        "title": "Hy3D 3.6: Image to Model",
-        "task": "Image to 3D",
-        "model": "Hunyuan3D",
-        "freshness": "new",
-        "usage": 118,
-        "recommend": "medium",
-        "description": "Upload a front-view image to reconstruct a textured 3D model with Hy3D 3.6. Optional left, right and back views improve coverage. Outputs a GLB mesh, an OBJ with its texture, and the texture map.",
-        "io": {
-          "inputs": ["image: Input image"],
-          "outputs": ["model: Generated 3D model", "image: Generated image"]
         },
         "minComfyUIVersion": "0.46.5",
         "capabilities": {
@@ -13051,130 +12724,91 @@
         }
       },
       {
-        "name": "api_hunyuan3d_3_6_text_to_model",
-        "title": "Hy3D 3.6: Text to Model",
-        "task": "Text to 3D",
-        "model": "Hunyuan3D",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Describe an object in a text prompt to generate a textured 3D model with Hy3D 3.6. Outputs a GLB mesh, an OBJ with its texture, and the texture map.",
+        "name": "api_patina_material_extract",
+        "title": "Patina: Material Extract",
+        "task": "3D Generation",
+        "model": "Patina",
+        "freshness": "recent",
+        "usage": 31,
+        "recommend": "not_recommended",
+        "description": "Pull a seamless, tiling PBR material out of a photo of a surface with Patina. The prompt says which surface to extract and which structure to keep, and the base texture comes back with basecolor, normal, roughness, metalness and height maps aligned pixel for pixel. Made for photos that already contain the material you want: brick walls, paving, plaster, fabric.",
         "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["model: Generated 3D model", "image: Generated image"]
+          "inputs": ["image: Input image"],
+          "outputs": ["image: Generated image"]
         },
-        "minComfyUIVersion": "0.46.5",
+        "minComfyUIVersion": "0.43.1",
         "capabilities": {
-          "workflow": ["api", "text-to-3d"]
+          "workflow": ["api"]
         }
       },
       {
-        "name": "3d_hunyuan3d_multiview_to_model_turbo",
-        "title": "HY 3D 2.0 MV Turbo",
+        "name": "3d_hunyuan3d-v2.1",
+        "title": "HY 3D 2.1: Single View to Model",
         "task": "Image to 3D",
         "model": "Hunyuan3D",
         "freshness": "established",
-        "usage": 29,
-        "recommend": "not_recommended",
-        "description": "Generate 3D models from multiple views using Hunyuan3D 2.0 MV Turbo.",
+        "usage": 161,
+        "recommend": "low",
+        "description": "Reconstruct a 3D model from a single photo using Hunyuan3D 2.1, converting one input image into a raw white-mesh geometry without textures or materials. Ideal for rapid 3D concepting, blockout prototyping, and asset preparation before texturing or retopology.",
         "io": {
           "inputs": ["image: Reference image for 3D"],
           "outputs": ["model: Generated 3D model"]
         },
-        "minComfyUIVersion": "0.3.28",
+        "minComfyUIVersion": "0.36.0",
         "capabilities": {
           "workflow": ["image-to-3d"]
         }
       },
       {
-        "name": "api_hunyuan3d_smart_topology",
-        "title": "Hy3D: Smart Topology",
-        "task": "3D Generation",
-        "model": "Hunyuan3D",
-        "freshness": "established",
-        "usage": 17,
+        "name": "api_patina_material_t2m",
+        "title": "Patina: Text to Material",
+        "task": "Text to Music",
+        "model": "Patina",
+        "freshness": "recent",
+        "usage": 16,
         "recommend": "not_recommended",
-        "description": "Upload a high-poly 3D model file. Generate a lower-polygon, topologically optimized 3D model with a specified reduction level.",
+        "description": "Generate a complete, seamlessly tiling PBR material from a text prompt with Patina. One run returns a base texture plus basecolor, normal, roughness, metalness and height maps that line up pixel for pixel, so the whole set drops straight into a 3D material. Works best on structured surfaces such as wood, stone, metal, fabric and ceramic tile; connect an image, optionally with a mask, to repaint an existing surface instead of inventing one.",
         "io": {
-          "inputs": ["model: Input high-poly 3D model to retopologize"],
-          "outputs": ["model: Optimized low-poly 3D model in GLB format"]
+          "inputs": ["text: Prompt"],
+          "outputs": ["image: Generated image"]
         },
-        "minComfyUIVersion": "0.16.4",
+        "minComfyUIVersion": "0.43.1",
         "capabilities": {
           "workflow": ["api"]
         }
       },
       {
-        "name": "api_hunyuan3d_retopo_uv",
-        "title": "Hy3D: Model Retopology and UV Unwrapping",
-        "task": "3D Generation",
-        "model": "Hunyuan3D",
-        "freshness": "established",
-        "usage": 12,
-        "recommend": "not_recommended",
-        "description": "Input a dense 3D mesh (from AI generation or photogrammetry) and use Hunyuan3D to produce a lightweight, retopologized GLB model with unwrapped UVs. This workflow optimizes topology and UVs for game asset use. Execution calls a third-party API, so response time depends on the server.",
+        "name": "api_hi3d_image_to_model",
+        "title": "Hi3D 3.0: Image to Model",
+        "task": "Image to 3D",
+        "model": "Hi3D",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Turn one image of an object into a textured 3D model with Hi3D 3.0. Pick the Flash, Quality or Master tier, choose geometry only or a PBR texture, and save GLB or STL.",
         "io": {
-          "inputs": ["model: Input dense 3D mesh (from AI generation or photogrammetry)"],
-          "outputs": ["model: Retopologized 3D model with UV unwrapped in GLB format"]
+          "inputs": ["image: Input image"],
+          "outputs": ["model: Generated 3D model"]
         },
-        "minComfyUIVersion": "0.16.4",
+        "minComfyUIVersion": "0.49.2",
         "capabilities": {
-          "workflow": ["api"]
+          "workflow": ["api", "image-to-3d"]
         }
       },
       {
-        "name": "api_hunyuan3d_text_to_model",
-        "title": "Hy3D: Text to Model",
-        "task": "Text to 3D",
-        "model": "Hunyuan3D",
-        "freshness": "established",
-        "usage": 12,
-        "recommend": "not_recommended",
-        "description": "Input a text prompt or upload a reference image to generate a detailed 3D model asset.",
-        "io": {
-          "inputs": ["text: Text prompt describing the desired 3D model"],
-          "outputs": ["model: Generated 3D model in GLB format"]
-        },
-        "minComfyUIVersion": "0.23.0",
-        "capabilities": {
-          "workflow": ["api", "text-to-3d"],
-          "model_options": {
-            "TencentTextToModelNode": ["3.0", "3.1"]
-          }
-        }
-      },
-      {
-        "name": "api_hunyuan3d_part",
-        "title": "Hy3D: 3D Parts Decomposition",
+        "name": "api_patina_material_i2m",
+        "title": "Patina: Image to Material",
         "task": "3D Generation",
-        "model": "Hunyuan3D",
-        "freshness": "established",
-        "usage": 12,
+        "model": "Patina",
+        "freshness": "recent",
+        "usage": 15,
         "recommend": "not_recommended",
-        "description": "This workflow decomposes a 3D model (FBX, under 100MB and 30,000 faces) into separated parts using Tencent’s Hunyuan3D model. It outputs a segmented GLB asset ready for reuse and editing. Execution runs via a third-party API, so response time depends on the server.",
+        "description": "Turn a photo of a surface into a seamless, tiling PBR material with Patina. The source image sets the pattern and Patina redraws it as a tileable material, returning basecolor, normal, roughness, metalness and height maps that line up pixel for pixel. Built for brick, stone, wood, plaster, fabric and ceramic tile; a mask can restrict the redraw to part of the image.",
         "io": {
-          "inputs": ["model: Input 3D model in FBX format to decompose into parts"],
-          "outputs": ["model: Decomposed 3D model in GLB format with separated parts"]
+          "inputs": ["image: Input image"],
+          "outputs": ["image: Generated image"]
         },
-        "minComfyUIVersion": "0.14.0",
-        "capabilities": {
-          "workflow": ["api"]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_model2uv",
-        "title": "Hy3D: UV Unwrapping",
-        "task": "3D Generation",
-        "model": "Hunyuan3D",
-        "freshness": "established",
-        "usage": 8,
-        "recommend": "not_recommended",
-        "description": "Upload a 3D model (FBX, OBJ, or GLB) to perform UV unwrapping via Hunyuan3D. The workflow outputs a processed GLB model with an optimized UV layout for texturing. This task runs through a third-party API, so response time depends on server availability.",
-        "io": {
-          "inputs": ["model: Input 3D model to unwrap UVs for"],
-          "outputs": ["model: UV-unwrapped 3D model in GLB format"]
-        },
-        "minComfyUIVersion": "0.14.0",
+        "minComfyUIVersion": "0.43.1",
         "capabilities": {
           "workflow": ["api"]
         }
@@ -13198,60 +12832,6 @@
         }
       },
       {
-        "name": "api_meshy7_5_image_to_model",
-        "title": "Meshy 7.5: Image to Model",
-        "task": "Image to 3D",
-        "model": "Meshy",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Turn one photo, render or concept sketch into a textured 3D model with Meshy 7.5. The mesh follows the silhouette and proportions of the image, texturing is optional and can run at 2k, 4k or 8k, and ultra mode rebuilds fine surface detail as real geometry instead of faking it in the texture.",
-        "io": {
-          "inputs": ["image: Input image"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.47.5",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"]
-        }
-      },
-      {
-        "name": "api_meshy7_5_multi_image_to_model",
-        "title": "Meshy 7.5: Multi-Image to Model",
-        "task": "Image to 3D",
-        "model": "Meshy",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Give Meshy 7.5 two to four views of the same subject and it fuses them into one textured mesh, which reads the back and the sides the single-image path has to guess. Ultra mode runs the refinement pass at 2k or 4k, and 4k is only available on Meshy 7.5 and latest.",
-        "io": {
-          "inputs": ["image×3: Input image"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.47.5",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"]
-        }
-      },
-      {
-        "name": "api_meshy7_1_image_to_model",
-        "title": "Meshy 7.1: Image to 3D",
-        "task": "Image to 3D",
-        "model": "Meshy",
-        "freshness": "recent",
-        "usage": 89,
-        "recommend": "low",
-        "description": "Generate a 3D model from a single image using Meshy 7.1's Ultra 4K geometry mode, which produces 4096³ meshes so fine surface detail like stitching, wood grain, and scales becomes real geometry rather than texture. Takes one input image. Ideal for high-fidelity asset creation, detailed prop modeling, and product visualization.",
-        "io": {
-          "inputs": ["image: Input image"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.37.0",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"]
-        }
-      },
-      {
         "name": "3d_seed3d_3_0_image_to_model",
         "title": "Seed3D 3.0: Image to 3D",
         "task": "Image to 3D",
@@ -13265,6 +12845,42 @@
           "outputs": ["model: Generated 3D model", "image: Generated image"]
         },
         "minComfyUIVersion": "0.49.0",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "api_hi3d_multiview_to_model",
+        "title": "Hi3D 3.0: Multi-View to Model",
+        "task": "Image to 3D",
+        "model": "Hi3D",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Reconstruct a 3D model from a front view plus optional back, left and right views with Hi3D 3.0. Quality and Master tiers set the face count; extra angles fill hidden surfaces.",
+        "io": {
+          "inputs": ["image×4: Input image"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.49.2",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "api_meshy7_5_image_to_model",
+        "title": "Meshy 7.5: Image to Model",
+        "task": "Image to 3D",
+        "model": "Meshy",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Turn one photo, render or concept sketch into a textured 3D model with Meshy 7.5. The mesh follows the silhouette and proportions of the image, texturing is optional and can run at 2k, 4k or 8k, and ultra mode rebuilds fine surface detail as real geometry instead of faking it in the texture.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.47.5",
         "capabilities": {
           "workflow": ["api", "image-to-3d"]
         }
@@ -13288,19 +12904,322 @@
         }
       },
       {
-        "name": "api_meshy_image_to_relief",
-        "title": "Meshy: Image to Relief",
+        "name": "api_hi3d_texture_model",
+        "title": "Hi3D 3.0: Texture Model",
+        "task": "3D Generation",
+        "model": "Hi3D",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Repaint an existing GLB model from one reference image with Hi3D 3.0. The geometry is kept while the model tier, PBR maps and texture resolution change the surface.",
+        "io": {
+          "inputs": ["image: Input image", "text: Prompt"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.49.2",
+        "capabilities": {
+          "workflow": ["3d-texturing", "api"]
+        }
+      },
+      {
+        "name": "api_meshy7_5_multi_image_to_model",
+        "title": "Meshy 7.5: Multi-Image to Model",
         "task": "Image to 3D",
         "model": "Meshy",
         "freshness": "new",
-        "usage": 23,
+        "usage": 0,
         "recommend": "medium",
-        "description": "Turn one photo into a bas-relief 3D model plus a 16-bit depth map for 3D printing, laser engraving and CNC carving. Relief height follows the image's brightness, so dark artwork on a light background reads as raised; carving mode, depth, plate, bend and mesh resolution describe the physical piece you are making.",
+        "description": "Give Meshy 7.5 two to four views of the same subject and it fuses them into one textured mesh, which reads the back and the sides the single-image path has to guess. Ultra mode runs the refinement pass at 2k or 4k, and 4k is only available on Meshy 7.5 and latest.",
         "io": {
-          "inputs": ["image: Input image"],
+          "inputs": ["image×3: Input image"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.47.5",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "api_tripo3_5_text_to_model",
+        "title": "Tripo H3.5: Text to Model",
+        "task": "Text to 3D",
+        "model": "Tripo",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Generate a production-ready 3D model from a text prompt with Tripo H3.5, with high-density geometry and PBR materials. The optional upscale step sharpens the generated concept image before it is modelled.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.46.5",
+        "capabilities": {
+          "workflow": ["api", "text-to-3d"]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_3_6_text_to_model",
+        "title": "Hy3D 3.6: Text to Model",
+        "task": "Text to 3D",
+        "model": "Hunyuan3D",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Describe an object in a text prompt to generate a textured 3D model with Hy3D 3.6. Outputs a GLB mesh, an OBJ with its texture, and the texture map.",
+        "io": {
+          "inputs": ["text: Prompt"],
           "outputs": ["model: Generated 3D model", "image: Generated image"]
         },
+        "minComfyUIVersion": "0.46.5",
+        "capabilities": {
+          "workflow": ["api", "text-to-3d"]
+        }
+      },
+      {
+        "name": "api_patina_pbr_maps",
+        "title": "Patina: PBR Maps",
+        "task": "3D Generation",
+        "model": "Patina",
+        "freshness": "recent",
+        "usage": 0,
+        "recommend": "not_recommended",
+        "description": "Turn one image into a set of PBR maps with Patina: basecolor, normal, roughness, metalness and height, all derived from exactly what the picture contains. No regeneration and no tiling - feed a flat, evenly lit surface photo or an existing basecolor map, pick the maps you need and drop them straight into a 3D material.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.43.1",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_hi3d_texture_model_multiview",
+        "title": "Hi3D 3.0: Texture Model (Multi-View)",
+        "task": "3D Generation",
+        "model": "Hi3D",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Repaint an existing GLB model from a front view plus optional back, left and right views with Hi3D 3.0. Geometry stays as it is and a metallic-roughness map can be added.",
+        "io": {
+          "inputs": ["image×4: Input image", "text: Prompt"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.49.2",
+        "capabilities": {
+          "workflow": ["3d-texturing", "api"]
+        }
+      },
+      {
+        "name": "utility_sam3d_body",
+        "title": "SAM 3D Body: 3D Human Mesh Extraction From Video",
+        "task": "3D Generation",
+        "model": "SAM 3D Body",
+        "freshness": "current",
+        "usage": 109,
+        "recommend": "low",
+        "description": "Extract a full-body 3D human mesh from a single video frame using SAM 3D Body, guided by a text prompt to refine pose and shape estimation. The workflow loads one video and one text prompt, then outputs a reconstructed video showing the recovered human rig. Ideal for motion capture prototyping, biomechanics analysis, and character animation previsualization.",
+        "io": {
+          "inputs": ["video: Input video", "text: Prompt"],
+          "outputs": ["video: Generated video", "model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.34.0"
+      },
+      {
+        "name": "api_hi3d_image_to_relief",
+        "title": "Hi3D 3.0: Image to Relief",
+        "task": "Image to 3D",
+        "model": "Hi3D",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Turn one photo into a printable relief mesh with Hi3D 3.0. Width and height are set in millimetres, with emboss or engrave style and an optional base plate, saved as GLB or STL.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.49.2",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model",
+        "title": "HY 3D 2.0 MV",
+        "task": "Image to 3D",
+        "model": "Hunyuan3D",
+        "freshness": "established",
+        "usage": 75,
+        "recommend": "low",
+        "description": "Generate 3D models from multiple views using Hunyuan3D 2.0 MV.",
+        "io": {
+          "inputs": ["image: Reference image for 3D"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.3.28",
+        "capabilities": {
+          "workflow": ["image-to-3d"]
+        }
+      },
+      {
+        "name": "api_hi3d_split_model",
+        "title": "Hi3D 3.0: Split Model",
+        "task": "3D Generation",
+        "model": "Hi3D",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Cut a 3D model into printable parts with Hi3D 3.0. Character mode splits a figure into up to six parts with ball, dovetail or pin joints; general mode splits any mesh by shape.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.49.2",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_meshy7_1_image_to_model",
+        "title": "Meshy 7.1: Image to 3D",
+        "task": "Image to 3D",
+        "model": "Meshy",
+        "freshness": "recent",
+        "usage": 89,
+        "recommend": "low",
+        "description": "Generate a 3D model from a single image using Meshy 7.1's Ultra 4K geometry mode, which produces 4096³ meshes so fine surface detail like stitching, wood grain, and scales becomes real geometry rather than texture. Takes one input image. Ideal for high-fidelity asset creation, detailed prop modeling, and product visualization.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.37.0",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "api_hi3d_multicolor_model",
+        "title": "Hi3D 3.0: Multicolor Model",
+        "task": "Color Adjustment",
+        "model": "Hi3D",
+        "freshness": "new",
+        "usage": 0,
+        "recommend": "medium",
+        "description": "Reduce a textured 3D model to a few flat colours with Hi3D 3.0 for multi-material printing, outputting GLB or 3MF with one mesh per colour region.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.49.2",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "3d_moge_perspective_to_mesh",
+        "title": "MoGe: Perspective Geometry Estimation",
+        "task": "Image to 3D",
+        "model": "MoGe",
+        "freshness": "established",
+        "usage": 41,
+        "recommend": "not_recommended",
+        "description": "Upload an image to estimate its perspective geometry. Generate a 3D depth map and surface normals from the input.",
+        "io": {
+          "inputs": ["image: Perspective image"],
+          "outputs": ["model: Estimated mesh"]
+        },
+        "minComfyUIVersion": "0.22.0",
+        "capabilities": {
+          "workflow": ["image-to-3d"]
+        }
+      },
+      {
+        "name": "api_tripo_p2_image_to_model",
+        "title": "Tripo P2: Image to Model",
+        "task": "Image to 3D",
+        "model": "Tripo P2",
+        "freshness": "current",
+        "usage": 49,
+        "recommend": "not_recommended",
+        "description": "Generate a production-ready 3D model from a single reference image using Tripo P2.0 Preview, which builds native quad topology with clean edge flow suited for rigging and animation. It takes 1 input image, with optional multi-view references for better side and back accuracy. Ideal for game characters and props, hard-surface mechanical assets, and high-volume real-time pipelines.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model_turbo",
+        "title": "HY 3D 2.0 MV Turbo",
+        "task": "Image to 3D",
+        "model": "Hunyuan3D",
+        "freshness": "established",
+        "usage": 29,
+        "recommend": "not_recommended",
+        "description": "Generate 3D models from multiple views using Hunyuan3D 2.0 MV Turbo.",
+        "io": {
+          "inputs": ["image: Reference image for 3D"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.3.28",
+        "capabilities": {
+          "workflow": ["image-to-3d"]
+        }
+      },
+      {
+        "name": "api_tripo_p2_multiview_to_model",
+        "title": "Tripo P2: Multiview to Model",
+        "task": "3D Generation",
+        "model": "Tripo P2",
+        "freshness": "recent",
+        "usage": 41,
+        "recommend": "not_recommended",
+        "description": "Generate production-ready 3D models from up to four reference views using Tripo P2.0 Preview, which reconstructs geometry with native quad topology and triangle meshes up to 50,000 faces. Ideal for game characters and props ready for rigging, hard-surface mechanical assets, and high-volume real-time pipelines.",
+        "io": {
+          "inputs": ["image×2: Input image"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_meshy_multi_image_to_model",
+        "title": "Meshy 6: Multi-Image to Model",
+        "task": "Image to 3D",
+        "model": "Meshy",
+        "freshness": "established",
+        "usage": 33,
+        "recommend": "not_recommended",
+        "description": "Create high-quality 3D models from multiple images using Meshy 6. More photos mean better detail capture, accurate proportions, and cleaner mesh structure.",
+        "io": {
+          "inputs": ["image×3: Multi-view reference images for accurate 3D reconstruction"],
+          "outputs": ["model: Generated 3D model in GLB format with textures"]
+        },
         "minComfyUIVersion": "0.46.3",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "api_tripo3_1_image_to_model",
+        "title": "Tripo H3.1: Image to Model",
+        "task": "Image to 3D",
+        "model": "Tripo",
+        "freshness": "established",
+        "usage": 40,
+        "recommend": "not_recommended",
+        "description": "Upload a reference image of your object. Generate a high-detail 3D model with dense geometry and PBR-ready materials.",
+        "io": {
+          "inputs": ["image: Reference image of the object for 3D model generation"],
+          "outputs": ["model: Generated 3D model with dense geometry and PBR textures using Tripo H3.1"]
+        },
+        "minComfyUIVersion": "0.35.1",
         "capabilities": {
           "workflow": ["api", "image-to-3d"]
         }
@@ -13324,6 +13243,24 @@
         }
       },
       {
+        "name": "api_tripo3_1_multiview_to_model",
+        "title": "Tripo H3.1: Multiview to Model",
+        "task": "Image to 3D",
+        "model": "Tripo",
+        "freshness": "established",
+        "usage": 32,
+        "recommend": "not_recommended",
+        "description": "Upload multiview images of your object. Generate a high-detail 3D model with dense geometry and PBR-ready materials.",
+        "io": {
+          "inputs": ["image×4: Multi-view images (front, left, back, right) of the object"],
+          "outputs": ["model: Generated 3D model in GLB format with PBR materials"]
+        },
+        "minComfyUIVersion": "0.35.1",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
         "name": "api_meshy_t2_5_smart_topology_i2m",
         "title": "Meshy T2.5: Image to Model (Smart Topology)",
         "task": "Image to 3D",
@@ -13342,237 +13279,24 @@
         }
       },
       {
-        "name": "api_meshy_multi_image_to_model",
-        "title": "Meshy 6: Multi-Image to Model",
+        "name": "api_hunyuan3d_image_to_model",
+        "title": "Hy3D: Image to Model",
         "task": "Image to 3D",
-        "model": "Meshy",
+        "model": "Hunyuan3D",
         "freshness": "established",
-        "usage": 33,
+        "usage": 26,
         "recommend": "not_recommended",
-        "description": "Create high-quality 3D models from multiple images using Meshy 6. More photos mean better detail capture, accurate proportions, and cleaner mesh structure.",
+        "description": "Upload an image to generate a 3D model with geometry and PBR textures.",
         "io": {
-          "inputs": ["image×3: Multi-view reference images for accurate 3D reconstruction"],
-          "outputs": ["model: Generated 3D model in GLB format with textures"]
-        },
-        "minComfyUIVersion": "0.46.3",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"]
-        }
-      },
-      {
-        "name": "api_meshy_text_to_model",
-        "title": "Meshy 6: Text to Model",
-        "task": "Text to 3D",
-        "model": "Meshy",
-        "freshness": "established",
-        "usage": 20,
-        "recommend": "not_recommended",
-        "description": "Generate high-quality 3D models from text prompts using Meshy 6. Create characters with refined geometry, mechanical objects with sharp edges, or game-ready low-poly assets.",
-        "io": {
-          "inputs": ["text: Text prompt describing the desired 3D model"],
-          "outputs": ["model: Generated 3D model in GLB format with textures"]
-        },
-        "minComfyUIVersion": "0.46.3",
-        "capabilities": {
-          "workflow": ["text-to-3d", "api"]
-        }
-      },
-      {
-        "name": "api_meshy_t2_5_smart_topology_t2m",
-        "title": "Meshy T2.5: Text to Model (Smart Topology)",
-        "task": "Text to 3D",
-        "model": "Meshy",
-        "freshness": "recent",
-        "usage": 12,
-        "recommend": "not_recommended",
-        "description": "Generate a game-ready 3D model from a text prompt with Meshy T2.5. Meshy T2.5 builds the mesh at the triangle budget you set instead of generating a dense mesh and retopologizing it afterwards, so the result drops straight into a game engine. No input files required. Ideal for props, environment dressing and low-poly game assets that need a predictable triangle count.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.42.5",
-        "capabilities": {
-          "workflow": ["api", "text-to-3d"]
-        }
-      },
-      {
-        "name": "api_meshy_image_to_model",
-        "title": "Meshy 6: Image to Model",
-        "task": "Image to 3D",
-        "model": "Meshy",
-        "freshness": "established",
-        "usage": 16,
-        "recommend": "not_recommended",
-        "description": "Upload an image and generate a 3D model with Meshy 6. Create characters, objects, or mechanical parts with production-quality geometry and clean topology.",
-        "io": {
-          "inputs": ["image: Reference image to generate the 3D model from"],
-          "outputs": ["model: Generated 3D model in GLB format with textures"]
-        },
-        "minComfyUIVersion": "0.33.4",
-        "capabilities": {
-          "workflow": ["image-to-3d", "api"]
-        }
-      },
-      {
-        "name": "api_meshy7_text_to_model",
-        "title": "Meshy 7: Text to 3D",
-        "task": "3D Generation",
-        "model": "Meshy",
-        "freshness": "current",
-        "usage": 19,
-        "recommend": "not_recommended",
-        "description": "Generate production-ready 3D models from a text prompt with Meshy 7, a text-to-3D model that sets a new standard for geometry alignment, faithfully matching the input's proportions, part placement, and surface details. Ideal for concept art turnarounds, character and prop modeling from sketches, and any workflow where preserving the original design's intent is critical.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.46.3",
-        "capabilities": {
-          "workflow": ["api"]
-        }
-      },
-      {
-        "name": "api_meshy7_1_text_to_model",
-        "title": "Meshy 7.1: Text to Model",
-        "task": "Text to 3D",
-        "model": "Meshy",
-        "freshness": "recent",
-        "usage": 14,
-        "recommend": "not_recommended",
-        "description": "Generate detailed 3D models from text prompts using Meshy 7.1, with an optional Ultra 4K geometry mode that captures fine surface detail like stitching, wood grain, and scales as real geometry. Ideal for game asset creation, product visualization, and 3D printing preparation.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.37.0",
-        "capabilities": {
-          "workflow": ["api", "text-to-3d"]
-        }
-      },
-      {
-        "name": "3d_moge_perspective_to_mesh",
-        "title": "MoGe: Perspective Geometry Estimation",
-        "task": "Image to 3D",
-        "model": "MoGe",
-        "freshness": "established",
-        "usage": 41,
-        "recommend": "not_recommended",
-        "description": "Upload an image to estimate its perspective geometry. Generate a 3D depth map and surface normals from the input.",
-        "io": {
-          "inputs": ["image: Perspective image"],
-          "outputs": ["model: Estimated mesh"]
-        },
-        "minComfyUIVersion": "0.22.0",
-        "capabilities": {
-          "workflow": ["image-to-3d"]
-        }
-      },
-      {
-        "name": "3d_moge_panorama_to_mesh",
-        "title": "MoGe: Panorama to Mesh",
-        "task": "Image to 3D",
-        "model": "MoGe",
-        "freshness": "established",
-        "usage": 14,
-        "recommend": "not_recommended",
-        "description": "Upload an equirectangular 360° panorama image and generate a textured GLB mesh with vertex colors.",
-        "io": {
-          "inputs": ["image: Reference image for 3D"],
-          "outputs": ["model: Generated 3D model"]
-        },
-        "minComfyUIVersion": "0.22.0",
-        "capabilities": {
-          "workflow": ["image-to-3d"]
-        }
-      },
-      {
-        "name": "api_rodin3d_gen2_5_image_to_3d",
-        "title": "Rodin Gen2.5: Image to Model",
-        "task": "Image to 3D",
-        "model": "Rodin",
-        "freshness": "established",
-        "usage": 20,
-        "recommend": "not_recommended",
-        "description": "This workflow converts a single or multi-view image into a 3D model using Rodin Gen2.5. It accepts a reference image of the object and outputs a GLB model file with adjustable quality and enhanced textures. Execution depends on a third-party API, so overall time varies with server response.",
-        "io": {
-          "inputs": ["image: Reference image of the object to convert to 3D"],
-          "outputs": ["model: Generated 3D model in GLB format"]
-        },
-        "minComfyUIVersion": "0.22.2",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"]
-        }
-      },
-      {
-        "name": "api_rodin_multiview_to_model",
-        "title": "Rodin: Multiview to Model",
-        "task": "Image to 3D",
-        "model": "Rodin",
-        "freshness": "established",
-        "usage": 13,
-        "recommend": "not_recommended",
-        "description": "Sculpt comprehensive 3D models using Rodin's multi-angle reconstruction.",
-        "io": {
-          "inputs": ["image×3: Multi-view photos from different angles for 3D reconstruction"],
-          "outputs": ["model: Generated 3D model with multiple refinement levels"]
+          "inputs": ["image×4: One or more reference images (front required; left, right, back optional) for 3D model generation"],
+          "outputs": ["model: Generated 3D model with geometry and PBR textures using Hunyuan3D"]
         },
         "minComfyUIVersion": "0.23.0",
         "capabilities": {
-          "workflow": ["image-to-3d", "api"]
-        }
-      },
-      {
-        "name": "api_rodin_gen2",
-        "title": "Rodin: Gen-2 Image to Model",
-        "task": "Image to 3D",
-        "model": "Rodin",
-        "freshness": "established",
-        "usage": 12,
-        "recommend": "not_recommended",
-        "description": "Generate detailed 4X mesh quality 3D models from photos using Rodin Gen2",
-        "io": {
-          "inputs": ["image: Reference photo to convert to 3D model"],
-          "outputs": ["model: Generated 3D model in GLB format at 4X mesh quality"]
-        },
-        "minComfyUIVersion": "0.23.0",
-        "capabilities": {
-          "workflow": ["api", "image-to-3d"]
-        }
-      },
-      {
-        "name": "api_rodin_image_to_model",
-        "title": "Rodin: Image to Model",
-        "task": "Image to 3D",
-        "model": "Rodin",
-        "freshness": "established",
-        "usage": 4,
-        "recommend": "not_recommended",
-        "description": "Generate detailed 3D models from single photos using Rodin AI.",
-        "io": {
-          "inputs": ["image: Reference photo to convert to 3D model"],
-          "outputs": ["model: Generated 3D model with multiple refinement levels"]
-        },
-        "minComfyUIVersion": "0.23.0",
-        "capabilities": {
-          "workflow": ["image-to-3d", "api"]
-        }
-      },
-      {
-        "name": "api_rodin3d_gen2_5_text_to_3d",
-        "title": "Rodin Gen2.5: Text to Model",
-        "task": "Text to 3D",
-        "model": "Rodin",
-        "freshness": "established",
-        "usage": 1,
-        "recommend": "not_recommended",
-        "description": "Use a text prompt to generate a textured 3D model in GLB format via Rodin Gen2.5. This workflow calls a third-party API, so execution speed depends on server-side processing.",
-        "io": {
-          "inputs": ["text: Text prompt describing the desired 3D model"],
-          "outputs": ["model: Generated 3D model in GLB format"]
-        },
-        "minComfyUIVersion": "0.22.2",
-        "capabilities": {
-          "workflow": ["api", "text-to-3d"]
+          "workflow": ["api", "image-to-3d"],
+          "model_options": {
+            "TencentImageToModelNode": ["3.0", "3.1"]
+          }
         }
       },
       {
@@ -13597,75 +13321,21 @@
         }
       },
       {
-        "name": "api_patina_material_t2m",
-        "title": "Patina: Text to Material",
-        "task": "Text to Music",
-        "model": "Patina",
-        "freshness": "recent",
+        "name": "3d_hunyuan3d_image_to_model",
+        "title": "HY 3D 2.0",
+        "task": "Image to 3D",
+        "model": "Hunyuan3D",
+        "freshness": "established",
         "usage": 16,
         "recommend": "not_recommended",
-        "description": "Generate a complete, seamlessly tiling PBR material from a text prompt with Patina. One run returns a base texture plus basecolor, normal, roughness, metalness and height maps that line up pixel for pixel, so the whole set drops straight into a 3D material. Works best on structured surfaces such as wood, stone, metal, fabric and ceramic tile; connect an image, optionally with a mask, to repaint an existing surface instead of inventing one.",
+        "description": "Generate a textured-ready 3D mesh from a single image using Hunyuan3D 2.0's shape diffusion pipeline, which aligns geometry to the given image and outputs an untextured white mesh. Ideal for 3D asset prototyping, game and AR content prep, and as a base for later texture painting or handcrafted detailing.",
         "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["image: Generated image"]
+          "inputs": ["image: Reference image for 3D"],
+          "outputs": ["model: Generated 3D model"]
         },
-        "minComfyUIVersion": "0.43.1",
+        "minComfyUIVersion": "0.36.0",
         "capabilities": {
-          "workflow": ["api"]
-        }
-      },
-      {
-        "name": "api_patina_material_i2m",
-        "title": "Patina: Image to Material",
-        "task": "3D Generation",
-        "model": "Patina",
-        "freshness": "recent",
-        "usage": 15,
-        "recommend": "not_recommended",
-        "description": "Turn a photo of a surface into a seamless, tiling PBR material with Patina. The source image sets the pattern and Patina redraws it as a tileable material, returning basecolor, normal, roughness, metalness and height maps that line up pixel for pixel. Built for brick, stone, wood, plaster, fabric and ceramic tile; a mask can restrict the redraw to part of the image.",
-        "io": {
-          "inputs": ["image: Input image"],
-          "outputs": ["image: Generated image"]
-        },
-        "minComfyUIVersion": "0.43.1",
-        "capabilities": {
-          "workflow": ["api"]
-        }
-      },
-      {
-        "name": "api_patina_pbr_maps",
-        "title": "Patina: PBR Maps",
-        "task": "3D Generation",
-        "model": "Patina",
-        "freshness": "recent",
-        "usage": 0,
-        "recommend": "not_recommended",
-        "description": "Turn one image into a set of PBR maps with Patina: basecolor, normal, roughness, metalness and height, all derived from exactly what the picture contains. No regeneration and no tiling - feed a flat, evenly lit surface photo or an existing basecolor map, pick the maps you need and drop them straight into a 3D material.",
-        "io": {
-          "inputs": ["image: Input image"],
-          "outputs": ["image: Generated image"]
-        },
-        "minComfyUIVersion": "0.43.1",
-        "capabilities": {
-          "workflow": ["api"]
-        }
-      },
-      {
-        "name": "api_patina_material_extract",
-        "title": "Patina: Material Extract",
-        "task": "3D Generation",
-        "model": "Patina",
-        "freshness": "recent",
-        "usage": 31,
-        "recommend": "not_recommended",
-        "description": "Pull a seamless, tiling PBR material out of a photo of a surface with Patina. The prompt says which surface to extract and which structure to keep, and the base texture comes back with basecolor, normal, roughness, metalness and height maps aligned pixel for pixel. Made for photos that already contain the material you want: brick walls, paving, plaster, fabric.",
-        "io": {
-          "inputs": ["image: Input image"],
-          "outputs": ["image: Generated image"]
-        },
-        "minComfyUIVersion": "0.43.1",
-        "capabilities": {
-          "workflow": ["api"]
+          "workflow": ["image-to-3d"]
         }
       },
       {
@@ -13687,6 +13357,498 @@
           "model_options": {
             "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
           }
+        }
+      },
+      {
+        "name": "api_meshy_image_to_relief",
+        "title": "Meshy: Image to Relief",
+        "task": "Image to 3D",
+        "model": "Meshy",
+        "freshness": "new",
+        "usage": 23,
+        "recommend": "medium",
+        "description": "Turn one photo into a bas-relief 3D model plus a 16-bit depth map for 3D printing, laser engraving and CNC carving. Relief height follows the image's brightness, so dark artwork on a light background reads as raised; carving mode, depth, plate, bend and mesh resolution describe the physical piece you are making.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["model: Generated 3D model", "image: Generated image"]
+        },
+        "minComfyUIVersion": "0.46.3",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "3d_moge_panorama_to_mesh",
+        "title": "MoGe: Panorama to Mesh",
+        "task": "Image to 3D",
+        "model": "MoGe",
+        "freshness": "established",
+        "usage": 14,
+        "recommend": "not_recommended",
+        "description": "Upload an equirectangular 360° panorama image and generate a textured GLB mesh with vertex colors.",
+        "io": {
+          "inputs": ["image: Reference image for 3D"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.22.0",
+        "capabilities": {
+          "workflow": ["image-to-3d"]
+        }
+      },
+      {
+        "name": "api_meshy_text_to_model",
+        "title": "Meshy 6: Text to Model",
+        "task": "Text to 3D",
+        "model": "Meshy",
+        "freshness": "established",
+        "usage": 20,
+        "recommend": "not_recommended",
+        "description": "Generate high-quality 3D models from text prompts using Meshy 6. Create characters with refined geometry, mechanical objects with sharp edges, or game-ready low-poly assets.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired 3D model"],
+          "outputs": ["model: Generated 3D model in GLB format with textures"]
+        },
+        "minComfyUIVersion": "0.46.3",
+        "capabilities": {
+          "workflow": ["text-to-3d", "api"]
+        }
+      },
+      {
+        "name": "api_rodin3d_gen2_5_image_to_3d",
+        "title": "Rodin Gen2.5: Image to Model",
+        "task": "Image to 3D",
+        "model": "Rodin",
+        "freshness": "established",
+        "usage": 20,
+        "recommend": "not_recommended",
+        "description": "This workflow converts a single or multi-view image into a 3D model using Rodin Gen2.5. It accepts a reference image of the object and outputs a GLB model file with adjustable quality and enhanced textures. Execution depends on a third-party API, so overall time varies with server response.",
+        "io": {
+          "inputs": ["image: Reference image of the object to convert to 3D"],
+          "outputs": ["model: Generated 3D model in GLB format"]
+        },
+        "minComfyUIVersion": "0.22.2",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "api_meshy7_text_to_model",
+        "title": "Meshy 7: Text to 3D",
+        "task": "3D Generation",
+        "model": "Meshy",
+        "freshness": "current",
+        "usage": 19,
+        "recommend": "not_recommended",
+        "description": "Generate production-ready 3D models from a text prompt with Meshy 7, a text-to-3D model that sets a new standard for geometry alignment, faithfully matching the input's proportions, part placement, and surface details. Ideal for concept art turnarounds, character and prop modeling from sketches, and any workflow where preserving the original design's intent is critical.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.46.3",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_tripo_multiview_to_model",
+        "title": "Tripo 2.5: Multiview to Model",
+        "task": "Image to 3D",
+        "model": "Tripo",
+        "freshness": "established",
+        "usage": 19,
+        "recommend": "not_recommended",
+        "description": "Build 3D models from multiple angles with Tripo's advanced scanner.",
+        "io": {
+          "inputs": ["image×2: Multi-view images (front view plus at least one additional angle)"],
+          "outputs": ["model: Generated 3D model in GLB format"]
+        },
+        "minComfyUIVersion": "0.46.1",
+        "capabilities": {
+          "workflow": ["image-to-3d", "api"]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_smart_topology",
+        "title": "Hy3D: Smart Topology",
+        "task": "3D Generation",
+        "model": "Hunyuan3D",
+        "freshness": "established",
+        "usage": 17,
+        "recommend": "not_recommended",
+        "description": "Upload a high-poly 3D model file. Generate a lower-polygon, topologically optimized 3D model with a specified reduction level.",
+        "io": {
+          "inputs": ["model: Input high-poly 3D model to retopologize"],
+          "outputs": ["model: Optimized low-poly 3D model in GLB format"]
+        },
+        "minComfyUIVersion": "0.16.4",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_meshy_image_to_model",
+        "title": "Meshy 6: Image to Model",
+        "task": "Image to 3D",
+        "model": "Meshy",
+        "freshness": "established",
+        "usage": 16,
+        "recommend": "not_recommended",
+        "description": "Upload an image and generate a 3D model with Meshy 6. Create characters, objects, or mechanical parts with production-quality geometry and clean topology.",
+        "io": {
+          "inputs": ["image: Reference image to generate the 3D model from"],
+          "outputs": ["model: Generated 3D model in GLB format with textures"]
+        },
+        "minComfyUIVersion": "0.33.4",
+        "capabilities": {
+          "workflow": ["image-to-3d", "api"]
+        }
+      },
+      {
+        "name": "api_tripo_p1_image_to_model",
+        "title": "Tripo P1: Image to Model",
+        "task": "Image to 3D",
+        "model": "Tripo P1",
+        "freshness": "established",
+        "usage": 14,
+        "recommend": "not_recommended",
+        "description": "Upload a reference image of your subject. Generate a game-ready 3D model with clean topology and optimized polygon budgets",
+        "io": {
+          "inputs": ["image: Reference image of the subject for game-ready 3D model generation"],
+          "outputs": ["model: Generated game-ready 3D model with clean topology using Tripo P1"]
+        },
+        "minComfyUIVersion": "0.35.1",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "api_meshy7_1_text_to_model",
+        "title": "Meshy 7.1: Text to Model",
+        "task": "Text to 3D",
+        "model": "Meshy",
+        "freshness": "recent",
+        "usage": 14,
+        "recommend": "not_recommended",
+        "description": "Generate detailed 3D models from text prompts using Meshy 7.1, with an optional Ultra 4K geometry mode that captures fine surface detail like stitching, wood grain, and scales as real geometry. Ideal for game asset creation, product visualization, and 3D printing preparation.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.37.0",
+        "capabilities": {
+          "workflow": ["api", "text-to-3d"]
+        }
+      },
+      {
+        "name": "api_tripo_image_to_model",
+        "title": "Tripo 2.5: Image to Model",
+        "task": "Image to 3D",
+        "model": "Tripo",
+        "freshness": "established",
+        "usage": 14,
+        "recommend": "not_recommended",
+        "description": "Generate professional 3D assets from 2D images using Tripo engine.",
+        "io": {
+          "inputs": ["image: Reference image to convert to 3D model"],
+          "outputs": ["model: Generated 3D model in GLB format"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["image-to-3d", "api"]
+        }
+      },
+      {
+        "name": "api_rodin_multiview_to_model",
+        "title": "Rodin: Multiview to Model",
+        "task": "Image to 3D",
+        "model": "Rodin",
+        "freshness": "established",
+        "usage": 13,
+        "recommend": "not_recommended",
+        "description": "Sculpt comprehensive 3D models using Rodin's multi-angle reconstruction.",
+        "io": {
+          "inputs": ["image×3: Multi-view photos from different angles for 3D reconstruction"],
+          "outputs": ["model: Generated 3D model with multiple refinement levels"]
+        },
+        "minComfyUIVersion": "0.23.0",
+        "capabilities": {
+          "workflow": ["image-to-3d", "api"]
+        }
+      },
+      {
+        "name": "api_tripo_p2_text_to_model",
+        "title": "Tripo P2: Text to Model",
+        "task": "Text to 3D",
+        "model": "Tripo",
+        "freshness": "current",
+        "usage": 13,
+        "recommend": "not_recommended",
+        "description": "Generate production-ready 3D meshes from text prompts with Tripo P2, featuring native quad topology and mesh budgets up to 50,000 triangles or 25,000 quads. Ideal for game characters and props, hard-surface assets, and high-volume pipelines needing clean, rig-ready geometry.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["api", "text-to-3d"]
+        }
+      },
+      {
+        "name": "api_meshy_t2_5_smart_topology_t2m",
+        "title": "Meshy T2.5: Text to Model (Smart Topology)",
+        "task": "Text to 3D",
+        "model": "Meshy",
+        "freshness": "recent",
+        "usage": 12,
+        "recommend": "not_recommended",
+        "description": "Generate a game-ready 3D model from a text prompt with Meshy T2.5. Meshy T2.5 builds the mesh at the triangle budget you set instead of generating a dense mesh and retopologizing it afterwards, so the result drops straight into a game engine. No input files required. Ideal for props, environment dressing and low-poly game assets that need a predictable triangle count.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["model: Generated 3D model"]
+        },
+        "minComfyUIVersion": "0.42.5",
+        "capabilities": {
+          "workflow": ["api", "text-to-3d"]
+        }
+      },
+      {
+        "name": "api_tripo3_0_image_to_model",
+        "title": "Tripo3.0: Image to Model",
+        "task": "Image to 3D",
+        "model": "Tripo",
+        "freshness": "established",
+        "usage": 13,
+        "recommend": "not_recommended",
+        "description": "Transform images or sketches into 3D models with Tripo 3.0's sharp geometry and production-ready PBR textures.",
+        "io": {
+          "inputs": ["image: Reference image or sketch to convert to 3D"],
+          "outputs": ["model: Generated 3D model in GLB format with textures"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["image-to-3d", "api"]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_retopo_uv",
+        "title": "Hy3D: Model Retopology and UV Unwrapping",
+        "task": "3D Generation",
+        "model": "Hunyuan3D",
+        "freshness": "established",
+        "usage": 12,
+        "recommend": "not_recommended",
+        "description": "Input a dense 3D mesh (from AI generation or photogrammetry) and use Hunyuan3D to produce a lightweight, retopologized GLB model with unwrapped UVs. This workflow optimizes topology and UVs for game asset use. Execution calls a third-party API, so response time depends on the server.",
+        "io": {
+          "inputs": ["model: Input dense 3D mesh (from AI generation or photogrammetry)"],
+          "outputs": ["model: Retopologized 3D model with UV unwrapped in GLB format"]
+        },
+        "minComfyUIVersion": "0.16.4",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_tripo_p1_mv_to_model",
+        "title": "Tripo P1: Multiview to Model",
+        "task": "Image to 3D",
+        "model": "Tripo P1",
+        "freshness": "established",
+        "usage": 12,
+        "recommend": "not_recommended",
+        "description": "Upload an image or multi-view references to generate a clean low-poly 3D model with controlled polygon count and organized topology, ready for export to game engines.",
+        "io": {
+          "inputs": ["image×3: Multi-view reference images (front, side, back) of the object"],
+          "outputs": ["model: Generated 3D model in GLB format with optimized topology"]
+        },
+        "minComfyUIVersion": "0.35.1",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"],
+          "model_options": {
+            "TripoP1MultiviewToModelNode": ["P2"]
+          }
+        }
+      },
+      {
+        "name": "api_hunyuan3d_text_to_model",
+        "title": "Hy3D: Text to Model",
+        "task": "Text to 3D",
+        "model": "Hunyuan3D",
+        "freshness": "established",
+        "usage": 12,
+        "recommend": "not_recommended",
+        "description": "Input a text prompt or upload a reference image to generate a detailed 3D model asset.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired 3D model"],
+          "outputs": ["model: Generated 3D model in GLB format"]
+        },
+        "minComfyUIVersion": "0.23.0",
+        "capabilities": {
+          "workflow": ["api", "text-to-3d"],
+          "model_options": {
+            "TencentTextToModelNode": ["3.0", "3.1"]
+          }
+        }
+      },
+      {
+        "name": "api_rodin_gen2",
+        "title": "Rodin: Gen-2 Image to Model",
+        "task": "Image to 3D",
+        "model": "Rodin",
+        "freshness": "established",
+        "usage": 12,
+        "recommend": "not_recommended",
+        "description": "Generate detailed 4X mesh quality 3D models from photos using Rodin Gen2",
+        "io": {
+          "inputs": ["image: Reference photo to convert to 3D model"],
+          "outputs": ["model: Generated 3D model in GLB format at 4X mesh quality"]
+        },
+        "minComfyUIVersion": "0.23.0",
+        "capabilities": {
+          "workflow": ["api", "image-to-3d"]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_part",
+        "title": "Hy3D: 3D Parts Decomposition",
+        "task": "3D Generation",
+        "model": "Hunyuan3D",
+        "freshness": "established",
+        "usage": 12,
+        "recommend": "not_recommended",
+        "description": "This workflow decomposes a 3D model (FBX, under 100MB and 30,000 faces) into separated parts using Tencent’s Hunyuan3D model. It outputs a segmented GLB asset ready for reuse and editing. Execution runs via a third-party API, so response time depends on the server.",
+        "io": {
+          "inputs": ["model: Input 3D model in FBX format to decompose into parts"],
+          "outputs": ["model: Decomposed 3D model in GLB format with separated parts"]
+        },
+        "minComfyUIVersion": "0.14.0",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_tripo3_1_text_to_model",
+        "title": "Tripo H3.1: Text to Model",
+        "task": "Text to 3D",
+        "model": "Tripo",
+        "freshness": "established",
+        "usage": 11,
+        "recommend": "not_recommended",
+        "description": "Generate production-ready 3D hero assets with high-density geometry and PBR materials. Takes text prompts or reference images as input and outputs detailed 3D meshes suitable for close-up renders and game assets.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired 3D model"],
+          "outputs": ["model: Generated 3D model in GLB format with PBR materials"]
+        },
+        "minComfyUIVersion": "0.35.1",
+        "capabilities": {
+          "workflow": ["api", "text-to-3d"]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_model2uv",
+        "title": "Hy3D: UV Unwrapping",
+        "task": "3D Generation",
+        "model": "Hunyuan3D",
+        "freshness": "established",
+        "usage": 8,
+        "recommend": "not_recommended",
+        "description": "Upload a 3D model (FBX, OBJ, or GLB) to perform UV unwrapping via Hunyuan3D. The workflow outputs a processed GLB model with an optimized UV layout for texturing. This task runs through a third-party API, so response time depends on server availability.",
+        "io": {
+          "inputs": ["model: Input 3D model to unwrap UVs for"],
+          "outputs": ["model: UV-unwrapped 3D model in GLB format"]
+        },
+        "minComfyUIVersion": "0.14.0",
+        "capabilities": {
+          "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_tripo3_0_text_to_model",
+        "title": "Tripo3.0: Text to Model",
+        "task": "Text to 3D",
+        "model": "Tripo",
+        "freshness": "established",
+        "usage": 8,
+        "recommend": "not_recommended",
+        "description": "Generate precise 3D models from text with Tripo 3.0's ultra-high resolution geometry and realistic PBR materials.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired 3D model"],
+          "outputs": ["model: Generated 3D model in GLB format with PBR materials"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["text-to-3d", "api"]
+        }
+      },
+      {
+        "name": "api_rodin_image_to_model",
+        "title": "Rodin: Image to Model",
+        "task": "Image to 3D",
+        "model": "Rodin",
+        "freshness": "established",
+        "usage": 4,
+        "recommend": "not_recommended",
+        "description": "Generate detailed 3D models from single photos using Rodin AI.",
+        "io": {
+          "inputs": ["image: Reference photo to convert to 3D model"],
+          "outputs": ["model: Generated 3D model with multiple refinement levels"]
+        },
+        "minComfyUIVersion": "0.23.0",
+        "capabilities": {
+          "workflow": ["image-to-3d", "api"]
+        }
+      },
+      {
+        "name": "api_tripo_text_to_model",
+        "title": "Tripo 2.5: Text to Model",
+        "task": "Text to 3D",
+        "model": "Tripo",
+        "freshness": "established",
+        "usage": 8,
+        "recommend": "not_recommended",
+        "description": "Craft 3D objects from descriptions with Tripo's text-driven modeling.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired 3D model"],
+          "outputs": ["model: Generated 3D model in GLB format"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["text-to-3d", "api"]
+        }
+      },
+      {
+        "name": "api_rodin3d_gen2_5_text_to_3d",
+        "title": "Rodin Gen2.5: Text to Model",
+        "task": "Text to 3D",
+        "model": "Rodin",
+        "freshness": "established",
+        "usage": 1,
+        "recommend": "not_recommended",
+        "description": "Use a text prompt to generate a textured 3D model in GLB format via Rodin Gen2.5. This workflow calls a third-party API, so execution speed depends on server-side processing.",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired 3D model"],
+          "outputs": ["model: Generated 3D model in GLB format"]
+        },
+        "minComfyUIVersion": "0.22.2",
+        "capabilities": {
+          "workflow": ["api", "text-to-3d"]
+        }
+      },
+      {
+        "name": "api_tripo_p1_text_to_model",
+        "title": "Tripo P1: Text to Model",
+        "task": "Text to 3D",
+        "model": "Tripo P1",
+        "freshness": "established",
+        "usage": 7,
+        "recommend": "not_recommended",
+        "description": "Input a text description of a 3D model. Generate a game-ready 3D model with clean topology and optimized polygon counts",
+        "io": {
+          "inputs": ["text: Text prompt describing the desired 3D model"],
+          "outputs": ["model: Generated 3D model with textures in GLB format"]
+        },
+        "minComfyUIVersion": "0.35.1",
+        "capabilities": {
+          "workflow": ["api", "text-to-3d"]
         }
       }
     ]
