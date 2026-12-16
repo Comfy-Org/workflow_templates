@@ -372,6 +372,7 @@ def cmd_create(args: argparse.Namespace) -> int:
     change_id = args.change_id or _generated_change_id(args.kind, "create")
     _code, results, new_mappings = run_sync_to_ccc(
         stems=stems, write=write, jobs=args.jobs, change_id=change_id,
+        no_samples=bool(getattr(args, "no_samples", False)),
         repo=repo, map_path=map_path, records_path=records_path,
     )
 
@@ -617,6 +618,8 @@ def main(argv: list[str] | None = None) -> int:
     p_create.add_argument("--kind", default="", choices=["", "fix", "sync", "feat"],
                           help="label the change id: fix = correcting existing catalog data, "
                                "sync = routine, feat = new page")
+    p_create.add_argument("--no-samples", action="store_true",
+                          help="skip sample-input uploads (oversized ones are refused by the API)")
     _add_write_flags(p_create)
     p_create.set_defaults(func=cmd_create)
 
