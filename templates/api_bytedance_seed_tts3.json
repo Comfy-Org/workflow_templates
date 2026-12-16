@@ -1,0 +1,203 @@
+{
+  "id": "b9e0c1a4-6f2d-4c58-8a94-6a2c1f0d3e77",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        -510,
+        0
+      ],
+      "size": [
+        470,
+        450
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "## About this workflow\n\n**Seed TTS 3.0** reads a script back as finished voice. Pick one of 538 voices and any of 119 languages and dialects — every voice speaks every language — then direct the delivery with audio tags such as `[laughs]`, `[whispering]` or `[excited]` placed where the change should start. Anything inside square brackets is never spoken.\n\nThe node also returns SRT subtitles, one cue per sentence, saved next to the MP3.\n\n## Tips\n\n- Up to 10,000 characters per run. For a long script, split it into parts and run each part.\n- `language` sets the accent or dialect, it does not translate: write the text in the language you want to hear.\n- `markdown_filter` strips `#` and `**` so formatting is not read out loud.\n- `subtitles` is empty for languages without timing support, and for very long texts where timings only cover part of the script.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)).\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "## About this workflow\n\n**Seed TTS 3.0** reads a script back as finished voice. Pick one of 538 voices and any of 119 languages and dialects — every voice speaks every language — then direct the delivery with audio tags such as `[laughs]`, `[whispering]` or `[excited]` placed where the change should start. Anything inside square brackets is never spoken.\n\nThe node also returns SRT subtitles, one cue per sentence, saved next to the MP3.\n\n## Tips\n\n- Up to 10,000 characters per run. For a long script, split it into parts and run each part.\n- `language` sets the accent or dialect, it does not translate: write the text in the language you want to hear.\n- `markdown_filter` strips `#` and `**` so formatting is not read out loud.\n- `subtitles` is empty for languages without timing support, and for very long texts where timings only cover part of the script.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)).\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "ByteDanceSeedTTS3",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        560,
+        380
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ByteDanceSeedTTS3"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "subtitles",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "widgets_values": [
+        "[excited] Welcome to ComfyUI, where one node turns a script into finished voice. [laughs] Pick any of the 538 voices and write in any of 119 languages and dialects.\n\n[whispering] Tags like this one change how a line is delivered. [sighs] And the node hands back SRT subtitles, so your edit is already timed.",
+        "Ryan (Male, English, American)",
+        "auto",
+        1,
+        1,
+        0,
+        true,
+        42,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "text": "[excited] Welcome to ComfyUI, where one node turns a script into finished voice. [laughs] Pick any of the 538 voices and write in any of 119 languages and dialects.\n\n[whispering] Tags like this one change how a line is delivered. [sighs] And the node hands back SRT subtitles, so your edit is already timed.",
+        "voice": "Ryan (Male, English, American)",
+        "language": "auto",
+        "speed": 1,
+        "volume": 1,
+        "pitch": 0,
+        "markdown_filter": true,
+        "seed": 42,
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 3,
+      "type": "SaveAudioAdvanced",
+      "pos": [
+        720,
+        0
+      ],
+      "size": [
+        620,
+        160
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "audio/Seed_TTS_3.0",
+        "mp3",
+        "V0"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "audio/Seed_TTS_3.0",
+        "format": "mp3",
+        "format.quality": "V0"
+      }
+    },
+    {
+      "id": 4,
+      "type": "SaveText",
+      "pos": [
+        720,
+        200
+      ],
+      "size": [
+        620,
+        200
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveText"
+      },
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "text/Seed_TTS_3.0_subtitles",
+        "txt"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "text/Seed_TTS_3.0_subtitles",
+        "format": "txt"
+      }
+    }
+  ],
+  "links": [
+    [
+      3,
+      2,
+      0,
+      3,
+      0,
+      "AUDIO"
+    ],
+    [
+      4,
+      2,
+      1,
+      4,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        600,
+        300
+      ]
+    }
+  },
+  "version": 0.4
+}

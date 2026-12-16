@@ -1,0 +1,220 @@
+{
+  "id": "6ca82852-c2c1-4b36-901c-9635084a6a79",
+  "revision": 0,
+  "last_node_id": 3,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "OpenAIGPTImageSVGNode",
+      "pos": [
+        120,
+        120
+      ],
+      "size": [
+        400,
+        280
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "COMFY_DYNAMICCOMBO_V3",
+          "widget": {
+            "name": "model"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "prompt",
+          "name": "model.prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "model.prompt"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "size",
+          "name": "model.size",
+          "type": "COMBO",
+          "widget": {
+            "name": "model.size"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "background",
+          "name": "model.background",
+          "type": "COMBO",
+          "widget": {
+            "name": "model.background"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "quality",
+          "name": "model.quality",
+          "type": "COMBO",
+          "widget": {
+            "name": "model.quality"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "complexity",
+          "name": "model.complexity",
+          "type": "COMBO",
+          "widget": {
+            "name": "model.complexity"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "seed",
+          "name": "model.seed",
+          "type": "INT",
+          "widget": {
+            "name": "model.seed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "SVG",
+          "name": "SVG",
+          "type": "SVG",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "OpenAIGPTImageSVGNode"
+      },
+      "widgets_values": [
+        "gpt-image-2.6-sunburst",
+        "Bold flat vector illustration, fixed uniform stroke weight of 10 pixels on a 1024 pixel canvas: a bear walking between pine trees on a hill. Use exactly these colours and nothing else: #1B3A2F for the darkest shapes, #E4572E for the accent, #F2E8D5 for the light ground. Every shape closed and filled plus one even outline of the same weight everywhere, no thin hairlines, no gradients, no texture, no hatching, no shading, no photographic detail, no text, no lettering. Simple readable silhouette, the composition filling the frame.",
+        "1024x1024",
+        "opaque",
+        "medium",
+        "high",
+        42,
+        "fixed",
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "model": "gpt-image-2.6-sunburst",
+        "model.prompt": "Bold flat vector illustration, fixed uniform stroke weight of 10 pixels on a 1024 pixel canvas: a bear walking between pine trees on a hill. Use exactly these colours and nothing else: #1B3A2F for the darkest shapes, #E4572E for the accent, #F2E8D5 for the light ground. Every shape closed and filled plus one even outline of the same weight everywhere, no thin hairlines, no gradients, no texture, no hatching, no shading, no photographic detail, no text, no lettering. Simple readable silhouette, the composition filling the frame.",
+        "model.size": "1024x1024",
+        "model.background": "opaque",
+        "model.quality": "medium",
+        "model.complexity": "high",
+        "model.seed": 42,
+        "control_after_generate#1": "fixed",
+        "control_after_generate": "fixed"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 2,
+      "type": "SaveSVGNode",
+      "pos": [
+        620,
+        120
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "svg",
+          "name": "svg",
+          "type": "SVG",
+          "link": 1
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "widget": {
+            "name": "filename_prefix"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "svg",
+          "name": "svg",
+          "type": "SVG",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "api_openai_gpt_image_26_sunburst_svg"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_openai_gpt_image_26_sunburst_svg"
+      }
+    },
+    {
+      "id": 3,
+      "type": "MarkdownNote",
+      "pos": [
+        -330,
+        120
+      ],
+      "size": [
+        400,
+        400
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "# GPT Image 2.6 Sunburst · vector output\nThe node returns one SVG per call: it plans a detailed reference render, then authors the drawing as paths.\nAsk for flat graphics - icons, emblems, posters, illustration. Photographic subjects come back as heavy traces.\n**quality** sets the reference render, not the path count, so more detail is not guaranteed at higher settings.\nThe prompt in this graph names an explicit hex palette and one fixed, bold stroke weight, because thin strokes come back as hairlines and shapes collapse into flat fills: bold shapes with one even outline reproduce far better.\nThe node asks the image model for a reference render and then has a language model write the SVG code, so plain shape work is reliable while lettered artwork is not, and this graph therefore asks for no text at all.\nThe SVG carries the prompt and the workflow in its metadata, but the canvas cannot open an .svg file, so this graph is reopened from the template JSON or the queue."
+      ],
+      "widgets_values_named": {
+        "text": "# GPT Image 2.6 Sunburst · vector output\nThe node returns one SVG per call: it plans a detailed reference render, then authors the drawing as paths.\nAsk for flat graphics - icons, emblems, posters, illustration. Photographic subjects come back as heavy traces.\n**quality** sets the reference render, not the path count, so more detail is not guaranteed at higher settings.\nThe prompt in this graph names an explicit hex palette and one fixed, bold stroke weight, because thin strokes come back as hairlines and shapes collapse into flat fills: bold shapes with one even outline reproduce far better.\nThe node asks the image model for a reference render and then has a language model write the SVG code, so plain shape work is reliable while lettered artwork is not, and this graph therefore asks for no text at all.\nThe SVG carries the prompt and the workflow in its metadata, but the canvas cannot open an .svg file, so this graph is reopened from the template JSON or the queue."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "SVG"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        416,
+        110
+      ]
+    }
+  },
+  "version": 0.4
+}
