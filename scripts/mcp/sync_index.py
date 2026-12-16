@@ -78,7 +78,7 @@ INDEX_GROUP_TO_MCP_CATEGORY: dict[str, str] = {
     "Speech & Voice": "Audio",
     "Music & SFX": "Audio",
     "Audio": "Audio",
-    "3D Model": "3D Model",
+    "3D & Textures": "3D & Textures",
     "Image Tools": "Image Tools",
     "Video Tools": "Video Tools",
     "Vector": "Vector",
@@ -125,7 +125,7 @@ CATEGORY_DESCRIPTIONS: dict[str, str] = {
         "General-purpose workflow templates for native audio generation, including text-to-audio "
         "and other core audio workflows supported out of the box."
     ),
-    "3D Model": (
+    "3D & Textures": (
         "General-purpose workflow templates for native 3D model generation, including image-to-3D "
         "and other core 3D workflows supported out of the box."
     ),
