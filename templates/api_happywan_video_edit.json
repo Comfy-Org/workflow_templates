@@ -1,0 +1,293 @@
+{
+  "id": "8555db4c-db53-4f87-84b0-fe9b4511b75f",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        -3560,
+        5400
+      ],
+      "size": [
+        330,
+        420
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "widgets_values": [
+        "hw_product_source.mp4",
+        "image"
+      ],
+      "widgets_values_named": {
+        "file": "hw_product_source.mp4",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        -3560,
+        5900
+      ],
+      "size": [
+        330.00000000000017,
+        368.1125236092661
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "product_mint_carton.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "product_mint_carton.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "HappyWanVideoEditApi",
+      "pos": [
+        -3140,
+        5400
+      ],
+      "size": [
+        470,
+        430
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "HappyWanVideoEditApi"
+      },
+      "inputs": [
+        {
+          "name": "model.video",
+          "type": "VIDEO",
+          "link": 1
+        },
+        {
+          "name": "model.reference_images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "model.reference_images.image1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "model.reference_images.image2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "model.reference_videos",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "model.reference_videos.video2",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "name": "model.reference_audios",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "model.reference_audios.audio1",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "happywan",
+        "Replace ONLY the product. Everything else stays identical",
+        "720P",
+        true,
+        162286246,
+        "randomize",
+        false,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "model": "happywan",
+        "model.prompt": "Replace ONLY the product. Everything else stays identical",
+        "model.resolution": "720P",
+        "model.audio": true,
+        "model.seed": 162286246,
+        "control_after_generate#1": "randomize",
+        "model.watermark": false,
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        -2580,
+        5400
+      ],
+      "size": [
+        620,
+        106
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "video/hw_edit_product",
+        "auto",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/hw_edit_product",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "MarkdownNote",
+      "pos": [
+        -4100,
+        5400
+      ],
+      "size": [
+        500,
+        880
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: Input Assets",
+      "widgets_values": [
+        "**Input Assets**\n\n- [hw_product_source.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/hw_product_source.mp4)\n- [product_mint_carton.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/product_mint_carton.png)\n\n## What Video Edit does\n\nGive it a finished clip and it re-renders that clip with your description applied — the performance, the camera move, the framing and the timing of the source are kept, and only what you describe is changed: light and time of day, weather and atmosphere, surfaces and materials, set dressing, one object, or the whole look.\n\nOptional reference images carry the thing you want in shot — a product, a costume, a prop, a location. They are guidance for the edited subject, not a new scene: the plate still decides motion and framing.\n\nPractical notes: the result comes back at the source length (a few frames can be lost), edits render roughly 1.5–2x slower than a fresh generation, and audio is regenerated with the picture.\n\n## Prompt tips\n\n- Open with the edit, then the lock list: `replace / change X` first, then \"same camera, same motion, same framing, same light\" — anything you leave unspecified tends to drift.\n- Describe the new element the way you would art-direct a photo: shape, material, finish, and how existing light or reflections should fall on it.\n- Keep the new object close to the old silhouette, or hands and contact points stop lining up.\n- One change per pass reads best; chaining two edits loses fidelity faster than doing one clean edit.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+      ],
+      "widgets_values_named": {
+        "text": "**Input Assets**\n\n- [hw_product_source.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/hw_product_source.mp4)\n- [product_mint_carton.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/product_mint_carton.png)\n\n## What Video Edit does\n\nGive it a finished clip and it re-renders that clip with your description applied — the performance, the camera move, the framing and the timing of the source are kept, and only what you describe is changed: light and time of day, weather and atmosphere, surfaces and materials, set dressing, one object, or the whole look.\n\nOptional reference images carry the thing you want in shot — a product, a costume, a prop, a location. They are guidance for the edited subject, not a new scene: the plate still decides motion and framing.\n\nPractical notes: the result comes back at the source length (a few frames can be lost), edits render roughly 1.5–2x slower than a fresh generation, and audio is regenerated with the picture.\n\n## Prompt tips\n\n- Open with the edit, then the lock list: `replace / change X` first, then \"same camera, same motion, same framing, same light\" — anything you leave unspecified tends to drift.\n- Describe the new element the way you would art-direct a photo: shape, material, finish, and how existing light or reflections should fall on it.\n- Keep the new object close to the old silhouette, or hands and contact points stop lining up.\n- One change per pass reads best; chaining two edits loses fidelity faster than doing one clean edit.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      2,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5268840788272035,
+      "offset": [
+        4372.975295183553,
+        -4713.675806896627
+      ]
+    },
+    "frontendVersion": "1.61.13"
+  },
+  "version": 0.4
+}

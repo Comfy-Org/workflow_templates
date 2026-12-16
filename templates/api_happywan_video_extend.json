@@ -1,0 +1,202 @@
+{
+  "id": "b0a8ffce-5d0b-43ba-b6dd-c83574dd5197",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        -3560,
+        5400
+      ],
+      "size": [
+        330,
+        420
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "widgets_values": [
+        "hw_fighter_source.mp4",
+        "image"
+      ],
+      "widgets_values_named": {
+        "file": "hw_fighter_source.mp4",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "HappyWanVideoExtendApi",
+      "pos": [
+        -3140,
+        5400
+      ],
+      "size": [
+        470,
+        430
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "HappyWanVideoExtendApi"
+      },
+      "inputs": [
+        {
+          "name": "model.video",
+          "type": "VIDEO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "happywan",
+        "Continue from the last frame of the source clip — no cut, one continuous camera move.\n\nThe camera pulls back and rises slowly and steadily. The subject keeps moving and shrinks into a small element in frame, while the frame opens outward from the cloud tops to show the city it is flying over: clusters of tall spire towers standing on and between the clouds, some on wide floating platforms with lit windows, thin traffic lanes of tiny lights running between them, service spires and antenna masts, wisps of cloud drifting between the buildings, and one long highway of light curving away toward the horizon.\n\nStay at city scale: a wide landscape of towers and cloud with the horizon and a soft atmospheric band — this is a city on a planet, not the planet seen from space.\n\nThe move is gentle and majestic: a single slow pull-out, no snap zoom, no whip, no cut. By the last frame the subject is a small element in a wide city landscape.\n\nLocks: same palette and same sun direction as the source; keep the look of anything that appears in both the source and the new part unchanged.\n\nAudio design: the engine of the subject thinning out with distance, wind losing energy, a faint hum of a large city below, distant traffic; no music melody, no dialogue.\n\nNegative constraints: no cut, no fast zoom, no scene change, no duplicated subjects, no text or logos, no camera shake, do not show the whole planet from space.",
+        "720P",
+        "5",
+        true,
+        42,
+        "randomize",
+        false
+      ],
+      "widgets_values_named": {
+        "model": "happywan",
+        "model.prompt": "Continue from the last frame of the source clip — no cut, one continuous camera move.\n\nThe camera pulls back and rises slowly and steadily. The subject keeps moving and shrinks into a small element in frame, while the frame opens outward from the cloud tops to show the city it is flying over: clusters of tall spire towers standing on and between the clouds, some on wide floating platforms with lit windows, thin traffic lanes of tiny lights running between them, service spires and antenna masts, wisps of cloud drifting between the buildings, and one long highway of light curving away toward the horizon.\n\nStay at city scale: a wide landscape of towers and cloud with the horizon and a soft atmospheric band — this is a city on a planet, not the planet seen from space.\n\nThe move is gentle and majestic: a single slow pull-out, no snap zoom, no whip, no cut. By the last frame the subject is a small element in a wide city landscape.\n\nLocks: same palette and same sun direction as the source; keep the look of anything that appears in both the source and the new part unchanged.\n\nAudio design: the engine of the subject thinning out with distance, wind losing energy, a faint hum of a large city below, distant traffic; no music melody, no dialogue.\n\nNegative constraints: no cut, no fast zoom, no scene change, no duplicated subjects, no text or logos, no camera shake, do not show the whole planet from space.",
+        "model.resolution": "720P",
+        "model.duration": "5",
+        "model.audio": true,
+        "model.seed": 42,
+        "model.watermark": false
+      }
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        -2580,
+        5400
+      ],
+      "size": [
+        620,
+        106
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "video/hw_extend_city",
+        "auto",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/hw_extend_city",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "MarkdownNote",
+      "pos": [
+        -4100,
+        5400
+      ],
+      "size": [
+        500,
+        880
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: Input Assets",
+      "color": "#222",
+      "bgcolor": "#000",
+      "widgets_values": [
+        "**Input Assets**\n\n- [hw_fighter_source.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/hw_fighter_source.mp4)\n\n## What Video Extension does\n\nGive it a finished clip and it renders what happens next: the last frame of the source is the first frame of the new part, and the camera keeps its momentum, so the two read as one take. Describe the continuation as a camera move and a beat, not as a new scene.\n\nThe clip you load is the whole setup — composition, palette, subject design and lighting are inherited. That is why this is the tool for a reveal: let the camera pull back, crane up, drift sideways, or follow the subject, and describe what comes into frame.\n\nPractical notes: the node returns only the NEW part, not source + new (append them yourself if you want one file); `auto` lets the model pick the length up to 45 seconds, and source + output together must stay at or under 90 seconds; audio is generated per pass, so crossfade roughly 0.2s where two parts are joined.\n\n## Prompt tips\n\n- Open with `Continue from the last frame … no cut`, then state the camera move, then what the move reveals.\n- Say what must NOT happen: no cut, no snap zoom, no new subject, no scene change. Extensions drift when the move is vague.\n- Give the move one direction and one speed. A single slow pull-out or crane-up reads far better than several camera moves in the same pass.\n- Anything that is not in the source will be re-imagined, so keep new objects either far away, in silhouette, or out of focus if their design does not exist yet.\n- To extend backward instead, start the prompt with `Before this clip, …`.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "**Input Assets**\n\n- [hw_fighter_source.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/hw_fighter_source.mp4)\n\n## What Video Extension does\n\nGive it a finished clip and it renders what happens next: the last frame of the source is the first frame of the new part, and the camera keeps its momentum, so the two read as one take. Describe the continuation as a camera move and a beat, not as a new scene.\n\nThe clip you load is the whole setup — composition, palette, subject design and lighting are inherited. That is why this is the tool for a reveal: let the camera pull back, crane up, drift sideways, or follow the subject, and describe what comes into frame.\n\nPractical notes: the node returns only the NEW part, not source + new (append them yourself if you want one file); `auto` lets the model pick the length up to 45 seconds, and source + output together must stay at or under 90 seconds; audio is generated per pass, so crossfade roughly 0.2s where two parts are joined.\n\n## Prompt tips\n\n- Open with `Continue from the last frame … no cut`, then state the camera move, then what the move reveals.\n- Say what must NOT happen: no cut, no snap zoom, no new subject, no scene change. Extensions drift when the move is vague.\n- Give the move one direction and one speed. A single slow pull-out or crane-up reads far better than several camera moves in the same pass.\n- Anything that is not in the source will be re-imagined, so keep new objects either far away, in silhouette, or out of focus if their design does not exist yet.\n- To extend backward instead, start the prompt with `Before this clip, …`.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.62,
+      "offset": [
+        4300,
+        -5450
+      ]
+    },
+    "frontendVersion": "1.61.13"
+  },
+  "version": 0.4
+}

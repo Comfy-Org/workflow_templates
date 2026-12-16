@@ -1,0 +1,465 @@
+{
+  "id": "4867508d-6918-4adb-bb09-4b965754ea1f",
+  "revision": 0,
+  "last_node_id": 8,
+  "last_link_id": 6,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        430,
+        500
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "# Hi3D 3.0: Texture Model (Multi-View)\n\nRepaint an existing GLB model from a front view plus optional back, left and right views. The geometry is kept; the views only guide the texture.\n\n## Input Asset\n\n- [miner_geometry.glb](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/miner_geometry.glb): the geometry to paint\n- [miner_reference_front.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/miner_reference_front.png) and the left / right / back views beside it: colour reference\n\n## Views\n\n`front` is required. `back`, `left` and `right` are optional: wire any combination or delete the loaders you do not need.\n\n## Controls\n\n- `pbr`: adds a metallic-roughness map on top of the base colour.\n- `seed`: only decides whether the node re-runs; results are non-deterministic.\n- Input must be a GLB file; the node checks the format before upload.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "# Hi3D 3.0: Texture Model (Multi-View)\n\nRepaint an existing GLB model from a front view plus optional back, left and right views. The geometry is kept; the views only guide the texture.\n\n## Input Asset\n\n- [miner_geometry.glb](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/miner_geometry.glb): the geometry to paint\n- [miner_reference_front.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/miner_reference_front.png) and the left / right / back views beside it: colour reference\n\n## Views\n\n`front` is required. `back`, `left` and `right` are optional: wire any combination or delete the loaders you do not need.\n\n## Controls\n\n- `pbr`: adds a metallic-roughness map on top of the base colour.\n- `seed`: only decides whether the node re-runs; results are non-deterministic.\n- Input must be a GLB file; the node checks the format before upload.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "Load3D",
+      "pos": [
+        530,
+        10
+      ],
+      "size": [
+        380,
+        620
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Resource Folder": "",
+        "Node name for S&R": "Load3D",
+        "Camera Config": {
+          "cameraType": "perspective",
+          "fov": 35,
+          "hasCustomUp": false
+        },
+        "Light Config": {
+          "intensity": 3,
+          "hdri": {
+            "enabled": false,
+            "hdriPath": "",
+            "showAsBackground": false,
+            "intensity": 1
+          }
+        },
+        "Scene Config": {
+          "showGrid": true,
+          "backgroundColor": "#282828",
+          "backgroundImage": "",
+          "backgroundRenderMode": "tiled",
+          "models": []
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        },
+        {
+          "name": "mesh_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "normal",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "recording_video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "miner_geometry.glb",
+        "upload3dmodel",
+        "uploadExtraResources",
+        "clear",
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "model_file": "miner_geometry.glb",
+        "upload 3d model": "upload3dmodel",
+        "upload extra resources": "uploadExtraResources",
+        "clear": "clear",
+        "image": "",
+        "width": 1024,
+        "height": 1024
+      }
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        530,
+        710
+      ],
+      "size": [
+        380,
+        370
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "miner_reference_front.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "miner_reference_front.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 4,
+      "type": "LoadImage",
+      "pos": [
+        530,
+        1160
+      ],
+      "size": [
+        380,
+        370
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "miner_reference_back.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "miner_reference_back.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [
+        530,
+        1610
+      ],
+      "size": [
+        380,
+        370
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "miner_reference_left.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "miner_reference_left.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "pos": [
+        530,
+        2060
+      ],
+      "size": [
+        380,
+        370
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "miner_reference_right.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "miner_reference_right.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 7,
+      "type": "Hi3DTextureModelMultiViewNode",
+      "pos": [
+        1040,
+        0
+      ],
+      "size": [
+        360,
+        260
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Hi3DTextureModelMultiViewNode"
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D",
+          "link": 1
+        },
+        {
+          "name": "front",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "back",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "left",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "right",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "widgets_values": [
+        true,
+        42,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "pbr": true,
+        "seed": 42,
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 8,
+      "type": "SaveGLB",
+      "pos": [
+        1540,
+        0
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 6
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "3d/api_hi3d_texture_model_multiview",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/api_hi3d_texture_model_multiview",
+        "image": ""
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      6,
+      7,
+      0,
+      "FILE_3D"
+    ],
+    [
+      2,
+      3,
+      0,
+      7,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      0,
+      7,
+      2,
+      "IMAGE"
+    ],
+    [
+      4,
+      5,
+      0,
+      7,
+      3,
+      "IMAGE"
+    ],
+    [
+      5,
+      6,
+      0,
+      7,
+      4,
+      "IMAGE"
+    ],
+    [
+      6,
+      7,
+      0,
+      8,
+      0,
+      "FILE_3D_GLB"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.4230724246285781,
+      "offset": [
+        1072.9018922152484,
+        478.9058263399826
+      ]
+    },
+    "frontendVersion": "1.61.21"
+  },
+  "version": 0.4
+}

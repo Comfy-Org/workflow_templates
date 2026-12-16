@@ -1,8 +1,8 @@
 {
-  "id": "0ae2b50b-b07a-4465-bb7c-d8fe58e8e0ac",
+  "id": "f741a5bb-6419-4fc2-acb7-ac98d5133cb0",
   "revision": 0,
   "last_node_id": 61,
-  "last_link_id": 84,
+  "last_link_id": 86,
   "nodes": [
     {
       "id": 2,
@@ -18,6 +18,16 @@
       "flags": {},
       "order": 0,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "models": [
+          {
+            "name": "qwen3vl_4b_int8_convrot.safetensors",
+            "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -30,16 +40,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "CLIPLoader",
-        "models": [
-          {
-            "name": "qwen3vl_4b_int8_convrot.safetensors",
-            "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
-            "directory": "text_encoders"
-          }
-        ]
-      },
       "widgets_values": [
         "qwen3vl_4b_int8_convrot.safetensors",
         "flux3",
@@ -65,6 +65,16 @@
       "flags": {},
       "order": 1,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "models": [
+          {
+            "name": "flux2-vae.safetensors",
+            "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -77,16 +87,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "VAELoader",
-        "models": [
-          {
-            "name": "flux2-vae.safetensors",
-            "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors",
-            "directory": "vae"
-          }
-        ]
-      },
       "widgets_values": [
         "flux2-vae.safetensors"
       ],
@@ -108,12 +108,10 @@
       "flags": {},
       "order": 18,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
       "inputs": [
-        {
-          "name": "clip",
-          "type": "CLIP",
-          "link": 43
-        },
         {
           "name": "text",
           "type": "STRING",
@@ -121,6 +119,11 @@
             "name": "text"
           },
           "link": 70
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 43
         }
       ],
       "outputs": [
@@ -134,9 +137,6 @@
         }
       ],
       "title": "Positive Prompt",
-      "properties": {
-        "Node name for S&R": "CLIPTextEncode"
-      },
       "widgets_values": [
         ""
       ],
@@ -158,6 +158,9 @@
       "flags": {},
       "order": 20,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
       "inputs": [
         {
           "name": "model",
@@ -190,9 +193,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "KSampler"
-      },
       "widgets_values": [
         341993890347040,
         "randomize",
@@ -228,6 +228,9 @@
       },
       "order": 21,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
       "inputs": [
         {
           "name": "samples",
@@ -249,10 +252,7 @@
             6
           ]
         }
-      ],
-      "properties": {
-        "Node name for S&R": "VAEDecode"
-      }
+      ]
     },
     {
       "id": 9,
@@ -268,6 +268,9 @@
       "flags": {},
       "order": 22,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
       "inputs": [
         {
           "name": "images",
@@ -284,9 +287,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "SaveImage"
-      },
       "widgets_values": [
         "image_flux3_klein_distilled_image_edit"
       ],
@@ -308,12 +308,12 @@
       "flags": {},
       "order": 2,
       "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Notes",
       "properties": {
         "Node name for S&R": "MarkdownNote"
       },
+      "inputs": [],
+      "outputs": [],
+      "title": "Notes",
       "widgets_values": [
         "## FLUX 3 Image Klein: editing\n\nSame files and sampler settings as text-to-image (50 steps, cfg 3.5, euler / simple).\n\n**References**: plug more input image to the `Set Reference Multi Latent` node, the first one is `<ref_image_0>` in the prompt, the next `<ref_image_1>`, and so on. Add every reference to **both** the positive and the negative, as the reference pipeline does.\n\n**Size**: the reference is scaled to ~1 MP here and the output latent takes its size. BFL's pipeline keeps references at native size (up to ~16 MP): raise the megapixels for more reference detail at a higher cost.\n\n**Prompting**: write a full caption of the result, with the edit folded in."
       ],
@@ -332,11 +332,14 @@
       ],
       "size": [
         280,
-        170
+        190
       ],
       "flags": {},
       "order": 19,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ReferenceMultiLatent"
+      },
       "inputs": [
         {
           "name": "positive",
@@ -354,6 +357,11 @@
           "shape": 7,
           "type": "VAE",
           "link": 25
+        },
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
         },
         {
           "name": "images.image0",
@@ -391,9 +399,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "ReferenceMultiLatent"
-      },
       "widgets_values": [
         "resize",
         1
@@ -419,6 +424,9 @@
       "flags": {},
       "order": 23,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImageCompare"
+      },
       "inputs": [
         {
           "name": "image_a",
@@ -434,9 +442,6 @@
         }
       ],
       "outputs": [],
-      "properties": {
-        "Node name for S&R": "ImageCompare"
-      },
       "widgets_values": [],
       "widgets_values_named": {}
     },
@@ -454,14 +459,14 @@
       "flags": {},
       "order": 3,
       "mode": 0,
+      "properties": {},
       "inputs": [],
       "outputs": [],
-      "properties": {},
       "widgets_values": [
-        "## Input Asset\n\n- [fashion_portrait_blue_silk_gown_vis.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/fashion_portrait_blue_silk_gown_vis.png)\n\n## Model Links\n\n- [Hugging Face:black-forest-labs/flux-3-image-klein-comfy](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy)\n\n> **VRAM tip** — this template ships the quantised base checkpoint to keep the footprint small. With more than 24 GB of VRAM, use the bf16 weights instead: [`flux3-image-klein-base-bf16.safetensors`](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-bf16.safetensors).\n\n**diffusion_models**\n\n- [flux3-image-klein-base-int8-convrot.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-int8-convrot.safetensors)\n\n**text_encoders**\n\n- [qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors)\n- [qwen3vl_4b_int8_convrot.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors)\n\n**vae**\n\n- [flux2-vae.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors)\n\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 diffusion_models/\n│   │   └── flux3-image-klein-base-int8-convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   ├── qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors\n│   │   └── qwen3vl_4b_int8_convrot.safetensors\n│   └── 📂 vae/\n│       └── flux2-vae.safetensors\n```\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+        "## Input Asset\n\n- [fashion_portrait_blue_silk_gown_vis.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/fashion_portrait_blue_silk_gown_vis.png)\n\n## Model Links\n\n- [Hugging Face:black-forest-labs/flux-3-image-klein-comfy](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy)\n\n> **VRAM tip** — this template ships the quantised base checkpoint to keep the footprint small. With more than 24 GB of VRAM, use the bf16 weights instead: [`flux3-image-klein-base-bf16.safetensors`](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-bf16.safetensors).\n\n**diffusion_models**\n\n- [flux3-image-klein-base-int8-convrot.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-int8-convrot.safetensors)\n\n**text_encoders**\n\n- [qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors)\n- [qwen3vl_4b_int8_convrot.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors)\n\n**vae**\n\n- [flux2-vae.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors)\n\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 diffusion_models/\n│   │   └── flux3-image-klein-base-int8-convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   ├── qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors\n│   │   └── qwen3vl_4b_int8_convrot.safetensors\n│   └── 📂 vae/\n│       └── flux2-vae.safetensors\n```\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
       ],
       "widgets_values_named": {
-        "text": "## Input Asset\n\n- [fashion_portrait_blue_silk_gown_vis.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/fashion_portrait_blue_silk_gown_vis.png)\n\n## Model Links\n\n- [Hugging Face:black-forest-labs/flux-3-image-klein-comfy](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy)\n\n> **VRAM tip** — this template ships the quantised base checkpoint to keep the footprint small. With more than 24 GB of VRAM, use the bf16 weights instead: [`flux3-image-klein-base-bf16.safetensors`](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-bf16.safetensors).\n\n**diffusion_models**\n\n- [flux3-image-klein-base-int8-convrot.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-int8-convrot.safetensors)\n\n**text_encoders**\n\n- [qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors)\n- [qwen3vl_4b_int8_convrot.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors)\n\n**vae**\n\n- [flux2-vae.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors)\n\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 diffusion_models/\n│   │   └── flux3-image-klein-base-int8-convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   ├── qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors\n│   │   └── qwen3vl_4b_int8_convrot.safetensors\n│   └── 📂 vae/\n│       └── flux2-vae.safetensors\n```\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+        "text": "## Input Asset\n\n- [fashion_portrait_blue_silk_gown_vis.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/fashion_portrait_blue_silk_gown_vis.png)\n\n## Model Links\n\n- [Hugging Face:black-forest-labs/flux-3-image-klein-comfy](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy)\n\n> **VRAM tip** — this template ships the quantised base checkpoint to keep the footprint small. With more than 24 GB of VRAM, use the bf16 weights instead: [`flux3-image-klein-base-bf16.safetensors`](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-bf16.safetensors).\n\n**diffusion_models**\n\n- [flux3-image-klein-base-int8-convrot.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-int8-convrot.safetensors)\n\n**text_encoders**\n\n- [qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors)\n- [qwen3vl_4b_int8_convrot.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3vl_4b_int8_convrot.safetensors)\n\n**vae**\n\n- [flux2-vae.safetensors](https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/vae/flux2-vae.safetensors)\n\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 diffusion_models/\n│   │   └── flux3-image-klein-base-int8-convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   ├── qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors\n│   │   └── qwen3vl_4b_int8_convrot.safetensors\n│   └── 📂 vae/\n│       └── flux2-vae.safetensors\n```\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -480,6 +485,9 @@
       "flags": {},
       "order": 14,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
       "inputs": [
         {
           "name": "source",
@@ -493,13 +501,10 @@
           "type": "STRING",
           "links": [
             64,
-            71
+            85
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
       "widgets_values": [],
       "widgets_values_named": {}
     },
@@ -517,14 +522,14 @@
       "flags": {},
       "order": 4,
       "mode": 0,
+      "properties": {},
       "inputs": [],
       "outputs": [],
-      "properties": {},
       "widgets_values": [
-        "Use `Empty Flux 2 Latent` node to customize image size\n\n`Create Bounding Boxes` node for node for creating prompts for precise editing"
+        "Use `Empty Flux 2 Latent` node to customize image size\n\n`Create Bounding Boxes` node for creating prompts for precise editing"
       ],
       "widgets_values_named": {
-        "text": "Use `Empty Flux 2 Latent` node to customize image size\n\n`Create Bounding Boxes` node for node for creating prompts for precise editing"
+        "text": "Use `Empty Flux 2 Latent` node to customize image size\n\n`Create Bounding Boxes` node for creating prompts for precise editing"
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -543,6 +548,9 @@
       "flags": {},
       "order": 5,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "EmptyFlux2LatentImage"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -551,9 +559,6 @@
           "links": null
         }
       ],
-      "properties": {
-        "Node name for S&R": "EmptyFlux2LatentImage"
-      },
       "widgets_values": [
         1024,
         1024,
@@ -579,6 +584,16 @@
       "flags": {},
       "order": 6,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "models": [
+          {
+            "name": "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+            "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -590,16 +605,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "CLIPLoader",
-        "models": [
-          {
-            "name": "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
-            "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
-            "directory": "text_encoders"
-          }
-        ]
-      },
       "widgets_values": [
         "qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
         "flux3",
@@ -620,12 +625,15 @@
       ],
       "size": [
         400,
-        460
+        520
       ],
       "flags": {},
       "order": 15,
       "mode": 0,
       "showAdvanced": false,
+      "properties": {
+        "Node name for S&R": "TextGenerateV2"
+      },
       "inputs": [
         {
           "name": "clip",
@@ -641,29 +649,55 @@
           "link": 64
         },
         {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
           "name": "images.image1",
+          "shape": 7,
           "type": "IMAGE",
           "link": 66
         },
         {
           "name": "images.image2",
+          "shape": 7,
           "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "videos",
+          "type": "COMFY_AUTOGROW_V3",
           "link": null
         },
         {
           "name": "videos.video1",
+          "shape": 7,
           "type": "IMAGE",
           "link": null
         },
         {
+          "name": "audios",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
           "name": "audios.audio1",
+          "shape": 7,
           "type": "AUDIO",
           "link": null
         },
         {
           "name": "system_prompt",
+          "shape": 7,
           "type": "STRING",
           "link": 60
+        },
+        {
+          "name": "model_state",
+          "shape": 7,
+          "type": "MODEL_STATE",
+          "link": null
         }
       ],
       "outputs": [
@@ -671,18 +705,20 @@
           "name": "generated_text",
           "type": "STRING",
           "links": [
-            69
+            86
           ]
         },
         {
           "name": "thinking",
           "type": "STRING",
           "links": null
+        },
+        {
+          "name": "model_state",
+          "type": "MODEL_STATE",
+          "links": null
         }
       ],
-      "properties": {
-        "Node name for S&R": "TextGenerateV2"
-      },
       "widgets_values": [
         "",
         3584,
@@ -728,6 +764,9 @@
       "flags": {},
       "order": 7,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -739,9 +778,6 @@
         }
       ],
       "title": "Text (System prompt)",
-      "properties": {
-        "Node name for S&R": "PrimitiveStringMultiline"
-      },
       "widgets_values": [
         "You are the prompt upsampler of an image-editing model. You see the reference image(s), attached in order (the first image, the second image, ...), and the user's short request. Expand it into ONE detailed, self-contained instruction: the caption the editing model receives together with the same images. Output only the instruction as one continuous English prose block, with no greetings, explanations, Markdown, JSON, coordinates, ids or angle-bracket tokens. Read a vague or conversational request as the most plausible edit of the supplied images.\\n\\nPick the voice by task shape. When one reference stays and gets bounded changes, write an imperative editing instruction on it (\\\"Remove the ...\\\", \\\"Change the ... to ...\\\", \\\"Zoom in on ...\\\"); a whole-image transformation opens with its scope (\\\"Convert the entire image into ...\\\", \\\"Apply a ... filter over the entire scene\\\", \\\"Horizontally flip the entire image so that ...\\\", \\\"Shift the camera viewpoint to ...\\\", then where the major elements should now be). When the references are drawn into a newly composed frame (combining subjects, a new scene, a garment, object or style donor), write a generation request (\\\"Create a photograph of ...\\\", \\\"Create an anime-style illustration of ...\\\", \\\"Generate a new image featuring ...\\\") that says what to take from each image, by ordinal, and what is newly generated.\\n\\nKeep every explicit edit, constraint, count, position, style cue and piece of wording, and decide what is left open as one concrete plan. Ground everything in what is actually visible: identify each referent unambiguously by its real appearance, never mention content that is not there, and use every image the user attached. State every end state concretely (which color, how large, which pose, which material) and give new content enough appearance to be generated. Cover the knock-on effects of the change (shadows, reflections, occlusion, perspective, scale, lighting) and say what fills a removed region. A zoom-in names what stays in frame and which neighbors are cropped out; an outpainting continues the scene in the same medium. Describe the change, not the whole scene, and close an editing instruction with one compact clause naming what stays unchanged; transferred people keep their identity, face and accessories unless asked otherwise. Transcribe on-image text verbatim in its original language inside double quotes, with line breaks as \\\\n, and match the original font, size and color when replacing it. Name recognizable public figures, brands and landmarks you can see. Directions are frame-relative; use no evaluative or quality words. Typical length is 50 to 150 words.\\n\\nOutput only the instruction."
       ],
@@ -763,6 +799,9 @@
       "flags": {},
       "order": 13,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "Flux3LayoutPrompt"
+      },
       "inputs": [
         {
           "name": "element",
@@ -779,9 +818,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "Flux3LayoutPrompt"
-      },
       "widgets_values": [
         "In <ref_image_0>, change the dress color <obj_1> to red"
       ],
@@ -800,12 +836,20 @@
       ],
       "size": [
         140,
-        70
+        90
       ],
       "flags": {},
       "order": 12,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "BatchImagesNode"
+      },
       "inputs": [
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
         {
           "name": "images.image0",
           "type": "IMAGE",
@@ -826,10 +870,7 @@
             66
           ]
         }
-      ],
-      "properties": {
-        "Node name for S&R": "BatchImagesNode"
-      }
+      ]
     },
     {
       "id": 51,
@@ -845,18 +886,21 @@
       "flags": {},
       "order": 16,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
       "inputs": [
         {
           "name": "on_false",
           "shape": 7,
           "type": "STRING",
-          "link": 69
+          "link": 85
         },
         {
           "name": "on_true",
           "shape": 7,
           "type": "STRING",
-          "link": 71
+          "link": 86
         }
       ],
       "outputs": [
@@ -868,9 +912,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "ComfySwitchNode"
-      },
       "widgets_values": [
         false
       ],
@@ -892,6 +933,9 @@
       "flags": {},
       "order": 17,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
       "inputs": [
         {
           "name": "source",
@@ -908,9 +952,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "PreviewAny"
-      },
       "widgets_values": [],
       "widgets_values_named": {}
     },
@@ -928,6 +969,9 @@
       "flags": {},
       "order": 8,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -948,9 +992,6 @@
           "links": []
         }
       ],
-      "properties": {
-        "Node name for S&R": "LoadImage"
-      },
       "widgets_values": [
         "fashion_portrait_blue_silk_gown_vis.png",
         "image"
@@ -974,6 +1015,9 @@
       "flags": {},
       "order": 11,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CreateBoundingBoxes"
+      },
       "inputs": [
         {
           "name": "background",
@@ -1007,9 +1051,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "CreateBoundingBoxes"
-      },
       "widgets_values": [
         896,
         1152,
@@ -1065,6 +1106,9 @@
       "flags": {},
       "order": 10,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
       "inputs": [
         {
           "name": "clip",
@@ -1083,9 +1127,6 @@
         }
       ],
       "title": "Negative Prompt",
-      "properties": {
-        "Node name for S&R": "CLIPTextEncode"
-      },
       "widgets_values": [
         ""
       ],
@@ -1109,6 +1150,16 @@
       "flags": {},
       "order": 9,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "models": [
+          {
+            "name": "flux3-image-klein-base-int8-convrot.safetensors",
+            "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-int8-convrot.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -1120,16 +1171,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "UNETLoader",
-        "models": [
-          {
-            "name": "flux3-image-klein-base-int8-convrot.safetensors",
-            "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-comfy/resolve/main/diffusion_models/flux3-image-klein-base-int8-convrot.safetensors",
-            "directory": "diffusion_models"
-          }
-        ]
-      },
       "widgets_values": [
         "flux3-image-klein-base-int8-convrot.safetensors",
         "default"
@@ -1166,46 +1207,6 @@
       "IMAGE"
     ],
     [
-      22,
-      17,
-      0,
-      7,
-      1,
-      "CONDITIONING"
-    ],
-    [
-      23,
-      17,
-      1,
-      7,
-      2,
-      "CONDITIONING"
-    ],
-    [
-      24,
-      17,
-      2,
-      7,
-      3,
-      "LATENT"
-    ],
-    [
-      30,
-      9,
-      0,
-      18,
-      1,
-      "IMAGE"
-    ],
-    [
-      43,
-      2,
-      0,
-      4,
-      0,
-      "CLIP"
-    ],
-    [
       63,
       49,
       0,
@@ -1220,62 +1221,6 @@
       52,
       0,
       "*"
-    ],
-    [
-      69,
-      47,
-      0,
-      51,
-      0,
-      "STRING"
-    ],
-    [
-      70,
-      52,
-      0,
-      4,
-      1,
-      "STRING"
-    ],
-    [
-      71,
-      34,
-      0,
-      51,
-      1,
-      "STRING"
-    ],
-    [
-      73,
-      54,
-      0,
-      55,
-      0,
-      "IMAGE"
-    ],
-    [
-      76,
-      55,
-      2,
-      49,
-      0,
-      "ARRAY"
-    ],
-    [
-      78,
-      54,
-      0,
-      18,
-      0,
-      "IMAGE"
-    ],
-    [
-      81,
-      2,
-      0,
-      58,
-      0,
-      "CLIP"
     ],
     [
       83,
@@ -1314,7 +1259,7 @@
       54,
       0,
       17,
-      3,
+      4,
       "IMAGE"
     ],
     [
@@ -1326,22 +1271,6 @@
       "CLIP"
     ],
     [
-      66,
-      50,
-      0,
-      47,
-      2,
-      "IMAGE"
-    ],
-    [
-      60,
-      48,
-      0,
-      47,
-      6,
-      "STRING"
-    ],
-    [
       64,
       34,
       0,
@@ -1350,12 +1279,124 @@
       "STRING"
     ],
     [
+      60,
+      48,
+      0,
+      47,
+      9,
+      "STRING"
+    ],
+    [
+      66,
+      50,
+      0,
+      47,
+      3,
+      "IMAGE"
+    ],
+    [
       80,
       54,
       0,
       50,
+      1,
+      "IMAGE"
+    ],
+    [
+      43,
+      2,
+      0,
+      4,
+      1,
+      "CLIP"
+    ],
+    [
+      70,
+      52,
+      0,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      22,
+      17,
+      0,
+      7,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      23,
+      17,
+      1,
+      7,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      24,
+      17,
+      2,
+      7,
+      3,
+      "LATENT"
+    ],
+    [
+      78,
+      54,
+      0,
+      18,
       0,
       "IMAGE"
+    ],
+    [
+      30,
+      9,
+      0,
+      18,
+      1,
+      "IMAGE"
+    ],
+    [
+      76,
+      55,
+      2,
+      49,
+      0,
+      "ARRAY"
+    ],
+    [
+      73,
+      54,
+      0,
+      55,
+      0,
+      "IMAGE"
+    ],
+    [
+      81,
+      2,
+      0,
+      58,
+      0,
+      "CLIP"
+    ],
+    [
+      85,
+      34,
+      0,
+      51,
+      0,
+      "STRING"
+    ],
+    [
+      86,
+      47,
+      0,
+      51,
+      1,
+      "STRING"
     ]
   ],
   "groups": [
@@ -1459,13 +1500,13 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.3774356705168978,
+      "scale": 0.4328308936474719,
       "offset": [
-        1763.6064806411673,
-        991.520094550635
+        1616.7655491509815,
+        1083.6634983911056
       ]
     },
-    "frontendVersion": "1.55.17"
+    "frontendVersion": "1.61.21"
   },
   "version": 0.4
 }

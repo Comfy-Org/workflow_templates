@@ -1,0 +1,239 @@
+{
+  "id": "6299b955-56df-4df7-9e1a-7adf86db0725",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 2,
+      "type": "SaveVideo",
+      "pos": [
+        -2074.9259868421054,
+        5410
+      ],
+      "size": [
+        436.24996787623354,
+        106
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "video/HappyWan",
+        "auto",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/HappyWan",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "MarkdownNote",
+      "pos": [
+        -3020,
+        5410
+      ],
+      "size": [
+        450,
+        830
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: Prompt tips",
+      "widgets_values": [
+        "## Prompt tips\n\nHappyWan writes sound as well as picture, so direct the audio in the prompt: room tone, effects and music (or explicitly no music) all come from the same pass.\n\nUse the scene, then the action, then the camera, then the light, then the sound. Reference media is optional — the Reference to Video node also runs with a text prompt alone, and this template is that text-only path.\n\nRuns are not deterministic: the same prompt and seed produce a slightly different clip each time, so treat the seed as a re-run trigger only.\n\n## Last frame output\n\nNext to the video the node returns `last_frame`: the final frame of the clip, exported as an image. This template writes it out through **Save Image** (`output/api_happywan_t2v_last_frame_00001_.png`), and it is the cheapest way to keep a sequence continuous: connect it to the `first_frame` input of a following Image to Video run (or feed it in as a reference image) so the next clip starts exactly where this one ended, with the same subject, framing and light. Chaining short passes this way is the practical route to longer shots without re-describing the scene each time.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+      ],
+      "widgets_values_named": {
+        "text": "## Prompt tips\n\nHappyWan writes sound as well as picture, so direct the audio in the prompt: room tone, effects and music (or explicitly no music) all come from the same pass.\n\nUse the scene, then the action, then the camera, then the light, then the sound. Reference media is optional — the Reference to Video node also runs with a text prompt alone, and this template is that text-only path.\n\nRuns are not deterministic: the same prompt and seed produce a slightly different clip each time, so treat the seed as a re-run trigger only.\n\n## Last frame output\n\nNext to the video the node returns `last_frame`: the final frame of the clip, exported as an image. This template writes it out through **Save Image** (`output/api_happywan_t2v_last_frame_00001_.png`), and it is the cheapest way to keep a sequence continuous: connect it to the `first_frame` input of a following Image to Video run (or feed it in as a reference image) so the next clip starts exactly where this one ended, with the same subject, framing and light. Chaining short passes this way is the practical route to longer shots without re-describing the scene each time.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 5,
+      "type": "SaveImage",
+      "pos": [
+        -2074.9259868421054,
+        5878.7705592105285
+      ],
+      "size": [
+        436.24996787623354,
+        379.9999999999999
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_happywan_t2v_last_frame"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_happywan_t2v_last_frame"
+      }
+    },
+    {
+      "id": 6,
+      "type": "HappyWanReferenceToVideoApi",
+      "pos": [
+        -2522.4629934210525,
+        5410
+      ],
+      "size": [
+        400,
+        424
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "HappyWanReferenceToVideoApi"
+      },
+      "inputs": [
+        {
+          "name": "model.reference_images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "model.reference_images.image1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "model.reference_videos",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "model.reference_videos.video1",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": null
+        },
+        {
+          "name": "model.reference_audios",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "model.reference_audios.audio1",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "widgets_values": [
+        "happywan",
+        "Generate a 5-second, 16:9 cinematic clip of a dragon rider threading a narrow rock canyon at speed — photoreal creature-and-plate quality, three shots, hard cuts only where stated.\n\nSet: a narrow desert canyon — red sandstone walls with stratified layers close on both sides, loose scree on the ledges, a thin green river far below, dust suspended in a hard midday sun coming over the left rim.\n\nMount (practical-creature realism, not a cartoon): a slate-grey wyvern about eight metres long, leathery membrane wings with visible veins, healed tears and a dark leading edge, wet sheen on the shoulders, a bony brow ridge, two powerful hind legs folded in flight, a long whip tail with a fin; oiled leather saddle and rope harness across its shoulders.\n\nRider: a human warrior in layered cloth, a leather cuirass and straps, short cape snapping in the wind, leaning low over the harness with one hand on the reins and the other pointing forward; read by silhouette and posture, no face detail at speed.\n\nShot plan:\n[0-1.2s] Over the rider's shoulder: the dragon's neck and both wings fill the foreground, the rider low against its back, the canyon walls extremely close on both sides, dust and scree torn off a ledge as they pass.\n[1.2-2.6s] Same over-shoulder framing: the dragon folds its wings and banks hard through a natural rock arch, a wing tip almost brushing the stone, grit knocked loose and falling past the camera; the camera lags half a beat and drifts wide before catching up.\n[2.6-3.8s] Hard cut to a fixed camera bolted to the canyon wall at chest height: a distant speck resolves into the dragon in a single second as it blows past the lens, the wing wash kicking up spray and grit, the frame shaking slightly from the pressure wave.\n[3.8-5s] Hard cut back to the over-shoulder chase: the dragon spreads its wings and climbs out through the canyon mouth into the low sun, backlit membrane glowing, the rider turning to look back; the final frames hold with the canyon walls falling away behind them.\n\nSpeed evidence: canyon walls and ledges streaking past, dust and scree pulled off rock, rapid scale change from speck to full frame in the fixed shot, wing beats snapping, and the chase camera arriving late each time. No cartoon or toy dragon, no feathered wings, no glowing breath, no fire, no magic particles, no blue-purple grade, no text or logos, no extra cuts beyond the two stated, no limb or wing distortion.",
+        "720P",
+        "adaptive",
+        "auto",
+        true,
+        42,
+        "randomize",
+        false,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "model": "happywan",
+        "model.prompt": "Generate a 5-second, 16:9 cinematic clip of a dragon rider threading a narrow rock canyon at speed — photoreal creature-and-plate quality, three shots, hard cuts only where stated.\n\nSet: a narrow desert canyon — red sandstone walls with stratified layers close on both sides, loose scree on the ledges, a thin green river far below, dust suspended in a hard midday sun coming over the left rim.\n\nMount (practical-creature realism, not a cartoon): a slate-grey wyvern about eight metres long, leathery membrane wings with visible veins, healed tears and a dark leading edge, wet sheen on the shoulders, a bony brow ridge, two powerful hind legs folded in flight, a long whip tail with a fin; oiled leather saddle and rope harness across its shoulders.\n\nRider: a human warrior in layered cloth, a leather cuirass and straps, short cape snapping in the wind, leaning low over the harness with one hand on the reins and the other pointing forward; read by silhouette and posture, no face detail at speed.\n\nShot plan:\n[0-1.2s] Over the rider's shoulder: the dragon's neck and both wings fill the foreground, the rider low against its back, the canyon walls extremely close on both sides, dust and scree torn off a ledge as they pass.\n[1.2-2.6s] Same over-shoulder framing: the dragon folds its wings and banks hard through a natural rock arch, a wing tip almost brushing the stone, grit knocked loose and falling past the camera; the camera lags half a beat and drifts wide before catching up.\n[2.6-3.8s] Hard cut to a fixed camera bolted to the canyon wall at chest height: a distant speck resolves into the dragon in a single second as it blows past the lens, the wing wash kicking up spray and grit, the frame shaking slightly from the pressure wave.\n[3.8-5s] Hard cut back to the over-shoulder chase: the dragon spreads its wings and climbs out through the canyon mouth into the low sun, backlit membrane glowing, the rider turning to look back; the final frames hold with the canyon walls falling away behind them.\n\nSpeed evidence: canyon walls and ledges streaking past, dust and scree pulled off rock, rapid scale change from speck to full frame in the fixed shot, wing beats snapping, and the chase camera arriving late each time. No cartoon or toy dragon, no feathered wings, no glowing breath, no fire, no magic particles, no blue-purple grade, no text or logos, no extra cuts beyond the two stated, no limb or wing distortion.",
+        "model.resolution": "720P",
+        "model.ratio": "adaptive",
+        "model.duration": "auto",
+        "model.audio": true,
+        "model.seed": 42,
+        "control_after_generate#1": "randomize",
+        "model.watermark": false,
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      4,
+      6,
+      1,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      5,
+      6,
+      0,
+      2,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.95,
+      "offset": [
+        3443.6193555622076,
+        -5064.373392643546
+      ]
+    },
+    "frontendVersion": "1.61.13"
+  },
+  "version": 0.4
+}

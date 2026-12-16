@@ -1,0 +1,716 @@
+{
+  "id": "b74ef052-139e-4036-b272-25f8a71285cf",
+  "revision": 0,
+  "last_node_id": 26,
+  "last_link_id": 21,
+  "nodes": [
+    {
+      "id": 17,
+      "type": "LoadImage",
+      "pos": [
+        -280,
+        -115
+      ],
+      "size": [
+        310,
+        350
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "enableTabs": false,
+        "tabWidth": 65,
+        "tabXOffset": 10,
+        "hasSecondTab": false,
+        "secondTabText": "Send Back",
+        "secondTabOffset": 80,
+        "secondTabWidth": 65,
+        "cnr_id": "comfy-core",
+        "ver": "0.19.3"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            15,
+            20
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "snowboarder_airborne.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "snowboarder_airborne.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 22,
+      "type": "SaveImage",
+      "pos": [
+        475.609375,
+        -115
+      ],
+      "size": [
+        380,
+        480
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "widgets_values": [
+        "utility_birefnet_v2_remove_background"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "utility_birefnet_v2_remove_background"
+      }
+    },
+    {
+      "id": 19,
+      "type": "8808fd70-f3d3-4e91-9245-a7114542b51a",
+      "pos": [
+        78,
+        -115
+      ],
+      "size": [
+        349.609375,
+        170
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "previewExposures": []
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            14
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "widgets_values": [
+        "birefnet_v2_dis5k_bf16.safetensors",
+        0
+      ],
+      "widgets_values_named": {
+        "bg_removal_name": "birefnet_v2_dis5k_bf16.safetensors",
+        "expand": 0
+      }
+    },
+    {
+      "id": 20,
+      "type": "MaskPreview",
+      "pos": [
+        475.609375,
+        431.6745553395116
+      ],
+      "size": [
+        380,
+        373.88922529720776
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MaskPreview"
+      },
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "type": "MarkdownNote",
+      "pos": [
+        -1122.1540095245505,
+        -116.48819615071704
+      ],
+      "size": [
+        780,
+        620
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: BiRefNet v2",
+      "widgets_values": [
+        "## Remove Background: BiRefNet v2\n\nBiRefNet v2 returns an RGBA cutout plus the raw matte, and keeps thin structure — hair strands, wires, mesh — in the matte.\n\n**bg_removal_name** picks the checkpoint. **expand** grows (positive) or shrinks (negative) the mask edge; `0` keeps the matte exactly as the model produced it.\n\n| Checkpoint | Use it for |\n| --- | --- |\n| `birefnet_v2_dis5k_bf16` (default, 596 MB) | General cutouts with fine detail |\n| `birefnet_v2_lite_dis5k_bf16` (67.6 MB) | Same task, about 2x faster, slightly less precise |\n| `birefnet_v2_hrsod_bf16` (596 MB) | Large photos — raise **resolution** inside the subgraph to 2048+ |\n| `birefnet_v2_cod_bf16` (596 MB) | Subjects that blend into their surroundings |\n\nThese are the paper's benchmark checkpoints; the author still points to BiRefNet v1 for matting. Replace the sample photo in **Load Image**.\n\n## Model Links\n\n- [Hugging Face: Comfy-Org/BiRefNet-v2](https://huggingface.co/Comfy-Org/BiRefNet-v2)\n\n### Alternative Repos\n\n- [ModelScope: Comfy-Org/BiRefNet-v2](https://modelscope.cn/models/Comfy-Org/BiRefNet-v2)\n\n**background_removal**\n\n- [birefnet_v2_dis5k_bf16.safetensors](https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors) (596 MB)\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   └── 📂 background_removal/\n│       └── birefnet_v2_dis5k_bf16.safetensors\n```\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "## Remove Background: BiRefNet v2\n\nBiRefNet v2 returns an RGBA cutout plus the raw matte, and keeps thin structure — hair strands, wires, mesh — in the matte.\n\n**bg_removal_name** picks the checkpoint. **expand** grows (positive) or shrinks (negative) the mask edge; `0` keeps the matte exactly as the model produced it.\n\n| Checkpoint | Use it for |\n| --- | --- |\n| `birefnet_v2_dis5k_bf16` (default, 596 MB) | General cutouts with fine detail |\n| `birefnet_v2_lite_dis5k_bf16` (67.6 MB) | Same task, about 2x faster, slightly less precise |\n| `birefnet_v2_hrsod_bf16` (596 MB) | Large photos — raise **resolution** inside the subgraph to 2048+ |\n| `birefnet_v2_cod_bf16` (596 MB) | Subjects that blend into their surroundings |\n\nThese are the paper's benchmark checkpoints; the author still points to BiRefNet v1 for matting. Replace the sample photo in **Load Image**.\n\n## Model Links\n\n- [Hugging Face: Comfy-Org/BiRefNet-v2](https://huggingface.co/Comfy-Org/BiRefNet-v2)\n\n### Alternative Repos\n\n- [ModelScope: Comfy-Org/BiRefNet-v2](https://modelscope.cn/models/Comfy-Org/BiRefNet-v2)\n\n**background_removal**\n\n- [birefnet_v2_dis5k_bf16.safetensors](https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors) (596 MB)\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   └── 📂 background_removal/\n│       └── birefnet_v2_dis5k_bf16.safetensors\n```\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 26,
+      "type": "ImageCompare",
+      "pos": [
+        935.054586835559,
+        -115
+      ],
+      "size": [
+        412.16511124912904,
+        480
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImageCompare"
+      },
+      "inputs": [
+        {
+          "name": "image_a",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 20
+        },
+        {
+          "name": "image_b",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 21
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    }
+  ],
+  "links": [
+    [
+      14,
+      19,
+      0,
+      22,
+      0,
+      "IMAGE"
+    ],
+    [
+      16,
+      19,
+      1,
+      20,
+      0,
+      "MASK"
+    ],
+    [
+      15,
+      17,
+      0,
+      19,
+      0,
+      "IMAGE"
+    ],
+    [
+      20,
+      17,
+      0,
+      26,
+      0,
+      "IMAGE"
+    ],
+    [
+      21,
+      22,
+      0,
+      26,
+      1,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "8808fd70-f3d3-4e91-9245-a7114542b51a",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 26,
+          "lastLinkId": 21,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Remove Background (BiRefNet v2)",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -6946.973524475521,
+            1481.8046048612307,
+            225,
+            144.33240546666855
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            -6060.361912523994,
+            1520.5954408297923,
+            128,
+            88
+          ]
+        },
+        "inputs": [
+          {
+            "id": "7bc321cd-df31-4c39-aaf7-7f0d01326189",
+            "name": "image",
+            "type": "IMAGE",
+            "linkIds": [
+              5,
+              7
+            ],
+            "localized_name": "image",
+            "pos": [
+              -6722.490468948078,
+              1511.735679718244
+            ]
+          },
+          {
+            "id": "e89d2cd8-daa3-4e29-8a69-851db85072cb",
+            "name": "bg_removal_name",
+            "type": "COMBO",
+            "linkIds": [
+              12
+            ],
+            "pos": [
+              -6722.490468948078,
+              1535.6736080993514
+            ]
+          },
+          {
+            "id": "6e51eb61-9b38-4b13-9a13-38670b63c0f2",
+            "name": "expand",
+            "type": "INT",
+            "linkIds": [
+              19
+            ],
+            "pos": [
+              -6722.490468948078,
+              1563.5954279864045
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "16e7863c-4c38-46c2-aa74-e82991fbfe8d",
+            "name": "IMAGE",
+            "type": "IMAGE",
+            "linkIds": [
+              8
+            ],
+            "localized_name": "IMAGE",
+            "pos": [
+              -6060.361943571153,
+              1550.5954437866644
+            ]
+          },
+          {
+            "id": "f7240c19-5b80-406e-a8e2-9b12440ee2d6",
+            "name": "mask",
+            "type": "MASK",
+            "linkIds": [
+              11
+            ],
+            "pos": [
+              -6060.361943571153,
+              1570.5954437866644
+            ]
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 13,
+            "type": "RemoveBackground",
+            "pos": [
+              -6540.534070722246,
+              1441.739089635445
+            ],
+            "size": [
+              311.484375,
+              85.515625
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "RemoveBackground"
+            },
+            "inputs": [
+              {
+                "localized_name": "bg_removal_model",
+                "name": "bg_removal_model",
+                "type": "BACKGROUND_REMOVAL",
+                "link": 3
+              },
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "IMAGE",
+                "link": 5
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "mask",
+                "name": "mask",
+                "type": "MASK",
+                "links": [
+                  4
+                ]
+              }
+            ],
+            "widgets_values": [
+              1024
+            ],
+            "widgets_values_named": {
+              "resolution": 1024
+            }
+          },
+          {
+            "id": 14,
+            "type": "LoadBackgroundRemovalModel",
+            "pos": [
+              -6540.534070722246,
+              1302.223464635445
+            ],
+            "size": [
+              311.484375,
+              85.515625
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "LoadBackgroundRemovalModel",
+              "models": [
+                {
+                  "name": "birefnet_v2_dis5k_bf16.safetensors",
+                  "url": "https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_dis5k_bf16.safetensors",
+                  "directory": "background_removal"
+                }
+              ]
+            },
+            "inputs": [
+              {
+                "localized_name": "bg_removal_name",
+                "name": "bg_removal_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "bg_removal_name"
+                },
+                "link": 12
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "bg_model",
+                "name": "bg_model",
+                "type": "BACKGROUND_REMOVAL",
+                "links": [
+                  3
+                ]
+              }
+            ],
+            "widgets_values": [
+              "birefnet_v2_dis5k_bf16.safetensors"
+            ],
+            "widgets_values_named": {
+              "bg_removal_name": "birefnet_v2_dis5k_bf16.safetensors"
+            }
+          },
+          {
+            "id": 15,
+            "type": "InvertMask",
+            "pos": [
+              -6540.534070722246,
+              1720.770339635445
+            ],
+            "size": [
+              311.484375,
+              85.515625
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "InvertMask"
+            },
+            "inputs": [
+              {
+                "localized_name": "mask",
+                "name": "mask",
+                "type": "MASK",
+                "link": 18
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": [
+                  6
+                ]
+              }
+            ]
+          },
+          {
+            "id": 16,
+            "type": "JoinImageWithAlpha",
+            "pos": [
+              -6540.534070722247,
+              1860.285964635445
+            ],
+            "size": [
+              311.484375,
+              85.515625
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "JoinImageWithAlpha"
+            },
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "IMAGE",
+                "link": 7
+              },
+              {
+                "localized_name": "alpha",
+                "name": "alpha",
+                "type": "MASK",
+                "link": 6
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  8
+                ]
+              }
+            ]
+          },
+          {
+            "id": 25,
+            "type": "GrowMask",
+            "pos": [
+              -6540.534070722246,
+              1581.2547146354448
+            ],
+            "size": [
+              311.484375,
+              85.515625
+            ],
+            "flags": {},
+            "order": 4,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "GrowMask"
+            },
+            "inputs": [
+              {
+                "localized_name": "mask",
+                "name": "mask",
+                "type": "MASK",
+                "link": 4
+              },
+              {
+                "localized_name": "expand",
+                "name": "expand",
+                "type": "INT",
+                "widget": {
+                  "name": "expand"
+                },
+                "link": 19
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "MASK",
+                "name": "MASK",
+                "type": "MASK",
+                "links": [
+                  11,
+                  18
+                ]
+              }
+            ],
+            "widgets_values": [
+              0,
+              true
+            ],
+            "widgets_values_named": {
+              "expand": 0,
+              "tapered_corners": true
+            }
+          }
+        ],
+        "groups": [],
+        "links": [
+          {
+            "id": 4,
+            "origin_id": 13,
+            "origin_slot": 0,
+            "target_id": 25,
+            "target_slot": 0,
+            "type": "MASK"
+          },
+          {
+            "id": 6,
+            "origin_id": 15,
+            "origin_slot": 0,
+            "target_id": 16,
+            "target_slot": 1,
+            "type": "MASK"
+          },
+          {
+            "id": 8,
+            "origin_id": 16,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 11,
+            "origin_id": 25,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 1,
+            "type": "MASK"
+          },
+          {
+            "id": 3,
+            "origin_id": 14,
+            "origin_slot": 0,
+            "target_id": 13,
+            "target_slot": 0,
+            "type": "BACKGROUND_REMOVAL"
+          },
+          {
+            "id": 18,
+            "origin_id": 25,
+            "origin_slot": 0,
+            "target_id": 15,
+            "target_slot": 0,
+            "type": "MASK"
+          },
+          {
+            "id": 5,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 13,
+            "target_slot": 1,
+            "type": "IMAGE"
+          },
+          {
+            "id": 7,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 16,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 12,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 14,
+            "target_slot": 0,
+            "type": "COMBO"
+          },
+          {
+            "id": 19,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 25,
+            "target_slot": 1,
+            "type": "INT"
+          }
+        ],
+        "extra": {}
+      }
+    ]
+  },
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.4836450805297348,
+      "offset": [
+        2087.960877449562,
+        661.9284876075811
+      ]
+    },
+    "frontendVersion": "1.61.13"
+  },
+  "version": 0.4
+}
