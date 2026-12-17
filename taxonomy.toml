@@ -643,10 +643,11 @@ inputs = ["none"]
 output_modalities = ["video"]
 action = "prefer"
 lexical_cue_bonus = 0.22
-lexical_cue_veto = '\b(?:i2v|v2v|r2v|upscale|inpaint|interpolat|60fps|120fps|lipsync|faceswap|remove\s+background)\b'
-lexical_cue = '\b(?:t2v|txt2vid|text[\s\-]+to[\s\-]+video)\b|^\s*(?:video|movie|animation|clip)\s*$'
+lexical_cue_veto = '\b(?:i2v|v2v|r2v|from\s+(?:a\s+|an\s+|my\s+|this\s+)?(?:photo|image|picture)|animate\s+(?:a\s+|an\s+|my\s+|this\s+)?(?:photo|image|picture)|upscale|inpaint|interpolat|60fps|120fps|lipsync|faceswap|remove\s+background)\b'
+lexical_cue = '\b(?:t2v|txt2vid|text[\s\-]+to[\s\-]+video|(?:make|create|generate)\s+(?:a\s+)?video)\b|^\s*(?:video|movie|animation|clip)\s*$'
 boost = 0.16
 describe = [
+  "make a video, create a video, generate a video, make video",
   "video, movie, animation, clip, t2v, text to video",
   "generate a video from text, cinematic slow motion video shot, camera pans across scene, camera tracks subject, camera push-in, 5 second video clip, motion footage",
   "crear video, generar video desde texto, criar vídeo com ia, gerar vídeo, générer une vidéo, créer une vidéo animée",
@@ -686,6 +687,7 @@ describe = [
   "image to video with sound, bring picture to life, 图生视频 图片动起来带音效 画像から動画",
 ]
 anti = [
+  "make a video, create a video, generate a video from text without an image, text to video, t2v",
   "convert photo to 3D GLB mesh model",
   "remove background or edit still image",
   "video to video edit or restyle, reference photos to video",
@@ -4099,9 +4101,28 @@ describe = [
 anti = [
   "remove background transparent cutout, upscale photo 4x, generate video clip, 3d mesh",
 ]
-prefer_local = ["image_ideogram_4_6_image_edit", "image_qwen_image_2_1_image_edit", "image_flux2_klein_image_edit_9b_base", "image_moss_image_edit"]
-prefer_partner = ["templates_rob_fashion_shoot_vton-4in1.app", "api_bria_virtual_try_on", "api_flux_vto", "api_kling_vto", "templates-fashion_shoot_vton", "api_nano_banana_pro_3_image_edit"]
-cluster_order = ["image_qwen_image_2_1_image_edit", "image_moss_image_edit", "api_bria_virtual_try_on", "image_ideogram_4_6_image_edit", "api_nano_banana_pro_3_image_edit", "image_flux2_klein_image_edit_9b_base", "templates-fashion_shoot_vton", "api_flux_vto", "templates_rob_fashion_shoot_vton-4in1.app", "api_kling_vto"]
+prefer_local = [
+]
+prefer_partner = [
+  "api_bria_virtual_try_on",
+  "templates_rob_fashion_shoot_vton-4in1.app",
+  "api_flux_vto",
+  "api_kling_vto",
+  "templates-fashion_shoot_vton",
+  "api_nano_banana_pro_3_image_edit",
+]
+cluster_order = [
+  "api_bria_virtual_try_on",
+  "templates_rob_fashion_shoot_vton-4in1.app",
+  "api_flux_vto",
+  "api_kling_vto",
+  "templates-fashion_shoot_vton",
+  "api_nano_banana_pro_3_image_edit",
+  "image_qwen_image_2_1_image_edit",
+  "image_moss_image_edit",
+  "image_ideogram_4_6_image_edit",
+  "image_flux2_klein_image_edit_9b_base",
+]
 enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
 enhance_policy = "own_enhancer"
