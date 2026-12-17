@@ -20268,7 +20268,7 @@
     "moduleName": "default",
     "type": "audio",
     "category": "基礎",
-    "icon": "icon-[lucide--mic]",
+    "icon": "icon-[lucide--mic-vocal]",
     "title": "語音與配音",
     "templates": [
       {
@@ -21980,8 +21980,80 @@
     "type": "3d",
     "category": "基礎",
     "icon": "icon-[lucide--box]",
-    "title": "3D模型",
+    "title": "3D 與紋理",
     "templates": [
+      {
+        "name": "image_tatami_t2mat",
+        "title": "Comfy Tatami：文生材質",
+        "description": "輸入文字提示詞，生成對應的 PBR 材質貼圖：基礎色、法線、高度、粗糙度與環境光遮蔽。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["圖像","文字轉圖像","3D 貼圖"],
+        "models": ["Comfy Tatami","Marigold v2","Qwen-Image-Edit","MiniMax H3 Image"],
+        "date": "2026-12-16",
+        "openSource": true,
+        "size": 79076021940,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["output/image_tatami_t2mat.png"],
+        "minComfyUIVersion": "0.49.0"
+      },
+      {
+        "name": "image_tatami_i2mat",
+        "title": "Comfy Tatami：圖生材質",
+        "description": "輸入一張俯視紋理圖像，生成對應的 PBR 材質貼圖：基礎色、法線、高度、粗糙度與環境光遮蔽。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["圖像","圖片編輯","3D 貼圖"],
+        "models": ["Comfy Tatami","Marigold v2","Qwen-Image-Edit"],
+        "date": "2026-12-16",
+        "openSource": true,
+        "size": 29786859674,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 99,
+              "nodeType": "LoadImage",
+              "file": "stratified_sandstone.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["input/stratified_sandstone.png","output/image_tatami_i2mat.png"],
+        "minComfyUIVersion": "0.49.0"
+      },
+      {
+        "name": "3d_triposplat_image_to_gaussian_splat",
+        "title": "TripoSplat：圖像到高斯潑濺",
+        "description": "上傳一張2D圖像。產生可控密度和渲染預算的高品質3D高斯濺射表示。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","圖片轉3D"],
+        "models": ["TripoSplat"],
+        "date": "2026-06-02",
+        "openSource": true,
+        "size": 3972844749,
+        "usage": 196,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 99,
+              "nodeType": "LoadImage",
+              "file": "white-hotel-on-rocky-island.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.23.0"
+      },
       {
         "name": "3d_pixal3d_trellis2_image_to_model",
         "title": "Pixal3D & TRELLIS.2：圖片到模型",
@@ -22009,56 +22081,49 @@
         "minComfyUIVersion": "0.42.0"
       },
       {
-        "name": "3d_pixal3d_multi_views",
-        "title": "Pixal3D：多視圖轉3D",
-        "description": "可以自行上傳分視角圖片，也可以使用一張混合多視角轉面表。工作流程會整理正、背、左、右四個視角，再用 Pixal3D Multi-View 重建帶紋理的 3D 模型。",
+        "name": "api_tripo3_5_image_to_model",
+        "title": "Tripo H3.5：圖生模型",
+        "description": "上傳一張參考圖產生可直接使用的 3D 模型（Tripo H3.5），幾何密度高、帶 PBR 材質；可選的 upscale 能保住小尺寸來源圖的細節。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","圖片轉3D","Int8"],
-        "models": ["Pixal3D"],
-        "minComfyUIVersion": "0.42.0",
-        "date": "2026-09-09",
-        "openSource": true,
-        "size": 9341553869,
-        "usage": 222,
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 312,
         "searchRank": 0,
         "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
         "io": {
           "inputs": [
             {
-              "nodeId": 364,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "character_turnaround_4view_sheet.png",
+              "file": "api_tripo3_5_image_to_model_input.png",
               "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_i2m.glb",
+              "mediaType": "3d"
             }
           ]
         }
-      },
-      {
-        "name": "3d_idol_image_to_gaussian_splat",
-        "title": "Idol：圖片轉高斯潑濺",
-        "description": "使用 Idol（Comfy-Org 對 TripoSplat 的微調）將單張圖片轉換為 3D 高斯潑濺：BiRefNet 移除背景，DINOv3 和 Flux2 VAE 編碼視圖，一次處理即可解碼出 262k 點的潑濺。匯出 .spz 潑濺、軌道預覽和實驗性 .glb 網格。最適合風格化角色和道具。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","圖片轉3D"],
-        "models": ["Idol","TripoSplat"],
-        "date": "2026-11-03",
-        "openSource": true,
-        "size": 3758096384,
-        "usage": 124,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 99,
-              "nodeType": "LoadImage",
-              "file": "polar_bear_bass_player.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.23.0"
       },
       {
         "name": "3d_ultratex_texture_3d_model",
@@ -22121,17 +22186,17 @@
         "thumbnail": ["thumbnail/3d_ultratex_texture_3d_model-1.mp4","thumbnail/3d_ultratex_texture_3d_model-2.mp4"]
       },
       {
-        "name": "3d_triposplat_image_to_gaussian_splat",
-        "title": "TripoSplat：圖像到高斯潑濺",
-        "description": "上傳一張2D圖像。產生可控密度和渲染預算的高品質3D高斯濺射表示。",
+        "name": "3d_idol_image_to_gaussian_splat",
+        "title": "Idol：圖片轉高斯潑濺",
+        "description": "使用 Idol（Comfy-Org 對 TripoSplat 的微調）將單張圖片轉換為 3D 高斯潑濺：BiRefNet 移除背景，DINOv3 和 Flux2 VAE 編碼視圖，一次處理即可解碼出 262k 點的潑濺。匯出 .spz 潑濺、軌道預覽和實驗性 .glb 網格。最適合風格化角色和道具。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","圖片轉3D"],
-        "models": ["TripoSplat"],
-        "date": "2026-06-02",
+        "models": ["Idol","TripoSplat"],
+        "date": "2026-11-03",
         "openSource": true,
-        "size": 3972844749,
-        "usage": 196,
+        "size": 3758096384,
+        "usage": 124,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -22139,7 +22204,7 @@
             {
               "nodeId": 99,
               "nodeType": "LoadImage",
-              "file": "white-hotel-on-rocky-island.png",
+              "file": "polar_bear_bass_player.png",
               "mediaType": "image"
             }
           ]
@@ -22147,707 +22212,30 @@
         "minComfyUIVersion": "0.23.0"
       },
       {
-        "name": "api_tripo_p2_multiview_to_model",
-        "title": "Tripo P2：多視圖轉模型",
-        "description": "使用 Tripo P2.0 預覽版，從最多四個參考視圖產生可直接用於生產的 3D 模型，它以原生四邊形拓撲和最高 50,000 面的三角網格重建幾何體。非常適合可用於綁定的遊戲角色和道具、硬表面機械資源，以及大批量即時管線。",
+        "name": "3d_pixal3d_multi_views",
+        "title": "Pixal3D：多視圖轉3D",
+        "description": "可以自行上傳分視角圖片，也可以使用一張混合多視角轉面表。工作流程會整理正、背、左、右四個視角，再用 Pixal3D Multi-View 重建帶紋理的 3D 模型。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-18",
-        "openSource": false,
-        "size": 107374182,
-        "usage": 41,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "worker_doll_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 19,
-              "nodeType": "LoadImage",
-              "file": "worker_doll_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_tripo_p2_image_to_model",
-        "title": "Tripo P2：圖片轉模型",
-        "description": "使用 Tripo P2.0 Preview 從單張參考圖產生可用於製作的 3D 模型，建構原生四邊形拓撲，邊緣流乾淨，適合綁定和動畫。它接收 1 張輸入圖像，可選多視圖參考以提高側面和背面精度。非常適合遊戲角色和道具、硬表面機械資源以及大批量即時管線。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-16",
-        "openSource": false,
-        "size": 0,
-        "usage": 49,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 16,
-              "nodeType": "LoadImage",
-              "file": "designer_toy_3d.png",
-              "mediaType": "image"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_1_image_to_model",
-        "title": "Tripo H3.1：圖生模型",
-        "description": "上傳物體的參考圖。產生密集幾何結構和PBR就緒材質的高細節3D模型。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 40,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 10,
-              "nodeType": "LoadImage",
-              "file": "cybernetic_robot.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_5_image_to_model",
-        "title": "Tripo H3.5：圖生模型",
-        "description": "上傳一張參考圖產生可直接使用的 3D 模型（Tripo H3.5），幾何密度高、帶 PBR 材質；可選的 upscale 能保住小尺寸來源圖的細節。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 312,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_image_to_model_input.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 3,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_i2m.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_i2m.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_1_multiview_to_model",
-        "title": "Tripo H3.1：多檢視到模型",
-        "description": "上傳物體的多檢視圖像。產生密集幾何結構和PBR材質的高細節3D模型。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","圖片轉3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 32,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 44,
-              "nodeType": "LoadImage",
-              "file": "castle_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "castle_side_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 46,
-              "nodeType": "LoadImage",
-              "file": "castle_back_view.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_5_multiview_to_model",
-        "title": "Tripo H3.5：多視圖生模型",
-        "description": "上傳同一物體的最多四張視圖，用 Tripo H3.5 產生可直接使用的 3D 模型；增加視圖能更完整地涵蓋凹陷與背面。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 171,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_left.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_back.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "LoadImage",
-              "file": "api_tripo3_5_multiview_to_model_right.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 6,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_mv.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_mv.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_5_text_to_model",
-        "title": "Tripo H3.5：文字生模型",
-        "description": "用文字描述產生可直接使用的 3D 模型（Tripo H3.5），幾何密度高、帶 PBR 材質；可選的 upscale 會在建模前先放大產生的示意圖。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","文生3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-11-30",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.5",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "SaveGLB",
-              "file": "3d/Tripo3.5_t2m.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_tripo3_0_image_to_model",
-        "title": "Tripo3.0：圖生模型",
-        "description": "將圖像或素描轉換為 3D 模型，Tripo 3.0 幾何結構精細，附帶生產級 PBR 材質。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["圖片轉3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-12-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
-              "nodeType": "LoadImage",
-              "file": "3d_character_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 3,
-              "nodeType": "LoadImage",
-              "file": "3d_character_back_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "LoadImage",
-              "file": "3d_character_left_view.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_multiview_to_model",
-        "title": "Tripo 2.5：多視角到模型",
-        "description": "使用Tripo的高階掃描器從多個角度構建3D模型。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["圖片轉3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 19,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 7,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_multiview_to_model_front_image.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_multiview_to_model_back_image.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.46.1"
-      },
-      {
-        "name": "api_tripo_p2_text_to_model",
-        "title": "Tripo P2：文字轉模型",
-        "description": "使用 Tripo P2 從文字提示產生可用於生產的 3D 網格，具備原生四邊形拓撲，網格預算最高可達 50,000 個三角形或 25,000 個四邊形。非常適合遊戲角色和道具、硬表面資源，以及需要乾淨、可綁定幾何體的高容量管線。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","文生3D"],
-        "models": ["Tripo","Tripo P2"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "minComfyUIVersion": "0.36.0",
-        "date": "2026-09-16",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_tripo_p1_image_to_model",
-        "title": "Tripo P1：圖像到模型",
-        "description": "上傳主體參考圖，產生拓撲乾淨、多邊形預算最佳化的遊戲可用 3D 模型。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "knight_with_sword.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo_image_to_model",
-        "title": "Tripo 2.5：圖生模型",
-        "description": "使用Tripo引擎從2D圖像產生專業3D資產。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","圖片轉3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 36,
-              "nodeType": "LoadImage",
-              "file": "api_tripo_image_to_model_input_image.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_p1_mv_to_model",
-        "title": "Tripo P1：多檢視到模型",
-        "description": "上傳一張圖片或多視角參考圖，產生乾淨的低多邊形3D模型，可控的多邊形數量和有序拓撲結構，可直接匯出到遊戲引擎。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 45,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 47,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll_left.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 48,
-              "nodeType": "LoadImage",
-              "file": "wooden_doll_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_1_text_to_model",
-        "title": "Tripo H3.1：文字產生模型",
-        "description": "產生帶高密度幾何與 PBR 材質的生產級 3D 資產，支援文字提示或參考圖輸入，輸出適合特寫渲染與遊戲資產的精細網格。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","文生3D"],
-        "models": ["Tripo"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-09",
-        "openSource": false,
-        "size": 0,
-        "usage": 11,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "api_tripo3_0_text_to_model",
-        "title": "Tripo3.0：文生模型",
-        "description": "使用 Tripo 3.0 從文字產生精確的 3D 模型，具備超高解析度幾何結構與逼真的 PBR 材質。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["文生3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-12-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_text_to_model",
-        "title": "Tripo 2.5：文生模型",
-        "description": "使用Tripo的文字驅動建模從描述中製作3D物件。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["文生3D","3D","API"],
-        "models": ["Tripo"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0"
-      },
-      {
-        "name": "api_tripo_p1_text_to_model",
-        "title": "Tripo P1：文字轉模型",
-        "description": "輸入 3D 模型的文字描述，產生拓撲乾淨、多邊形數量最佳化的遊戲可用 3D 模型。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","文生3D"],
-        "models": ["Tripo P1"],
-        "logos": [
-          {
-            "provider": "Tripo"
-          }
-        ],
-        "date": "2026-05-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 7,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.35.1"
-      },
-      {
-        "name": "utility_sam3d_body",
-        "title": "SAM 3D 人體：從影片提取 3D 人體網格",
-        "description": "使用SAM 3D Body從單一影片幀中擷取完整的人體3D網格，並透過文字提示詞來優化姿態和形狀估計。此工作流程載入一個影片和一個文字提示詞，然後輸出一個重建的影片，顯示恢復的人體骨架。非常適合動作捕捉原型設計、生物力學分析和角色動畫預視覺化。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D"],
-        "models": ["SAM 3D Body"],
-        "date": "2026-08-25",
+        "tags": ["3D","圖片轉3D","Int8"],
+        "models": ["Pixal3D"],
+        "minComfyUIVersion": "0.42.0",
+        "date": "2026-09-09",
         "openSource": true,
-        "size": 5476083302,
-        "usage": 109,
+        "size": 9341553869,
+        "usage": 222,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 85,
-              "nodeType": "LoadVideo",
-              "file": "woman_holding_water_glass.mp4",
-              "mediaType": "video"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.34.0"
-      },
-      {
-        "name": "3d_hunyuan3d-v2.1",
-        "title": "混元3D 2.1：單視圖生成模型",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "使用 Hunyuan3D 2.1 從單張照片重建 3D 模型：輸入一張圖像，輸出不含貼圖與材質的原始白模幾何。適合快速進行 3D 概念設計、白模打樣，以及在貼圖或重拓撲前準備資產。",
-        "tags": ["圖片轉3D","3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "size": 4939212390,
-        "usage": 161,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 2,
+              "nodeId": 364,
               "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d-v2.1_input_image.png",
+              "file": "character_turnaround_4view_sheet.png",
               "mediaType": "image"
             }
           ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0",
-        "openSource": true,
-        "searchRank": 0
-      },
-      {
-        "name": "3d_hunyuan3d_multiview_to_model",
-        "title": "混元3D 2.0 多檢視",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "使用Hunyuan3D 2.0 MV從多個視角產生3D模型。",
-        "tags": ["3D","圖片轉3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "thumbnailVariant": "hoverDissolve",
-        "size": 4928474972,
-        "usage": 75,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_front_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 78,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_left_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 80,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_back_image.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 87,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_right_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.3.28"
-      },
-      {
-        "name": "3d_hunyuan3d_image_to_model",
-        "title": "混元3D 2.0",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "使用 Hunyuan3D 2.0 的形狀擴散管線，從單張圖像產生可直接貼圖的 3D 網格：幾何會對齊給定圖像，輸出不含貼圖的白模。適合 3D 資產原型、遊戲與 AR 內容準備，也可作為後續繪製貼圖或手工調整細節的底模。",
-        "tags": ["圖片轉3D","3D"],
-        "models": ["Hunyuan3D","Tencent"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "size": 4939212390,
-        "usage": 16,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_image_to_model_input_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.36.0",
-        "openSource": true,
-        "searchRank": 0
-      },
-      {
-        "name": "api_hunyuan3d_image_to_model",
-        "title": "混元3D：圖生模型",
-        "description": "上傳圖像以產生帶有幾何和PBR紋理的3D模型。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Hunyuan3D"],
-        "date": "2026-05-21",
-        "openSource": false,
-        "usage": 26,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "pink_robot_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 10,
-              "nodeType": "LoadImage",
-              "file": "pink_robot_back.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "size": 0,
-        "searchRank": 0,
-        "minComfyUIVersion": "0.23.0"
+        }
       },
       {
         "name": "api_hunyuan3d_3_6_image_to_model",
@@ -22914,6 +22302,69 @@
               "nodeType": "SaveImage",
               "file": "3d/hunyuan3d_3_6_i2m_normal.png",
               "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_5_multiview_to_model",
+        "title": "Tripo H3.5：多視圖生模型",
+        "description": "上傳同一物體的最多四張視圖，用 Tripo H3.5 產生可直接使用的 3D 模型；增加視圖能更完整地涵蓋凹陷與背面。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 171,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "api_tripo3_5_multiview_to_model_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 6,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_mv.glb",
+              "mediaType": "3d"
             }
           ]
         }
@@ -23006,251 +22457,163 @@
         }
       },
       {
-        "name": "api_hunyuan3d_3_6_text_to_model",
-        "title": "Hy3D 3.6：文生模型",
-        "description": "輸入文字描述，用 Hy3D 3.6 產生帶貼圖的 3D 模型。輸出 GLB 網格、帶貼圖的 OBJ 以及貼圖圖片。",
+        "name": "api_patina_material_extract",
+        "title": "Patina：材質提取",
+        "description": "用 Patina 從一張表面照片中提取可無縫平鋪的 PBR 材質。提示詞說明要提取哪種表面、保留什麼結構，輸出的基礎貼圖與 basecolor、normal、roughness、metalness、height 五張圖逐像素對齊。適合照片本身已包含目標材質的情況：磚牆、鋪面、灰泥、織物。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API","文生3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-11-30",
+        "tags": ["3D","API"],
+        "models": ["Patina"],
+        "date": "2026-10-27",
         "openSource": false,
-        "usage": 0,
-        "username": "ComfyUI",
         "size": 0,
+        "usage": 31,
         "searchRank": 0,
-        "minComfyUIVersion": "0.46.5",
+        "username": "ComfyUI",
         "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_chair_webbing.png",
+              "mediaType": "image"
+            }
+          ],
           "outputs": [
             {
-              "nodeId": 3,
-              "nodeType": "SaveGLB",
-              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 4,
-              "nodeType": "SaveGLB",
-              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
+              "nodeId": 23,
               "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_texture.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 6,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_metallic.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 7,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_normal.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveImage",
-              "file": "3d/hunyuan3d_3_6_t2m_roughness.png",
+              "file": "api_patina_material_extract.png",
               "mediaType": "image"
             }
           ]
-        }
+        },
+        "thumbnail": ["output/api_patina_material_extract.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "3d_hunyuan3d_multiview_to_model_turbo",
-        "title": "混元3D 2.0 多檢視 Turbo",
+        "name": "3d_hunyuan3d-v2.1",
+        "title": "混元3D 2.1：單視圖生成模型",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "description": "使用Hunyuan3D 2.0 MV Turbo從多個視角產生3D模型。",
+        "description": "使用 Hunyuan3D 2.1 從單張照片重建 3D 模型：輸入一張圖像，輸出不含貼圖與材質的原始白模幾何。適合快速進行 3D 概念設計、白模打樣，以及在貼圖或重拓撲前準備資產。",
         "tags": ["圖片轉3D","3D"],
         "models": ["Hunyuan3D","Tencent"],
         "date": "2025-03-01",
         "tutorialUrl": "",
-        "thumbnailVariant": "hoverDissolve",
-        "size": 4928474972,
-        "usage": 29,
+        "size": 4939212390,
+        "usage": 161,
         "io": {
           "inputs": [
             {
-              "nodeId": 56,
+              "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_front_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 82,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_back_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 85,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_left_view.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 87,
-              "nodeType": "LoadImage",
-              "file": "3d_hunyuan3d_multiview_to_model_turbo_right_view.png",
+              "file": "3d_hunyuan3d-v2.1_input_image.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.3.28"
+        "minComfyUIVersion": "0.36.0",
+        "openSource": true,
+        "searchRank": 0
       },
       {
-        "name": "api_hunyuan3d_smart_topology",
-        "title": "混元3D：智慧拓撲",
-        "description": "上傳高多邊形3D模型檔案。產生指定簡化級別的低多邊形、拓撲最佳化的3D模型。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
-        "openSource": false,
-        "size": 0,
-        "usage": 17,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.16.4",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_retopo_uv",
-        "title": "混元3D：模型重拓撲與UV展開",
-        "description": "輸入密集網格（來自 AI 產生或攝影測量），輸出拓撲良好、UV 已展開的輕量模型，適合 3D 遊戲資產最佳化。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
-        "openSource": false,
-        "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "shane",
-        "minComfyUIVersion": "0.16.4",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 265,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
-              "mediaType": "3d"
-            }
-          ]
-        }
-      },
-      {
-        "name": "api_hunyuan3d_text_to_model",
-        "title": "Hy3D：文字產生模型",
-        "description": "輸入文字提示詞或上傳參考圖以產生詳細的3D模型資源。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D","文生3D"],
-        "models": ["Hunyuan3D"],
-        "date": "2026-01-26",
-        "openSource": false,
-        "usage": 12,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_hunyuan3d_part",
-        "title": "Hy3D：3D零件分解",
-        "description": "上傳3D模型以自動將其分割為組成部分，產生完全分解的3D資產以供重用和編輯。",
+        "name": "api_patina_material_t2m",
+        "title": "Patina：文字生材質",
+        "description": "用 Patina 由一段文字生成完整、可無縫平鋪的 PBR 材質。一次執行同時回傳基礎貼圖與 basecolor、normal、roughness、metalness、height 五張圖，彼此逐像素對齊，可直接用於 3D 材質。適合木、石、金屬、織物、瓷磚等有規律的表面；也可以接入一張圖片（可再加遮罩），在既有表面上改繪而非憑空生成。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-02-13",
+        "models": ["Patina"],
+        "date": "2026-10-27",
         "openSource": false,
         "size": 0,
-        "usage": 12,
+        "usage": 16,
         "searchRank": 0,
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.14.0",
         "io": {
-          "inputs": [
+          "outputs": [
             {
-              "nodeId": 36,
-              "nodeType": "Load3D",
-              "file": "motor_cycle.fbx",
-              "mediaType": "3d"
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_material_t2m.png",
+              "mediaType": "image"
             }
           ]
-        }
+        },
+        "thumbnail": ["output/api_patina_material_t2m.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "api_hunyuan3d_model2uv",
-        "title": "混元3D：UV展開",
-        "description": "上傳 3D 模型進行 UV 展開，輸出 UV 版面最佳化、便於貼圖的模型。",
+        "name": "api_hi3d_image_to_model",
+        "title": "Hi3D 3.0：圖生 3D 模型",
+        "description": "用 Hi3D 3.0 把一張物體圖片變成帶貼圖的 3D 模型。可選 Flash、Quality 或 Master 檔位，貼圖可選純幾何或 PBR，輸出 GLB 或 STL。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","3D"],
-        "models": ["Hunyuan3D"],
-        "logos": [
-          {
-            "provider": "Hunyuan"
-          }
-        ],
-        "date": "2026-03-07",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
         "openSource": false,
-        "size": 0,
-        "usage": 8,
-        "searchRank": 0,
+        "usage": 0,
         "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_hunyuan3d_model2uv-1.png","thumbnail/api_hunyuan3d_model2uv-2.png"],
-        "minComfyUIVersion": "0.14.0",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
         "io": {
           "inputs": [
             {
-              "nodeId": 13,
-              "nodeType": "Load3D",
-              "file": "toy.glb",
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "minotaur_guard.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_image_to_model.glb",
               "mediaType": "3d"
             }
           ]
-        }
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_patina_material_i2m",
+        "title": "Patina：圖片生材質",
+        "description": "用 Patina 把一張表面照片變成可無縫平鋪的 PBR 材質。原圖定下花紋，Patina 將其重繪成可平鋪的材質，同時回傳 basecolor、normal、roughness、metalness、height 五張圖，彼此逐像素對齊。適合磚、石、木、灰泥、織物、瓷磚等表面；也可以加遮罩，只重繪圖片的一部分。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Patina"],
+        "date": "2026-10-27",
+        "openSource": false,
+        "size": 0,
+        "usage": 15,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_brick_wall.jpg",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_material_i2m.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["output/api_patina_material_i2m.png"],
+        "minComfyUIVersion": "0.43.1"
       },
       {
         "name": "api_meshy7_5_text_to_model",
@@ -23283,132 +22646,6 @@
           ]
         },
         "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy7_5_image_to_model",
-        "title": "Meshy 7.5：圖生 3D",
-        "description": "用 Meshy 7.5 把一張照片、算圖或概念草圖變成帶貼圖的 3D 模型。網格會遵循圖中的輪廓與比例，貼圖為選用，可執行於 2k、4k 或 8k，Ultra 模式把精細表面細節重建為真實幾何體，而不是在貼圖裡偽造。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.47.5",
-        "date": "2026-12-13",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "salvage_diver.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 17,
-              "nodeType": "Save3DAdvanced",
-              "file": "3d/api_meshy7_5_image_to_model.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider",
-        "thumbnail": ["thumbnail/api_meshy7_5_image_to_model-1.mp4","thumbnail/api_meshy7_5_image_to_model-2.mp4"]
-      },
-      {
-        "name": "api_meshy7_5_multi_image_to_model",
-        "title": "Meshy 7.5：多圖生 3D",
-        "description": "給 Meshy 7.5 同一主體的二到四個視角，它會融合成一個帶貼圖的網格，可以讀出單圖路徑只能靠猜的背面與側面。Ultra 模式以 2k 或 4k 執行精修，4k 僅在 Meshy 7.5 和 latest 上可用。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.47.5",
-        "date": "2026-12-13",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_front.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 18,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_side.png",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 19,
-              "nodeType": "LoadImage",
-              "file": "api_meshy7_5_mi2m_crab_back.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 17,
-              "nodeType": "Save3DAdvanced",
-              "file": "3d/api_meshy7_5_multi_image_to_model.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy7_1_image_to_model",
-        "title": "Meshy 7.1：圖生3D",
-        "description": "使用 Meshy 7.1 的 Ultra 4K 幾何模式從單張圖片產生 3D 模型，該模式可產生 4096³ 網格，讓縫線、木紋和鱗片等精細表面細節成為真實幾何體而非紋理。僅需一張輸入圖像。非常適合高保真資產建立、精細道具建模和產品視覺化。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","圖片轉3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.37.0",
-        "date": "2026-09-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 89,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "clay_heart_girl.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_meshy7_1_image_to_model-1.mp4","thumbnail/api_meshy7_1_image_to_model-2.mp4"]
       },
       {
         "name": "3d_seed3d_3_0_image_to_model",
@@ -23470,6 +22707,100 @@
         "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_model-1.mp4","thumbnail/3d_seed3d_3_0_image_to_model-2.mp4"]
       },
       {
+        "name": "api_hi3d_multiview_to_model",
+        "title": "Hi3D 3.0：多視圖生成模型",
+        "description": "用 Hi3D 3.0 從正面視圖加可選的後、左、右視圖重建 3D 模型。Quality 與 Master 檔位決定面數，更多視角能補上被遮擋的表面。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "robot_multiview_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_multiview_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy7_5_image_to_model",
+        "title": "Meshy 7.5：圖生 3D",
+        "description": "用 Meshy 7.5 把一張照片、算圖或概念草圖變成帶貼圖的 3D 模型。網格會遵循圖中的輪廓與比例，貼圖為選用，可執行於 2k、4k 或 8k，Ultra 模式把精細表面細節重建為真實幾何體，而不是在貼圖裡偽造。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.47.5",
+        "date": "2026-12-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "salvage_diver.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/api_meshy7_5_image_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider",
+        "thumbnail": ["thumbnail/api_meshy7_5_image_to_model-1.mp4","thumbnail/api_meshy7_5_image_to_model-2.mp4"]
+      },
+      {
         "name": "3d_seed3d_3_0_image_to_mesh",
         "title": "Seed3D 3.0：圖生 3D 網格",
         "mediaType": "image",
@@ -23511,9 +22842,50 @@
         "thumbnail": ["thumbnail/3d_seed3d_3_0_image_to_mesh-1.mp4","thumbnail/3d_seed3d_3_0_image_to_mesh-2.mp4"]
       },
       {
-        "name": "api_meshy_image_to_relief",
-        "title": "Meshy：圖像轉浮雕",
-        "description": "把一張照片變成浮雕 3D 模型和 16 位元深度圖，用於 3D 列印、雷射雕刻和 CNC 銑雕。浮雕高度隨影像明暗變化，淺底深色圖凸起效果最好；雕刻模式、深度、底板、彎曲和網格解析度描述你要做的實物。",
+        "name": "api_hi3d_texture_model",
+        "title": "Hi3D 3.0：模型貼圖",
+        "description": "用 Hi3D 3.0 依一張參考圖替既有 GLB 模型重新上色。幾何維持不變，檔位、PBR 貼圖與貼圖解析度決定新的表面。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","3D 貼圖","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "dragon_geometry.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "dragon_reference.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 5,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_texture_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy7_5_multi_image_to_model",
+        "title": "Meshy 7.5：多圖生 3D",
+        "description": "給 Meshy 7.5 同一主體的二到四個視角，它會融合成一個帶貼圖的網格，可以讀出單圖路徑只能靠猜的背面與側面。Ultra 模式以 2k 或 4k 執行精修，4k 僅在 Meshy 7.5 和 latest 上可用。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API","圖片轉3D"],
@@ -23523,56 +22895,11 @@
             "provider": "Meshy"
           }
         ],
-        "minComfyUIVersion": "0.46.3",
-        "date": "2026-11-24",
+        "minComfyUIVersion": "0.47.5",
+        "date": "2026-12-13",
         "openSource": false,
         "size": 0,
-        "usage": 23,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 1,
-              "nodeType": "LoadImage",
-              "file": "frost_furred_yeti.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 4,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_image_to_relief.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 5,
-              "nodeType": "SaveImageAdvanced",
-              "file": "3d/api_meshy_image_to_relief/depth.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["thumbnail/api_meshy_image_to_relief.mp4"]
-      },
-      {
-        "name": "api_meshy7_image_to_model",
-        "title": "Meshy 7：圖生3D",
-        "description": "使用Meshy 7將單一圖片轉換為可直接投入生產的3D模型，生成一個紋理網格，忠實還原參考圖片的幾何形狀、比例和表面詳細資訊。非常適合保留面部表情的角色半身像、零件位置正確的複雜機械裝配體，以及雕刻硬幣或華麗道具等密集表面浮雕。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","圖片轉3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "date": "2026-08-24",
-        "openSource": false,
-        "size": 0,
-        "usage": 29,
+        "usage": 0,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -23580,19 +22907,362 @@
             {
               "nodeId": 8,
               "nodeType": "LoadImage",
-              "file": "marble_robot_bust.png",
+              "file": "api_meshy7_5_mi2m_crab_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 18,
+              "nodeType": "LoadImage",
+              "file": "api_meshy7_5_mi2m_crab_side.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "api_meshy7_5_mi2m_crab_back.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 17,
+              "nodeType": "Save3DAdvanced",
+              "file": "3d/api_meshy7_5_multi_image_to_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_tripo3_5_text_to_model",
+        "title": "Tripo H3.5：文字生模型",
+        "description": "用文字描述產生可直接使用的 3D 模型（Tripo H3.5），幾何密度高、帶 PBR 材質；可選的 upscale 會在建模前先放大產生的示意圖。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","文生3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "SaveGLB",
+              "file": "3d/Tripo3.5_t2m.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_hunyuan3d_3_6_text_to_model",
+        "title": "Hy3D 3.6：文生模型",
+        "description": "輸入文字描述，用 Hy3D 3.6 產生帶貼圖的 3D 模型。輸出 GLB 網格、帶貼圖的 OBJ 以及貼圖圖片。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","文生3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-11-30",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.46.5",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 3,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/hunyuan3d_3_6_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_texture.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_metallic.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 7,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_normal.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveImage",
+              "file": "3d/hunyuan3d_3_6_t2m_roughness.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_patina_pbr_maps",
+        "title": "Patina：PBR 貼圖",
+        "description": "用 Patina 把一張圖轉成整套 PBR 貼圖：basecolor、normal、roughness、metalness、height，全部從圖片本身推導，不重新生成、也不做平鋪。餵一張平光表面照片或現成的 basecolor 圖，勾選需要的貼圖，直接用於 3D 材質。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Patina"],
+        "date": "2026-10-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 0,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 30,
+              "nodeType": "LoadImage",
+              "file": "patina_pbr_webbing_basecolor.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 23,
+              "nodeType": "SaveImage",
+              "file": "api_patina_pbr_maps.png",
               "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.37.0"
+        "minComfyUIVersion": "0.43.1"
       },
       {
-        "name": "api_meshy_t2_5_smart_topology_i2m",
-        "title": "Meshy T2.5：圖片轉模型（智慧拓撲）",
-        "description": "使用 Meshy T2.5 從單張圖片產生可直接用於遊戲的 3D模型。Meshy T2.5 按照您設定的三角面預算建構網格，而非先產生密集網格再事後重拓撲，因此結果可直接匯入遊戲引擎。PBR 貼圖紋理為選用功能，支援 2k、4k 或 8k 解析度。非常適合將概念藝術、產品照片和雕塑轉化為可直接用於引擎的道具。",
+        "name": "api_hi3d_texture_model_multiview",
+        "title": "Hi3D 3.0：模型貼圖（多視圖）",
+        "description": "用 Hi3D 3.0 依正面視圖加可選的後、左、右視圖替既有 GLB 模型重新上色。幾何維持不變，可另加金屬度-粗糙度貼圖。",
         "mediaType": "image",
         "mediaSubtype": "webp",
+        "tags": ["3D","3D 貼圖","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "miner_geometry.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_back.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 6,
+              "nodeType": "LoadImage",
+              "file": "miner_reference_right.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_texture_model_multiview.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "utility_sam3d_body",
+        "title": "SAM 3D 人體：從影片提取 3D 人體網格",
+        "description": "使用SAM 3D Body從單一影片幀中擷取完整的人體3D網格，並透過文字提示詞來優化姿態和形狀估計。此工作流程載入一個影片和一個文字提示詞，然後輸出一個重建的影片，顯示恢復的人體骨架。非常適合動作捕捉原型設計、生物力學分析和角色動畫預視覺化。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D"],
+        "models": ["SAM 3D Body"],
+        "date": "2026-08-25",
+        "openSource": true,
+        "size": 5476083302,
+        "usage": 109,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 85,
+              "nodeType": "LoadVideo",
+              "file": "woman_holding_water_glass.mp4",
+              "mediaType": "video"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.34.0"
+      },
+      {
+        "name": "api_hi3d_image_to_relief",
+        "title": "Hi3D 3.0：圖片轉浮雕",
+        "description": "用 Hi3D 3.0 把一張照片變成可列印的浮雕網格。寬高以毫米為單位，可選凸起或凹陷風格以及底板，輸出 GLB 或 STL。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "kid_inventor.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_image_to_relief.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model",
+        "title": "混元3D 2.0 多檢視",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用Hunyuan3D 2.0 MV從多個視角產生3D模型。",
+        "tags": ["3D","圖片轉3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "thumbnailVariant": "hoverDissolve",
+        "size": 4928474972,
+        "usage": 75,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_front_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 78,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_left_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 80,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_back_image.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 87,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_right_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.28"
+      },
+      {
+        "name": "api_hi3d_split_model",
+        "title": "Hi3D 3.0：模型拆分",
+        "description": "用 Hi3D 3.0 把 3D 模型切成可列印的零件。角色模式可把人物拆成最多六個部件並加球頭、鳩尾或插銷接口；通用模式依形狀拆分任意網格。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "toy_knight.glb",
+              "mediaType": "3d"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_split_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_meshy7_1_image_to_model",
+        "title": "Meshy 7.1：圖生3D",
+        "description": "使用 Meshy 7.1 的 Ultra 4K 幾何模式從單張圖片產生 3D 模型，該模式可產生 4096³ 網格，讓縫線、木紋和鱗片等精細表面細節成為真實幾何體而非紋理。僅需一張輸入圖像。非常適合高保真資產建立、精細道具建模和產品視覺化。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
         "tags": ["API","圖片轉3D"],
         "models": ["Meshy"],
         "logos": [
@@ -23600,19 +23270,194 @@
             "provider": "Meshy"
           }
         ],
-        "minComfyUIVersion": "0.42.5",
-        "date": "2026-10-23",
+        "minComfyUIVersion": "0.37.0",
+        "date": "2026-09-23",
         "openSource": false,
         "size": 0,
-        "usage": 27,
+        "usage": 89,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 2,
+              "nodeId": 8,
               "nodeType": "LoadImage",
-              "file": "abstract_3d_toy_van_game_asset.png",
+              "file": "clay_heart_girl.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_meshy7_1_image_to_model-1.mp4","thumbnail/api_meshy7_1_image_to_model-2.mp4"]
+      },
+      {
+        "name": "api_hi3d_multicolor_model",
+        "title": "Hi3D 3.0：多色模型",
+        "description": "用 Hi3D 3.0 把帶貼圖的 3D 模型簡化成幾種純色，便於多材料列印；輸出 GLB 或 3MF，每個色塊一個網格。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hi3D"],
+        "date": "2026-12-16",
+        "openSource": false,
+        "usage": 0,
+        "username": "ComfyUI",
+        "size": 0,
+        "searchRank": 0,
+        "minComfyUIVersion": "0.49.2",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "Load3D",
+              "file": "toy_rocket.glb",
+              "mediaType": "3d"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_hi3d_multicolor_model.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "3d_moge_perspective_to_mesh",
+        "title": "MoGe：透視幾何估計",
+        "description": "上傳圖片以估算其透視幾何。從輸入產生3D深度圖和表面法線。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","圖片轉3D"],
+        "models": ["MoGe"],
+        "date": "2026-05-15",
+        "openSource": true,
+        "size": 644245094,
+        "usage": 41,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 9,
+              "nodeType": "LoadImage",
+              "file": "modern_living_room.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.0"
+      },
+      {
+        "name": "api_tripo_p2_image_to_model",
+        "title": "Tripo P2：圖片轉模型",
+        "description": "使用 Tripo P2.0 Preview 從單張參考圖產生可用於製作的 3D 模型，建構原生四邊形拓撲，邊緣流乾淨，適合綁定和動畫。它接收 1 張輸入圖像，可選多視圖參考以提高側面和背面精度。非常適合遊戲角色和道具、硬表面機械資源以及大批量即時管線。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 49,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "designer_toy_3d.png",
+              "mediaType": "image"
+            }
+          ]
+        }
+      },
+      {
+        "name": "3d_hunyuan3d_multiview_to_model_turbo",
+        "title": "混元3D 2.0 多檢視 Turbo",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "description": "使用Hunyuan3D 2.0 MV Turbo從多個視角產生3D模型。",
+        "tags": ["圖片轉3D","3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "thumbnailVariant": "hoverDissolve",
+        "size": 4928474972,
+        "usage": 29,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 82,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_back_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 85,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_left_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 87,
+              "nodeType": "LoadImage",
+              "file": "3d_hunyuan3d_multiview_to_model_turbo_right_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.3.28"
+      },
+      {
+        "name": "api_tripo_p2_multiview_to_model",
+        "title": "Tripo P2：多視圖轉模型",
+        "description": "使用 Tripo P2.0 預覽版，從最多四個參考視圖產生可直接用於生產的 3D 模型，它以原生四邊形拓撲和最高 50,000 面的三角網格重建幾何體。非常適合可用於綁定的遊戲角色和道具、硬表面機械資源，以及大批量即時管線。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-18",
+        "openSource": false,
+        "size": 107374182,
+        "usage": 41,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 16,
+              "nodeType": "LoadImage",
+              "file": "worker_doll_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 19,
+              "nodeType": "LoadImage",
+              "file": "worker_doll_back.png",
               "mediaType": "image"
             }
           ]
@@ -23672,44 +23517,117 @@
         "minComfyUIVersion": "0.46.3"
       },
       {
-        "name": "api_meshy_text_to_model",
-        "title": "Meshy 6：文生模型",
-        "description": "使用 Meshy 6 根據文字提示產生高品質 3D 模型，可建立精細幾何的角色、邊緣銳利的機械物體，或遊戲可用的低多邊形資產。",
+        "name": "api_tripo3_1_image_to_model",
+        "title": "Tripo H3.1：圖生模型",
+        "description": "上傳物體的參考圖。產生密集幾何結構和PBR就緒材質的高細節3D模型。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","文生3D","API"],
-        "models": ["Meshy"],
-        "date": "2026-01-19",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
         "openSource": false,
         "size": 0,
-        "usage": 20,
+        "usage": 40,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
-          "outputs": [
+          "inputs": [
             {
-              "nodeId": 7,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy_text_to_model_from_fbx.glb",
-              "mediaType": "3d"
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "cybernetic_robot.png",
+              "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.46.3"
+        "minComfyUIVersion": "0.35.1"
       },
       {
-        "name": "api_meshy_t2_5_smart_topology_t2m",
-        "title": "Meshy T2.5：文字轉模型（智慧拓撲）",
-        "description": "使用 Meshy T2.5 從提示詞產生可直接用於遊戲的 3D 模型。Meshy T2.5 會依照你設定的三角面預算建構網格，而不是先產生密集網格再事後重拓撲，因此結果可以直接匯入遊戲引擎。無需輸入檔案。非常適合道具、環境裝飾以及需要可預測三角面數量的低多邊形遊戲資源。",
+        "name": "api_meshy7_image_to_model",
+        "title": "Meshy 7：圖生3D",
+        "description": "使用Meshy 7將單一圖片轉換為可直接投入生產的3D模型，生成一個紋理網格，忠實還原參考圖片的幾何形狀、比例和表面詳細資訊。非常適合保留面部表情的角色半身像、零件位置正確的複雜機械裝配體，以及雕刻硬幣或華麗道具等密集表面浮雕。",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["API","文生3D"],
+        "tags": ["API","圖片轉3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "date": "2026-08-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 29,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "marble_robot_bust.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.37.0"
+      },
+      {
+        "name": "api_tripo3_1_multiview_to_model",
+        "title": "Tripo H3.1：多檢視到模型",
+        "description": "上傳物體的多檢視圖像。產生密集幾何結構和PBR材質的高細節3D模型。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","圖片轉3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 32,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 44,
+              "nodeType": "LoadImage",
+              "file": "castle_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "castle_side_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 46,
+              "nodeType": "LoadImage",
+              "file": "castle_back_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_meshy_t2_5_smart_topology_i2m",
+        "title": "Meshy T2.5：圖片轉模型（智慧拓撲）",
+        "description": "使用 Meshy T2.5 從單張圖片產生可直接用於遊戲的 3D模型。Meshy T2.5 按照您設定的三角面預算建構網格，而非先產生密集網格再事後重拓撲，因此結果可直接匯入遊戲引擎。PBR 貼圖紋理為選用功能，支援 2k、4k 或 8k 解析度。非常適合將概念藝術、產品照片和雕塑轉化為可直接用於引擎的道具。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","圖片轉3D"],
         "models": ["Meshy"],
         "logos": [
           {
@@ -23720,164 +23638,7 @@
         "date": "2026-10-23",
         "openSource": false,
         "size": 0,
-        "usage": 12,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnailVariant": "compareSlider"
-      },
-      {
-        "name": "api_meshy_image_to_model",
-        "title": "Meshy 6：圖像轉模型",
-        "description": "上傳圖像，使用 Meshy 6 產生 3D 模型，可建立生產級幾何與乾淨拓撲的角色、物體或機械部件。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","圖片轉3D","API"],
-        "models": ["Meshy"],
-        "date": "2026-01-19",
-        "openSource": false,
-        "usage": 16,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 8,
-              "nodeType": "LoadImage",
-              "file": "robot-warrior.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.33.4"
-      },
-      {
-        "name": "api_meshy7_text_to_model",
-        "title": "Meshy 7: 文生3D",
-        "description": "使用 Meshy 7 從單張參考圖產生可直接投入生產的 3D 模型，這款圖生3D 模型在幾何對齊方面樹立了新標準，能夠忠實匹配輸入的尺寸比例、零件位置和表面詳細資訊。非常適合概念藝術轉面圖、從草圖進行角色和道具建模，以及任何需要保留原始設計意圖的工作流程。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "date": "2026-08-24",
-        "openSource": false,
-        "size": 0,
-        "usage": 19,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 7,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy7_text_to_model.glb",
-              "mediaType": "3d"
-            },
-            {
-              "nodeId": 8,
-              "nodeType": "SaveGLB",
-              "file": "3d/api_meshy7_text_to_model_from_fbx.glb",
-              "mediaType": "3d"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.46.3"
-      },
-      {
-        "name": "api_meshy7_1_text_to_model",
-        "title": "Meshy 7.1：文字轉模型",
-        "description": "使用 Meshy 7.1 從文字提示產生詳細的 3D 模型，可選用 Ultra 4K 幾何模式，將縫線、木紋和鱗片等精細表面細節捕捉為真實幾何體。非常適合遊戲資產建立、產品視覺化和 3D 列印準備。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "thumbnailVariant": "compareSlider",
-        "tags": ["API","文生3D"],
-        "models": ["Meshy"],
-        "logos": [
-          {
-            "provider": "Meshy"
-          }
-        ],
-        "minComfyUIVersion": "0.37.0",
-        "date": "2026-09-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "thumbnail": ["thumbnail/api_meshy7_1_text_to_model-1.mp4","thumbnail/api_meshy7_1_text_to_model-2.mp4"]
-      },
-      {
-        "name": "3d_moge_perspective_to_mesh",
-        "title": "MoGe：透視幾何估計",
-        "description": "上傳圖片以估算其透視幾何。從輸入產生3D深度圖和表面法線。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","圖片轉3D"],
-        "models": ["MoGe"],
-        "date": "2026-05-15",
-        "openSource": true,
-        "size": 644245094,
-        "usage": 41,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 9,
-              "nodeType": "LoadImage",
-              "file": "modern_living_room.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.22.0"
-      },
-      {
-        "name": "3d_moge_panorama_to_mesh",
-        "title": "MoGe：全景到網格",
-        "description": "上傳一張等距柱狀投影的360°全景圖像，產生帶有頂點顏色的紋理化GLB網格。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","圖片轉3D"],
-        "models": ["MoGe"],
-        "date": "2026-05-19",
-        "openSource": true,
-        "size": 644245094,
-        "usage": 14,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 28,
-              "nodeType": "LoadImage",
-              "file": "lego_street_panorama.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.22.0"
-      },
-      {
-        "name": "api_rodin3d_gen2_5_image_to_3d",
-        "title": "羅丹 Gen2.5：圖片到模型",
-        "description": "上傳單視圖或多視圖圖像，建立具有可調品質和增強紋理的3D模型",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","圖片轉3D"],
-        "models": ["Rodin"],
-        "logos": [
-          {
-            "provider": "Rodin"
-          }
-        ],
-        "date": "2026-05-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 20,
+        "usage": 27,
         "searchRank": 0,
         "username": "ComfyUI",
         "io": {
@@ -23885,124 +23646,44 @@
             {
               "nodeId": 2,
               "nodeType": "LoadImage",
-              "file": "bull_robot.png",
+              "file": "abstract_3d_toy_van_game_asset.png",
               "mediaType": "image"
             }
           ]
         },
-        "minComfyUIVersion": "0.22.2"
+        "thumbnailVariant": "compareSlider"
       },
       {
-        "name": "api_rodin_multiview_to_model",
-        "title": "Rodin：多視角到模型",
-        "description": "使用Rodin的多角度重建雕刻全面的3D模型。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["圖片轉3D","3D","API"],
-        "models": ["Rodin"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
-        "size": 0,
-        "usage": 13,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 40,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_left.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 41,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_front.jpg",
-              "mediaType": "image"
-            },
-            {
-              "nodeId": 56,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_multiview_to_model_back.jpg",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_rodin_gen2",
-        "title": "Rodin: Gen-2 圖生3D模型",
-        "description": "使用 Rodin Gen2 從照片產生詳細的4X網格品質3D模型",
+        "name": "api_hunyuan3d_image_to_model",
+        "title": "混元3D：圖生模型",
+        "description": "上傳圖像以產生帶有幾何和PBR紋理的3D模型。",
         "mediaType": "image",
         "mediaSubtype": "webp",
         "tags": ["3D","API","圖片轉3D"],
-        "models": ["Rodin"],
-        "date": "2025-09-27",
-        "tutorialUrl": "",
+        "models": ["Hunyuan3D"],
+        "date": "2026-05-21",
         "openSource": false,
-        "size": 0,
-        "usage": 12,
+        "usage": 26,
         "io": {
           "inputs": [
             {
-              "nodeId": 82,
+              "nodeId": 1,
               "nodeType": "LoadImage",
-              "file": "api_rodin_gen2_input_image.png",
+              "file": "pink_robot_front.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 10,
+              "nodeType": "LoadImage",
+              "file": "pink_robot_back.png",
               "mediaType": "image"
             }
           ]
         },
         "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0",
-        "searchRank": 0
-      },
-      {
-        "name": "api_rodin_image_to_model",
-        "title": "Rodin：圖像到模型",
-        "description": "使用Rodin AI從單張照片產生詳細的3D模型。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["圖片轉3D","3D","API"],
-        "models": ["Rodin"],
-        "date": "2025-03-01",
-        "tutorialUrl": "",
-        "openSource": false,
         "size": 0,
-        "usage": 4,
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 49,
-              "nodeType": "LoadImage",
-              "file": "api_rodin_image_to_model_input_image.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.23.0"
-      },
-      {
-        "name": "api_rodin3d_gen2_5_text_to_3d",
-        "title": "羅丹 Gen2.5：文字轉模型",
-        "description": "輸入文字描述或上傳參考圖像。產生帶有紋理的詳細3D模型，可匯出為多種格式。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API","文生3D"],
-        "models": ["Rodin"],
-        "logos": [
-          {
-            "provider": "Rodin"
-          }
-        ],
-        "date": "2026-05-23",
-        "openSource": false,
-        "size": 0,
-        "usage": 1,
         "searchRank": 0,
-        "username": "ComfyUI",
-        "minComfyUIVersion": "0.22.2"
+        "minComfyUIVersion": "0.23.0"
       },
       {
         "name": "templates_shane_single_image_to_3d_model",
@@ -24046,135 +23727,31 @@
         "minComfyUIVersion": "0.23.0"
       },
       {
-        "name": "api_patina_material_t2m",
-        "title": "Patina：文字生材質",
-        "description": "用 Patina 由一段文字生成完整、可無縫平鋪的 PBR 材質。一次執行同時回傳基礎貼圖與 basecolor、normal、roughness、metalness、height 五張圖，彼此逐像素對齊，可直接用於 3D 材質。適合木、石、金屬、織物、瓷磚等有規律的表面；也可以接入一張圖片（可再加遮罩），在既有表面上改繪而非憑空生成。",
+        "name": "3d_hunyuan3d_image_to_model",
+        "title": "混元3D 2.0",
         "mediaType": "image",
         "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
+        "description": "使用 Hunyuan3D 2.0 的形狀擴散管線，從單張圖像產生可直接貼圖的 3D 網格：幾何會對齊給定圖像，輸出不含貼圖的白模。適合 3D 資產原型、遊戲與 AR 內容準備，也可作為後續繪製貼圖或手工調整細節的底模。",
+        "tags": ["圖片轉3D","3D"],
+        "models": ["Hunyuan3D","Tencent"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "size": 4939212390,
         "usage": 16,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_t2m.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_patina_material_t2m.png"],
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_material_i2m",
-        "title": "Patina：圖片生材質",
-        "description": "用 Patina 把一張表面照片變成可無縫平鋪的 PBR 材質。原圖定下花紋，Patina 將其重繪成可平鋪的材質，同時回傳 basecolor、normal、roughness、metalness、height 五張圖，彼此逐像素對齊。適合磚、石、木、灰泥、織物、瓷磚等表面；也可以加遮罩，只重繪圖片的一部分。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
-        "usage": 15,
-        "searchRank": 0,
-        "username": "ComfyUI",
         "io": {
           "inputs": [
             {
-              "nodeId": 30,
+              "nodeId": 56,
               "nodeType": "LoadImage",
-              "file": "patina_brick_wall.jpg",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_i2m.png",
+              "file": "3d_hunyuan3d_image_to_model_input_image.png",
               "mediaType": "image"
             }
           ]
         },
-        "thumbnail": ["output/api_patina_material_i2m.png"],
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_pbr_maps",
-        "title": "Patina：PBR 貼圖",
-        "description": "用 Patina 把一張圖轉成整套 PBR 貼圖：basecolor、normal、roughness、metalness、height，全部從圖片本身推導，不重新生成、也不做平鋪。餵一張平光表面照片或現成的 basecolor 圖，勾選需要的貼圖，直接用於 3D 材質。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["API","3D"],
-        "models": ["Patina"],
-        "date": "2026-10-28",
-        "openSource": false,
-        "size": 0,
-        "usage": 0,
-        "searchRank": 0,
         "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 30,
-              "nodeType": "LoadImage",
-              "file": "patina_pbr_webbing_basecolor.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_pbr_maps.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "minComfyUIVersion": "0.43.1"
-      },
-      {
-        "name": "api_patina_material_extract",
-        "title": "Patina：材質提取",
-        "description": "用 Patina 從一張表面照片中提取可無縫平鋪的 PBR 材質。提示詞說明要提取哪種表面、保留什麼結構，輸出的基礎貼圖與 basecolor、normal、roughness、metalness、height 五張圖逐像素對齊。適合照片本身已包含目標材質的情況：磚牆、鋪面、灰泥、織物。",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "tags": ["3D","API"],
-        "models": ["Patina"],
-        "date": "2026-10-27",
-        "openSource": false,
-        "size": 0,
-        "usage": 31,
-        "searchRank": 0,
-        "username": "ComfyUI",
-        "io": {
-          "inputs": [
-            {
-              "nodeId": 30,
-              "nodeType": "LoadImage",
-              "file": "patina_chair_webbing.png",
-              "mediaType": "image"
-            }
-          ],
-          "outputs": [
-            {
-              "nodeId": 23,
-              "nodeType": "SaveImage",
-              "file": "api_patina_material_extract.png",
-              "mediaType": "image"
-            }
-          ]
-        },
-        "thumbnail": ["output/api_patina_material_extract.png"],
-        "minComfyUIVersion": "0.43.1"
+        "minComfyUIVersion": "0.36.0",
+        "openSource": true,
+        "searchRank": 0
       },
       {
         "name": "templates_mjm_image_to_3d",
@@ -24208,6 +23785,765 @@
         "thumbnail": ["thumbnail/templates_mjm_image_to_3d-1.png","thumbnail/templates_mjm_image_to_3d-2.png"],
         "username": "Julien | MJM",
         "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_meshy_image_to_relief",
+        "title": "Meshy：圖像轉浮雕",
+        "description": "把一張照片變成浮雕 3D 模型和 16 位元深度圖，用於 3D 列印、雷射雕刻和 CNC 銑雕。浮雕高度隨影像明暗變化，淺底深色圖凸起效果最好；雕刻模式、深度、底板、彎曲和網格解析度描述你要做的實物。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.46.3",
+        "date": "2026-11-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 23,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "LoadImage",
+              "file": "frost_furred_yeti.png",
+              "mediaType": "image"
+            }
+          ],
+          "outputs": [
+            {
+              "nodeId": 4,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_image_to_relief.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 5,
+              "nodeType": "SaveImageAdvanced",
+              "file": "3d/api_meshy_image_to_relief/depth.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "thumbnail": ["thumbnail/api_meshy_image_to_relief.mp4"]
+      },
+      {
+        "name": "3d_moge_panorama_to_mesh",
+        "title": "MoGe：全景到網格",
+        "description": "上傳一張等距柱狀投影的360°全景圖像，產生帶有頂點顏色的紋理化GLB網格。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","圖片轉3D"],
+        "models": ["MoGe"],
+        "date": "2026-05-19",
+        "openSource": true,
+        "size": 644245094,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 28,
+              "nodeType": "LoadImage",
+              "file": "lego_street_panorama.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.0"
+      },
+      {
+        "name": "api_meshy_text_to_model",
+        "title": "Meshy 6：文生模型",
+        "description": "使用 Meshy 6 根據文字提示產生高品質 3D 模型，可建立精細幾何的角色、邊緣銳利的機械物體，或遊戲可用的低多邊形資產。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","文生3D","API"],
+        "models": ["Meshy"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "size": 0,
+        "usage": 20,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy_text_to_model_from_fbx.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.46.3"
+      },
+      {
+        "name": "api_rodin3d_gen2_5_image_to_3d",
+        "title": "羅丹 Gen2.5：圖片到模型",
+        "description": "上傳單視圖或多視圖圖像，建立具有可調品質和增強紋理的3D模型",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Rodin"],
+        "logos": [
+          {
+            "provider": "Rodin"
+          }
+        ],
+        "date": "2026-05-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 20,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "bull_robot.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.22.2"
+      },
+      {
+        "name": "api_meshy7_text_to_model",
+        "title": "Meshy 7: 文生3D",
+        "description": "使用 Meshy 7 從單張參考圖產生可直接投入生產的 3D 模型，這款圖生3D 模型在幾何對齊方面樹立了新標準，能夠忠實匹配輸入的尺寸比例、零件位置和表面詳細資訊。非常適合概念藝術轉面圖、從草圖進行角色和道具建模，以及任何需要保留原始設計意圖的工作流程。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "date": "2026-08-24",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "outputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy7_text_to_model.glb",
+              "mediaType": "3d"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "SaveGLB",
+              "file": "3d/api_meshy7_text_to_model_from_fbx.glb",
+              "mediaType": "3d"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.46.3"
+      },
+      {
+        "name": "api_tripo_multiview_to_model",
+        "title": "Tripo 2.5：多視角到模型",
+        "description": "使用Tripo的高階掃描器從多個角度構建3D模型。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["圖片轉3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 19,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 7,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_multiview_to_model_front_image.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_multiview_to_model_back_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.46.1"
+      },
+      {
+        "name": "api_hunyuan3d_smart_topology",
+        "title": "混元3D：智慧拓撲",
+        "description": "上傳高多邊形3D模型檔案。產生指定簡化級別的低多邊形、拓撲最佳化的3D模型。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 17,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.16.4",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 1,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_meshy_image_to_model",
+        "title": "Meshy 6：圖像轉模型",
+        "description": "上傳圖像，使用 Meshy 6 產生 3D 模型，可建立生產級幾何與乾淨拓撲的角色、物體或機械部件。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","圖片轉3D","API"],
+        "models": ["Meshy"],
+        "date": "2026-01-19",
+        "openSource": false,
+        "usage": 16,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 8,
+              "nodeType": "LoadImage",
+              "file": "robot-warrior.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.33.4"
+      },
+      {
+        "name": "api_tripo_p1_image_to_model",
+        "title": "Tripo P1：圖像到模型",
+        "description": "上傳主體參考圖，產生拓撲乾淨、多邊形預算最佳化的遊戲可用 3D 模型。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "knight_with_sword.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_meshy7_1_text_to_model",
+        "title": "Meshy 7.1：文字轉模型",
+        "description": "使用 Meshy 7.1 從文字提示產生詳細的 3D 模型，可選用 Ultra 4K 幾何模式，將縫線、木紋和鱗片等精細表面細節捕捉為真實幾何體。非常適合遊戲資產建立、產品視覺化和 3D 列印準備。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","文生3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.37.0",
+        "date": "2026-09-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_meshy7_1_text_to_model-1.mp4","thumbnail/api_meshy7_1_text_to_model-2.mp4"]
+      },
+      {
+        "name": "api_tripo_image_to_model",
+        "title": "Tripo 2.5：圖生模型",
+        "description": "使用Tripo引擎從2D圖像產生專業3D資產。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","圖片轉3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 14,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 36,
+              "nodeType": "LoadImage",
+              "file": "api_tripo_image_to_model_input_image.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin_multiview_to_model",
+        "title": "Rodin：多視角到模型",
+        "description": "使用Rodin的多角度重建雕刻全面的3D模型。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["圖片轉3D","3D","API"],
+        "models": ["Rodin"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 40,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_left.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 41,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_front.jpg",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 56,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_multiview_to_model_back.jpg",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_tripo_p2_text_to_model",
+        "title": "Tripo P2：文字轉模型",
+        "description": "使用 Tripo P2 從文字提示產生可用於生產的 3D 網格，具備原生四邊形拓撲，網格預算最高可達 50,000 個三角形或 25,000 個四邊形。非常適合遊戲角色和道具、硬表面資源，以及需要乾淨、可綁定幾何體的高容量管線。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","文生3D"],
+        "models": ["Tripo","Tripo P2"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "minComfyUIVersion": "0.36.0",
+        "date": "2026-09-16",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_meshy_t2_5_smart_topology_t2m",
+        "title": "Meshy T2.5：文字轉模型（智慧拓撲）",
+        "description": "使用 Meshy T2.5 從提示詞產生可直接用於遊戲的 3D 模型。Meshy T2.5 會依照你設定的三角面預算建構網格，而不是先產生密集網格再事後重拓撲，因此結果可以直接匯入遊戲引擎。無需輸入檔案。非常適合道具、環境裝飾以及需要可預測三角面數量的低多邊形遊戲資源。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","文生3D"],
+        "models": ["Meshy"],
+        "logos": [
+          {
+            "provider": "Meshy"
+          }
+        ],
+        "minComfyUIVersion": "0.42.5",
+        "date": "2026-10-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnailVariant": "compareSlider"
+      },
+      {
+        "name": "api_tripo3_0_image_to_model",
+        "title": "Tripo3.0：圖生模型",
+        "description": "將圖像或素描轉換為 3D 模型，Tripo 3.0 幾何結構精細，附帶生產級 PBR 材質。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["圖片轉3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-12-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 13,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 2,
+              "nodeType": "LoadImage",
+              "file": "3d_character_front_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 3,
+              "nodeType": "LoadImage",
+              "file": "3d_character_back_view.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 4,
+              "nodeType": "LoadImage",
+              "file": "3d_character_left_view.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_hunyuan3d_retopo_uv",
+        "title": "混元3D：模型重拓撲與UV展開",
+        "description": "輸入密集網格（來自 AI 產生或攝影測量），輸出拓撲良好、UV 已展開的輕量模型，適合 3D 遊戲資產最佳化。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "shane",
+        "minComfyUIVersion": "0.16.4",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 265,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo_p1_mv_to_model",
+        "title": "Tripo P1：多檢視到模型",
+        "description": "上傳一張圖片或多視角參考圖，產生乾淨的低多邊形3D模型，可控的多邊形數量和有序拓撲結構，可直接匯出到遊戲引擎。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 45,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 47,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll_left.png",
+              "mediaType": "image"
+            },
+            {
+              "nodeId": 48,
+              "nodeType": "LoadImage",
+              "file": "wooden_doll_back.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_hunyuan3d_text_to_model",
+        "title": "Hy3D：文字產生模型",
+        "description": "輸入文字提示詞或上傳參考圖以產生詳細的3D模型資源。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","文生3D"],
+        "models": ["Hunyuan3D"],
+        "date": "2026-01-26",
+        "openSource": false,
+        "usage": 12,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_rodin_gen2",
+        "title": "Rodin: Gen-2 圖生3D模型",
+        "description": "使用 Rodin Gen2 從照片產生詳細的4X網格品質3D模型",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","圖片轉3D"],
+        "models": ["Rodin"],
+        "date": "2025-09-27",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 82,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_gen2_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0",
+        "searchRank": 0
+      },
+      {
+        "name": "api_hunyuan3d_part",
+        "title": "Hy3D：3D零件分解",
+        "description": "上傳3D模型以自動將其分割為組成部分，產生完全分解的3D資產以供重用和編輯。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-02-13",
+        "openSource": false,
+        "size": 0,
+        "usage": 12,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.14.0",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 36,
+              "nodeType": "Load3D",
+              "file": "motor_cycle.fbx",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_1_text_to_model",
+        "title": "Tripo H3.1：文字產生模型",
+        "description": "產生帶高密度幾何與 PBR 材質的生產級 3D 資產，支援文字提示或參考圖輸入，輸出適合特寫渲染與遊戲資產的精細網格。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","文生3D"],
+        "models": ["Tripo"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-09",
+        "openSource": false,
+        "size": 0,
+        "usage": 11,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.35.1"
+      },
+      {
+        "name": "api_hunyuan3d_model2uv",
+        "title": "混元3D：UV展開",
+        "description": "上傳 3D 模型進行 UV 展開，輸出 UV 版面最佳化、便於貼圖的模型。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "thumbnailVariant": "compareSlider",
+        "tags": ["API","3D"],
+        "models": ["Hunyuan3D"],
+        "logos": [
+          {
+            "provider": "Hunyuan"
+          }
+        ],
+        "date": "2026-03-07",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "thumbnail": ["thumbnail/api_hunyuan3d_model2uv-1.png","thumbnail/api_hunyuan3d_model2uv-2.png"],
+        "minComfyUIVersion": "0.14.0",
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 13,
+              "nodeType": "Load3D",
+              "file": "toy.glb",
+              "mediaType": "3d"
+            }
+          ]
+        }
+      },
+      {
+        "name": "api_tripo3_0_text_to_model",
+        "title": "Tripo3.0：文生模型",
+        "description": "使用 Tripo 3.0 從文字產生精確的 3D 模型，具備超高解析度幾何結構與逼真的 PBR 材質。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文生3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-12-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin_image_to_model",
+        "title": "Rodin：圖像到模型",
+        "description": "使用Rodin AI從單張照片產生詳細的3D模型。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["圖片轉3D","3D","API"],
+        "models": ["Rodin"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 4,
+        "io": {
+          "inputs": [
+            {
+              "nodeId": 49,
+              "nodeType": "LoadImage",
+              "file": "api_rodin_image_to_model_input_image.png",
+              "mediaType": "image"
+            }
+          ]
+        },
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.23.0"
+      },
+      {
+        "name": "api_tripo_text_to_model",
+        "title": "Tripo 2.5：文生模型",
+        "description": "使用Tripo的文字驅動建模從描述中製作3D物件。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["文生3D","3D","API"],
+        "models": ["Tripo"],
+        "date": "2025-03-01",
+        "tutorialUrl": "",
+        "openSource": false,
+        "size": 0,
+        "usage": 8,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.36.0"
+      },
+      {
+        "name": "api_rodin3d_gen2_5_text_to_3d",
+        "title": "羅丹 Gen2.5：文字轉模型",
+        "description": "輸入文字描述或上傳參考圖像。產生帶有紋理的詳細3D模型，可匯出為多種格式。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["3D","API","文生3D"],
+        "models": ["Rodin"],
+        "logos": [
+          {
+            "provider": "Rodin"
+          }
+        ],
+        "date": "2026-05-23",
+        "openSource": false,
+        "size": 0,
+        "usage": 1,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.22.2"
+      },
+      {
+        "name": "api_tripo_p1_text_to_model",
+        "title": "Tripo P1：文字轉模型",
+        "description": "輸入 3D 模型的文字描述，產生拓撲乾淨、多邊形數量最佳化的遊戲可用 3D 模型。",
+        "mediaType": "image",
+        "mediaSubtype": "webp",
+        "tags": ["API","3D","文生3D"],
+        "models": ["Tripo P1"],
+        "logos": [
+          {
+            "provider": "Tripo"
+          }
+        ],
+        "date": "2026-05-28",
+        "openSource": false,
+        "size": 0,
+        "usage": 7,
+        "searchRank": 0,
+        "username": "ComfyUI",
+        "minComfyUIVersion": "0.35.1"
       }
     ]
   },
