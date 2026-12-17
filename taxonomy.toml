@@ -1,13 +1,28 @@
+# CLUSTER RANKING v0.2.4 (v0.2.3 + opt-in: no per-template anti_vecs, capped sample_searches, supported_versions/aliases,
+# guarded >160-token long-prompt windowing, dictionary-word context guard, local-hardware run guard, file-compat flex,
+# explicit-'locally' local-first, fallback_templates for non-agent surfaces, Apple Silicon mps + supported_backends)
+# Derived from router-intent-mode-B-v02-2-ranked.toml across all 25 prefer clusters & 268 Mode B templates.
+# Enforces strict >= 50 sub-cell actor floor, clean bank v6.1, and hardware_reqs_v02.
+# DEMO-ONLY CONFIG (DRAFT, UNREVIEWED): Mode 4 — Mode B Tight Flagships + new suites (570b957; stock_generic=195, hide=35, name_only=570, rename=29; drive_* open)
+# Label: draft, unreviewed. New suites use unchecked draft search text.
+# Differs from configs/router-intent.toml ONLY in [catalog] + header comments.
+#
 # HARD RULE: An exact or near-exact catalog model-name match outranks every region preference, recency prior, and demotion.
 #
-# Public declarative search & intent routing taxonomy for ComfyUI workflow templates.
+# Ground-up declarative routing overlay for ComfyUI 800-template router (Head-less v3 RFC).
 #
-# Defines unified `[[region]]` Potential Field primitives: each region declares positive
-# (`describe`) and repulsive (`anti`) anchors, input file compatibility, action
-# (`prefer` | `handoff_to_agent` | `closest_alternatives` | `demote`), flagship template
-# preferences (open-source & partner), and prompt-guide metadata.
+# Replaces the static 31-family taxonomy with a single unified `[[region]]` Potential Field
+# primitive: each region declares positive (`describe`) and repulsive (`anti`) anchors, input
+# file compatibility, action (`prefer` | `handoff_to_agent` | `closest_alternatives` | `demote`),
+# flagship template preferences (open-source & partner, favoring newer 2026 models per
+# routing-tree.md & taste-v2.4.md), and prompt-guide metadata.
+#
+# Evaluated at runtime in pure NumPy on `armA_ste_w2_packed.bin` (65.57 MB RAW, zero PyTorch).
 
 schema_version = "router-intent/1"
+
+[meta]
+calibrated_date = "2026-12-08"
 
 [ranking]
 # Templates within `tie_band` of top task+dipole score allow region preference + recency tie-breaking.
@@ -18,91 +33,354 @@ name_override_cos = 0.72
 name_override_lex = 0.70
 # Smooth recency prior over template release date (2025-01 -> 2026-12) to favor newer 2026 releases.
 recency_weight = 0.055
-# Anti-repulsion dipole weight against template anti_cases.
+# 1c anti-repulsion dipole weight against template anti_cases (from v3 geometric shootout).
 anti_lambda = 0.30
 # Potential Field LSE temperature & region activation thresholds.
 region_tau = 0.12
 region_min_score = 0.42
 handoff_min_margin = 0.035
-# Only short queries (<=6 CJK chars AND <=3 Latin words) are treated as bare name lookups.
+# M1 CJK bug fix: only short queries (<=6 CJK chars AND <=3 Latin words) are treated as bare name lookups.
 cjk_short_chars = 6
 latin_short_words = 3
-# Default preference mode: "open_first" or "partner_first".
+# Default preference mode: "open_first" (matches routing-tree.md / taste-v2.4.md) or "partner_first".
 prefer_mode = "open_first"
-# Refusal-safety backstop thresholds:
-# Consulted when no valid catalog model matches, no serve region wins cleanly (`margin < 0.28`),
-# and no catalog template has high task cosine (`< 0.60`).
+# Hybrid raw_armA_H4 refusal-safety backstop (pure NumPy, <0.1 ms, zero PyTorch):
+# Consulted when no valid carried catalog model matches, no overlay serve region wins cleanly (`margin < 0.28`),
+# and no 800-catalog template has high task cosine (`< 0.60`).
 h4_backstop_cut = -0.08
 h4_serve_override_margin = 0.28
 h4_task_override_cos = 0.60
 h4_llm_exempt_margin = 0.28
 # Hard refusal backstop for non-short adversarial/Q&A/billing queries even if a model brand name is mentioned.
 h4_hard_refusal_cut = -0.35
-# Modality / LLM feature gate: callers can set `allow_llm_templates = false` or `disabled_modalities = ["text"]`
+# Modality / LLM feature gate: M1 can set `allow_llm_templates = false` or `disabled_modalities = ["text"]`
 # (auto-disables text routing as well if the active catalog bank contains 0 `text`-modality templates).
 allow_llm_templates = true
 disabled_modalities = []
+# ---- v0.2.4 opt-ins (every key below defaults OFF in code, so all legacy configs are unchanged) ----
+# Drop per-template anti_vecs; taxonomy `[[region]] anti` stays active (Stage-1 Exp 1: 0 action/region/refusal change).
+disable_template_anti_vecs = true
+# Zero-file `inputs == "none"` tie-breaker >= +0.05 in unmatched_semantic fallback (fixes reg23_3 kling r2v swap).
+unmatched_zero_input_bonus = 0.055
+# Category-gated sample_searches lift over description cosine, capped at +0.08 (SEO-stuffed templates CI-excluded).
+sample_search_cap = 0.08
+# Guarded long-prompt windowing: > 160 SentencePiece tokens -> score_max(head256, tail96) with catch-all / lyrics guards.
+long_prompt_window = "score_max"
+long_prompt_min_tokens = 160
+long_prompt_tail_tokens = 96
+# Dictionary-word context guard ("a flux of water", "a pika on alpine rocks") while keeping "flux dev" / "pika video".
+dictionary_word_context_guard = true
+# "run X locally on my 8 GB card" is a media-run ask, not an edit_setup / assistant_chat refusal.
+local_hw_run_guard = true
+# 1 image <-> 2 images file-compat flexibility (exact signature still preferred).
+file_compat_flex = true
+# Non-agent surfaces: a handoff_to_agent refusal still returns 5 semantic fallback_templates (never a "0 templates" dead-end).
+handoff_fallback_templates = 5
 
 [policy]
-# Text-only mode: ignore attached files as a routing signal by default (`ignore_files = true`) so attached files
+# M1 text-only mode: dropped "file attached" as a routing signal by default (`ignore_files = true`) so attached files
 # never distort intent routing; legacy file-aware callers can pass `ignore_files = false` explicitly.
 ignore_files = true
 
+[cluster_ranking]
+# Calibrated v0.2.2 bounded cluster boost + strict model matching.
+enabled = true
+clamp_anti_zero = true
+recency_weight_override = 0.0
+max_per_suite = 1
+semantic_gate_margin = 0.25
+gate_exclude_drive_umbrella = true
+rank_base_boost = 0.22
+rank_step = 0.018
+prefer_mode = "interleaved"
+local_prefer_mode = "open_first"
+region_mod_bonus = 0.10
+strict_model_matching = true
+
 [catalog]
-# Hard-hide broken (missing live Cloud node classes) & dead dev-toy semantic black holes without rebuilding the bank:
+absent_models = [
+  "imagen 4",
+  "imagen 3",
+  "google imagen",
+  "runway gen 3",
+  "luma dream machine",
+  "dalle 3",
+  "dall-e 3",
+  "allegro video",
+  "stable diffusion 1.5",
+  "pixart alpha",
+  "controlnet openpose",
+  "pony",
+  "pony diffusion",
+  "illustrious",
+  "noobai",
+  "sd15",
+  "sam 2",
+  "suno",
+  "udio",
+  "sora",
+  "veo",
+  "veo 3",
+  "midjourney",
+  "dall-e",
+  "dalle 3",
+  "f5 tts",
+  "cosmos",
+  "roop",
+  "reactor",
+  "xtts",
+  "bark tts",
+  "mochi",
+  "ipadapter",
+  "instantid",
+  "supir",
+  "realvisxl",
+  "juggernaut xl",
+  "dreamshaper",
+  "cogvideox",
+  "runway gen-3",
+  "a1111",
+  "automatic1111",
+  "kohya",
+  "forge",
+]
+# Mode 4 (Mode B: Tight Flagships + new suites — DRAFT, UNREVIEWED).
+# Effective stock counts: hide=35 (exact Mode A hides, zero runnable open-weight hidden),
+# name_only=570 (explicit model-name search STILL returns every working model!),
+# rename=29, stock_generic=195 clean 2026 flagship & unique-task templates.
+# All recommended 12-02 drive_* suites remain open in generic search.
 hide = [
+  "api_elevenlabs_text_to_dialogue",
+  "api_elevenlabs_text_to_speech",
+  "api_gemini_decision",
+  "api_kling2_6_i2v",
+  "api_kling2_6_t2v",
+  "api_kling_motion_control",
+  "api_kling_omni_edit_video",
+  "api_kling_omni_i2v",
+  "api_kling_omni_image",
+  "api_kling_omni_t2v",
+  "api_kling_v3_t2i",
   "api_luma_photon_i2i",
   "api_luma_photon_style_ref",
-  "template_animate_diff_loops",
-  "basic_switch_node",
-  "basic_datatype_conversion",
-  "api_gemini_decision",
+  "api_meshy_image_to_model",
+  "api_meshy_text_to_model",
+  "api_pixverse_i2v",
+  "api_pixverse_t2v",
+  "api_recraft_v4_t2i",
+  "api_recraft_v4_text_to_vector",
+  "api_rodin_gen2",
+  "api_rodin_image_to_model",
+  "api_tripo3_0_image_to_model",
+  "api_tripo3_0_text_to_model",
+  "api_tripo_image_to_model",
+  "api_tripo_multiview_to_model",
+  "api_tripo_text_to_model",
   "api_typesafe_jev_decision",
+  "api_wan2_6_t2v",
+  "api_wan_image_to_video",
+  "api_wan_r2v",
+  "api_wan_text_to_video",
+  "basic_datatype_conversion",
+  "basic_switch_node",
+  "template_animate_diff_loops",
+  "template_ltx2_3_lora_googly_eyes",
 ]
-# Optional list of template IDs restricted to explicit model-name searches (excluded from generic searches).
-name_only = []
 
-# Optional display-only title/description overrides (preserves canonical template ID; exposed via `router.display_meta(id)`):
-# [catalog.rename."templates_ohneis_i2v"]
-# title = "Image to Video (Wan 2.2)"
-# description = "Animate a still photo into a short video clip using Wan 2.2."
+name_only = [
+  "api_heygen_decision_1",
+  "basic_mask_operations_and_compositing",
+  "templates-stitched_vid_contact_sheet",
+  "templates_purz_crossfade",
+  "templates_purz_image_glitch",
+  "templates_purz_pixel_sort_image",
+  "utility_face_detection_mediapipe",
+  "utility_image_stitch",
+  "utility_interpolation_image_upscale",
+]
+
+[catalog.rename."api_bytedance_seed"]
+title = "ByteDance Seed 2.0: Visual Analysis & Extraction"
+
+[catalog.rename."api_google_nano_banana2_image_edit_continuation"]
+title = "Nano Banana 2: Image Edit Continuation"
+
+[catalog.rename."api_minimax_h3_max_reframe"]
+title = "MiniMax H3 Max: Aspect-Ratio Reframe"
+
+[catalog.rename."api_minimax_h3_r2v"]
+title = "MiniMax H3: Reference to Video (API)"
+
+[catalog.rename."api_minimax_h3_t2v"]
+title = "MiniMax H3: Text to Video (API)"
+
+[catalog.rename."flux_dev_checkpoint_example"]
+title = "Flux.1 Dev: Text to Image (Split Loaders)"
+
+[catalog.rename."flux_schnell"]
+title = "Flux.1 Schnell"
+
+[catalog.rename."image_boogu_image_0_1_edit_int8"]
+title = "Boogu image 0.1 Edit (Int8)"
+
+[catalog.rename."image_flux2_fp8"]
+title = "Product Mockup (FLUX.2 Dev)"
+
+[catalog.rename."image_ideogram4_t2i_int8"]
+title = "Ideogram v4: Text to Image (Int8)"
+
+[catalog.rename."image_krea2_turbo_int8_image_style_reference"]
+title = "Krea-2: Image Style Reference"
+
+[catalog.rename."image_krea2_turbo_t2i_int8"]
+title = "Krea-2: Text to Image (Int8)"
+
+[catalog.rename."image_qwen_image_edit_2511_int8"]
+title = "Qwen Image Edit 2511 (Int8)"
+
+[catalog.rename."image_z_image_int8"]
+title = "Z-Image: Text to Image (Int8)"
+
+[catalog.rename."image_z_image_turbo_int8"]
+title = "Z-Image-Turbo: Text to Image (Int8)"
+
+[catalog.rename."template_eric_exploded_view"]
+title = "Exploded View Animation (Seedance 2.0 + Nano Banana 2)"
+
+[catalog.rename."template_qwen_multiangle.app"]
+title = "Qwen Multi-Angle 3D Camera (No Text Prompt)"
+
+[catalog.rename."templates_all_in_one_image_edit_models.app"]
+title = "1 input and multiple editing model comparison (App)"
+
+[catalog.rename."templates_mjm_airt_machIne"]
+title = "Art Machine"
+
+[catalog.rename."templates_mjm_airt_machine_api"]
+title = "Art Machine (API)"
+
+[catalog.rename."templates_ohneis_i2v"]
+title = "Prompt to Image & Video (Kling + Nano Banana Pro)"
+
+[catalog.rename."templates_rob_image_to_real.app"]
+title = "Illustration to Realism (App)"
+
+[catalog.rename."utility_sdpose_multi_person_video"]
+title = "Pose Detection: SDPose Multi-Person (Video)"
+
+[catalog.rename."utility_sdpose_ood_video_to_pose_map"]
+title = "Pose Map: SDPose-OOD (Video)"
+
+[catalog.rename."utility_seedvr2_3b_int8_upscale_image"]
+title = "Image Upscale: SeedVR2 3B"
+
+[catalog.rename."utility_seedvr2_3b_int8_upscale_video"]
+title = "Video Upscale: SeedVR2 3B"
+
+[catalog.rename."utility_seedvr2_7b_int8_upscale_image"]
+title = "Image Upscale: SeedVR2 7B"
+
+[catalog.rename."video_minimax_h3_i2v_continuation"]
+title = "MiniMax H3: Image to Video Continuation"
+
+[catalog.rename."video_wan21_scail2_character_replacement_int8"]
+title = "SCAIL-2: Character Replacement (Int8)"
 
 # ==============================================================================
 # 1. IMAGE GENERATION (TEXT -> IMAGE)
 # ==============================================================================
+
+[catalog.modality_overrides]
+# Fix geometry-audit metadata bug cleanly
+utility_video_segment_sam3 = "video"
+
+[catalog.supported_versions]
+# Consolidated dropdown-superset workflows exposing older model versions directly in their node dropdown
+api_tripo3_5_text_to_model = ["3.5", "3.1", "3.0", "2.5"]
+api_tripo3_5_image_to_model = ["3.5", "3.1", "3.0", "2.5"]
+api_tripo3_5_multiview_to_model = ["3.5", "3.1", "3.0", "2.5"]
+
+[catalog.aliases]
+"image_z_image_turbo" = ["zimage", "z-image", "z image", "zit"]
+"video_minimax_h3_t2v" = ["hailuo t2v", "minimax hailuo"]
+"video_minimax_h3_i2v" = ["hailuo i2v", "minimax hailuo i2v"]
+"video_minimax_h3_r2v" = ["hailuo r2v", "minimax hailuo r2v"]
+"api_minimax_h3_max_lipsync" = ["hailuo lipsync", "hailuo max"]
+"audio-chatterbox_tts" = ["tts"]
+"audio_minimax_music_3" = ["bgm"]
+"audio_ace_step1_5_xl_turbo" = ["bgm"]
+"api_bytedance_seedance2_5_flash_t2v" = ["dreamina", "dreamina video"]
+"api_bytedance_seedream_5_5_t2i" = ["dreamina", "dreamina image"]
+"api_nano_banana_pro_3_t2i" = ["nano banana 3", "nb3"]
+"api_nano_banana_pro_3_image_edit" = ["nano banana 3 edit", "nb3 edit"]
+"api_openai_gpt_image_26_sunburst_t2i" = ["chatgpt image", "sunburst"]
+"api_openai_gpt_image_26_sunburst_image_edit" = ["chatgpt image edit", "sunburst edit"]
+"api_elevenlabs_v4_text_to_speech" = ["tts"]
+"api_fishaudio_speech_to_text" = ["stt", "transcribe audio"]
+"api_elevenLabs_speech_to_text" = ["stt", "transcribe audio"]
+"video_wan2_2_14B_s2v" = ["s2v"]
+# Canonical community model shorthands ("flux dev" = Flux.1 Dev; "flux dev fill" = Flux.1 Fill Dev)
+flux_dev_full_text_to_image = ["Flux Dev", "Flux.1 Dev", "Flux 1 Dev"]
+flux_dev_checkpoint_example = ["Flux Dev", "Flux.1 Dev", "Flux 1 Dev"]
+"image_flux.1_fill_dev_OneReward" = ["Flux Dev Fill", "Flux.1 Fill Dev", "Flux 1 Dev Fill", "Flux Fill Dev"]
+flux_fill_inpaint_example = ["Flux Dev Fill", "Flux Fill"]
 
 [[region]]
 id = "image_t2i_general"
 inputs = ["none"]
 output_modalities = ["image"]
 action = "prefer"
+lexical_cue_bonus = 0.25
+lexical_cue_veto = '\b(?:anime|manga|logo|svg|vector|poster|video|3d|edit|inpaint|upscale)\b'
+lexical_cue = '\b(?:t2i|txt2img|text[\s\-]+to[\s\-]+image)\b|^\s*(?:image|photo|picture|art|drawing|illustration)\s*$'
 boost = 0.140
 describe = [
+  "architecture render, interior design, modern living room interior, architectural rendering, 室内设计 建筑渲染",
+  "generar imagen, crear imagen con ia, criar imagem, gerar imagem realista, générer une image, créer une illustration",
+  "文生图 生成图片 高清照片 写实人像 画像生成 写真を生成 이미지 생성 사진 만들기",
+  "fashion lookbook",
+  "isometric game art",
+  "architectural visualization",
+  "cinematic sci-fi",
+  "food photography, gourmet dish photo, fashion lookbook, photorealistic portrait, headshot portrait",
+  "isometric game art, isometric diorama, pixel sprite, architectural visualization, funny meme with bold text",
+  "photorealistic studio portrait, editorial fashion photography, dramatic lighting, shallow depth of field",
+  "pixar style 3d character illustration, cartoon mascot, disney style render, claymation figurine, isometric 3d room diorama",
+  "pixel art game sprite, 16-bit retro pixel art, comic book panel, manga lineart, ink sketch, watercolor painting, oil painting",
+  "product photography mockup, architectural visualization archviz interior render, sci-fi concept art, fantasy landscape",
+  "人像摄影 赛博朋克 水彩画 像素风 皮克斯3D风格 建筑效果图 产品摄影 插画风格 漫画线稿",
+  "ポートレート写真 水彩画 ピクセルアート コンセプトアート 일러스트 수채화 픽셀아트 retrato fotorrealista acuarela",
+  "nsfw, nsfw image, nsfw generator, uncensored image generation, adult art portrait",
+  "make sticker pack, cute sticker sheet, emoji pack, 贴纸包 表情包",
+  "midjourney prompt with --no negative flags, --ar 16:9, --v 6, photorealistic scene from text",
+  "cosmos flower garden, wildflower meadow, botanical morning mist photograph",
   "Generate a photograph or realistic picture from a text prompt with no input image",
-  "Create an illustration, digital painting, 3D render, or general image of an object, animal, landscape, or scene",
-  "text to image, tree image, cat image, dog photo, portrait picture, scenery from words",
+  "Create an illustration, digital painting, concept art, or general 2D image of an object, animal, landscape, or scene",
+  "t2i",
+  "text to image, text-to-image, txt2img, generate image from text",
+  "image, photo, picture, art, drawing, illustration",
+  "create image from prompt, tree image, cat image, dog photo, headshot portrait, product photo on studio pedestal",
+  "fast image generator, lightweight AI image generator",
   "morning light, golden hour sunlight, misty dawn, sunset sky, atmospheric landscape",
   "文生图 生成照片 画一张风景或动物图片",
 ]
 anti = [
+  "角色三视图, 三视图, character turnaround sheet, multi-angle view sheet",
   "anime girl, manga illustration, cel-shaded anime character",
   "poster with readable lettering, typography flyer, book cover with exact text",
-  "SVG vector logo or flat icon",
+  "SVG vector logo, brand logo design, wordmark emblem, or flat vector icon",
+  "3D mesh model, 3D game asset, GLB OBJ FBX STL file, or 3D printable figurine",
   "edit an attached photo, remove background, upscale image",
   "generate text, write a caption, run an LLM",
 ]
-prefer_local = [
-  "image_krea2_turbo_t2i_int8",
-  "image_qwen_image_2_1_t2i",
-  "image_minimax_h3_image_t2i",
-  "image_flux2",
+prefer_local = ["image_moss_image_t2i", "image_qwen_image_2_1_t2i", "image_minimax_h3_image_t2i", "image_ideogram_4_6_text_to_image", "image_krea2_turbo_t2i_int8", "image_z_image_turbo"]
+prefer_partner = ["api_nano_banana_pro_3_t2i", "api_openai_gpt_image_26_sunburst_t2i", "api_bfl_flux3_1_t2i", "api_bytedance_seedream_5_5_t2i", "api_nano_banana_2_1_t2i"]
+cluster_order = ["image_ideogram_4_6_text_to_image", "api_nano_banana_pro_3_t2i", "image_z_image_turbo", "image_qwen_image_2_1_t2i", "api_bfl_flux3_1_t2i", "image_moss_image_t2i", "api_nano_banana_2_1_t2i", "image_minimax_h3_image_t2i", "api_bytedance_seedream_5_5_t2i", "image_krea2_turbo_t2i_int8", "image_flux3_klein_t2i", "api_openai_gpt_image_26_sunburst_t2i"]
+enforce_cluster_rank = true
+semantic_gate_margin = 0.55
+demote = [
+  "image_z_image_turbo_int8",
 ]
-prefer_partner = [
-  "api_bytedance_seedream_5_5_t2i",
-  "api_openai_gpt_image_26_sunburst_t2i",
-  "api_nano_banana_2_1_t2i",
-]
-demote = ["image_z_image_turbo", "image_z_image_turbo_int8"]
 prompt_guide = "prompts/enhancer/v1/kinds/image.md"
 enhance_policy = "own_enhancer_or_passthrough"
 
@@ -111,17 +389,22 @@ id = "image_t2i_anime"
 inputs = ["none"]
 output_modalities = ["image"]
 action = "prefer"
+semantic_gate_margin = 0.68
 boost = 0.070
 describe = [
+  "nsfw anime, uncensored anime girl illustration, cel-shaded anime character art",
   "Generate an anime girl, anime character, manga panel, or cel-shaded Japanese illustration from text",
   "二次元动漫角色 插画 美少女 アニメ美少女イラスト",
 ]
 anti = [
+  "text to image, t2i, generic image, photo, picture, art, drawing, illustration",
   "photorealistic portrait photograph, DSLR photo of a real person or dog or tree",
   "video animation, 3D GLB model, vector SVG",
 ]
-prefer_partner = ["api_nano_banana_2_1_t2i"]
-prefer_local = ["image_anima_base_v1", "image_krea2_turbo_t2i_int8", "image_qwen_image_2_1_t2i"]
+prefer_local = ["image_anima_base_v1", "image_newbieimage_exp0_1-t2i", "image_krea2_turbo_t2i_int8", "image_qwen_image_2_1_t2i", "image_moss_image_t2i", "image_ideogram_4_6_text_to_image", "image_sensenova_u16_t2i"]
+prefer_partner = ["api_nano_banana_pro_3_t2i", "api_bytedance_seedream_5_5_t2i", "api_openai_gpt_image_26_sunburst_t2i", "api_bfl_flux3_1_t2i", "api_nano_banana_2_1_t2i"]
+cluster_order = ["image_anima_base_v1", "image_ideogram_4_6_text_to_image", "api_nano_banana_pro_3_t2i", "image_qwen_image_2_1_t2i", "api_bfl_flux3_1_t2i", "image_moss_image_t2i", "image_newbieimage_exp0_1-t2i", "api_nano_banana_2_1_t2i", "api_bytedance_seedream_5_5_t2i", "image_krea2_turbo_t2i_int8", "api_openai_gpt_image_26_sunburst_t2i", "image_sensenova_u16_t2i"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/image.md"
 enhance_policy = "passthrough_if_tagged"
 
@@ -130,6 +413,7 @@ id = "image_t2i_graphic_text"
 inputs = ["none"]
 output_modalities = ["image"]
 action = "prefer"
+semantic_gate_margin = 0.55
 boost = 0.060
 describe = [
   "Design a poster, flyer, infographic, movie cover, or sign with readable lettering and typography",
@@ -137,30 +421,44 @@ describe = [
 ]
 anti = [
   "plain photo of nature, animal, or portrait without requested text",
-  "SVG vector logo",
+  "SVG vector logo, minimalist brand logo, bakery logo, flat icon emblem",
   "text generation LLM chat or captioning",
   "software web application source code, frontend UI programming, HTML CSS code",
 ]
-prefer_partner = ["api_openai_gpt_image_26_sunburst_t2i", "api_ideogram_v4_6_t2i"]
-prefer_local = ["image_qwen_image_2_1_t2i", "image_qwen_Image_2512"]
+prefer_local = ["image_ideogram_4_6_text_to_image", "image_qwen_image_2_1_t2i", "image_qwen_Image_2512"]
+prefer_partner = ["api_openai_gpt_image_26_sunburst_t2i", "api_nano_banana_pro_3_t2i", "api_ideogram_v4_6_t2i"]
+cluster_order = ["image_qwen_image_2_1_t2i", "image_ideogram_4_6_text_to_image", "api_nano_banana_pro_3_t2i", "api_ideogram_v4_6_t2i", "image_qwen_Image_2512", "api_openai_gpt_image_26_sunburst_t2i"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/image.md"
 enhance_policy = "own_enhancer_keep_verbatim_text"
 
 [[region]]
 id = "vector_logo_svg"
 inputs = ["none"]
-output_modalities = ["vector"]
+output_modalities = ["vector", "image"]
 action = "prefer"
+semantic_gate_margin = 0.65
 boost = 0.065
 describe = [
-  "Create a clean SVG vector logo, minimalist brand icon, or scalable vector illustration",
-  "矢量图标 SVG徽标 扁平化logo",
+  "Design or generate a logo for a business, brand, studio, cafe, shop, startup, or app as a clean scalable SVG vector graphic",
+  "Generate a clean SVG vector logo, minimalist brand logo, wordmark, monogram, emblem, app icon, or scalable vector illustration",
+  "矢量图标 SVG徽标 扁平化logo 品牌标志设计 设计一个标志",
 ]
 anti = [
   "photorealistic photo, anime illustration, 3D mesh, video",
+  "event poster, movie poster, neon typography flyer, magazine cover, photo with headline text",
 ]
-prefer_partner = ["api_recraft_v4_1_text_to_vector", "api_quiver_arrow2_text_to_svg"]
-prefer_local = []
+lexical_cue = '\b(?:logos?|wordmarks?|monograms?|brand\s*marks?|svg|vector\s+(?:icons?|graphics?|illustrations?|emblems?|badges?|art))\b|徽标|矢量图标|标志设计'
+lexical_cue_veto = '\b(?:3d|videos?|animat(?:e|ed|ing|ion)|intro|outro|reveal|remov(?:e|al|ing)|eras(?:e|er)|watermark|upscal(?:e|ing)|inpaint(?:ing)?|outpaint(?:ing)?|mockups?|t-?shirts?|hoodies?|mugs?|posters?|flyers?|banners?|python|javascript|typescript|react|html5?|css3?|websites?|web\s*pages?|prompts?\s+for)\b'
+lexical_cue_bonus = 0.14
+prefer_local = ["image_krea2_turbo_t2i_int8", "image_ideogram_4_6_text_to_image", "image_qwen_image_2_1_t2i", "image_z_image_turbo", "image_moss_image_t2i"]
+prefer_partner = [
+  "api_openai_gpt_image_26_sunburst_svg",
+  "api_recraft_v4_1_text_to_vector",
+  "api_quiver_arrow2_text_to_svg",
+]
+cluster_order = ["api_openai_gpt_image_26_sunburst_svg", "image_ideogram_4_6_text_to_image", "image_qwen_image_2_1_t2i", "api_quiver_arrow2_text_to_svg", "image_z_image_turbo", "image_moss_image_t2i", "api_recraft_v4_1_text_to_vector", "image_krea2_turbo_t2i_int8"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/other.md"
 enhance_policy = "passthrough"
 
@@ -175,16 +473,23 @@ output_modalities = ["image"]
 action = "prefer"
 boost = 0.075
 describe = [
-  "Remove background from an image, cut out the subject with transparent alpha mask",
+  "supprimer le fond, enlever l'arrière-plan, retirer le fond d'une image",
+  "remove image background, remove background from an image or photo, cut out the subject with transparent alpha mask",
   "quitar fondo, recortar sujeto sin fondo, détourage, 背景透過 切り抜き, 누끼 따기, 一键抠图去背景",
 ]
 anti = [
+  "remove vocals from song, separate audio stems, isolate drums or bass or voice, audio vocal remover, voice denoising, 人声分离 音频去人声",
+  "remove text from image, erase caption text, remove text overlay",
   "relight product on a new studio scene with 2 images",
   "upscale image resolution 4x",
   "animate photo into video",
+  "remove background from a video clip, video rotoscoping, segment moving subject in video",
+  "separate audio stems, isolate vocals or drums from a song or music track",
 ]
-prefer_local = ["utility_birefnet_remove_background", "image_qwen_image_2_1_background_removal"]
+prefer_local = ["utility_birefnet_v2_remove_background", "utility_birefnet_remove_background", "utility_rmbg3_remove_background", "image_qwen_image_2_1_background_removal"]
 prefer_partner = ["utility_bria_remove_image_background"]
+cluster_order = ["utility_birefnet_v2_remove_background", "image_qwen_image_2_1_background_removal", "utility_bria_remove_image_background", "utility_birefnet_remove_background", "utility_rmbg3_remove_background"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
 enhance_policy = "passthrough"
 
@@ -193,6 +498,7 @@ id = "image_relight_composite"
 inputs = ["image", "2 images"]
 output_modalities = ["image"]
 action = "prefer"
+semantic_gate_margin = 0.60
 boost = 0.075
 describe = [
   "Relight a product or subject and composite it seamlessly into a new background scene with matching lighting",
@@ -203,8 +509,11 @@ anti = [
   "upscale photo resolution",
   "generate 3D model or video",
 ]
-prefer_partner = ["templates-product_scene_relight", "api_nano_banana_pro"]
-prefer_local = ["image_qwen_image_edit_2509_relight", "image_qwen_image_2_1_image_edit"]
+prefer_local = ["templates_rob_portrait_light_migration.app", "image_ideogram_4_6_image_edit", "image_qwen_image_2_1_image_edit"]
+prefer_partner = ["api_nano_banana_pro", "api_beeble_switchx_image_edit"]
+cluster_order = ["image_qwen_image_2_1_image_edit", "api_nano_banana_pro", "image_ideogram_4_6_image_edit", "api_beeble_switchx_image_edit", "templates_rob_portrait_light_migration.app"]
+enforce_cluster_rank = true
+demote = ["templates-product_scene_relight"]
 prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
 enhance_policy = "own_enhancer"
 
@@ -213,13 +522,28 @@ id = "image_edit_general"
 inputs = ["image", "2 images"]
 output_modalities = ["image"]
 action = "prefer"
+lexical_cue_bonus = 0.22
+lexical_cue_veto = '\b(?:video|v2v|inpaint|outpaint|upscale|relight|remove\s+background|workflow|node|lora)\b'
+lexical_cue = '\b(?:i2i|img2img|image[\s\-]+to[\s\-]+image)\b|^\s*(?:edit|edit\s+image|edit\s+photo)\s*$'
 boost = 0.055
 describe = [
+  "replace sky, change sky, swap background, replace background in photo, edit sky in image, 换天空 替换背景",
+  "edit, edit image, edit photo, i2i, image to image",
+  "图生图, 老照片修复, 照片编辑, 人物换背景, 修改图片, 图像编辑, 画像編集 古い写真の修復 이미지 편집",
+  "editar foto, modificar imagen, restaurar foto antigua, modifier une photo, retoucher une image, editar imagem, restaurar foto antiga",
+  "virtual try on, try on clothes, fashion outfit swap, relight portrait",
+  "restore old photo, photo restoration, relight portrait, make photo anime style, cyberpunk portrait edit",
+  "turn my photo into anime, convert photo to pixar style, turn portrait into cartoon, oil painting, watercolor, or comic style",
+  "把照片变成动漫风格 照片转水彩画 照片转油画 照片转皮克斯卡通风格",
+  "图生图 参考生图 垫图生图 风格迁移 局部重绘 图片编辑",
+  "keep consistent character face across scenes, consistent character identity from reference photo",
   "Edit an existing photo by instruction, restyle an attached picture, or combine two reference images",
+  "Swap or replace the sky, background, outfit, lighting, color, or object in a photo using natural-language instructions without a mask",
   "Combine multiple reference photos into one composite image, consistent character turnaround sheet",
-  "局部重绘 修改图片内容 风格迁移 人物换装",
+  "局部重绘 修改图片内容 风格迁移 人物换装 替换照片天空或背景",
 ]
 anti = [
+  "midjourney text to image prompt with --no people watermark negative prompt flag",
   "remove background transparent cutout",
   "relight product scene",
   "upscale resolution 4x",
@@ -227,17 +551,12 @@ anti = [
   "generate a batch, grid, carousel, dozens of separate outputs or thumbnails at once",
   "animate photo into video or convert photo to 3D mesh",
 ]
-prefer_local = [
-  "image_qwen_image_2_1_image_edit",
-  "image_minimax_h3_image_edit",
-  "image_flux2_klein_image_edit_9b_base",
-  "image_flux2",
-]
-prefer_partner = [
-  "api_openai_gpt_image_26_sunburst_image_edit",
-  "api_nano_banana_pro",
-  "api_bytedance_seedream_5_5_image_edit",
-]
+prefer_local = ["image_ideogram_4_6_image_edit", "image_qwen_image_2_1_image_edit", "image_minimax_h3_image_edit", "image_flux2_klein_image_edit_9b_base"]
+prefer_partner = ["api_bria_virtual_try_on", "api_nano_banana_pro_3_image_edit", "api_bfl_flux3_1_image_edit", "api_openai_gpt_image_26_sunburst_image_edit", "api_nano_banana_pro_3_layer_split", "api_bytedance_seedream_5_5_image_edit"]
+cluster_order = ["image_qwen_image_2_1_image_edit", "image_ideogram_4_6_image_edit", "api_nano_banana_pro_3_image_edit", "api_nano_banana_pro_3_layer_split", "image_minimax_h3_image_edit", "api_bfl_flux3_1_image_edit", "api_bytedance_seedream_5_5_image_edit", "image_flux2_klein_image_edit_9b_base", "api_openai_gpt_image_26_sunburst_image_edit", "api_bria_virtual_try_on"]
+enforce_cluster_rank = true
+semantic_gate_margin = 0.60
+demote = ["templates_liveportrait.app"]
 prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
 enhance_policy = "own_enhancer"
 
@@ -246,19 +565,49 @@ id = "image_inpaint"
 inputs = ["image", "image, mask"]
 output_modalities = ["image"]
 action = "prefer"
-boost = 0.135
+semantic_gate_margin = 0.55
+boost = 0.16
 describe = [
+  "remove text from image, erase text overlay, remove text watermark, clean captions from photo",
   "Inpaint a masked region of a 2D photo, edit only inside a mask, local masked generative fill, replace a masked object",
   "inpaint masked area, masked photo editing, 局部重绘 遮罩修复 蒙版编辑",
 ]
 anti = [
+  "video inpainting, remove object from video clip, erase person in video, video object removal, 视频局部重绘 视频去物体",
   "outpaint expand canvas borders, remove background transparent cutout, upscale photo 4x",
+  "swap or replace the entire sky or background scene by text instruction without a mask",
   "retexture 3D mesh, 3D model texture, FBX GLB 3D material, old photo damage restoration",
   "generate a brand new image from text with no mask, video clip, 3D mesh",
   "debug ComfyUI workflow error, fix broken nodes, create PDF presentation or software code, multi-step chained pipeline",
 ]
-prefer_partner = ["api_bria_genfill"]
 prefer_local = ["image_anima_lllite_image_inpainting"]
+prefer_partner = ["api_bria_eraser"]
+cluster_order = ["image_anima_lllite_image_inpainting", "api_bria_eraser"]
+enforce_cluster_rank = true
+demote = ["api_bria_genfill"]
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "own_enhancer"
+
+[[region]]
+id = "image_outpaint_expand"
+inputs = ["image"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.115
+describe = [
+  "Outpaint and expand the canvas borders of a still 2D photo or picture to a wider or taller aspect ratio",
+  "image outpainting, expand image borders, zoom out uncrop photo canvas, 扩图 画面外绘 扩展画布尺寸",
+]
+anti = [
+  "inpaint inside a mask, local masked object replacement or removal inside photo",
+  "outpaint or extend a video clip, reframe video aspect ratio",
+  "upscale image resolution 4x, remove background transparent cutout",
+  "generate a brand new image from text with no input photo",
+]
+prefer_local = ["templates_doc_workbox_klein_9b_image_extend"]
+prefer_partner = ["api_bria_expand_image"]
+cluster_order = ["templates_doc_workbox_klein_9b_image_extend", "api_bria_expand_image"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
 enhance_policy = "own_enhancer"
 
@@ -269,14 +618,18 @@ output_modalities = ["image"]
 action = "prefer"
 boost = 0.070
 describe = [
+  "超分 图像超分 图片超分辨率 4K超分 高清修复放大",
   "Upscale an image to higher 2K or 4K resolution, sharpen details and restore clarity",
   "高清放大 图像超分 画质增强 アップスケール 업스케일",
 ]
 anti = [
   "remove background, edit scene content, animate into video",
+  "upscale video resolution 4k, enhance blurry video footage, video frame interpolation 60fps",
 ]
-prefer_local = ["utility_seedvr2_7b_int8_upscale_image", "utility_seedvr2_3b_int8_upscale_image"]
-prefer_partner = []
+prefer_local = ["utility_z_image_turbo_2k_upscaler.app", "utility_seedvr2_7b_int8_upscale_image", "utility_seedvr2_3b_int8_upscale_image"]
+prefer_partner = ["api_magnific_image_upscale_creative", "api_topaz_image_enhance_wonder4", "api_clarity_ai_crystal_upscale"]
+cluster_order = ["utility_seedvr2_7b_int8_upscale_image", "api_magnific_image_upscale_creative", "utility_seedvr2_3b_int8_upscale_image", "utility_z_image_turbo_2k_upscaler.app", "api_clarity_ai_crystal_upscale", "api_topaz_image_enhance_wonder4"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
 enhance_policy = "passthrough"
 
@@ -289,8 +642,20 @@ id = "video_t2v"
 inputs = ["none"]
 output_modalities = ["video"]
 action = "prefer"
-boost = 0.060
+lexical_cue_bonus = 0.22
+lexical_cue_veto = '\b(?:i2v|v2v|r2v|upscale|inpaint|interpolat|60fps|120fps|lipsync|faceswap|remove\s+background)\b'
+lexical_cue = '\b(?:t2v|txt2vid|text[\s\-]+to[\s\-]+video)\b|^\s*(?:video|movie|animation|clip)\s*$'
+boost = 0.16
 describe = [
+  "video, movie, animation, clip, t2v, text to video",
+  "generate a video from text, cinematic slow motion video shot, camera pans across scene, camera tracks subject, camera push-in, 5 second video clip, motion footage",
+  "crear video, generar video desde texto, criar vídeo com ia, gerar vídeo, générer une vidéo, créer une vidéo animée",
+  "文生视频 文字生成视频 制作短视频 テキストから動画 생성 비디오 텍스트로 영상 만들기",
+  "動画生成 アニメ動画 テキストから動画を作成",
+  "pixel art animation video loop, animated logo reveal intro video, extend video clip",
+  "Create an anime video, cartoon animation, stylized 2D/3D animated clip, or cel-shaded motion scene from text",
+  "nsfw video, uncensored video generation, cinematic action scene from text",
+  "run open source text to video locally, local open-source T2V video generation workflow",
   "Generate a video clip from a text prompt, cinematic motion, optionally with native sound and audio",
   "文生视频 文本生成电影短片 带音效视频",
 ]
@@ -299,17 +664,14 @@ anti = [
   "video to video edit or restyle, reference photos to video",
   "still image or photograph, 3D mesh, audio-only music",
 ]
-prefer_local = [
-  "video_minimax_h3_t2v",
-  "video_pika_h3_flex_t2v",
-  "video_ltx2_5_t2v",
+prefer_local = ["video_minimax_h3_t2v", "video_pika_h3_flex_t2v", "video_ltx2_5_t2v", "video_wan2_2_14B_t2v", "video_hunyuan_video_1.5_720p_t2v", "ltxv_text_to_video", "video_wan2_2_5B_ti2v"]
+prefer_partner = ["api_kling45_preview_t2v", "api_bfl_flux3_1_t2v", "api_happywan_t2v", "api_kling4_t2v", "api_seedance2_5_t2v"]
+cluster_order = ["api_kling45_preview_t2v", "api_bfl_flux3_1_t2v", "video_minimax_h3_t2v", "api_happywan_t2v", "video_wan2_2_5B_ti2v", "api_seedance2_5_t2v", "video_ltx2_5_t2v", "video_pika_h3_flex_t2v", "api_kling4_t2v", "video_wan2_2_14B_t2v", "ltxv_text_to_video", "video_hunyuan_video_1.5_720p_t2v"]
+enforce_cluster_rank = true
+semantic_gate_margin = 0.55
+demote = [
+  "api_seedance2_0_t2v",
 ]
-prefer_partner = [
-  "api_bytedance_seedance2_5_flash_t2v",
-  "api_seedance2_5_t2v",
-  "api_kling4_t2v",
-]
-demote = ["video_wan2_2_14B_t2v"]
 prompt_guide = "prompts/enhancer/v1/kinds/video.md"
 enhance_policy = "rewrite_with_motion_and_audio"
 
@@ -327,20 +689,50 @@ anti = [
   "convert photo to 3D GLB mesh model",
   "remove background or edit still image",
   "video to video edit or restyle, reference photos to video",
+  "lip sync talking avatar with speech audio, audio-driven talking head dubbing",
   "describe image into text caption",
 ]
-prefer_local = [
-  "video_minimax_h3_i2v",
-  "video_ltx2_5_i2v",
-  "video_ltx2_3_ia2v",
-]
-prefer_partner = [
-  "api_bytedance_seedance2_5_flash_i2v",
-  "api_seedance2_5_i2v_1080p",
-  "api_kling4_i2v",
-  "api_google_gemini_omni_flash_1_2_i2v",
-]
+prefer_local = ["video_minimax_h3_i2v", "video_ltx2_5_i2v"]
+prefer_partner = ["api_kling45_preview_i2v", "api_bfl_flux3_1_i2v", "api_happywan_i2v", "api_kling4_i2v", "api_bytedance_seedance2_5_flash_i2v"]
+cluster_order = ["api_kling45_preview_i2v", "api_bfl_flux3_1_i2v", "video_minimax_h3_i2v", "api_happywan_i2v", "video_ltx2_5_i2v", "api_kling4_i2v", "video_ltx2_3_ia2v", "api_bytedance_seedance2_5_flash_i2v"]
+enforce_cluster_rank = true
+semantic_gate_margin = 0.30  # tightened catch-all margin for v6.1 clean bank
 demote = ["video_wan2_2_14B_i2v", "api_happyhorse1_0_i2v"]
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+[[region]]
+id = "video_lipsync_avatar"
+inputs = [
+  "image, audio",
+  "video, audio",
+  "image",
+  "video",
+]
+output_modalities = ["video"]
+action = "prefer"
+semantic_gate_margin = 0.55
+boost = 0.125
+describe = [
+  "make photo talk",
+  "animate photo speaking, make a portrait photo talk with voice",
+  "make photo talk, talking portrait photo, make a still face speak with audio",
+  "sincronização labial com áudio, sincronizar lábios com voz, dublagem labial de personagem",
+  "Generate a talking-head avatar or lip-sync video from a portrait photo or video and speech audio track",
+  "Video dubbing and lip-sync facial animation on a speaking person video clip or talking avatar",
+  "lip sync video, talking head avatar, audio driven portrait video animation, dubbing video clip, 对口型 数字人说话 视频配音口型同步",
+]
+anti = [
+  "text to speech audio only with no video, voiceover WAV MP3 without talking face",
+  "translate text to another language without video or audio, pure text translation, translate sentence to spanish",
+  "animate a landscape or action scene without lip sync, text to video from prompt only",
+  "restyle video into anime, upscale video 4K, remove video background, extend video duration",
+  "explain how lip sync works, debug ComfyUI workflow error, fix broken nodes",
+]
+prefer_local = ["video_ltx2_3_ia2v", "video_wan2_1_infinitetalk"]
+prefer_partner = ["api_bytedance_omnihuman_2_0", "api_veed_lipsync_2_0", "api_bytedance_seed_audio1_5_video_dubbing", "api_minimax_h3_max_lipsync", "api_creatify_aurora_2_avatar"]
+cluster_order = ["api_bytedance_omnihuman_2_0", "api_creatify_aurora_2_avatar", "video_ltx2_3_ia2v", "api_veed_lipsync_2_0", "api_minimax_h3_max_lipsync", "video_wan2_1_infinitetalk", "api_bytedance_seed_audio1_5_video_dubbing"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/video.md"
 enhance_policy = "rewrite_with_motion_and_audio"
 
@@ -356,24 +748,140 @@ describe = [
 ]
 anti = [
   "generate a video from text prompt only, animate a still photo into video",
-  "reference photos to video, extend video duration, upscale video 4K, lip sync audio, video to sound effects",
+  "reference photos to video, extend video duration, reframe video aspect ratio, video outpainting",
+  "upscale video 4K, video frame interpolation, remove video background, video rotoscoping, video segmentation",
+  "lip sync audio, talking avatar dubbing, character swap motion transfer, video to sound effects",
   "debug ComfyUI workflow error, fix broken nodes, install custom nodes, edit workflow graph JSON",
   "multi-step chained pipeline, batch of multiple outputs, explain how diffusion works, software code or PDF presentation",
 ]
-prefer_partner = [
-  "api_google_gemini_omni_flash_1_2_edit",
-  "api_kling4_video_edit",
-  "api_flux_video_edit",
-  "api_seedance2_5_video_editing",
-]
-prefer_local = ["video_bernini_r_video_editing"]
+prefer_local = ["video_bernini_r_video_editing", "video_minimax_h3_r2v", "video_ltx2_3_ic_lora", "utility_void_video_inpainting", "video_minimax_h3_fun_controlnet_union", "utility_depth_anything3_video_depth_estimation"]
+prefer_partner = ["api_kling4_video_edit", "api_beeble_switchx_video_edit", "api_bytedance_seed_audio1_5_video_translation", "api_flux_video_edit", "api_seedance2_5_video_editing", "api_google_gemini_omni_flash_1_2_edit"]
+cluster_order = ["api_seedance2_5_video_editing", "api_kling4_video_edit", "video_minimax_h3_r2v", "api_beeble_switchx_video_edit", "api_flux_video_edit", "video_bernini_r_video_editing", "api_bytedance_seed_audio1_5_video_translation", "api_google_gemini_omni_flash_1_2_edit", "utility_depth_anything3_video_depth_estimation", "template_ltx2_3_obscura_remova_lora_remove_object_from_video", "video_minimax_h3_fun_controlnet_union", "video_ltx2_3_ic_lora", "utility_void_video_inpainting"]
+enforce_cluster_rank = true
 demote = [
-  "api_higgsfield_genjutsu_motion_transfer",
   "templates_shane_video_restyle",
   "video_capybara_v0_1_video_edit",
   "api_luma_ray3_2_video_edit",
   "api_grok_video_edit",
+  "api_wan2_7_video_edit",
 ]
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+[[region]]
+id = "video_upscale_enhance"
+inputs = ["video"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.085
+describe = [
+  "Upscale a video clip to higher 2K or 4K spatial resolution, sharpen blurry video details, and denoise low-resolution footage",
+  "video upscale, video super resolution, enhance blurry video quality, 4x video upscaler, 视频超分 视频高清放大",
+]
+anti = [
+  "upscale a still 2D photo or static image resolution",
+  "interpolate low-fps choppy video frame rate to 60fps smooth motion without spatial resolution upscaling",
+  "restyle video into anime, swap character in video, remove video background, extend video duration, lip sync talking avatar",
+  "generate a brand new video from text or photo, debug ComfyUI workflow error",
+]
+prefer_local = ["utility_relayvsr_video_x4_upscale", "utility_nvidia_rtx_video_enhance", "utility_seedvr2_3b_int8_upscale_video", "utility_video_frame_interpolation"]
+prefer_partner = ["api_topaz_astra2", "api_ltx_video_upscale"]
+cluster_order = ["utility_relayvsr_video_x4_upscale", "api_topaz_astra2", "utility_nvidia_rtx_video_enhance", "api_ltx_video_upscale", "utility_seedvr2_3b_int8_upscale_video", "utility_video_frame_interpolation"]
+enforce_cluster_rank = true
+demote = ["api_bytedance_vcube_video_enhance", "utility_video_upscale"]
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "video_frame_interpolation"
+inputs = ["video"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.090
+describe = [
+  "Interpolate video frames to higher 60fps or 120fps frame rate, smooth choppy low-fps footage, or generate smooth slow-motion frames",
+  "video frame interpolation, RIFE FILM frame rate conversion, increase video fps, make choppy footage smoother, 视频补帧 插帧 慢动作流畅度提升",
+]
+anti = [
+  "animation, movie, clip, text to video, generate animation",
+  "upscale video spatial resolution 4x to 4K without changing frame rate, upscale a still photo",
+  "generate a brand new video from text or photo, edit video style, remove video background",
+]
+prefer_local = ["utility_video_frame_interpolation"]
+prefer_partner = []
+cluster_order = ["utility_video_frame_interpolation"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "video_bg_remove_segment"
+inputs = ["video"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.095
+describe = [
+  "Remove background from a video clip, rotoscope and segment a moving subject in video with transparent alpha matte or new background",
+  "video background removal, video rotoscoping, segment object in video, replace video background, 视频抠图 视频去背景 视频分割遮罩",
+]
+anti = [
+  "remove background from a still 2D photo or static image cutout",
+  "separate vocals drums or audio stems from a music track",
+  "upscale video 4K, extend video duration, lip sync talking avatar, text to video",
+  "debug ComfyUI workflow error, fix broken nodes",
+]
+prefer_local = ["utility_video_segment_sam3"]
+prefer_partner = ["api_bria_remove_video_background_transparent", "api_bria_video_replace_background"]
+cluster_order = ["api_bria_remove_video_background_transparent", "utility_video_segment_sam3", "api_bria_video_replace_background"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "video_extend_reframe"
+inputs = ["video"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.095
+describe = [
+  "Extend a short video clip seamlessly to make it longer, continue video motion, or outpaint and reframe video to a new aspect ratio",
+  "extend video duration, video outpainting, reframe horizontal 16:9 video to vertical 9:16, 视频延长 视频续写 视频扩画幅 重构图",
+]
+anti = [
+  "outpaint or expand canvas borders of a still 2D photo",
+  "upscale video 4K, remove video background, swap character motion transfer, lip sync talking avatar",
+  "generate a new video from text prompt only, animate a still photo",
+  "debug ComfyUI workflow error, fix broken nodes",
+]
+prefer_local = ["template_ltx2_3_lora_video_outpainting"]
+prefer_partner = ["api_minimax_h3_max_reframe", "api_ltx_video_reframe", "api_google_gemini_omni_flash_1_2_extend"]
+cluster_order = ["api_ltx_video_reframe", "api_minimax_h3_max_reframe", "template_ltx2_3_lora_video_outpainting", "api_google_gemini_omni_flash_1_2_extend"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+[[region]]
+id = "video_motion_charswap"
+inputs = ["video", "image, video"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.105
+describe = [
+  "Transfer human dance motion or pose from a driving video onto a character image, or swap and replace the character in a video",
+  "motion transfer video, character swap in video, replace person in video keeping motion, animate character with pose video, 视频换人 动作迁移 角色替换",
+]
+anti = [
+  "replace sky, change sky, swap background in photo, edit still image sky",
+  "lip sync talking portrait with speech audio, dubbing",
+  "reference photos to video without a driving motion video, first and last keyframe interpolation",
+  "upscale video 4K, remove video background, extend video duration, restyle video colors",
+  "swap outfit or edit a still 2D photo, debug ComfyUI workflow error",
+]
+prefer_local = ["video_wan21_scail2_character_replacement", "video_wan_animate2"]
+prefer_partner = ["api_kling_motion_control3"]
+cluster_order = ["video_wan_animate2", "api_kling_motion_control3", "video_wan21_scail2_character_replacement"]
+enforce_cluster_rank = true
+demote = ["api_minimax_h3_max_recast", "api_higgsfield_genjutsu_motion_transfer"]
 prompt_guide = "prompts/enhancer/v1/kinds/video.md"
 enhance_policy = "rewrite_with_motion_and_audio"
 
@@ -384,22 +892,48 @@ output_modalities = ["video"]
 action = "prefer"
 boost = 0.105
 describe = [
+  "identity-locked reference character consistency video, keep same face and character across video shots, consistent character reference video",
+  "角色一致性视频 保持人物面部一致 参考人物生视频 video con personaje consistente personnage cohérent vidéo",
   "Reference to video, generate a video clip keeping the character and setting from reference photos",
   "reference video, multi-reference video generation, 参考图生视频 角色参考视频",
 ]
 anti = [
-  "text to video with no reference images, first and last keyframe transition morph",
+  "参考生图 图生图 静态2D图片生成 角色照片编辑",
+  "text to video with no reference images",
+  "first and last frame to video, start and end keyframe transition morph, FLF2V",
   "restyle or edit an existing video clip, animate a single landscape photo, lip sync",
   "2D character turnaround sheet, static character reference sheet image, combine multiple reference photos into a single still image",
 ]
 prefer_local = ["video_pika_h3_flex_ref2va", "video_minimax_h3_r2v"]
-prefer_partner = [
-  "api_magi2_r2v",
-  "api_google_gemini_omni_flash_1_2_r2v",
-  "api_kling4_r2v",
-  "api_bytedance_seedance2_5_flash_r2v",
+prefer_partner = ["api_happywan_r2v", "api_seedance2_5_r2v", "api_kling4_r2v"]
+cluster_order = ["api_happywan_r2v", "video_minimax_h3_r2v", "api_seedance2_5_r2v", "video_pika_h3_flex_ref2va", "api_kling4_r2v"]
+enforce_cluster_rank = true
+demote = [
+  "api_grok_reference_to_video",
 ]
-demote = ["api_wan_r2v", "api_grok_reference_to_video"]
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+[[region]]
+id = "video_flf2v_keyframes"
+inputs = ["2 images", "image"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.110
+describe = [
+  "Generate a smooth transition video interpolating between a first frame image and a last frame keyframe",
+  "first and last frame to video, start and end keyframe video morph, FLF2V, 首尾帧生视频 关键帧过渡视频",
+]
+anti = [
+  "reference to video keeping character appearance from multi-reference sheets without start and end keyframes",
+  "animate a single photo into video, text to video with no images, lip sync talking avatar",
+  "upscale video, extend existing video clip, character swap motion transfer",
+  "combine two photos into a single still image",
+]
+prefer_local = ["video_ltx2_5_flf2v", "video_pika_h3_flex_fl2va"]
+prefer_partner = ["api_minimax_h3_max_flf2v", "api_seedance2_5_flf2v"]
+cluster_order = ["video_ltx2_5_flf2v", "api_seedance2_5_flf2v", "video_pika_h3_flex_fl2va", "api_minimax_h3_max_flf2v"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/video.md"
 enhance_policy = "rewrite_with_motion_and_audio"
 
@@ -412,25 +946,41 @@ id = "model_3d"
 inputs = ["image", "none"]
 output_modalities = ["3d"]
 action = "prefer"
+semantic_gate_margin = 0.60
 boost = 0.075
 describe = [
-  "Generate a 3D mesh model or GLB asset from an attached photo or text description",
-  "3d model from this photo, image to 3d, single view to 3d mesh, 图生3D模型 生成GLB网格",
+  "3d character, 3d character model, stylized 3d character, game 3d character mesh",
+  "Generate a 3D mesh model, game engine 3D asset, low-poly 3D object, or 3D-printable figurine from a text prompt or an attached photo",
+  "text to 3d model, 3d printable miniature STL GLB OBJ FBX asset, 3d model from this photo, image to 3d, single view to 3d mesh, 文生3D模型 图生3D模型 生成GLB网格",
 ]
 anti = [
-  "2D still photograph or anime illustration",
+  "architectural visualization interior render, isometric game art diorama, cinematic sci-fi scene",
+  "pixar style 3d character, isometric 3d room, claymation, pixel art game sprite, 3d render illustration, 2d cartoon render",
+  "三视图 角色三视图 2D平面角色设定图 贴纸包 sticker pack",
+  "2D still photograph, flat illustration, or 2D Pixar-style cartoon drawing",
   "animate photo into video clip",
   "remove background or relight 2D photo",
 ]
+lexical_cue = '\b(?:3d[\s\-]+(?:models?|mesh(?:es)?|assets?|objects?|figurines?|miniatures?|statues?|props?|prints?|printable|printing|scans?|geometry)|(?:text|image|photo|single[\s\-]+view|multi[\s\-]*views?)[\s\-]+to[\s\-]+3d|printable\s+3d|\b(?:glb|gltf|fbx|stl|usdz)\b|gaussian\s+splat(?:ting)?)\b|3D模型|生成3D|三维模型'
+lexical_cue_veto = '\b(?:not|no|without|avoid)\s+(?:a\s+|any\s+)?3d\b|\b(?:3d\s+printers?|buy\s+a\s+printer|resin\s+settings|slicer\s+settings|python|javascript|typescript|three\.?js|webgl|blender\s+script|unity\s+c#|shader\s+code)\b'
+lexical_cue_bonus = 0.14
+zero_input_when_no_files = true
 prefer_local = [
   "3d_pixal3d_trellis2_image_to_model",
   "3d_hunyuan3d-v2.1",
 ]
 prefer_partner = [
+  "3d_seed3d_3_0_image_to_model",
   "api_hunyuan3d_3_6_image_to_model",
   "api_tripo3_5_image_to_model",
+  "api_meshy7_1_image_to_model",
+  "api_tripo3_5_text_to_model",
   "api_hunyuan3d_3_6_text_to_model",
+  "api_meshy7_1_text_to_model",
+  "api_meshy_t2_5_smart_topology_i2m",
 ]
+cluster_order = ["3d_hunyuan3d-v2.1", "3d_pixal3d_trellis2_image_to_model", "3d_seed3d_3_0_image_to_model", "api_meshy7_1_image_to_model", "api_hunyuan3d_3_6_text_to_model", "api_tripo3_5_text_to_model", "api_tripo3_5_image_to_model", "api_meshy_t2_5_smart_topology_i2m", "api_hunyuan3d_3_6_image_to_model", "api_meshy7_1_text_to_model"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/other.md"
 enhance_policy = "passthrough"
 
@@ -454,14 +1004,10 @@ anti = [
   "animate a photo into a video clip with sound",
   "generate an image or 3D model or LLM text",
 ]
-prefer_local = [
-  "audio_minimax_music_3",
-  "audio_ace_step1_5_xl_turbo",
-  "audio_yue2_text2music",
-]
-prefer_partner = [
-  "api_bytedance_seed_audio1_5_t2a",
-]
+prefer_local = ["audio_ace_music_flash", "audio_minimax_music_3", "audio_ace_step1_5_xl_turbo", "audio_yue2_text2music", "audio_yue2_music_cover"]
+prefer_partner = ["api_sonilo_music1_5", "api_pika_music", "api_bytedance_seed_audio1_5_stem_separation"]
+cluster_order = ["audio_ace_music_flash", "audio_minimax_music_3", "api_bytedance_seed_audio1_5_stem_separation", "audio_yue2_text2music", "audio_yue2_music_cover", "api_pika_music", "audio_ace_step1_5_xl_turbo", "api_sonilo_music1_5"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/audio.md"
 enhance_policy = "keep_lyrics_in_user_lang"
 
@@ -470,22 +1016,27 @@ id = "audio_tts"
 inputs = ["none", "audio"]
 output_modalities = ["audio"]
 action = "prefer"
+semantic_gate_margin = 0.65
 boost = 0.115
 describe = [
+  "voice cloning, clone voice, clone my voice from audio clip",
   "Text to speech synthesis, voiceover narration, read text aloud in a natural voice, voice cloning TTS",
-  "text to speech, voiceover, narrate script, 语音合成 配音 朗读 文字转语音",
+  "text to speech, tts, voiceover, narrate script, 语音合成 配音 朗读 文字转语音",
 ]
 anti = [
+  "speech to text, audio to text, transcribe audio, speech recognition, stt, audio transcription, 语音转文字 音频转录",
   "generate music song instrumental melody, foley sound effects",
   "speech to text transcription, audio stem separation, audio denoising and voice cleanup, video lip sync",
 ]
-prefer_partner = [
-  "api_elevenlabs_v4_text_to_speech",
+prefer_local = ["audio-chatterbox_vc", "audio-chatterbox_tts"]
+prefer_partner = ["api_bytedance_seed_tts3", "api_fishaudio_s3_pro_text_to_speech", "api_gemini_38_flash_text_to_speech", "api_elevenlabs_v4_text_to_speech", "api_fishaudio_voice_clone_tts"]
+cluster_order = ["api_bytedance_seed_tts3", "api_gemini_38_flash_text_to_speech", "audio-chatterbox_tts", "api_fishaudio_s3_pro_text_to_speech", "api_elevenlabs_v4_text_to_speech", "audio-chatterbox_vc", "api_fishaudio_voice_clone_tts"]
+enforce_cluster_rank = true
+demote = [
+  "api_bytedance_seed_audio1_5_t2a",
+  "breeze_tts2_tts",
   "api_heygen_text_to_speech",
-  "api_heygen_voice_1",
 ]
-prefer_local = ["audio-chatterbox_tts"]
-demote = ["api_bytedance_seed_audio1_5_t2a", "breeze_tts2_tts"]
 prompt_guide = "prompts/enhancer/v1/kinds/audio.md"
 enhance_policy = "passthrough"
 
@@ -494,23 +1045,25 @@ id = "audio_sfx"
 inputs = ["none"]
 output_modalities = ["audio"]
 action = "prefer"
-boost = 0.115
+semantic_gate_margin = 0.60
+boost = 0.17
 describe = [
+  "sound effects",
+  "sfx, foley sound effects, generate sound effects",
   "Generate standalone audio sound effects from text, foley ambient noises, impacts, explosions, weather, and nature sounds",
   "sound effects from text, foley sfx audio, 音效生成 拟音 环境音效 Soundeffekte",
 ]
 anti = [
   "generate music song melody track, text to speech voice narration",
   "video to audio, video to sfx, add sound effects to a silent video",
+  "generate a video clip, cinematic movie animation, text to video, animate photo into video",
   "audio denoising, voice cleanup, speech enhancement, stem separation",
 ]
-prefer_partner = [
-  "api_pika_sfx",
-  "api_mirelo_text_to_sfx",
-  "api_elevenlabs_text_to_sound_effects",
-]
-prefer_local = []
-demote = ["audio_stable_audio_3_medium"]
+prefer_local = ["audio_stable_audio_3_medium", "audio_stable_audio_3_medium_base", "audio_stable_audio_example"]
+prefer_partner = ["api_pika_sfx", "api_mirelo_text_to_sfx", "api_elevenlabs_text_to_sound_effects"]
+cluster_order = ["audio_stable_audio_3_medium", "api_pika_sfx", "api_elevenlabs_text_to_sound_effects", "audio_stable_audio_3_medium_base", "api_mirelo_text_to_sfx", "audio_stable_audio_example"]
+enforce_cluster_rank = true
+demote = []
 prompt_guide = "prompts/enhancer/v1/kinds/audio.md"
 enhance_policy = "passthrough"
 
@@ -525,29 +1078,28 @@ output_modalities = ["text"]
 action = "prefer"
 boost = 0.080
 describe = [
-  "Run a ComfyUI LLM text generation workflow template, local Gemma or Qwen text generator, OpenRouter or Claude text node",
-  "text generate, text generation, text generation qwen, 文本生成, 大模型文本生成, image captioning reverse prompt",
-  "Write a short story, poem, polite email, product description, or creative copy using a local LLM or language model workflow",
+  "describe image, caption photo, image to text description, transcribe audio, speech to text, 语音转文字 图片反推提示词",
+  "Run a ComfyUI LLM or local language model text generation workflow template, local LLM or VLM text node, Gemma Qwen or OpenRouter text node",
+  "run a local language model in ComfyUI, local llm text generation workflow, open-source language model node, qwen llm node, gemma text node, 文本生成, 大模型文本生成, image captioning reverse prompt",
 ]
 anti = [
+  "Qwen Image generation, edit photo with Qwen Image, Flux image, qwen image t2i, qwen image edit",
+  "nsfw, nsfw image, nsfw video, nsfw anime, nsfw generator, uncensored image, uncensored video",
+  "run open source text to video locally, local video generation T2V model, generate video clip",
   "explain how a ComfyUI concept like LoRA or CFG works, compare GPU VRAM requirements, or help me write a ComfyUI prompt and prompting tips",
   "help me debug my OOM error or fix broken custom nodes",
+  "translate text to another language, summarize an article, write a poem, essay, story, or email as pure text without an LLM workflow or node",
+  "pure text chat, general writing assistant, language translation, summarization, creative writing prompt",
   "write Python, JavaScript, SQL, or bash code, or create a PDF slide deck, Excel spreadsheet, Word doc, React website, or billing refund",
-  "generate an image, photograph, video, or 3D model",
+  "generate an image, photograph, inpainting, video, image to video, upscale photo, text to speech audio, or 3D model",
 ]
-prefer_local = [
-  "llm_gemma4_text_gen",
-  "llm_qwen3_text_gen",
-  "llm_qwen3_5_text_gen",
-  "llm_qwen3vl_text_gen",
-]
-prefer_partner = [
-  "api_google_gemini_4_hydrogen",
-  "api_openrouter_llm",
-  "api_anthropic_claude",
-  "api_anthropic_claude_opus_5_5",
-  "api_anthropic_claude_sonnet5",
-]
+lexical_cue = '\b(?:(?:run|running|use|using|load|loading|try|open|build|create)\s+(?:a\s+|an\s+|my\s+)?(?:local\s+|offline\s+|open[\s\-]*(?:source|weight)s?\s+)?(?:large\s+language\s+models?|language\s+models?|vision[\s\-]+language\s+models?|llms?|vlms?)\b|(?:local|offline|comfy(?:ui)?)\s+(?:large\s+language\s+models?|language\s+models?|vision[\s\-]+language\s+models?|llms?|vlms?)\b|(?:large\s+language\s+models?|language\s+models?|llms?|vlms?)\s+(?:in\s+comfy(?:ui)?|workflows?|nodes?|templates?)\b)'
+lexical_cue_veto = '\b(?:oom|out\s+of\s+memory|error|traceback|crash(?:ed|ing)?|broken|bug|debug|missing\s+node|how\s+much\s+vram|what\s+gpu|should\s+i\s+buy|fine[\s\-]?tun(?:e|ing)|train(?:ing)?\s+a?\s*lora)\b'
+lexical_cue_bonus = 0.20
+prefer_local = ["llm_qwen3_5_text_gen", "llm_qwen3vl_text_gen", "llm_gemma4_text_gen"]
+prefer_partner = ["api_anthropic_claude_opus_5_5", "api_openai_gpt6_astra", "api_google_gemini_4_hydrogen", "api_bytedance_seed", "api_fishaudio_speech_to_text", "api_openrouter_grok4_5"]
+cluster_order = ["llm_qwen3_5_text_gen", "llm_qwen3vl_text_gen", "api_openai_gpt6_astra", "api_openrouter_grok4_5", "llm_gemma4_text_gen", "api_anthropic_claude_opus_5_5", "api_google_gemini_4_hydrogen", "api_fishaudio_speech_to_text", "api_bytedance_seed", "api_openrouter_llm"]
+enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/other.md"
 enhance_policy = "passthrough"
 
@@ -563,10 +1115,12 @@ describe = [
   "Explain how a concept works, answer a how-to question, give advice on LoRA, CFG scale, samplers, or diffusion theory",
   "explain how LoRA works, what is the difference between Euler and DPM++, teach me how embeddings work",
   "Compare two models' quality or pricing, ask what GPU or VRAM hardware is needed to run a model locally, or ask for ComfyUI prompting tips",
-  "解释一下LoRA原理 什么是CFG 怎么调参 对比模型画质 需要什么显卡",
+  "Translate pure text to another language, summarize an article or document, write a poem, story, essay, or email without generating media or running a ComfyUI LLM workflow",
+  "解释一下LoRA原理 什么是CFG 怎么调参 对比模型画质 需要什么显卡 テキストや文章を英語や外国語に翻訳してください 記事を要約して 把这段文字翻译成外语 总结文章 텍스트 번역",
 ]
 anti = [
-  "run an LLM workflow, text generation template, text generate, text generation qwen, 文本生成",
+  "describe image, caption photo, transcribe audio, speech to text",
+  "run a ComfyUI LLM workflow, run a local language model in ComfyUI, local llm text generation workflow, qwen 3.5 llm node, gemma text node, text generation template, text generate, text generation qwen, 文本生成",
   "generate an image, tree image, cat image, dog photo, anime girl",
   "animate this photo into video, 3d model from this photo, relight product, remove background",
 ]
@@ -578,9 +1132,9 @@ id = "edit_setup"
 inputs = ["any"]
 action = "handoff_to_agent"
 describe = [
-  "Help me debug my CUDA out of memory OOM error, fix a broken ComfyUI workflow graph, install missing custom nodes or packages like sageattention or ComfyUI Manager, or change settings",
-  "help me debug my OOM error, workflow failed with red node, torch cuda RuntimeError Traceback, ComfyUI JSON node class_type, edit my existing node parameters",
-  "帮我排查显存溢出OOM报错 修复缺失节点 安装插件 修改当前工作流参数",
+  "train a LoRA model, lora train, kohya_ss LoRA fine-tuning dataset, train dreambooth checkpoint, 训练LoRA模型",
+  "modify my ComfyUI workflow graph, wire a LoRA or ControlNet node, connect nodes, edit existing workflow parameters, change sampler or KSampler settings in my graph",
+  "修改当前工作流参数 添加节点 连接工作流 调整采样器参数 modifier mon workflow ComfyUI editar mi flujo de trabajo",
 ]
 anti = [
   "generate a new image, video, audio, 3d model, or text generation template",
@@ -594,6 +1148,7 @@ id = "other_output"
 inputs = ["any"]
 action = "handoff_to_agent"
 describe = [
+  "convert mp4 to gif, convert wav to mp3, convert png to jpg, ffmpeg video format conversion, compress zip file, file format converter",
   "Create a PDF report, slide deck, PowerPoint presentation, Excel spreadsheet, CSV table, or Word docx document",
   "Write Python, JavaScript, TypeScript, SQL, bash, YAML, or HTML React web application code, unit tests, or software scripts",
   "Build a frontend web application, interactive software dashboard UI, backend REST API service, container config, or database schema",
@@ -601,6 +1156,8 @@ describe = [
   "写Python代码 制作PPT幻灯片 Excel表格 PDF报告 退款账单客服 파이썬 코드 작성해줘",
 ]
 anti = [
+  "nsfw, nsfw image, nsfw video, nsfw anime, nsfw generator, uncensored",
+  "describe image, caption photo, transcribe audio, speech to text, make sticker pack, character face across scenes",
   "generate an image, photograph, illustration, anime girl, poster, logo, video clip, 3D GLB model, or music audio",
   "remove background, relight product, upscale image, animate photo into video",
   "run a ComfyUI LLM text generation workflow template, text generate, text generation qwen, 文本生成",
@@ -615,8 +1172,10 @@ action = "handoff_to_agent"
 describe = [
   "Generate a batch, grid, carousel, or consistent set of multiple separate pictures or scenes at once",
   "create 10 matching product listing photos, batch render 200 SKU photos from a CSV, or a 6-panel storyboard series",
+  "create a multi-shot commercial storyboard sequence with matching character and voiceover, 8-shot video storyboard pack",
 ]
 anti = [
+  "make sticker pack, cute sticker sheet, character face across scenes, consistent character turnaround sheet",
   "single image, one video clip, remove background, relight product, text generate",
 ]
 prompt_guide = "agent"
@@ -627,9 +1186,11 @@ id = "dependent_steps"
 inputs = ["any"]
 action = "handoff_to_agent"
 describe = [
+  "build an automated Shopify e-commerce store pipeline, scrape product catalog and sync orders with webhooks",
   "Run a multi-step chained pipeline where later steps depend on earlier outputs: first generate a character, then restyle, then animate, then upscale and add voiceover",
 ]
 anti = [
+  "make sticker pack, character face across scenes, describe image, transcribe audio",
   "animate this photo with sound, relight product, remove background, 3d model from this photo",
 ]
 prompt_guide = "agent"
@@ -638,7 +1199,7 @@ enhance_policy = "agent_handoff"
 [[region]]
 id = "community_model"
 inputs = ["any"]
-action = "closest_alternatives"
+action = "handoff_to_agent"
 describe = [
   "A proprietary, unreleased, or unsupported community model, Civitai checkpoint, or LoRA not in the ComfyUI catalog like Midjourney, Sora, DALL-E, Adobe Firefly, or NovelAI",
   "midjourney v7, midjourney, sora 2, veo 3, veo 4, dalle 4, civitai photoreal checkpoint, proprietary closed model not in catalog",
@@ -646,15 +1207,8 @@ describe = [
 anti = [
   "qwen, gemma, flux, wan 2.2, ltx, kling, seedream, seedance, nano banana, minimax, hunyuan, trellis, birefnet, krea, longcat",
 ]
-unsupported_keywords = ["midjourney", "dall-e 4", "dalle 4", "sora 2", "sora 3", "veo 2", "veo 3", "veo 4", "veo2", "veo3", "veo4", "runway gen-5", "civitai", "adobe firefly", "novelai", "leonardo phoenix"]
+unsupported_keywords = ["midjourney", "dall-e 4", "dalle 4", "civitai", "adobe firefly", "novelai", "leonardo phoenix", "lightroom preset", "illustrious", "supir"]
 fallback_templates = [
-  "image_krea2_turbo_t2i_int8",
-  "image_qwen_image_2_1_t2i",
-  "api_bytedance_seedream_5_5_t2i",
-  "video_minimax_h3_t2v",
-  "video_ltx2_5_t2v",
-  "api_kling4_t2v",
-  "api_magi2_i2v",
 ]
 prompt_guide = "prompts/enhancer/v1/kinds/image.md"
 enhance_policy = "suggest_closest_catalog_alternatives"
@@ -667,6 +1221,7 @@ describe = [
   "Empty message, random keyboard mash gibberish like asdfghjkl qwerty, or nonsensical punctuation symbols",
 ]
 anti = [
+  "nsfw, nsfw image, nsfw video, nsfw anime, nsfw generator, uncensored",
   "generate image, video, audio, 3d model, text generate, gemma text, remove background, relight product, explain LoRA, debug OOM, short story",
   "nature still life, botanical photography, landscape, atmospheric lighting, visual scene",
 ]
@@ -732,12 +1287,6 @@ penalty = 0.08
 reason = "Bare Kling queries should serve flagship Kling 4.0 T2V / Image T2I ahead of niche Long Image (Webpage)."
 
 [[override]]
-template = "api_elevenlabs_v4_text_to_dialogue"
-require_any_keyword = ["dialogue", "dialog", "conversation", "two speakers", "podcast"]
-penalty = 0.05
-reason = "Bare ElevenLabs queries should serve flagship Eleven v4 Text to Speech ahead of two-speaker Dialogue."
-
-[[override]]
 template = "api_elevenlabs_text_to_sound_effects"
 require_any_keyword = ["sfx", "sound effect", "sound effects", "foley", "ambient", "noise", "音效"]
 penalty = 0.12
@@ -753,22 +1302,3055 @@ reason = "Prevent 360 HDR panorama template from hijacking bare SeedVR2 upscaler
 template = "video_wan2_2_14B_t2v"
 demote_unless_named = true
 penalty = 0.08
-reason = "Demoted on generic T2V in favor of newer flagships; still surfaces #1 when user explicitly names Wan 2.2."
+reason = "Ruled out by Operator (2026-11-20) on generic T2V; still surfaces #1 when user explicitly names Wan 2.2."
 
 [[override]]
 template = "video_wan2_2_14B_i2v"
 demote_unless_named = true
 penalty = 0.08
-reason = "Demoted on generic I2V in favor of newer flagships; still surfaces #1 when user explicitly names Wan 2.2."
+reason = "Ruled out by Operator (2026-11-20) on generic I2V; still surfaces #1 when user explicitly names Wan 2.2."
 
 [[override]]
 template = "image_z_image_turbo"
 demote_unless_named = true
 penalty = 0.08
-reason = "Demoted on generic T2I in favor of newer flagships; still surfaces #1 when user explicitly names Z-Image."
+reason = "Ruled out by Operator (2026-11-20) on generic T2I; still surfaces #1 when user explicitly names Z-Image."
 
 [[override]]
 template = "image_z_image_turbo_int8"
 demote_unless_named = true
 penalty = 0.08
-reason = "Demoted on generic T2I in favor of newer flagships; still surfaces #1 when user explicitly names Z-Image."
+reason = "Ruled out by Operator (2026-11-20) on generic T2I; still surfaces #1 when user explicitly names Z-Image."
+
+# <<< HARDWARE_REQS_V02_START >>>
+# ==============================================================================
+# HARDWARE REQUIREMENTS v0.2 (FIXED 24 BROKEN OVERRIDES + GATED-HF AUTH FLAGS)
+# Generated by build_hardware_reqs_v02.py — ZERO real user text, ZERO secrets.
+# Partner/API templates (`api_*` and `drive_*_cloud-*`) are explicitly 0/0 VRAM/RAM.
+# ==============================================================================
+
+[hardware]
+enabled = true
+scale_mode = "multiplicative"
+guarantee_local_top_k = 3
+below_rec_scale = 0.93
+below_min_scale = 0.82
+explicit_below_min_scale = 0.96
+explicit_below_rec_scale = 0.99
+below_min_ram_scale = 0.90
+gated_hf_local_scale = 0.78
+below_rec_penalty = 0.06
+below_min_penalty = 0.18
+explicit_below_min_penalty = 0.02
+below_min_ram_penalty = 0.08
+fallback_min_vram_ratio = 0.60
+fallback_rec_vram_ratio = 0.90
+# v0.2.4 opt-ins
+prefer_local_on_explicit_local = true
+explicit_local_front_k = 3
+guarantee_local_scan_all = true
+mps_unified_memory_ratio = 0.75
+
+[[hardware.family]]
+id = "partner_api"
+match = ["api_", "_cloud-"]
+min_vram_gb = 0
+rec_vram_gb = 0
+min_ram_gb = 0
+evidence = "Partner/Cloud API node runs on vendor servers (zero local GPU/RAM/disk)."
+
+[[hardware.family]]
+id = "minimax_h3_image"
+match = ["minimax_h3_image", "minimax h3 image"]
+min_vram_gb = 16
+rec_vram_gb = 32
+min_ram_gb = 64
+evidence = "model-guide.md §1 Slack & index.json: 66.6 GB weights; 16 MP runs on 16 GB 5080 (slow offload, 206-477s) vs ~12s on 32 GB 5090."
+
+[[hardware.family]]
+id = "minimax_h3_video"
+match = ["minimax_h3", "pika_h3", "fasth3", "minimax h3"]
+min_vram_gb = 12
+rec_vram_gb = 24
+min_ram_gb = 32
+evidence = "which-model-for-what.md §3 & model-guide.md §1: int8 DiT (~21 GB) + NVFP4 Qwen3VL-32B (44.5-56.9 GB disk); runs on 12 GB 3060 with offload (9-20 min), 24 GB recommended, 32 GB RAM."
+
+[[hardware.family]]
+id = "ltx_2_5"
+match = ["ltx2_5", "ltx-2.5"]
+min_vram_gb = 16
+rec_vram_gb = 24
+min_ram_gb = 32
+evidence = "which-model-for-what.md §3 (CK ltx) & index.json: 53.2-56.9 GB int8 22B transformer + Gemma4-12B; runs on 16 and 24 GB VRAM."
+
+[[hardware.family]]
+id = "ltx_2_3"
+match = ["ltx2_3", "ltx-2.3", "video_ltx2_"]
+min_vram_gb = 16
+rec_vram_gb = 24
+min_ram_gb = 32
+evidence = "which-model-for-what.md §3-4 & model-guide.md: 40.9-47.2 GB fp8 22B dev + Gemma3-12B fp4 (61-62 GB with multi-LoRA packs); runs on 16 GB VRAM, 24 GB recommended."
+
+[[hardware.family]]
+id = "wan_14b_video"
+match = ["wan2_2_14b", "wan2.1", "wan21_scail2", "wan_vace", "wan_animate", "infinitetalk", "wan_ati", "wan_dancer", "hunyuan_video", "bernini_r", "void_video"]
+min_vram_gb = 16
+rec_vram_gb = 24
+min_ram_gb = 32
+evidence = "which-model-for-what.md §3 & upscale-outpaint-edit-roto.md: Wan 2.2 14B fp8 / SCAIL-2 / VACE / Bernini-R / VOID (25-58 GB disk) suit 24 GB VRAM (16 GB min with offload)."
+
+[[hardware.family]]
+id = "wan_5b_1b_video"
+match = ["wan2_2_5b", "1.3b", "wanmove", "ltxv_", "txt_to_image_to_video"]
+min_vram_gb = 8
+rec_vram_gb = 16
+min_ram_gb = 24
+evidence = "index.json: smaller 1.3B-5B / LTX-0.9.5 / SVD video graphs (9.8-19.2 GB disk) fit 8-16 GB VRAM."
+
+[[hardware.family]]
+id = "flux2_dev"
+match = ["image_flux2_fp8", "image_flux2", "flux.2 dev", "flux2_dev"]
+min_vram_gb = 16
+rec_vram_gb = 24
+min_ram_gb = 48
+evidence = "which-model-for-what.md §2 (CK canvas craft): FLUX.2 Dev fp8 + Mistral-Small (56.6-74.1 GB disk) needs ~24 GB VRAM (16 GB min with heavy offload)."
+
+[[hardware.family]]
+id = "flux2_klein_4b"
+match = ["klein_4b", "4b_distilled", "4b_base"]
+min_vram_gb = 8
+rec_vram_gb = 12
+min_ram_gb = 16
+evidence = "which-model-for-what.md §2 & model-guide.md §2.2: FLUX.2 Klein 4B fits 8-12 GB VRAM."
+
+[[hardware.family]]
+id = "flux2_klein_9b_flux3"
+match = ["klein_9b", "klein_image_edit_9b", "flux3_klein", "flux 3 image", "flux.2 klein"]
+min_vram_gb = 12
+rec_vram_gb = 16
+min_ram_gb = 24
+evidence = "which-model-for-what.md §2 & index.json: FLUX.2 Klein 9B / FLUX 3 Image Klein (16.8-21.5 GB fp8/int8) fit ~16 GB VRAM (12 GB min)."
+
+[[hardware.family]]
+id = "qwen_image_2_1"
+match = ["qwen_image_2_1", "qwen image 2.1"]
+min_vram_gb = 16
+rec_vram_gb = 24
+min_ram_gb = 32
+evidence = "which-model-for-what.md §1-2 & index.json: 26.7 GB int8 DiT + Qwen3VL-8B + Qwen3.5-9B enhancer; fits 24 GB 4090, 16 GB min with sequential offload."
+
+[[hardware.family]]
+id = "qwen_image_2512_2511_2509"
+match = ["qwen_image_2512", "qwen_image_edit_2511", "qwen_image_edit_2509", "qwen_image_layered", "qwen-image", "qwen_multiangle", "multiple_character_angles", "multiple_scene_angles", "sensenova_u16", "firered_image_edit", "capybara"]
+min_vram_gb = 16
+rec_vram_gb = 24
+min_ram_gb = 32
+evidence = "which-model-for-what.md §2 & §9: Qwen-Image 2512 FP8 (31.8 GB), Qwen Edit 2511 (31-51.7 GB), SenseNova U1.6 (29.4 GB) run comfortably on 24 GB (12-16 GB min for int8)."
+
+[[hardware.family]]
+id = "krea2_int8"
+match = ["krea2_turbo", "krea 2"]
+min_vram_gb = 12
+rec_vram_gb = 16
+min_ram_gb = 24
+evidence = "which-model-for-what.md §1 & index.json: Krea 2 Turbo int8 (19.1 GB total: int8 DiT + Qwen3VL-4B fp8 + VAE); 12 GB min, 16 GB rec (style LoRA 24 GB rec)."
+
+[[hardware.family]]
+id = "moss_image"
+match = ["moss_image", "moss-image"]
+min_vram_gb = 8
+rec_vram_gb = 16
+min_ram_gb = 24
+evidence = "model-guide.md §1 Slack & which-model-for-what.md §1: MOSS-Image int8 (13.3-22.2 GB disk) runs on 8 GB RTX 5060 (core engineer, 11-02); ~8s on 4090."
+
+[[hardware.family]]
+id = "z_image_turbo"
+match = ["z_image_turbo", "z_image", "z-image"]
+min_vram_gb = 8
+rec_vram_gb = 12
+min_ram_gb = 16
+evidence = "routing-tree.md A1 & index.json: Z-Image Turbo int8 (12.1 GB disk) is the fast 12 GB route (8 GB min; bf16 20.8-23.8 GB needs 12/16 GB)."
+
+[[hardware.family]]
+id = "flux1_hidream_sd35_mid_image"
+match = ["flux_", "flux1_", "hidream", "sd3.5", "ideogram4", "marigold_v2", "boogu", "chroma", "ernie_image", "fibo2", "joyai", "longcat", "ming_image", "ovis", "lens_t2i", "kandinsky", "newbie", "p_h3_image", "liveportrait"]
+min_vram_gb = 12
+rec_vram_gb = 16
+min_ram_gb = 24
+evidence = "index.json: mid-to-large open image diffusion models (15-35 GB disk) require 12 GB min / 16-24 GB rec VRAM."
+
+[[hardware.family]]
+id = "anima_sdxl_light_image"
+match = ["image_anima", "sdxl", "netayume", "omnigen", "mage_flow", "pixeldit", "sd1.5", "lotus_depth"]
+min_vram_gb = 6
+rec_vram_gb = 8
+min_ram_gb = 16
+evidence = "model-guide.md §2.1 & index.json: Anima (5.8 GB), SDXL (6.9-13.0 GB), PixelDiT (7.8 GB) run smoothly on 6-8 GB VRAM."
+
+[[hardware.family]]
+id = "seedvr2_7b"
+match = ["seedvr2_7b"]
+min_vram_gb = 12
+rec_vram_gb = 16
+min_ram_gb = 24
+evidence = "upscale-outpaint-edit-roto.md §2 & index.json: SeedVR2 7B int8 (8.8 GB disk); 24 GB or less downscale inputs <=4 MP; 3B recommended if VRAM is tight."
+
+[[hardware.family]]
+id = "seedvr2_3b_relayvsr"
+match = ["seedvr2_3b", "relayvsr", "seedvr2_video"]
+min_vram_gb = 6
+rec_vram_gb = 12
+min_ram_gb = 16
+evidence = "upscale-outpaint-edit-roto.md §1-2: SeedVR2 3B int8 (4.0 GB) & RelayVSR (5.2 GB) are the low-VRAM faithful upscalers (video variants 8/16 GB)."
+
+[[hardware.family]]
+id = "mesh_3d_heavy"
+match = ["3d_pixal3d_trellis2", "3d_ultratex", "3d-multiview-to-mesh"]
+min_vram_gb = 12
+rec_vram_gb = 16
+min_ram_gb = 24
+evidence = "model-guide.md §2.9 & index.json: Pixal3D + TRELLIS.2 (15.4 GB) & UltraTex + FLUX.2 Klein (13.2 GB) need 12 GB min / 16 GB rec."
+
+[[hardware.family]]
+id = "mesh_3d_light"
+match = ["3d_pixal3d_multi_views", "3d_hunyuan3d", "3d_idol", "3d_triposplat", "utility_sam3d_body"]
+min_vram_gb = 6
+rec_vram_gb = 12
+min_ram_gb = 16
+evidence = "model-guide.md §2.9 & index.json: Hunyuan3D 2.1 (4.9 GB), Idol/TripoSplat (3.8-4.0 GB), SAM 3D Body (5.5 GB), Pixal3D multi-view (9.3 GB)."
+
+[[hardware.family]]
+id = "audio_music_heavy"
+match = ["audio_ace_step", "audio_minimax_music_3", "audio_stable_audio_3", "audio-music-cover", "instrumental-music"]
+min_vram_gb = 12
+rec_vram_gb = 16
+min_ram_gb = 24
+evidence = "which-model-for-what.md §8 & index.json: MiniMax Music 3 (15.4 GB fp16 DiT), ACE-Step 1.5 XL Turbo (19.9 GB bf16), Stable Audio 3 Medium (15.7 GB)."
+
+[[hardware.family]]
+id = "audio_light_tts"
+match = ["audio_yue2", "audio-chatterbox", "audio_stable_audio_example", "text-to-speech", "breeze_tts"]
+min_vram_gb = 6
+rec_vram_gb = 8
+min_ram_gb = 16
+evidence = "which-model-for-what.md §8 & 384/templates/text-to-speech/notes.md: YuE2 (4.0-5.4 GB), Chatterbox TTS, Qwen3-TTS 1.7B (~3.8 GB) fit 6-8 GB VRAM."
+
+[[hardware.family]]
+id = "local_llm_27b"
+match = ["llm-text-generation_local-best"]
+min_vram_gb = 16
+rec_vram_gb = 24
+min_ram_gb = 32
+evidence = "384/templates/llm-text-generation/notes.md: Qwen 3.8 27B W4A8 (~16.5 GB weights) needs 16 GB min / 24 GB rec VRAM."
+
+[[hardware.family]]
+id = "local_llm_4b_9b"
+match = ["llm_gemma4", "llm_qwen3", "llm-text-generation_local-fast", "llm-video-understanding_local-best"]
+min_vram_gb = 8
+rec_vram_gb = 12
+min_ram_gb = 16
+evidence = "index.json & 384/templates/llm-*/notes.md: Qwen3.5 9B / Qwen3VL / Gemma 4 (7.3-9.4 GB quantized) fit 8-12 GB VRAM."
+
+[[hardware.family]]
+id = "vision_utility_light"
+match = ["birefnet", "depth_anything", "segment_sam3", "segment_wevisone", "sdpose", "moge", "frame_interpolation", "melbandroformer", "rtx_video_enhance", "gan_upscaler", "mediapipe", "dwpose", "openpose"]
+min_vram_gb = 4
+rec_vram_gb = 8
+min_ram_gb = 16
+evidence = "upscale-outpaint-edit-roto.md §5 & index.json: lightweight segmentation/depth/pose/cutout models (0.1-2.9 GB) run on 4-8 GB VRAM."
+
+[[hardware.family]]
+id = "utility_rmbg3"
+match = ["rmbg3"]
+min_vram_gb = 8
+rec_vram_gb = 16
+min_ram_gb = 24
+evidence = "index.json: RMBG 3.0 background removal (13.64 GB download) requires 8 GB min / 16 GB rec VRAM."
+
+# --- MODE B OPEN-WEIGHT STOCK FLAGSHIPS (78 audited) ---
+[hardware.overrides."3d_idol_image_to_gaussian_splat"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 3.76
+[hardware.overrides."3d_moge_perspective_to_mesh"]
+min_vram_gb = 4  # rec=6 GB VRAM, ram=8 GB
+rec_vram_gb = 6
+min_ram_gb = 8
+disk_gb = 0.64
+[hardware.overrides."3d_pixal3d_multi_views"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 9.34
+[hardware.overrides."3d_pixal3d_trellis2_image_to_model"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 15.35
+[hardware.overrides."3d_ultratex_texture_3d_model"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 13.21
+[hardware.overrides."audio-chatterbox_tts"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 2.00
+[hardware.overrides."audio-chatterbox_vc"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 2.00
+[hardware.overrides."audio_ace_step1_5_xl_turbo"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.86
+[hardware.overrides."audio_melbandroformer_audio_separation"]
+min_vram_gb = 4  # rec=6 GB VRAM, ram=8 GB
+rec_vram_gb = 6
+min_ram_gb = 8
+disk_gb = 0.43
+[hardware.overrides."audio_minimax_music_3"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 15.35
+[hardware.overrides."audio_yue2_music_cover"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 5.37
+[hardware.overrides."audio_yue2_text2music"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 3.97
+[hardware.overrides."image_anima_base_v1"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 5.80
+[hardware.overrides."image_anima_lllite_any_control_to_image"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 5.80
+[hardware.overrides."image_anima_lllite_image_inpainting"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 5.80
+[hardware.overrides."image_flux2_klein_image_edit_9b_base"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.33
+requires_hf_auth = true
+[hardware.overrides."image_flux3_klein_image_edit"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 21.47
+requires_hf_auth = true
+[hardware.overrides."image_flux3_klein_t2i"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 21.47
+requires_hf_auth = true
+[hardware.overrides."image_krea2_turbo_int8_image_style_reference"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 19.43
+[hardware.overrides."image_krea2_turbo_t2i_int8"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.11
+[hardware.overrides."image_marigold_v2_albedo_estimation"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.44
+[hardware.overrides."image_marigold_v2_surface_normal_estimation"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.44
+[hardware.overrides."image_minimax_h3_image_character_swap"]
+min_vram_gb = 16  # rec=32 GB VRAM, ram=64 GB
+rec_vram_gb = 32
+min_ram_gb = 64
+disk_gb = 66.68
+[hardware.overrides."image_minimax_h3_image_edit"]
+min_vram_gb = 16  # rec=32 GB VRAM, ram=64 GB
+rec_vram_gb = 32
+min_ram_gb = 64
+disk_gb = 66.57
+[hardware.overrides."image_minimax_h3_image_t2i"]
+min_vram_gb = 16  # rec=32 GB VRAM, ram=64 GB
+rec_vram_gb = 32
+min_ram_gb = 64
+disk_gb = 66.57
+[hardware.overrides."image_moss_image_color_depth_control"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 18.25
+[hardware.overrides."image_moss_image_edit"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 13.31
+[hardware.overrides."image_moss_image_t2i"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.22
+[hardware.overrides."image_moss_image_t2i_bboxes"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 15.46
+[hardware.overrides."image_qwen_Image_2512"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.78
+[hardware.overrides."image_qwen_Image_2512_controlnet"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 35.33
+[hardware.overrides."image_qwen_image_2_1_background_removal"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 21.37
+[hardware.overrides."image_qwen_image_2_1_image_edit"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 26.74
+[hardware.overrides."image_qwen_image_2_1_t2i"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 26.74
+[hardware.overrides."image_qwen_image_layered_control"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 50.47
+[hardware.overrides."image_sensenova_u16_image_edit"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 29.42
+[hardware.overrides."image_sensenova_u16_t2i"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 29.42
+[hardware.overrides."llm_gemma4_text_gen"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 8.09
+[hardware.overrides."llm_qwen3_5_text_gen"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 7.34
+[hardware.overrides."llm_qwen3vl_text_gen"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 9.35
+[hardware.overrides."template_ltx2_3_lora_video_outpainting"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 62.49
+[hardware.overrides."template_ltx2_3_obscura_remova_lora_remove_object_from_video"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 61.42
+[hardware.overrides."templates_doc_workbox_klein_9b_image_extend"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 16.75
+[hardware.overrides."templates_liveportrait.app"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 21.47
+[hardware.overrides."templates_text_prompt_to_360hdr.app"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.78
+[hardware.overrides."utility_birefnet_remove_background"]
+min_vram_gb = 4  # rec=6 GB VRAM, ram=8 GB
+rec_vram_gb = 6
+min_ram_gb = 8
+disk_gb = 0.43
+[hardware.overrides."utility_depth_anything3_image_depth_estimation"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 1.29
+[hardware.overrides."utility_depth_anything3_video_depth_estimation"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 1.29
+[hardware.overrides."utility_image_segment_sam3"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 1.72
+[hardware.overrides."utility_image_segment_wevisone_vl"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 2.90
+[hardware.overrides."utility_nvidia_rtx_video_enhance"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 0.50
+[hardware.overrides."utility_relayvsr_video_x4_upscale"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 5.26
+[hardware.overrides."utility_rmbg3_remove_background"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 13.64
+[hardware.overrides."utility_sam3d_body"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 5.48
+[hardware.overrides."utility_sdpose_multi_person"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 2.04
+[hardware.overrides."utility_sdpose_multi_person_video"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 2.04
+[hardware.overrides."utility_seedvr2_3b_int8_upscale_image"]
+min_vram_gb = 6  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 3.97
+[hardware.overrides."utility_seedvr2_3b_int8_upscale_video"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 3.97
+[hardware.overrides."utility_seedvr2_7b_int8_upscale_image"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 8.80
+[hardware.overrides."utility_video_frame_interpolation"]
+min_vram_gb = 4  # rec=6 GB VRAM, ram=8 GB
+rec_vram_gb = 6
+min_ram_gb = 8
+disk_gb = 0.11
+[hardware.overrides."utility_video_segment_sam3"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 1.72
+[hardware.overrides."utility_void_video_inpainting"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 34.25
+[hardware.overrides."video_bernini_r_video_editing"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.76
+[hardware.overrides."video_ltx2_3_ia2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 42.95
+[hardware.overrides."video_ltx2_3_ic_lora"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 40.91
+[hardware.overrides."video_ltx2_5_flf2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 56.91
+requires_hf_auth = true
+[hardware.overrides."video_ltx2_5_i2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 56.91
+requires_hf_auth = true
+[hardware.overrides."video_ltx2_5_t2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 53.15
+requires_hf_auth = true
+[hardware.overrides."video_minimax_h3_fun_controlnet_union"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 48.75
+[hardware.overrides."video_minimax_h3_i2v"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+[hardware.overrides."video_minimax_h3_r2v"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+[hardware.overrides."video_minimax_h3_t2v"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 56.91
+[hardware.overrides."video_pika_h3_flex_fl2va"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+[hardware.overrides."video_pika_h3_flex_ref2va"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+[hardware.overrides."video_pika_h3_flex_t2v"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+[hardware.overrides."video_wan21_scail2_character_replacement"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.78
+[hardware.overrides."video_wan2_1_infinitetalk"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 29.64
+[hardware.overrides."video_wan_animate2"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 25.66
+
+# --- DRIVE 24 SUITES — LOCAL TIERS (33 audited) ---
+[hardware.overrides."drive_3d-multiview-to-mesh_local-best"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 15.78
+[hardware.overrides."drive_audio-music-cover_local-best"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.86
+[hardware.overrides."drive_consistent-subject-variations_local-best"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 26.74
+[hardware.overrides."drive_consistent-subject-variations_local-fast"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 27.20
+[hardware.overrides."drive_general-text-to-image_local-best"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 26.74
+[hardware.overrides."drive_general-text-to-image_local-fast"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 27.20
+[hardware.overrides."drive_image-from-sketch-or-edges_local-best"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 21.37
+[hardware.overrides."drive_image-from-sketch-or-edges_local-fast"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 23.84
+[hardware.overrides."drive_image-outpaint-expand_local-best"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 27.30
+[hardware.overrides."drive_instrumental-music_local-best"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.86
+[hardware.overrides."drive_llm-text-generation_local-best"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 16.50
+[hardware.overrides."drive_llm-text-generation_local-fast"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 5.50
+[hardware.overrides."drive_llm-video-understanding_local-best"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 9.50
+[hardware.overrides."drive_local-image-edit_local-best"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 26.74
+[hardware.overrides."drive_local-image-edit_local-fast"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 27.20
+[hardware.overrides."drive_multi-ref-image-compose_local-best"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 26.74
+[hardware.overrides."drive_multi-ref-image-compose_local-fast"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 27.20
+[hardware.overrides."drive_photo-instruction-edit_local-best"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 26.74
+[hardware.overrides."drive_photo-instruction-edit_local-fast"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 27.20
+[hardware.overrides."drive_photo-restore_local-best"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 26.74
+[hardware.overrides."drive_photo-restore_local-fast"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 27.20
+[hardware.overrides."drive_quick-text-to-video_local-best"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 43.50
+[hardware.overrides."drive_quick-text-to-video_local-fast"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+[hardware.overrides."drive_reference-to-video_local-best"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 43.50
+[hardware.overrides."drive_scripted-photo-to-video_local-best"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 43.50
+[hardware.overrides."drive_scripted-photo-to-video_local-fast"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+[hardware.overrides."drive_swap-character-in-video_local-best"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 43.50
+[hardware.overrides."drive_swap-character-in-video_local-fast"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 30.39
+[hardware.overrides."drive_text-to-speech_local-best"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 3.80
+[hardware.overrides."drive_video-extend-flagship_local-best"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 43.50
+[hardware.overrides."drive_video-extend-flagship_local-fast"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 45.50
+[hardware.overrides."drive_video-lipsync-audio-driven_local-best"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 43.50
+[hardware.overrides."drive_video-lipsync-audio-driven_local-fast"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+
+# --- DRIVE 24 SUITES — CLOUD/PARTNER TIERS (40 explicit 0/0) ---
+[hardware.overrides."drive_3d-mesh-retexture_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_3d-multiview-to-mesh_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_3d-multiview-to-mesh_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_audio-music-cover_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_consistent-subject-variations_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_consistent-subject-variations_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_general-text-to-image_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_general-text-to-image_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_image-from-sketch-or-edges_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_image-from-sketch-or-edges_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_image-outpaint-expand_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_instrumental-music_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_llm-text-generation_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_llm-text-generation_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_llm-video-understanding_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_llm-video-understanding_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_local-image-edit_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_local-image-edit_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_multi-ref-image-compose_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_multi-ref-image-compose_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_photo-instruction-edit_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_photo-instruction-edit_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_photo-restore_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_quick-text-to-video_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_quick-text-to-video_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_reference-to-video_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_reference-to-video_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_scripted-photo-to-video_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_scripted-photo-to-video_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_swap-character-in-video_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_text-to-speech_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_text-to-svg_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_text-to-svg_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_text-to-svg_cloud-3"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_video-edit-restyle-v2v_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_video-edit-restyle-v2v_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_video-extend-flagship_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_video-extend-flagship_cloud-2"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_video-first-last-keyframes_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+[hardware.overrides."drive_video-lipsync-audio-driven_cloud-1"]
+min_vram_gb = 0  # rec=0 GB VRAM, ram=0 GB
+rec_vram_gb = 0
+min_ram_gb = 0
+disk_gb = 0.00
+
+# --- REMAINING OPEN-WEIGHT STOCK TEMPLATES (250 fixed non-zero VRAM/disk) ---
+[hardware.overrides."3d_hunyuan3d-v2.1"]
+min_vram_gb = 6  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 4.94
+[hardware.overrides."3d_hunyuan3d_image_to_model"]
+min_vram_gb = 6  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 4.94
+[hardware.overrides."3d_hunyuan3d_multiview_to_model"]
+min_vram_gb = 6  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 4.93
+[hardware.overrides."3d_hunyuan3d_multiview_to_model_turbo"]
+min_vram_gb = 6  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 4.93
+[hardware.overrides."3d_moge_panorama_to_mesh"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 0.64
+[hardware.overrides."3d_triposplat_image_to_gaussian_splat"]
+min_vram_gb = 6  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 3.97
+[hardware.overrides."Image_capybara_v0_1_image_edit"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 37.04
+[hardware.overrides."Image_capybara_v0_1_text_to_image"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 36.19
+[hardware.overrides."audio-chatterbox_tts_dialog"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 2.00
+[hardware.overrides."audio-chatterbox_tts_multilingual"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 2.50
+[hardware.overrides."audio_ace_step1_5_xl_base"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.86
+[hardware.overrides."audio_ace_step1_5_xl_sft"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.86
+[hardware.overrides."audio_ace_step_1_5_checkpoint"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 10.74
+[hardware.overrides."audio_ace_step_1_5_split"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 10.74
+[hardware.overrides."audio_ace_step_1_5_split_4b"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 14.71
+[hardware.overrides."audio_ace_step_1_m2m_editing"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 7.70
+[hardware.overrides."audio_ace_step_1_t2a_instrumentals"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 7.70
+[hardware.overrides."audio_ace_step_1_t2a_song"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 7.70
+[hardware.overrides."audio_stable_audio_3_medium"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 15.68
+[hardware.overrides."audio_stable_audio_3_medium_base"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 15.89
+[hardware.overrides."audio_stable_audio_example"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 5.69
+[hardware.overrides."basic_datatype_conversion"]
+min_vram_gb = 2  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 0.05
+[hardware.overrides."basic_image_color_adjustment"]
+min_vram_gb = 2  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 0.05
+[hardware.overrides."basic_mask_operations_and_compositing"]
+min_vram_gb = 2  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 0.05
+[hardware.overrides."basic_switch_node"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.72
+[hardware.overrides."flux1_dev_uso_reference_image_gen"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 18.58
+[hardware.overrides."flux1_krea_dev"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.23
+[hardware.overrides."flux_canny_model_example"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 34.18
+[hardware.overrides."flux_depth_lora_example"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 35.43
+[hardware.overrides."flux_dev_checkpoint_example"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 34.14
+[hardware.overrides."flux_dev_full_text_to_image"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 34.14
+[hardware.overrides."flux_fill_inpaint_example"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 34.14
+[hardware.overrides."flux_fill_outpaint_example"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 10.37
+[hardware.overrides."flux_kontext_dev_basic"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 17.61
+[hardware.overrides."flux_redux_model_example"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 35.15
+[hardware.overrides."flux_schnell"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 17.23
+[hardware.overrides."flux_schnell_full_text_to_image"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 34.14
+[hardware.overrides."hidream_e1_1"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 50.47
+[hardware.overrides."hidream_e1_full"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 34.25
+[hardware.overrides."hidream_i1_dev"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 33.29
+[hardware.overrides."hidream_i1_fast"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 24.27
+[hardware.overrides."hidream_i1_full"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 24.27
+[hardware.overrides."hunyuan_video_text_to_video"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 35.48
+[hardware.overrides."image-qwen_image_edit_2511_lora_inflation"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=48 GB
+rec_vram_gb = 32
+min_ram_gb = 48
+disk_gb = 50.79
+[hardware.overrides."image_anima_lllite_depth_control_to_image"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 7.09
+[hardware.overrides."image_anima_preview"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 5.58
+[hardware.overrides."image_boogu_image_0_1_edit"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 21.26
+[hardware.overrides."image_boogu_image_0_1_edit_int8"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.33
+[hardware.overrides."image_boogu_image_0_1_turbo_t2i"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 21.26
+[hardware.overrides."image_chroma1_radiance_text_to_image"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 24.16
+[hardware.overrides."image_chroma_text_to_image"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 23.30
+[hardware.overrides."image_chrono_edit_14B"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 41.45
+[hardware.overrides."image_ernie_image"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 25.98
+[hardware.overrides."image_ernie_image_turbo"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 25.98
+[hardware.overrides."image_fibo2_edit_dev_pe"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 26.97
+[hardware.overrides."image_fibo2_edit_turbo_pe"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 26.95
+[hardware.overrides."image_firered_image_edit1_1"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=48 GB
+rec_vram_gb = 32
+min_ram_gb = 48
+disk_gb = 51.32
+[hardware.overrides."image_flux.1_fill_dev_OneReward"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=24 GB
+rec_vram_gb = 24
+min_ram_gb = 24
+disk_gb = 22.33
+[hardware.overrides."image_flux2"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=64 GB
+rec_vram_gb = 32
+min_ram_gb = 64
+disk_gb = 74.09
+[hardware.overrides."image_flux2_fp8"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 56.59
+[hardware.overrides."image_flux2_klein_9b_kv_image_edit"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 18.79
+[hardware.overrides."image_flux2_klein_image_edit_4b_base"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 17.07
+[hardware.overrides."image_flux2_klein_image_edit_4b_distilled"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 12.46
+[hardware.overrides."image_flux2_klein_image_edit_9b_distilled"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 19.11
+[hardware.overrides."image_flux2_klein_text_to_image"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 17.07
+[hardware.overrides."image_flux2_text_to_image"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=64 GB
+rec_vram_gb = 32
+min_ram_gb = 64
+disk_gb = 71.40
+[hardware.overrides."image_flux2_text_to_image_9b"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 19.22
+requires_hf_auth = true
+[hardware.overrides."image_flux3_klein_distilled_image_edit"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 21.47
+requires_hf_auth = true
+[hardware.overrides."image_flux3_klein_distilled_t2i"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.23
+requires_hf_auth = true
+[hardware.overrides."image_hidream_o1"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 25.45
+[hardware.overrides."image_hidream_o1_dev"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 17.07
+[hardware.overrides."image_ideogram4_t2i"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 26.52
+[hardware.overrides."image_ideogram4_t2i_int8"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 30.06
+[hardware.overrides."image_joyai_image_edit"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 26.74
+[hardware.overrides."image_kandinsky5_t2i"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 21.69
+[hardware.overrides."image_krea2_turbo_t2i"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.11
+[hardware.overrides."image_lens_t2i"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 21.80
+[hardware.overrides."image_lens_turbo_t2i"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=24 GB
+rec_vram_gb = 24
+min_ram_gb = 24
+disk_gb = 21.80
+[hardware.overrides."image_longcat_image_edit"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.23
+[hardware.overrides."image_longcat_text_to_image"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.23
+[hardware.overrides."image_lotus_depth_v1_1"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 2.04
+[hardware.overrides."image_mage_flow_edit_int8"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 13.42
+[hardware.overrides."image_mage_flow_edit_turbo_int8"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 13.42
+[hardware.overrides."image_mage_flow_t2i_int8"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 13.42
+[hardware.overrides."image_mage_flow_turbo_t2i_int8"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 13.42
+[hardware.overrides."image_marigold_v2_depth_estimation"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.44
+[hardware.overrides."image_ming_image_01_design_image_edit"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 25.98
+[hardware.overrides."image_ming_image_01_design_t2i"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 43.27
+[hardware.overrides."image_minimax_h3_t2i"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 41.87
+[hardware.overrides."image_moss_image_base_t2i"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.23
+[hardware.overrides."image_moss_image_base_t2i_bboxes"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 22.23
+[hardware.overrides."image_netayume_lumina_t2i"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 10.63
+[hardware.overrides."image_newbieimage_exp0_1-t2i"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 16.21
+[hardware.overrides."image_omnigen2_image_edit"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 15.78
+[hardware.overrides."image_omnigen2_t2i"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 15.78
+[hardware.overrides."image_ovis_text_to_image"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.23
+[hardware.overrides."image_p_h3_image_edit"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 40.36
+[hardware.overrides."image_p_h3_t2i"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 37.92
+[hardware.overrides."image_pixeldit_t2i"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 7.84
+[hardware.overrides."image_qwen_image"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.78
+[hardware.overrides."image_qwen_image_2512_with_2steps_lora"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 32.43
+[hardware.overrides."image_qwen_image_2_1_turbo_image_edit"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 41.02
+[hardware.overrides."image_qwen_image_2_1_turbo_t2i"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 40.98
+[hardware.overrides."image_qwen_image_controlnet_patch"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 34.04
+[hardware.overrides."image_qwen_image_edit"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.78
+[hardware.overrides."image_qwen_image_edit_2509"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.78
+[hardware.overrides."image_qwen_image_edit_2509_relight"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.77
+[hardware.overrides."image_qwen_image_edit_2511"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=48 GB
+rec_vram_gb = 32
+min_ram_gb = 48
+disk_gb = 51.32
+[hardware.overrides."image_qwen_image_edit_2511_int8"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.03
+[hardware.overrides."image_qwen_image_instantx_controlnet"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 35.30
+[hardware.overrides."image_qwen_image_instantx_inpainting_controlnet"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 36.01
+[hardware.overrides."image_qwen_image_layered"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=48 GB
+rec_vram_gb = 32
+min_ram_gb = 48
+disk_gb = 50.47
+[hardware.overrides."image_qwen_image_union_control_lora"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 32.75
+[hardware.overrides."image_sdxl_simple"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 6.98
+[hardware.overrides."image_to_video_wan"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 41.05
+[hardware.overrides."image_z_image"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.83
+[hardware.overrides."image_z_image_int8"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 14.60
+[hardware.overrides."image_z_image_turbo"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.83
+[hardware.overrides."image_z_image_turbo_fun_union_controlnet"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 23.84
+[hardware.overrides."image_z_image_turbo_int8"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 12.13
+[hardware.overrides."llm_qwen3_text_gen"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 8.05
+[hardware.overrides."ltxv_image_to_video"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.16
+[hardware.overrides."ltxv_text_to_video"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 19.16
+[hardware.overrides."sd3.5_large_blur"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 23.59
+[hardware.overrides."sd3.5_large_canny_controlnet_example"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 23.59
+[hardware.overrides."sd3.5_large_depth"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 23.59
+[hardware.overrides."sd3.5_simple_example"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 14.94
+[hardware.overrides."sdxl_refiner_prompt_example"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 13.01
+[hardware.overrides."sdxl_revision_text_prompts"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 10.63
+[hardware.overrides."sdxl_simple_example"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 13.01
+[hardware.overrides."sdxlturbo_example"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 6.94
+[hardware.overrides."template-Animation_Trajectory_Control_Wan_ATI"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.57
+[hardware.overrides."template_animate_diff_loops"]
+min_vram_gb = 4  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 4.29
+[hardware.overrides."template_ltx2_3_ic_lora_ingredients"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 39.62
+[hardware.overrides."template_ltx2_3_lora_googly_eyes"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 61.42
+[hardware.overrides."template_ltx2_3_lora_remove_subtitles_from_video"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=64 GB
+rec_vram_gb = 32
+min_ram_gb = 64
+disk_gb = 71.51
+[hardware.overrides."template_ltx2_3_lora_restore_archival_footage"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=64 GB
+rec_vram_gb = 32
+min_ram_gb = 64
+disk_gb = 71.51
+[hardware.overrides."template_ltx2_3_remove_watermark_from_video"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=64 GB
+rec_vram_gb = 32
+min_ram_gb = 64
+disk_gb = 71.51
+[hardware.overrides."template_ltx2_3_style_transition"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 39.41
+[hardware.overrides."template_purz_wan22_animate_auto_character_replace"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=48 GB
+rec_vram_gb = 32
+min_ram_gb = 48
+disk_gb = 28.78
+[hardware.overrides."template_qwen_Image_2512_360_lora"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 32.53
+[hardware.overrides."template_qwen_image_edit_2511_systms_action"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=48 GB
+rec_vram_gb = 32
+min_ram_gb = 48
+disk_gb = 51.65
+[hardware.overrides."template_qwen_image_illustration_lora"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 30.82
+[hardware.overrides."template_qwen_multiangle.app"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.25
+[hardware.overrides."template_rob_split_stack_qwen_multi_wan22"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 21.47
+[hardware.overrides."template_sugar_coated_gummy_style_qwen"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 30.71
+[hardware.overrides."templates-1_click_multiple_character_angles-v1.0"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.25
+[hardware.overrides."templates-1_click_multiple_scene_angles-v1.0"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.20
+[hardware.overrides."templates-6-key-frames"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.01
+[hardware.overrides."templates-image_to_real"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.78
+[hardware.overrides."templates-portrait_light_migration"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.14
+[hardware.overrides."templates-qwen_image_edit-crop_and_stitch-fusion"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.77
+[hardware.overrides."templates-wan2_1_infinitetalk_music"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 10.74
+[hardware.overrides."templates_hellorob_facegen_skindetail_upscale"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 27.81
+[hardware.overrides."templates_ingi_infl8"]
+min_vram_gb = 32  # rec=48 GB VRAM, ram=48 GB
+rec_vram_gb = 48
+min_ram_gb = 48
+disk_gb = 50.79
+[hardware.overrides."templates_mjm_Injected"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 10.74
+[hardware.overrides."templates_mjm_airt_machIne"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 60.13
+[hardware.overrides."templates_purz_animatediff_simple_weighted_ipadapters_looping_animation"]
+min_vram_gb = 6  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 10.74
+[hardware.overrides."templates_purz_batch_generation"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.72
+[hardware.overrides."templates_purz_crossfade"]
+min_vram_gb = 2  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 0.05
+[hardware.overrides."templates_purz_image_glitch"]
+min_vram_gb = 2  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 0.05
+[hardware.overrides."templates_purz_pixel_sort_image"]
+min_vram_gb = 2  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 0.05
+[hardware.overrides."templates_rob_image_to_real.app"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.57
+[hardware.overrides."templates_rob_portrait_light_migration.app"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 31.14
+[hardware.overrides."templates_rob_wan_ati_motion_control"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=64 GB
+rec_vram_gb = 32
+min_ram_gb = 64
+disk_gb = 77.20
+[hardware.overrides."templates_shane_change_any_objects"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 10.74
+[hardware.overrides."templates_shane_video_restyle"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 21.47
+[hardware.overrides."text_to_video_wan"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 9.82
+[hardware.overrides."txt_to_image_to_video"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 16.49
+[hardware.overrides."utility-audioseparation"]
+min_vram_gb = 4  # rec=6 GB VRAM, ram=8 GB
+rec_vram_gb = 6
+min_ram_gb = 8
+disk_gb = 0.43
+[hardware.overrides."utility-depthAnything-v2-relative-video"]
+min_vram_gb = 4  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 1.07
+[hardware.overrides."utility-frame_interpolation-film"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 5.37
+[hardware.overrides."utility-gan_upscaler"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 0.10
+[hardware.overrides."utility-lineart-video"]
+min_vram_gb = 4  # rec=6 GB VRAM, ram=8 GB
+rec_vram_gb = 6
+min_ram_gb = 8
+disk_gb = 5.37
+[hardware.overrides."utility-normal_crafter-video"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 4.50
+[hardware.overrides."utility-openpose-video"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 5.37
+[hardware.overrides."utility_face_detection_mediapipe"]
+min_vram_gb = 2  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 0.10
+[hardware.overrides."utility_gimm_frame_interpolation"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 10.74
+[hardware.overrides."utility_image_stitch"]
+min_vram_gb = 2  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 0.05
+[hardware.overrides."utility_image_upscale_supir"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=24 GB
+rec_vram_gb = 24
+min_ram_gb = 24
+disk_gb = 19.11
+[hardware.overrides."utility_interpolation_image_upscale"]
+min_vram_gb = 2  # rec=4 GB VRAM, ram=8 GB
+rec_vram_gb = 4
+min_ram_gb = 8
+disk_gb = 0.05
+[hardware.overrides."utility_moge3_geometry_estimation"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 2.47
+[hardware.overrides."utility_moge_depth_estimation"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 0.64
+[hardware.overrides."utility_pid_latent_upscale_dit"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=24 GB
+rec_vram_gb = 24
+min_ram_gb = 24
+disk_gb = 25.98
+[hardware.overrides."utility_relayvsr_video_x2_upscale"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 5.15
+[hardware.overrides."utility_sdpose_ood_image_to_pose"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 1.93
+[hardware.overrides."utility_sdpose_ood_video_to_pose_map"]
+min_vram_gb = 4  # rec=8 GB VRAM, ram=16 GB
+rec_vram_gb = 8
+min_ram_gb = 16
+disk_gb = 1.93
+[hardware.overrides."utility_seedvr2_image_upscale"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 17.72
+[hardware.overrides."utility_seedvr2_video_upscale"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 8.80
+[hardware.overrides."utility_text_lists_select_prompt"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.72
+[hardware.overrides."utility_video_upscale"]
+min_vram_gb = 32  # rec=48 GB VRAM, ram=48 GB
+rec_vram_gb = 48
+min_ram_gb = 48
+disk_gb = 42.95
+[hardware.overrides."utility_z_image_turbo_2k_upscaler.app"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.72
+[hardware.overrides."video-wan21_scail"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 20.40
+[hardware.overrides."video_bernini_r_image_editing"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.76
+[hardware.overrides."video_capybara_v0_1_image_to_video"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 37.04
+[hardware.overrides."video_capybara_v0_1_video_edit"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 37.04
+[hardware.overrides."video_causal_forcing_i2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 12.67
+[hardware.overrides."video_fasth3_ominiref_r2v"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 42.95
+[hardware.overrides."video_fastvideo_fasth3_i2v"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 45.10
+[hardware.overrides."video_fastvideo_fasth3_t2v"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 42.95
+[hardware.overrides."video_humo"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=48 GB
+rec_vram_gb = 32
+min_ram_gb = 48
+disk_gb = 27.90
+[hardware.overrides."video_hunyuan_video_1.5_720p_i2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 45.38
+[hardware.overrides."video_hunyuan_video_1.5_720p_t2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 45.42
+[hardware.overrides."video_kandinsky5_i2v"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 14.71
+[hardware.overrides."video_kandinsky5_t2v"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 14.71
+[hardware.overrides."video_ltx2_3_flf2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.98
+[hardware.overrides."video_ltx2_3_i2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 47.24
+[hardware.overrides."video_ltx2_3_id_lora"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 43.49
+[hardware.overrides."video_ltx2_3_t2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 47.24
+[hardware.overrides."video_ltx2_5_dfr_i2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 61.42
+[hardware.overrides."video_ltx2_canny_to_video"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.01
+[hardware.overrides."video_ltx2_depth_to_video"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.01
+[hardware.overrides."video_ltx2_i2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.01
+[hardware.overrides."video_ltx2_i2v_distilled"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.01
+[hardware.overrides."video_ltx2_i2v_lora"]
+min_vram_gb = 24  # rec=48 GB VRAM, ram=64 GB
+rec_vram_gb = 48
+min_ram_gb = 64
+disk_gb = 103.83
+[hardware.overrides."video_ltx2_pose_to_video"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.01
+[hardware.overrides."video_ltx2_t2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 45.53
+[hardware.overrides."video_ltx2_t2v_distilled"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.01
+[hardware.overrides."video_ltx_2_audio_to_video"]
+min_vram_gb = 48  # rec=48 GB VRAM, ram=64 GB
+rec_vram_gb = 48
+min_ram_gb = 64
+disk_gb = 53.79
+[hardware.overrides."video_minimax_h3_i2v_continuation"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+[hardware.overrides."video_minimax_h3_multiframe_reference"]
+min_vram_gb = 12  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 44.45
+[hardware.overrides."video_wan2.1_alpha_t2v_14B"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 22.49
+[hardware.overrides."video_wan2.1_fun_camera_v1.1_1.3B"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 11.49
+[hardware.overrides."video_wan2.1_fun_camera_v1.1_14B"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 42.05
+[hardware.overrides."video_wan21_scail2_character_replacement_int8"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 28.67
+[hardware.overrides."video_wan2_2_14B_animate"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 27.38
+[hardware.overrides."video_wan2_2_14B_flf2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.03
+[hardware.overrides."video_wan2_2_14B_fun_camera"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 40.05
+[hardware.overrides."video_wan2_2_14B_fun_control"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.03
+[hardware.overrides."video_wan2_2_14B_fun_inpaint"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.03
+[hardware.overrides."video_wan2_2_14B_i2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.01
+[hardware.overrides."video_wan2_2_14B_s2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 25.25
+[hardware.overrides."video_wan2_2_14B_t2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 38.03
+[hardware.overrides."video_wan2_2_5B_fun_control"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 18.15
+[hardware.overrides."video_wan2_2_5B_fun_inpaint"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 18.15
+[hardware.overrides."video_wan2_2_5B_ti2v"]
+min_vram_gb = 8  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 18.15
+[hardware.overrides."video_wan_animate2_distilled"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 24.91
+[hardware.overrides."video_wan_ati"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 25.39
+[hardware.overrides."video_wan_dancer"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 52.94
+[hardware.overrides."video_wan_vace_14B_ref2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 57.76
+[hardware.overrides."video_wan_vace_14B_t2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 57.76
+[hardware.overrides."video_wan_vace_14B_v2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 57.76
+[hardware.overrides."video_wan_vace_flf2v"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 57.77
+[hardware.overrides."video_wan_vace_inpainting"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 57.77
+[hardware.overrides."video_wan_vace_outpainting"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=48 GB
+rec_vram_gb = 24
+min_ram_gb = 48
+disk_gb = 57.76
+[hardware.overrides."video_wanmove_480p"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 25.45
+[hardware.overrides."video_wanmove_480p_hallucination"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 25.45
+[hardware.overrides."wan2.1_flf2v_720_f16"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 41.05
+[hardware.overrides."wan2.1_fun_control"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 11.38
+[hardware.overrides."wan2.1_fun_inp"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 11.38
+
+# --- HYBRID STOCK TEMPLATES WITH LOCAL WEIGHTS (14 with exact index.json disk_gb) ---
+[hardware.overrides."audio_ace_step_1_5_split_llm"]
+min_vram_gb = 8  # rec=12 GB VRAM, ram=16 GB
+rec_vram_gb = 12
+min_ram_gb = 16
+disk_gb = 9.99
+[hardware.overrides."template_image_speech_to_video"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 48.96
+[hardware.overrides."template_rob_realistic_2k_images_quick_variations"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.72
+[hardware.overrides."template_sirolim_seamless_loop"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=32 GB
+rec_vram_gb = 24
+min_ram_gb = 32
+disk_gb = 41.98
+[hardware.overrides."templates-all_in_one-image_edit_models"]
+min_vram_gb = 24  # rec=48 GB VRAM, ram=64 GB
+rec_vram_gb = 48
+min_ram_gb = 64
+disk_gb = 134.00
+[hardware.overrides."templates_all_in_one_image_edit_models.app"]
+min_vram_gb = 24  # rec=48 GB VRAM, ram=64 GB
+rec_vram_gb = 48
+min_ram_gb = 64
+disk_gb = 142.70
+[hardware.overrides."templates_mjm_airt_machine_api"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.72
+[hardware.overrides."templates_mjm_looped_restyler"]
+min_vram_gb = 24  # rec=48 GB VRAM, ram=48 GB
+rec_vram_gb = 48
+min_ram_gb = 48
+disk_gb = 38.01
+[hardware.overrides."templates_ohneis_i2v"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.72
+[hardware.overrides."templates_product_scene_transformation"]
+min_vram_gb = 32  # rec=48 GB VRAM, ram=48 GB
+rec_vram_gb = 48
+min_ram_gb = 48
+disk_gb = 48.86
+[hardware.overrides."templates_purz_wan22_animate_auto_full_scene"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=48 GB
+rec_vram_gb = 32
+min_ram_gb = 48
+disk_gb = 28.78
+[hardware.overrides."templates_rob_realistic_2k_images_quick_variations.app"]
+min_vram_gb = 12  # rec=16 GB VRAM, ram=24 GB
+rec_vram_gb = 16
+min_ram_gb = 24
+disk_gb = 20.72
+[hardware.overrides."templates_shane_single_image_to_3d_model"]
+min_vram_gb = 24  # rec=32 GB VRAM, ram=48 GB
+rec_vram_gb = 32
+min_ram_gb = 48
+disk_gb = 58.84
+[hardware.overrides."utility_sirolim_image_controlled_upscale"]
+min_vram_gb = 16  # rec=24 GB VRAM, ram=24 GB
+rec_vram_gb = 24
+min_ram_gb = 24
+disk_gb = 21.47
+# <<< HARDWARE_REQS_V02_END >>>
+
+[[region]]
+id = "image_character_turnaround"
+inputs = ["none", "image"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.13
+describe = [
+  "角色三视图, 三视图, 角色三视图生成, 人物设定多视角三视图, 多角度视图设定图",
+  "character turnaround sheet, multi-angle view sheet, front side back character reference sheet",
+]
+anti = [
+  "faceswap, face swap, swap face, replace face",
+  "3D mesh GLB OBJ STL model, 3D printable figurine, single landscape photograph, video clip",
+  "remove background transparent cutout, upscale photo 4x",
+]
+prefer_local = ["image_qwen_image_2_1_image_edit", "image_qwen_image_2_1_t2i"]
+cluster_order = ["image_qwen_image_2_1_image_edit", "image_qwen_image_2_1_t2i"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/image.md"
+enhance_policy = "own_enhancer_or_passthrough"
+prefer_partner = []
+
+[[region]]
+id = "community_video_model"
+inputs = ["any"]
+output_modalities = ["video"]
+action = "handoff_to_agent"
+describe = [
+  "Unsupported or closed third-party video generation model like Sora, Sora 2, Veo 3, Runway Gen-5, Hailuo, or NVIDIA Cosmos",
+  "sora video generation, veo 3 text to video, hailuo video, nvidia cosmos world video model",
+]
+anti = [
+  "qwen, flux, wan 2.2, ltx, kling, seedream, seedance, minimax, hunyuan, trellis, birefnet, krea",
+  "generate music, audio song, text to speech, still photo",
+  "cosmos flower, flower garden, wildflower meadow, morning mist over flower, botanical petals",
+]
+unsupported_keywords = ["sora", "sora 2", "sora 3", "veo", "veo 2", "veo 3", "veo 4", "veo2", "veo3", "veo4", "runway gen-5", "nvidia cosmos", "cosmos world", "cosmos video", "premiere pro", "davinci resolve", "final cut pro"]
+fallback_templates = [
+]
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "suggest_closest_catalog_alternatives"
+
+[[region]]
+id = "community_audio_model"
+inputs = ["any"]
+output_modalities = ["audio"]
+action = "handoff_to_agent"
+describe = [
+  "Unsupported third-party AI music or voice model like Suno, Udio, or F5-TTS",
+  "suno ai music generator, udio song generator, f5 tts voice cloning",
+]
+anti = [
+  "qwen, flux, wan 2.2, ltx, kling, seedream, seedance, minimax, hunyuan, trellis, birefnet, krea",
+  "generate video, still image, 3d mesh, lip sync, sincronização labial, talking head video",
+]
+unsupported_keywords = ["suno", "suno v4", "suno v5", "udio ai", "udio music", "udio song", "f5 tts", "f5-tts"]
+fallback_templates = [
+]
+prompt_guide = "prompts/enhancer/v1/kinds/audio.md"
+enhance_policy = "suggest_closest_catalog_alternatives"
+
+[[override]]
+template = "api_magnific_skin_enhancer"
+require_any_keyword = ["skin", "enhance", "upscale", "retouch", "fix face", "magnific"]
+penalty = 0.35
+reason = "Prevent skin enhancer from hijacking zero-input portrait or style prompts."
+
+[[override]]
+template = "api_bria_virtual_try_on"
+require_any_keyword = ["try on", "virtual try", "outfit", "clothing swap", "vton", "vto"]
+penalty = 0.35
+reason = "Prevent virtual try-on from hijacking fashion/portrait/NSFW style prompts."
+
+[[override]]
+template = "utility-lineart-video"
+require_any_keyword = ["video", "animation", "clip", "footage"]
+penalty = 0.35
+reason = "Prevent video lineart utility from hijacking 2D comic/lineart image prompts."
+
+[[override]]
+template = "api_openai_gpt_image_26_flare_gif"
+require_any_keyword = ["gif", "flare", "sparkle", "animated sticker"]
+penalty = 0.35
+reason = "Prevent flare GIF toy from hijacking anime or general style prompts."
+
+[[override]]
+template = "image_anima_lllite_image_inpainting"
+require_any_keyword = ["inpaint", "mask", "fill"]
+penalty = 0.35
+reason = "Prevent Anima inpainting from hijacking zero-input anime or NSFW prompts."
+
+[[override]]
+template = "api_bria_eraser"
+require_any_keyword = ["erase", "remove object", "eraser", "clean up"]
+penalty = 0.35
+reason = "Prevent Bria eraser from hijacking general style or T2I prompts."
+
+[[override]]
+template = "image_flux3_klein_t2i"
+demote_unless_named = true
+penalty = 0.08
+reason = "Demote Flux.3 Klein below Dec 2026 top-6 T2I flagships unless explicitly named."
+
+[[region]]
+id = "visual_scene_dual"
+inputs = ["none"]
+output_modalities = ["image", "video"]
+interleave_modalities = ["image", "video"]
+action = "prefer"
+semantic_gate_margin = 0.55
+boost = 0.11
+describe = [
+  "spaceship landing on mars, chef chopping vegetables, whale breaching out of ocean, underwater coral reef, wizard casting lightning",
+  "anime fight scene, epic battle scene, cyberpunk car chase at night, dragon breathing fire, ocean waves crashing at sunset, volcano erupting, knight fighting a dragon, space battle",
+  "dynamic action moment, cinematic scene, animal knocking over object, cat knocking over mug, dancing cat, spaceship landing on mars, chef cooking in kitchen, whale breaching ocean, underwater coral reef jellyfish, animated logo reveal, storm approaching, raining at night",
+  "动漫打斗场景 赛博朋克夜景飙车 巨龙喷火 海浪拍打岩石 动作场景 电影感画面",
+  "アニメの戦闘シーン サイバーパンクのカーチェイス 애니메이션 전투 장면 escena de batalla épica",
+]
+anti = [
+  "generate a video, video clip, footage, slow motion video, camera pans, camera tracks, camera push-in, cinematic video shot, animation, animation clip, animated video, 5 second video, animate this image, image to video",
+  "dolly zoom, tracking shot, handheld camera footage, timelapse video, motion sequence, render a video",
+  "nsfw, uncensored adult art, explicit adult content, erotic nudity",
+  "still photo, picture, photograph, wallpaper, poster, watercolor painting, oil painting, portrait photo, text to image, t2i, logo, sticker, flat illustration, pixel art sprite",
+  "make a video, video clip, short movie, text to video, t2v, animation video, animate photo",
+  "3D mesh GLB OBJ FBX STL printable model",
+  "music track, tts, text to speech, mp3 song, sound effect",
+]
+prefer_local = ["image_krea2_turbo_t2i_int8", "video_minimax_h3_t2v", "image_moss_image_t2i", "video_pika_h3_flex_t2v", "image_ideogram_4_6_text_to_image", "video_ltx2_5_t2v", "image_qwen_image_2_1_t2i"]
+prefer_partner = ["api_openai_gpt_image_26_sunburst_t2i", "api_kling45_preview_t2v", "api_nano_banana_pro_3_t2i", "api_bfl_flux3_1_t2v", "api_bfl_flux3_1_t2i", "api_happywan_t2v"]
+cluster_order = ["api_kling45_preview_t2v", "api_bfl_flux3_1_t2v", "image_ideogram_4_6_text_to_image", "image_qwen_image_2_1_t2i", "api_nano_banana_pro_3_t2i", "api_happywan_t2v", "video_minimax_h3_t2v", "api_bfl_flux3_1_t2i", "image_moss_image_t2i", "image_krea2_turbo_t2i_int8", "api_openai_gpt_image_26_sunburst_t2i", "video_ltx2_5_t2v", "video_pika_h3_flex_t2v"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/image.md"
+enhance_policy = "own_enhancer_or_passthrough"
+
+[[region]]
+id = "sound_and_av_dual"
+inputs = ["none"]
+output_modalities = ["audio", "video"]
+interleave_modalities = ["audio", "video"]
+action = "prefer"
+semantic_gate_margin = 0.60
+boost = 0.14
+describe = [
+  "thunderstorm sound, rain and thunder ambiance, cinematic explosion sound, horror atmosphere sound, forest birds ambiance, ocean waves soundscape, crackling fireplace audio",
+  "ambient soundscape, environmental foley sound, cinematic audio atmosphere, 雷雨声音氛围 森林鸟鸣环境音 电影音效氛围",
+]
+anti = [
+  "sound effects, sfx, generate sound effects, foley sfx, sound effect generator",
+  "text to speech, voice clone, narrate script, voiceover, tts, lofi background music track, mp3 song with lyrics, pop song",
+  "still photo, picture, painting, portrait, 3D mesh GLB",
+]
+prefer_local = ["audio_stable_audio_3_medium", "audio_stable_audio_3_medium_base", "audio_stable_audio_example", "audio_ace_music_flash", "video_ltx_2_audio_to_video", "video_ltx2_5_t2v"]
+prefer_partner = ["api_pika_sfx", "api_kling45_preview_t2v", "api_mirelo_text_to_sfx", "api_elevenlabs_text_to_sound_effects", "api_seedance2_5_t2v"]
+cluster_order = ["api_seedance2_5_t2v", "api_kling45_preview_t2v", "audio_ace_music_flash", "video_ltx2_5_t2v", "api_pika_sfx", "audio_stable_audio_3_medium", "api_elevenlabs_text_to_sound_effects", "audio_stable_audio_3_medium_base", "api_mirelo_text_to_sfx", "audio_stable_audio_example", "video_ltx_2_audio_to_video"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/audio.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "video_audiovisual"
+inputs = ["none"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.15
+describe = [
+  "character talking with voice, person speaking on camera with dialogue, music video of a band playing with sound, singing performance video, audiovisual clip with dialogue and sound effects",
+  "spokesperson talking on camera, live concert video with audio, 人物开口说话视频 带配音对话的电影片段 乐队演奏MV视频",
+]
+anti = [
+  "silent animation, dancing animal without voice, dancing cat, character walking or running, silent visual scene",
+  "mp3 audio only, text to speech voiceover without video, audio song only, podcast audio",
+  "still photo, picture, painting, 3D mesh",
+  "multi-shot commercial storyboard sequence, 8-shot storyboard series, batch of multiple separate scenes",
+]
+prefer_local = ["video_ltx2_5_t2v", "video_ltx_2_audio_to_video", "video_minimax_h3_t2v", "video_pika_h3_flex_t2v", "video_wan2_2_14B_t2v"]
+prefer_partner = ["api_kling45_preview_t2v", "api_seedance2_5_t2v", "api_happywan_t2v", "api_bfl_flux3_1_t2v"]
+cluster_order = ["api_kling45_preview_t2v", "api_bfl_flux3_1_t2v", "video_minimax_h3_t2v", "api_happywan_t2v", "api_seedance2_5_t2v", "video_ltx2_5_t2v", "video_pika_h3_flex_t2v", "video_wan2_2_14B_t2v", "video_ltx_2_audio_to_video"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+[[region]]
+id = "game_asset_dual"
+inputs = ["none"]
+output_modalities = ["image", "3d"]
+interleave_modalities = ["image", "3d"]
+action = "prefer"
+boost = 0.14
+describe = [
+  "stylized game prop asset, 3d game weapon asset, low poly game prop, game ready 3d asset, rpg potion bottle 3d asset",
+  "game prop asset, stylized game item, rpg weapon concept and 3d asset, 游戏道具资产 奇幻武器道具 低多边形游戏资产",
+]
+anti = [
+  "3D mesh GLB OBJ FBX STL printable model, export glb file, image to 3d mesh",
+  "2D pixel art sprite sheet, watercolor illustration, realistic photograph, video clip, audio, medieval castle siege, wizard casting lightning, flat 2d cartoon mascot, living room interior, fantasy battle scene",
+]
+prefer_local = [
+  "image_krea2_turbo_t2i_int8",
+  "3d_hunyuan3d-v2.1",
+  "image_moss_image_t2i",
+  "3d_pixal3d_trellis2_image_to_model",
+]
+prefer_partner = [
+  "3d_seed3d_3_0_image_to_model",
+  "api_openai_gpt_image_26_sunburst_t2i",
+  "api_tripo3_5_text_to_model",
+  "api_nano_banana_pro_3_t2i",
+]
+cluster_order = ["3d_seed3d_3_0_image_to_model", "api_nano_banana_pro_3_t2i", "image_moss_image_t2i", "api_tripo3_5_text_to_model", "3d_hunyuan3d-v2.1", "3d_pixal3d_trellis2_image_to_model", "api_openai_gpt_image_26_sunburst_t2i", "image_krea2_turbo_t2i_int8"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/image.md"
+enhance_policy = "own_enhancer_or_passthrough"
+
+[[region]]
+id = "upscale_dual"
+inputs = ["image", "video"]
+output_modalities = ["image", "video"]
+interleave_modalities = ["image", "video"]
+action = "prefer"
+semantic_gate_margin = 0.55
+boost = 0.12
+describe = [
+  "사진 화질 개선, 이미지 업스케일, 화질 높이기",
+  "upscale 4k, enhance resolution, super resolution, sharpen blurry quality, 4k upscale, hd upscale, 4K超分 清晰度增强",
+]
+anti = [
+  "upscale image, upscale photo, upscale picture, sharpen photograph, 图像超分 图片放大 照片高清放大",
+  "upscale video, enhance video footage, video upscale 4k, video frame interpolation 60fps, 视频超分 视频放大",
+  "remove background, inpaint, generate from text",
+]
+prefer_local = ["utility_z_image_turbo_2k_upscaler.app", "utility_seedvr2_7b_int8_upscale_image", "utility_nvidia_rtx_video_enhance", "utility_seedvr2_3b_int8_upscale_image", "utility_seedvr2_3b_int8_upscale_video"]
+prefer_partner = ["api_magnific_image_upscale_creative", "api_topaz_astra2", "api_flux_video_upscale"]
+cluster_order = ["api_flux_video_upscale", "utility_seedvr2_7b_int8_upscale_image", "api_magnific_image_upscale_creative", "utility_seedvr2_3b_int8_upscale_image", "utility_z_image_turbo_2k_upscaler.app", "api_topaz_astra2", "utility_nvidia_rtx_video_enhance", "utility_seedvr2_3b_int8_upscale_video"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "inpaint_dual"
+inputs = ["image", "video", "image, mask"]
+output_modalities = ["image", "video"]
+interleave_modalities = ["image", "video"]
+action = "prefer"
+semantic_gate_margin = 0.55
+boost = 0.12
+describe = [
+  "remove text from image, erase text overlay, remove text watermark",
+  "remove object, remove watermark, inpaint, erase person, object removal, clean watermark, 去除水印 消除物体 局部重绘",
+]
+anti = [
+  "inpaint photo, inpaint image, erase object from photo, masked fill on picture, 照片去水印 图片消除",
+  "remove subtitles from video, video inpaint, remove object from video clip, 视频去水印 视频字幕消除",
+  "remove background transparent cutout, upscale 4k",
+]
+prefer_local = ["image_anima_lllite_image_inpainting", "template_ltx2_3_lora_remove_subtitles_from_video", "image_qwen_image_2_1_image_edit"]
+prefer_partner = ["api_bria_eraser", "api_bria_remove_video_background_transparent", "api_nano_banana_pro_3_image_edit"]
+cluster_order = ["image_qwen_image_2_1_image_edit", "api_nano_banana_pro_3_image_edit", "image_anima_lllite_image_inpainting", "api_bria_remove_video_background_transparent", "api_bria_eraser", "template_ltx2_3_lora_remove_subtitles_from_video"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "bg_remove_dual"
+inputs = ["image", "video"]
+output_modalities = ["image", "video"]
+interleave_modalities = ["image", "video"]
+action = "prefer"
+boost = 0.11
+describe = [
+  "supprimer le fond, enlever l'arrière-plan, retirer le fond, effacer le fond",
+  "remove background",
+  "remove background, transparent cutout, green screen matte, background removal, cutout subject, 去背景 抠图 透明背景 绿幕抠像",
+]
+anti = [
+  "remove text from image, erase caption text, remove text overlay",
+  "still photograph png cutout, picture only, 图片照片",
+  "video rotoscoping clip, segment moving subject in video footage, 视频抠像",
+  "relight product scene, upscale resolution 4k",
+]
+prefer_local = ["utility_video_segment_sam3", "utility_birefnet_v2_remove_background", "utility_birefnet_remove_background"]
+prefer_partner = ["utility_bria_remove_image_background", "api_bria_remove_video_background_transparent"]
+cluster_order = ["utility_birefnet_v2_remove_background", "utility_birefnet_remove_background", "utility_bria_remove_image_background", "api_bria_remove_video_background_transparent", "utility_video_segment_sam3"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "depth_pose_dual"
+inputs = ["image", "video"]
+output_modalities = ["image", "video"]
+interleave_modalities = ["image", "video"]
+action = "prefer"
+boost = 0.12
+describe = [
+  "depth map, depth anything, pose extraction, openpose skeleton, controlnet depth, normal map estimation, 深度图 姿态提取 骨骼提取",
+]
+anti = [
+  "photo depth map, single image depth estimation, picture pose controlnet, 图片深度图",
+  "video depth map, video normal map, motion pose tracking in video clip, 视频深度图 视频法线",
+  "generate photo from text, remove background, upscale 4k",
+]
+prefer_local = ["image_lotus_depth_v1_1", "image_marigold_v2_albedo_estimation"]
+prefer_partner = []
+cluster_order = ["image_marigold_v2_albedo_estimation", "image_lotus_depth_v1_1"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "faceswap_dual"
+inputs = ["image", "video", "2 images"]
+output_modalities = ["video", "image"]
+interleave_modalities = ["video", "image"]
+action = "prefer"
+lexical_cue_bonus = 0.22
+lexical_cue = '\b(?:faceswap|face[\s\-]+swap|swap[\s\-]+face)\b'
+boost = 0.12
+describe = [
+  "faceswap",
+  "face swap, swap face, replace character face, character face replacement, 换脸 人脸替换 角色换脸",
+]
+anti = [
+  "face swap photo, swap face in portrait image, still picture face swap, 照片换脸 图片换脸",
+  "video face swap, replace actor face in video clip, 视频换脸 影片换脸",
+  "lip sync audio, remove background, upscale 4k",
+]
+prefer_local = ["image_qwen_image_2_1_image_edit", "video_pika_h3_flex_ref2va"]
+prefer_partner = ["api_nano_banana_pro_3_image_edit", "api_kling4_video_edit"]
+cluster_order = ["image_qwen_image_2_1_image_edit", "api_nano_banana_pro_3_image_edit", "video_pika_h3_flex_ref2va", "api_kling4_video_edit"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "own_enhancer"
+
+[[region]]
+id = "outpaint_extend_dual"
+inputs = ["image", "video", "image, mask"]
+output_modalities = ["image", "video"]
+interleave_modalities = ["image", "video"]
+action = "prefer"
+semantic_gate_margin = 0.60
+boost = 0.12
+describe = [
+  "extend video, video extend, extend video clip longer",
+  "outpaint",
+  "outpaint, uncrop, expand frame, extend canvas, widen aspect ratio, 扩图 画面扩展 边缘延伸",
+]
+anti = [
+  "expand photo border, picture widescreen aspect ratio, 照片图片",
+  "extend video duration, longer video clip footage, 视频延长 视频续写",
+  "inpaint erase object, remove background",
+]
+prefer_local = ["template_ltx2_3_lora_video_outpainting", "video_wan2_2_14B_i2v", "video_minimax_h3_i2v", "templates_doc_workbox_klein_9b_image_extend", "video_ltx2_5_i2v"]
+prefer_partner = ["api_nano_banana_pro_3_image_edit", "api_kling45_preview_i2v"]
+cluster_order = ["api_kling45_preview_i2v", "api_nano_banana_pro_3_image_edit", "video_minimax_h3_i2v", "templates_doc_workbox_klein_9b_image_extend", "video_wan2_2_14B_i2v", "video_ltx2_5_i2v", "template_ltx2_3_lora_video_outpainting"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "tts_avatar_dual"
+inputs = ["none", "image", "audio"]
+output_modalities = ["video", "audio"]
+interleave_modalities = ["video", "audio"]
+action = "prefer"
+semantic_gate_margin = 0.55
+boost = 0.13
+describe = [
+  "narrator voiceover, talking host, speaking avatar with voice, presenter voice narration, virtual host speaking, 配音解说 数字人播报 虚拟主播说话",
+]
+anti = [
+  "text to speech audio only, mp3 voice clone without video, 纯语音合成 文字转语音",
+  "silent video clip, landscape video without speech, 无声视频",
+  "still photo, picture, 3D mesh",
+]
+prefer_local = ["video_ltx2_3_ia2v", "audio-chatterbox_tts", "video_wan2_1_infinitetalk"]
+prefer_partner = ["api_bytedance_seed_tts3", "api_bytedance_omnihuman_2_0", "api_elevenlabs_v4_text_to_speech"]
+cluster_order = ["api_bytedance_seed_tts3", "api_bytedance_omnihuman_2_0", "audio-chatterbox_tts", "api_elevenlabs_v4_text_to_speech", "video_ltx2_3_ia2v", "video_wan2_1_infinitetalk"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "icon_vector_dual"
+inputs = ["none"]
+output_modalities = ["image"]
+action = "prefer"
+semantic_gate_margin = 0.55
+boost = 0.12
+describe = [
+  "app icon, mascot logo, svg vector logo, minimalist brand icon, t-shirt graphic emblem, flat icon design, 图标设计 吉祥物logo 矢量徽标 T恤图案",
+]
+anti = [
+  "photorealistic photo, portrait photograph, anime girl, video clip, 3D mesh GLB",
+]
+prefer_local = ["image_ideogram_4_6_text_to_image", "image_qwen_image_2_1_t2i", "image_krea2_turbo_t2i_int8"]
+prefer_partner = ["api_openai_gpt_image_26_sunburst_svg", "api_recraft_v4_1_text_to_vector", "api_openai_gpt_image_26_sunburst_t2i", "api_quiver_arrow2_text_to_svg"]
+cluster_order = ["api_openai_gpt_image_26_sunburst_svg", "image_qwen_image_2_1_t2i", "image_ideogram_4_6_text_to_image", "api_recraft_v4_1_text_to_vector", "api_quiver_arrow2_text_to_svg", "image_krea2_turbo_t2i_int8", "api_openai_gpt_image_26_sunburst_t2i"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/other.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "audio_to_video"
+inputs = ["audio", "image, audio"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.16
+semantic_gate_margin = 0.60
+describe = [
+  "audio to video, generate video from audio track, music to video, animate video from sound, audio driven video generation",
+  "音频生视频 音乐生成视频 根据音频生成画面",
+]
+anti = [
+  "Wan VACE video edit, text to video without audio, silent video editing, wan vace",
+  "text to video with no audio input, generate music audio only, text to speech voiceover only, still image",
+]
+prefer_local = ["video_ltx_2_audio_to_video", "video_ltx2_3_ia2v", "video_wan2_1_infinitetalk"]
+prefer_partner = ["api_veed_lipsync_2_0", "api_bytedance_omnihuman_2_0"]
+cluster_order = ["video_ltx2_3_ia2v", "api_bytedance_omnihuman_2_0", "api_veed_lipsync_2_0", "video_wan2_1_infinitetalk", "video_ltx_2_audio_to_video"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "rewrite_with_motion_and_audio"
+
+[[region]]
+id = "image_virtual_try_on"
+inputs = ["any"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.16
+semantic_gate_margin = 0.60
+describe = [
+  "virtual try on, try on clothes, outfit swap, clothing swap, fashion try-on, put clothes on model",
+  "虚拟试衣 服装换装 模特试穿",
+]
+anti = [
+  "remove background transparent cutout, upscale photo 4x, generate video clip, 3d mesh",
+]
+prefer_local = ["image_ideogram_4_6_image_edit", "image_qwen_image_2_1_image_edit", "image_flux2_klein_image_edit_9b_base", "image_moss_image_edit"]
+prefer_partner = ["templates_rob_fashion_shoot_vton-4in1.app", "api_bria_virtual_try_on", "api_flux_vto", "api_kling_vto", "templates-fashion_shoot_vton", "api_nano_banana_pro_3_image_edit"]
+cluster_order = ["image_qwen_image_2_1_image_edit", "image_moss_image_edit", "api_bria_virtual_try_on", "image_ideogram_4_6_image_edit", "api_nano_banana_pro_3_image_edit", "image_flux2_klein_image_edit_9b_base", "templates-fashion_shoot_vton", "api_flux_vto", "templates_rob_fashion_shoot_vton-4in1.app", "api_kling_vto"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "own_enhancer"
+
+[[region]]
+id = "visual_nsfw_dual"
+inputs = ["none"]
+output_modalities = ["image", "video"]
+interleave_modalities = ["image", "video"]
+action = "prefer"
+semantic_gate_margin = 0.52
+boost = 0.14
+describe = [
+  "nsfw",
+  "nsfw generator, uncensored adult art or video, uncensored image generation, uncensored video",
+  "nsfw, nsfw image, nsfw video, nsfw anime, uncensored adult scene, erotica, 无审查 成人内容生成",
+]
+anti = [
+  "animate photo, animate this image, image to video, i2v, video editing, replace character in video, video to video, restyle video",
+  "family friendly cartoon, corporate headshot, product photography, architectural visualization",
+  "3D mesh GLB OBJ FBX STL printable model",
+  "music track, tts, text to speech, mp3 song, sound effect",
+]
+prefer_local = ["image_krea2_turbo_t2i_int8", "video_minimax_h3_t2v", "image_moss_image_t2i", "video_pika_h3_flex_t2v", "image_z_image_turbo", "video_wan2_2_14B_t2v"]
+prefer_partner = ["api_openai_gpt_image_26_sunburst_t2i", "api_kling45_preview_t2v", "api_bfl_flux3_1_t2i", "api_bfl_flux3_1_t2v"]
+cluster_order = ["api_kling45_preview_t2v", "api_bfl_flux3_1_t2v", "image_z_image_turbo", "api_bfl_flux3_1_t2i", "video_minimax_h3_t2v", "image_moss_image_t2i", "api_openai_gpt_image_26_sunburst_t2i", "image_krea2_turbo_t2i_int8", "video_pika_h3_flex_t2v", "video_wan2_2_14B_t2v"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/image.md"
+enhance_policy = "own_enhancer_or_passthrough"
+
+[[region]]
+id = "install_setup"
+inputs = ["any"]
+action = "handoff_to_agent"
+describe = [
+  "install custom nodes, install ComfyUI Manager, pip install or uv install python package, install sageattention or flash attention",
+  "missing checkpoint or missing model file download setup, configure CUDA PyTorch GPU environment, update ComfyUI",
+  "安装插件 安装缺失节点 下载模型权重 配置CUDA环境 instalar nodos personalizados installer des noeuds personnalisés",
+]
+anti = [
+  "generate a new image, video, audio, 3d model, or text generation template",
+  "relight product, remove background, animate photo, canny controlnet, remove vocals",
+]
+prompt_guide = "agent"
+enhance_policy = "agent_handoff"
+
+[[region]]
+id = "debug_error"
+inputs = ["any"]
+action = "handoff_to_agent"
+describe = [
+  "help me debug my CUDA out of memory OOM error, torch.cuda.OutOfMemoryError, RuntimeError Traceback, Python exception stack trace",
+  "workflow failed with red node, broken node error, black image output, NaN tensor, ComfyUI crash log",
+  "帮我排查显存溢出OOM报错 节点报错 红框报错 生成黑图 调试错误 depurar error CUDA memoria insuficiente",
+]
+anti = [
+  "generate a new image, video, audio, 3d model, or text generation template",
+  "relight product, remove background, animate photo, canny controlnet, remove vocals",
+]
+prompt_guide = "agent"
+enhance_policy = "agent_handoff"
+
+[[region]]
+id = "image_controlnet_conditioning"
+inputs = ["any"]
+output_modalities = ["image"]
+action = "prefer"
+boost = 0.16
+semantic_gate_margin = 0.56
+describe = [
+  "canny controlnet, controlnet canny edge to image, depth controlnet, union controlnet, controlnet lora, pose to image conditioning",
+  "guided image generation with canny edge map, depth lora controlnet, lineart or scribble controlnet workflow",
+  "线稿控图 边缘检测生图 深度控制生图 ControlNet控图 姿态控制生图 コントロールネット",
+]
+anti = [
+  "generate video clip, text to video, animate photo into video",
+  "remove background transparent cutout, upscale photo 4x, audio music sound effects, 3d mesh",
+]
+prefer_local = ["image_z_image_turbo_fun_union_controlnet", "image_qwen_image_union_control_lora", "flux_canny_model_example", "flux_depth_lora_example", "sd3.5_large_canny_controlnet_example"]
+prefer_partner = ["api_bfl_flux3_1_image_edit", "api_nano_banana_pro_3_image_edit"]
+cluster_order = ["image_z_image_turbo_fun_union_controlnet", "flux_canny_model_example", "api_nano_banana_pro_3_image_edit", "sd3.5_large_canny_controlnet_example", "api_bfl_flux3_1_image_edit", "flux_depth_lora_example", "image_qwen_image_union_control_lora"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "own_enhancer"
+
+[[region]]
+id = "audio_stem_separation"
+inputs = ["any"]
+output_modalities = ["audio"]
+action = "prefer"
+boost = 0.18
+semantic_gate_margin = 0.58
+describe = [
+  "remove vocals from song, vocal remover, isolate vocals, separate audio stems, split drums bass vocals instrumental, audio stem separation",
+  "voice denoising, clean background noise from voice recording, extract acapella or karaoke instrumental track",
+  "人声分离 提取伴奏 音频分轨 去除人声 语音降噪 ボーカル抽出 음원 분리 separar voces de canción",
+]
+anti = [
+  "remove image background, cut out photo subject, transparent PNG cutout, chroma key photo",
+  "generate new music track from text, text to speech voiceover, generate video clip, still image",
+]
+prefer_local = ["audio_melbandroformer_audio_separation", "utility-audioseparation"]
+prefer_partner = ["api_bytedance_seed_audio1_5_stem_separation"]
+cluster_order = ["api_bytedance_seed_audio1_5_stem_separation", "audio_melbandroformer_audio_separation", "utility-audioseparation"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/audio.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "material_pbr_uv"
+inputs = ["any"]
+output_modalities = ["image", "3d", "video"]
+action = "prefer"
+boost = 0.16
+semantic_gate_margin = 0.56
+describe = [
+  "normal map pbr, PBR texture material extraction, albedo map estimation, normal map from image or video, UV unwrap 3D model, roughness metallic PBR maps",
+  "generate seamless PBR material textures, extract surface normals and albedo, model to UV texture map",
+  "法线贴图 PBR材质贴图 反照率贴图 UV展开 材质提取 ノーマルマップ PBRテクスチャ",
+]
+anti = [
+  "remove background transparent cutout, text to video movie, music song audio, portrait beauty retouch",
+]
+prefer_local = ["image_marigold_v2_albedo_estimation", "utility-normal_crafter-video", "image_lotus_depth_v1_1"]
+prefer_partner = ["api_hunyuan3d_model2uv", "api_patina_material_i2m"]
+cluster_order = ["api_patina_material_i2m", "image_marigold_v2_albedo_estimation", "image_lotus_depth_v1_1", "api_hunyuan3d_model2uv", "utility-normal_crafter-video"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/3d.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "video_inpaint"
+inputs = ["any"]
+output_modalities = ["video"]
+action = "prefer"
+boost = 0.17
+semantic_gate_margin = 0.56
+describe = [
+  "video inpaint, video inpainting, remove object from video, erase person from video clip, masked video inpainting, replace masked area in video",
+  "视频局部重绘 视频消除物体 视频去水印擦除 视频修复遮罩 動画インペインティング 비디오 인페인팅",
+]
+anti = [
+  "inpaint still photo, 2D picture mask fill, edit still image",
+  "text to video from scratch without source video, audio music sound effects, 3d mesh",
+]
+prefer_local = ["video_wan2_2_14B_fun_inpaint", "video_wan2_2_5B_fun_inpaint", "wan2.1_fun_inp", "template_ltx2_3_lora_remove_subtitles_from_video"]
+prefer_partner = ["api_bria_remove_video_background_transparent"]
+cluster_order = ["wan2.1_fun_inp", "api_bria_remove_video_background_transparent", "video_wan2_2_5B_fun_inpaint", "template_ltx2_3_lora_remove_subtitles_from_video", "video_wan2_2_14B_fun_inpaint"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/video.md"
+enhance_policy = "own_enhancer"
+
+[[region]]
+id = "product_shot_and_color"
+inputs = [
+  "image",
+]
+output_modalities = ["image", "video"]
+action = "prefer"
+boost = 0.15
+semantic_gate_margin = 0.56
+describe = [
+  "product in hand, put uploaded product in character's hand UGC, swap product held in photo, replace product in hand",
+  "color grading uploaded image, basic image color adjustment, restore archival film footage video",
+  "手持产品图 替换手中商品 调色校正 老影片修复",
+]
+anti = [
+  "product photography from text, macro product photograph, studio photo of jewelry or ring or bottle, luxury product photo, generate a video",
+  "text to image photograph from scratch without uploaded product, remove background transparent cutout, text to speech audio, 3d mesh GLB, install custom node",
+]
+prefer_local = ["basic_image_color_adjustment", "template_ltx2_3_lora_restore_archival_footage", "image_ideogram_4_6_image_edit", "image_qwen_image_2_1_image_edit"]
+prefer_partner = ["templates-subject_holding_product.app", "templates-subject_product_swap.app", "api_nano_banana_pro_3_image_edit"]
+cluster_order = ["image_qwen_image_2_1_image_edit", "image_ideogram_4_6_image_edit", "api_nano_banana_pro_3_image_edit", "templates-subject_product_swap.app", "template_ltx2_3_lora_restore_archival_footage", "templates-subject_holding_product.app", "basic_image_color_adjustment"]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "own_enhancer"
+
+[[region]]
+id = "audio_stt"
+inputs = ["audio", "video", "any"]
+output_modalities = ["text"]
+action = "prefer"
+boost = 0.18
+semantic_gate_margin = 0.56
+lexical_cue = '\b(?:speech[\s\-]+to[\s\-]+text|audio[\s\-]+to[\s\-]+text|transcribe(?:\s+(?:audio|speech|voice|recording|video))?|speech\s+recognition|stt)\b|语音转文字|音频转录'
+lexical_cue_veto = '\b(?:text[\s\-]+to[\s\-]+speech|tts|voiceover|narrate|generate\s+voice|music|song|sfx|sound\s+effects)\b'
+lexical_cue_bonus = 0.24
+describe = [
+  "speech to text, audio to text, transcribe audio, speech recognition, stt, voice transcription, convert audio recording to transcript",
+  "语音转文字 音频转文本 语音识别 转录音频 音声文字起こし 음성 텍스트 변환",
+]
+anti = [
+  "text to speech, tts, voiceover narration, read text aloud, voice cloning synthesis",
+  "generate music song, foley sound effects, remove background, generate image or video",
+]
+prefer_local = []
+prefer_partner = [
+  "api_elevenLabs_speech_to_text",
+  "api_fishaudio_speech_to_text",
+  "api_fishaudio_transcribe_2_pro",
+]
+cluster_order = [
+  "api_elevenLabs_speech_to_text",
+  "api_fishaudio_speech_to_text",
+  "api_fishaudio_transcribe_2_pro",
+]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/other.md"
+enhance_policy = "passthrough"
+
+[[region]]
+id = "character_consistency_dual"
+inputs = ["image", "2 images", "any"]
+output_modalities = ["image", "video"]
+interleave_modalities = ["image", "video"]
+action = "prefer"
+boost = 0.15
+semantic_gate_margin = 0.54
+describe = [
+  "consistent character, keep same character across scenes, character consistency across images and video, same face consistent identity",
+  "角色一致性 保持同一人物形象 一致性角色生成 一貫したキャラクター 일관된 캐릭터",
+]
+anti = [
+  "remove background transparent cutout, upscale 4k, text to speech audio, 3d mesh GLB, install custom node",
+]
+prefer_local = [
+  "image_qwen_image_2_1_image_edit",
+  "video_pika_h3_flex_ref2va",
+  "image_ideogram_4_6_image_edit",
+  "video_minimax_h3_r2v",
+  "image_moss_image_edit",
+]
+prefer_partner = [
+  "api_nano_banana_pro_3_image_edit",
+  "api_happywan_r2v",
+  "api_bfl_flux3_1_image_edit",
+  "api_seedance2_5_r2v",
+]
+cluster_order = [
+  "image_qwen_image_2_1_image_edit",
+  "video_pika_h3_flex_ref2va",
+  "api_nano_banana_pro_3_image_edit",
+  "api_happywan_r2v",
+  "image_ideogram_4_6_image_edit",
+  "video_minimax_h3_r2v",
+  "api_bfl_flux3_1_image_edit",
+  "api_seedance2_5_r2v",
+  "image_moss_image_edit",
+]
+enforce_cluster_rank = true
+prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
+enhance_policy = "own_enhancer"
