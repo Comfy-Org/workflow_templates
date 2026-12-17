@@ -216,11 +216,8 @@ def _allows_desktop_custom_nodes(
 def available_surfaces_for(entry: dict | None) -> list[str]:
     """Catalog surfaces a template should appear on (policy 2026-12-09).
 
-    Base is `["hub"]`. Three derived places:
+    Base is `["hub"]`, plus up to two derived template surfaces:
 
-    * `desktop_starters` — the starter list on the Comfy Desktop Home screen. Added unless the
-      template needs custom nodes (`requiresCustomNodes` true / non-empty, or `customNodes`
-      non-empty — a custom-node template cannot run in Comfy Desktop) or is cloud-only.
     * `cloud_templates` — the Templates dialog in Comfy Cloud; `local_templates` — the Templates
       window in Local ComfyUI and Desktop. These are the schema's `template: true` surfaces: the
       website maps them in `catalog-surfaces.ts` (`templateListIds`) and the endpoint that serves
@@ -237,6 +234,10 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     * `local_templates` excludes templates that require custom nodes, except Desktop-only
       templates (`includeOnDistributions == ["desktop"]`) that only reference
       `Comfy-Org/desktop-nodes` (`allowsDesktopCustomNodes`).
+
+    `desktop_starters` (the starter list on the Comfy Desktop Home screen) is never derived: it is
+    opt-in, ticked by a person in comfy.org/admin. The sync never adds it, and a record that
+    already carries it keeps it (the update merge only adds missing surfaces).
 
     Pure function of the index entry; no I/O.
     """
@@ -258,8 +259,6 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     allows_cloud = not listed or "cloud" in listed
     allows_desktop_custom = _allows_desktop_custom_nodes(listed, requires, custom)
     surfaces = ["hub"]
-    if not needs_custom and allows_local:
-        surfaces.append("desktop_starters")
     if allows_cloud:
         surfaces.append("cloud_templates")
     if allows_local and (not needs_custom or allows_desktop_custom):
@@ -275,13 +274,14 @@ def reconcile_available_surfaces(
 ) -> list[str]:
     """Merge derived template surfaces onto an existing record's `available_surfaces`.
 
-    * Always restores missing wanted surfaces (`hub`, `desktop_starters`, `cloud_templates`,
-      `local_templates`) so legacy records that only carry `["hub", "desktop_starters"]` gain
-      `local_templates` and `cloud_templates` on sync.
+    * Always restores missing wanted surfaces (`hub`, `cloud_templates`, `local_templates`) so
+      legacy records that only carry `["hub", "desktop_starters"]` gain `local_templates` and
+      `cloud_templates` on sync.
     * Removes a template surface (`cloud_templates`, `local_templates`) when it is disallowed by
       `works_on_cloud` or `want` (e.g. `include_on_distributions` or custom-node restrictions), so
       CCC `/draft/publish` never rejects the record.
-    * Preserves any other human-curated surfaces already ticked in the admin.
+    * Preserves `desktop_starters` (opt-in, ticked in comfy.org/admin) and any other human-curated
+      surfaces already on the record.
     """
     effective_want = [
         s for s in want

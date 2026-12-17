@@ -43,11 +43,10 @@ def _base_entry(**overrides) -> dict:
 
 class TestAvailableSurfacesFor:
     @pytest.mark.parametrize("distributions", [None, [], ()])
-    def test_default_distributions_include_all_four_surfaces(self, distributions):
+    def test_default_distributions_include_all_derived_surfaces(self, distributions):
         entry = {} if distributions is None else {"includeOnDistributions": distributions}
         assert common.available_surfaces_for(entry) == [
             "hub",
-            "desktop_starters",
             "cloud_templates",
             "local_templates",
         ]
@@ -63,14 +62,13 @@ class TestAvailableSurfacesFor:
     def test_local_distributions_exclude_cloud_templates(self, dist):
         assert common.available_surfaces_for({"includeOnDistributions": [dist]}) == [
             "hub",
-            "desktop_starters",
             "local_templates",
         ]
 
-    def test_mixed_cloud_and_local_includes_all_surfaces(self):
+    def test_mixed_cloud_and_local_includes_all_derived_surfaces(self):
         assert common.available_surfaces_for(
             {"includeOnDistributions": ["cloud", "desktop"]}
-        ) == ["hub", "desktop_starters", "cloud_templates", "local_templates"]
+        ) == ["hub", "cloud_templates", "local_templates"]
 
     @pytest.mark.parametrize(
         "custom_fields",
@@ -197,7 +195,6 @@ class TestSyncerBuildFieldsSurfaces:
         fields = syncer.build_fields("image_flux2", _base_entry(), record=None)
         assert fields["available_surfaces"] == [
             "hub",
-            "desktop_starters",
             "cloud_templates",
             "local_templates",
         ]

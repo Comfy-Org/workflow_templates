@@ -226,6 +226,7 @@ def run_sync_to_ccc(
     allow_foreign: bool = False,
     no_graph: bool = False,
     no_media: bool = False,
+    no_samples: bool = False,
     repo: Path,
     map_path: Path,
     records_path: Path,
@@ -252,6 +253,8 @@ def run_sync_to_ccc(
         argv.append("--no-graph")
     if no_media:
         argv.append("--no-media")
+    if no_samples:
+        argv.append("--no-samples")
     if stems:
         argv += ["--stems", *stems]
     if changed_files:
@@ -290,6 +293,24 @@ def ledger_additions_from_results(results: list[dict], new_mappings: dict) -> di
             additions[stem]["uid"] = uid
     return additions
 
+
+
+
+def write_report(path: Path, change_id: str, results: list[dict], totals: dict) -> None:
+    """Persist what a run decided, so a draft write leaves a reviewable trace in the repo.
+
+    Only decisions belong in git: per record the status, the fields it changed, the fields the
+    catalog owns, and why a record was skipped or failed. Bodies and media stay out.
+    """
+    keep = ("stem", "status", "slug", "uid", "changed", "held", "reason", "available_surfaces")
+    rows = [{k: r.get(k) for k in keep if k in r} for r in sorted(results, key=lambda r: r["stem"])]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({
+        "change_id": change_id,
+        "ran_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "totals": totals,
+        "records": rows,
+    }, indent=1) + "\n")
 
 
 def _generated_change_id(kind: str, verb: str) -> str:
@@ -351,6 +372,7 @@ def cmd_create(args: argparse.Namespace) -> int:
     change_id = args.change_id or _generated_change_id(args.kind, "create")
     _code, results, new_mappings = run_sync_to_ccc(
         stems=stems, write=write, jobs=args.jobs, change_id=change_id,
+        no_samples=bool(getattr(args, "no_samples", False)),
         repo=repo, map_path=map_path, records_path=records_path,
     )
 
@@ -523,6 +545,7 @@ def cmd_push(args: argparse.Namespace) -> int:
         allow_foreign=bool(getattr(args, "allow_foreign", False)),
         no_graph=bool(getattr(args, "no_graph", False)),
         no_media=bool(getattr(args, "no_media", False)),
+        no_samples=bool(getattr(args, "no_samples", False)),
         repo=repo, map_path=map_path, records_path=records_path,
     )
 
@@ -554,6 +577,12 @@ def cmd_push(args: argparse.Namespace) -> int:
         f"unchanged {len(unchanged)} / conflict {len(conflict)} / "
         f"skipped {skipped_n} / failed {len(failed)}; change_id={change_id}"
     )
+    if args.report:
+        write_report(args.report, change_id, results, {
+            "created": len(created), "updated": len(updated), "unchanged": len(unchanged),
+            "conflict": len(conflict), "skipped": skipped_n, "failed": len(failed),
+        })
+        print(f"report: {args.report}")
     return 1 if failed else 0
 
 
@@ -589,6 +618,8 @@ def main(argv: list[str] | None = None) -> int:
     p_create.add_argument("--kind", default="", choices=["", "fix", "sync", "feat"],
                           help="label the change id: fix = correcting existing catalog data, "
                                "sync = routine, feat = new page")
+    p_create.add_argument("--no-samples", action="store_true",
+                          help="skip sample-input uploads (oversized ones are refused by the API)")
     _add_write_flags(p_create)
     p_create.set_defaults(func=cmd_create)
 
@@ -610,6 +641,10 @@ def main(argv: list[str] | None = None) -> int:
     p_push.add_argument("--kind", default="", choices=["", "fix", "sync", "feat"],
                         help="label the change id: fix = correcting existing catalog data, "
                              "sync = routine, feat = new page")
+    p_push.add_argument("--report", default=None, type=Path,
+                        help="write this run's per-record decisions as JSON (commit it as the trace)")
+    p_push.add_argument("--no-samples", action="store_true",
+                        help="skip sample-input uploads (oversized ones are refused by the API)")
     p_push.add_argument("--no-media", action="store_true",
                         help="field backfill only: leave attachments and covers untouched")
     p_push.add_argument("--no-graph", action="store_true",
