@@ -1,0 +1,196 @@
+{
+  "id": "8e073307-0761-4208-b9a3-11fb42677cb7",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        450,
+        590
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "# Hi3D 3.0: Image to Relief\n\nTurn a picture into a printable relief mesh. Sizes are in millimetres, so the result can go straight to a slicer.\n\n## Input Asset\n\n- [kid_inventor.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/kid_inventor.png)\n\n## Controls\n\n| control | what it does |\n|---|---|\n| `model` | `pro` (default) or `base` |\n| `width_mm` | width of the whole image, transparent margins included (20-600) |\n| `height_mm` | relief height in mm (0.1-50) |\n| `style` | `emboss` raises the subject, `engrave` cuts it in |\n| `background` | `remove` cuts to the subject outline (`strength`), `keep` builds a base plate (`base_shape`, `base_thickness_mm`) |\n| `format` | `GLB` or `STL` (STL has no colour) |\n| `seed` | re-run toggle only, results are non-deterministic |\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "# Hi3D 3.0: Image to Relief\n\nTurn a picture into a printable relief mesh. Sizes are in millimetres, so the result can go straight to a slicer.\n\n## Input Asset\n\n- [kid_inventor.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/kid_inventor.png)\n\n## Controls\n\n| control | what it does |\n|---|---|\n| `model` | `pro` (default) or `base` |\n| `width_mm` | width of the whole image, transparent margins included (20-600) |\n| `height_mm` | relief height in mm (0.1-50) |\n| `style` | `emboss` raises the subject, `engrave` cuts it in |\n| `background` | `remove` cuts to the subject outline (`strength`), `keep` builds a base plate (`base_shape`, `base_thickness_mm`) |\n| `format` | `GLB` or `STL` (STL has no colour) |\n| `seed` | re-run toggle only, results are non-deterministic |\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        0
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "kid_inventor.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "kid_inventor.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Hi3DImageToReliefNode",
+      "pos": [
+        960,
+        0
+      ],
+      "size": [
+        340,
+        360
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Hi3DImageToReliefNode"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "widgets_values": [
+        "pro",
+        40,
+        1.3,
+        "emboss",
+        "remove",
+        0.02,
+        "GLB",
+        42,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "model": "pro",
+        "width_mm": 40,
+        "height_mm": 1.3,
+        "style": "emboss",
+        "background": "remove",
+        "background.strength": 0.02,
+        "format": "GLB",
+        "seed": 42,
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "SaveGLB",
+      "pos": [
+        1440,
+        0
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 2
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "3d/api_hi3d_image_to_relief",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/api_hi3d_image_to_relief",
+        "image": ""
+      }
+    }
+  ],
+  "links": [
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "FILE_3D"
+    ],
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9096348820726524,
+      "offset": [
+        160.79932375211408,
+        226.03931309141524
+      ]
+    },
+    "frontendVersion": "1.61.21"
+  },
+  "version": 0.4
+}
