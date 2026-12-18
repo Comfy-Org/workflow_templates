@@ -99,8 +99,9 @@ URLs — then run `pnpm sync:templates` and the validators. For an open-weight m
 widget value, the file name in the `Comfy-Org/*` Hugging Face repo and the `resolve` URL in the note
 must stay identical, so update Hugging Face first and keep the old file in place until every template
 is updated. Closed-source / partner API models have no downloadable file, so there is no HF file name
-involved — the vendor model id in the node widget and the template's own `name` still have to stay
-consistent.
+involved — but if a vendor renames a model, update the model id in the node widget together with the
+title, description, translations and note copy; the template's own `name` and asset file names still
+have to stay consistent.
 
 ## Quick Start
 
