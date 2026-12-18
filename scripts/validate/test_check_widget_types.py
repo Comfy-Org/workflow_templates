@@ -591,7 +591,7 @@ class MainTests(unittest.TestCase):
             self.assertEqual(main(args), 1)
 
     def test_slot_findings_respect_blocking_files_by_default(self):
-        """PR-scoped CI: slot drift outside --blocking-files is a warning only."""
+        """PR-scoped CI skips workflows outside --blocking-files."""
         object_info = {
             "KlingLike": {
                 "input": {
@@ -625,8 +625,8 @@ class MainTests(unittest.TestCase):
             (root / "changed.txt").write_text(f"{drift_path}\n")
             self.assertEqual(main([*args, "--blocking-files", str(root / "changed.txt")]), 1)
 
-    def test_full_slot_scan_blocks_library_wide_slot_drift(self):
-        """Opt-in full-slot-scan fails slot drift even outside --blocking-files."""
+    def test_full_scan_blocks_library_wide_slot_drift(self):
+        """Opt-in full-scan fails slot drift even outside --blocking-files."""
         object_info = {
             "KlingLike": {
                 "input": {
@@ -661,7 +661,7 @@ class MainTests(unittest.TestCase):
                         *args,
                         "--blocking-files",
                         str(root / "changed.txt"),
-                        "--full-slot-scan",
+                        "--full-scan",
                     ]
                 ),
                 1,
