@@ -65,45 +65,39 @@ PR opened/updated
 
 ## File naming is a public contract
 
-**Do not rename existing files in this repository.** Neither template files (`templates/<name>.json`), nor
-their thumbnails and sample assets (`templates/<name>-1.webp`, `input/…`, `output/…`), nor the model files
-they point at. Names here are not internal identifiers — they are part of the public interface, and a
-rename breaks consumers outside this repo with no redirect and no error message.
+**Do not rename existing files in this repository** — template JSONs (`templates/<name>.json`),
+their thumbnails and sample assets (`templates/<name>-1.webp`, `input/`, `output/`), or the model
+files they reference. These names are used as IDs outside this repo, and a rename breaks them
+silently: no redirect, no error message.
 
-### Who consumes these names
+### Where the names are used
 
-| Consumer | What it reads | What breaks after a rename |
-|----------|---------------|----------------------------|
-| **ComfyUI frontend template picker** and the `comfyui-workflow-templates*` wheels on PyPI | file names under `templates/`, `input/`, `output/`, `thumbnail/` as packaged into `packages/` | installed users lose the template, its thumbnail or its sample inputs; saved workflows fail to resolve the file |
-| **Template site** ([comfy.org/workflows](https://comfy.org/workflows/)) | the `name` field in `templates/index.json` (used as route/slug) and the asset paths | existing pages and bookmarks 404 |
-| **Comfy Cloud deep links** | `https://cloud.comfy.org/?template=<name>` — the `name` from `templates/index.json` | links from docs, CMS release notes and announcements open nothing |
-| **docs.comfy.org tutorials** and `links.comfy.org` short links | `?template=<name>`, template asset URLs, model download URLs | tutorials point at templates or files that no longer exist |
-| **Content Catalog / Hub** (descriptions, translations, thumbnails, usage stats) | `name`, `title` and media paths | catalog records drift out of sync with the repo, media refs go stale |
-| **Hugging Face model repos** (`Comfy-Org/*`) and their model cards | the exact model file paths written in template notes (`…/resolve/main/…`), and links back to workflow templates from the model card | download links inside templates 404, model pages link to dead templates |
+- **`comfyui-workflow-templates*` wheels** (packaged from `packages/` into the ComfyUI frontend):
+  file names under `templates/`, `input/`, `output/` and `thumbnail/`. Renaming hides the template,
+  its thumbnail or its inputs from installed users.
+- **`templates/index.json`** (`name`, `thumbnail`, `io.*`): the `name` is the slug on
+  [comfy.org/workflows](https://comfy.org/workflows/) (`site/`), the `?template=<name>` parameter in
+  Comfy Cloud deep links, and what docs.comfy.org tutorials and `links.comfy.org` short links point
+  at. Renaming makes those pages and links 404 or open nothing.
+- **Content Catalog / Hub**: descriptions, translations, thumbnails and usage stats are keyed by
+  `name`, `title` and media paths.
+- **Hugging Face `Comfy-Org/*` model repos**: the `…/resolve/main/…` URLs written in template notes
+  and the links from model cards back to templates.
+- **Inside a template JSON**: model loader widgets store the model file name verbatim, and
+  `LoadImage` stores the input asset file name verbatim. Renaming one side without the other makes
+  the template fail on first load.
 
-Inside a template JSON the same rule applies at the widget level: model loader widgets store the model
-file name verbatim, and `LoadImage` stores the input asset file name verbatim. A file renamed without
-updating every reference means the template fails on first load for a user who downloads the model as
-instructed.
+### Before renaming anything
 
-### If a rename is unavoidable
-
-- **Template files and assets in this repo.** One rename has to land in one PR across every place that
-  spells the name: the file itself, `templates/index.json` (`name`, `thumbnail`, `io.inputs` / `io.outputs`),
-  the locale `templates/index.<locale>.json` files (generated from `scripts/data/i18n.json`),
-  `bundles.json`, `input/` / `output/` references and any note URLs. Then run
-  `pnpm sync:templates` and the validators. Changing a template's `name` additionally invalidates
-  outside links (`?template=<name>` in docs and Cloud), so those have to be fixed in the consuming repos
-  — treat it as a last resort and say so in the PR description.
-- **Open-weight model files.** The three names must stay identical: the value in the template's
-  loader widget, the file name in the `Comfy-Org/*` Hugging Face repo, and the path in the `resolve` URL
-  written in the note. Renaming therefore means **changing the upstream Hugging Face repository first**
-  (re-upload under the new name), keeping the old file in place until every template that references it
-  has been updated, and then updating the templates. A rename on only one side is always a broken link.
-- **Closed-source / partner API models have no such constraint.** There is no model file to download, so
-  nothing is pinned by name upstream; only the template's own `name` and its asset file names remain part
-  of the contract. If a vendor renames a model, update the title, description, translations and note
-  copy — but never touch the template file name unless you are also taking care of the links above.
+Open the related PRs in the consuming repos and keep the HF links in sync first, then land the rename
+in one PR across everything that spells the name: the file itself, `templates/index.json`, the locale
+`index.<locale>.json` files (generated from `scripts/data/i18n.json`), `bundles.json` and any note
+URLs — then run `pnpm sync:templates` and the validators. For an open-weight model file, the loader
+widget value, the file name in the `Comfy-Org/*` Hugging Face repo and the `resolve` URL in the note
+must stay identical, so update Hugging Face first and keep the old file in place until every template
+is updated. Closed-source / partner API models have no downloadable file, so there is no HF file name
+involved — the vendor model id in the node widget and the template's own `name` still have to stay
+consistent.
 
 ## Quick Start
 
