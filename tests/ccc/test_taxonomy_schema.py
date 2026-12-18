@@ -79,10 +79,10 @@ def test_taxonomy_regions_have_unique_ids_and_valid_schema():
             isinstance(s, str) and s.strip() for s in describe
         ), f"region {rid}: describe must be a non-empty list of strings"
 
-        anti = region.get("anti")
-        assert isinstance(anti, list) and anti and all(
+        anti = region.get("anti", [])
+        assert isinstance(anti, list) and all(
             isinstance(s, str) and s.strip() for s in anti
-        ), f"region {rid}: anti must be a non-empty list of strings"
+        ), f"region {rid}: anti must be a list of non-empty strings (may be empty when using region hull)"
 
         if action == "prefer":
             prefer_count += 1
