@@ -232,6 +232,27 @@ class TemplateNoteValidationTests(unittest.TestCase):
 
         self.assertEqual(analyze_template(wf), [])
 
+    def test_ignored_promoted_slot_preserves_indices_and_ignores_named_key_order(self):
+        subgraph = {
+            "id": "sg",
+            "inputs": [
+                {"name": "model", "type": "COMBO", "linkIds": [1]},
+                {"name": "a", "type": "COMBO"},
+                {"name": "b", "type": "COMBO"},
+            ],
+            "links": [{"id": 1, "origin_id": -10, "target_id": 10}],
+            "nodes": [{"id": 10, "type": "SeedVR2LoadDiTModel"}],
+        }
+        named = {"b": "b.pt", "model": "auto.pt", "a": "a.pt"}
+        node = _loader(1, "sg", ["auto.pt", "a.pt", "b.pt"], named)
+        workflow = _workflow([node, _note("a.pt and b.pt")], [subgraph])
+        self.assertEqual(analyze_template(workflow), [])
+        node["inputs"] = [{"widget": {"name": key}} for key in ("model", "a", "b")]
+        named.update(a="b.pt", b="a.pt")
+        issues = analyze_template(workflow)
+        self.assertEqual([issue.kind for issue in issues], ["widget_named_mismatch"])
+        self.assertIn("widgets_values[1]", issues[0].message)
+
     def test_promoted_value_from_ignored_inner_loader_is_excluded(self):
         subgraph_id = "22222222-2222-2222-2222-222222222222"
         subgraph = {

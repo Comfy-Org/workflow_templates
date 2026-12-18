@@ -69,8 +69,8 @@ MODEL_MARKDOWN_LINK_RE = re.compile(
 )
 MODEL_HEADING_RE = re.compile(r"(?im)^#{1,6}\s*model\s*links?\b")
 
-# Input types that are connection sockets rather than widgets. Used only as a
-# fallback when a subgraph instance has no widgets_values_named key order.
+# Input types that are connection sockets rather than widgets. Used when a
+# subgraph instance lacks a complete widget layout.
 SOCKET_INPUT_TYPES = frozenset(
     {
         "IMAGE",
@@ -228,60 +228,52 @@ def _is_widget_input(sg_input: Dict) -> bool:
     return not (isinstance(input_type, str) and input_type in SOCKET_INPUT_TYPES)
 
 
+def _widget_slots(node: Dict, subgraph: Dict) -> Sequence[str]:
+    """Resolve positional slots before masking any promoted widgets."""
+    known = _MODEL_SLOTS.get(node.get("type"))
+    if known:
+        return known
+    values = node.get("widgets_values")
+    if not isinstance(values, list):
+        return ()
+    instance_slots = [
+        inp["widget"].get("name") or inp.get("name")
+        for inp in node.get("inputs") or []
+        if isinstance(inp, dict) and isinstance(inp.get("widget"), dict)
+    ]
+    definition_slots = [
+        inp.get("name")
+        for inp in subgraph.get("inputs") or []
+        if isinstance(inp, dict) and _is_widget_input(inp)
+    ]
+    for slots in (instance_slots, definition_slots):
+        if (
+            len(slots) == len(values)
+            and all(isinstance(key, str) and key for key in slots)
+            and len(set(slots)) == len(slots)
+        ):
+            return slots
+    return ()
+
+
 def _filtered_node_values(
-    node: Dict, subgraphs: Dict[str, Dict], ignored_promoted: Dict[str, Set[str]]
+    node: Dict, slots: Sequence[str], ignored_names: Set[str]
 ) -> Tuple[object, object]:
-    """Return widgets_values / widgets_values_named with ignored promoted values removed."""
-    raw_wv = node.get("widgets_values")
-    raw_wvn = node.get("widgets_values_named")
-
-    node_type = str(node.get("type", ""))
-    ignored_names = ignored_promoted.get(node_type)
+    """Mask ignored slots in place so retained indices still match the node layout."""
+    values = node.get("widgets_values")
+    named = node.get("widgets_values_named")
     if not ignored_names:
-        return raw_wv, raw_wvn
-
-    subgraph = subgraphs.get(node_type) or {}
-
-    if isinstance(raw_wvn, dict):
-        filtered_wvn: object = {
-            key: value
-            for key, value in raw_wvn.items()
-            if key not in ignored_names
-        }
-    else:
-        filtered_wvn = raw_wvn
-
-    if isinstance(raw_wv, list):
-        if isinstance(raw_wvn, dict) and len(raw_wvn) == len(raw_wv):
-            excluded_idx = {
-                index
-                for index, key in enumerate(raw_wvn.keys())
-                if key in ignored_names
-            }
-        else:
-            widget_inputs = [
-                inp
-                for inp in subgraph.get("inputs") or []
-                if isinstance(inp, dict) and _is_widget_input(inp)
-            ]
-            excluded_idx = {
-                index
-                for index, inp in enumerate(widget_inputs)
-                if str(inp.get("name", "")) in ignored_names
-            }
-        filtered_wv: object = [
-            value for index, value in enumerate(raw_wv) if index not in excluded_idx
+        return values, named
+    if isinstance(named, dict):
+        named = {key: value for key, value in named.items() if key not in ignored_names}
+    if isinstance(values, list):
+        values = [
+            None if index < len(slots) and slots[index] in ignored_names else value
+            for index, value in enumerate(values)
         ]
-    elif isinstance(raw_wv, dict):
-        filtered_wv = {
-            key: value
-            for key, value in raw_wv.items()
-            if key not in ignored_names
-        }
-    else:
-        filtered_wv = raw_wv
-
-    return filtered_wv, filtered_wvn
+    elif isinstance(values, dict):
+        values = {key: value for key, value in values.items() if key not in ignored_names}
+    return values, named
 
 
 def _collect_note_texts(template_data: Dict) -> List[str]:
@@ -346,25 +338,13 @@ _MODEL_SLOTS = {
 }
 
 
-def _mirror_difference(node: Dict, values: List, named: Dict) -> Optional[str]:
+def _mirror_difference(slots: Sequence[str], values: List, named: Dict) -> Optional[str]:
     positional_paths = _model_paths(values)
     named_paths = _model_paths(named)
     if positional_paths != named_paths:
         return (
             f"widgets_values models {positional_paths} != widgets_values_named models {named_paths}"
         )
-
-    slots = _MODEL_SLOTS.get(node.get("type"))
-    if slots is None:
-        # Only infer positions when the complete widget layout is available.
-        widgets = [
-            inp["widget"].get("name", inp.get("name"))
-            for inp in node.get("inputs") or []
-            if isinstance(inp, dict) and isinstance(inp.get("widget"), dict)
-        ]
-        if len(widgets) != len(values) or len(set(widgets)) != len(values):
-            return None
-        slots = widgets
 
     for index, key in enumerate(slots):
         if index >= len(values) or key not in named:
@@ -395,8 +375,9 @@ def analyze_template(template_data: Dict) -> List[Issue]:
         raw_wvn = node.get("widgets_values_named")
         has_wv_list_and_wvn_dict = isinstance(raw_wv, list) and isinstance(raw_wvn, dict)
 
+        slots = _widget_slots(node, subgraphs.get(node_type, {}))
         filtered_wv, filtered_wvn = _filtered_node_values(
-            node, subgraphs, ignored_promoted
+            node, slots, ignored_promoted.get(node_type, set())
         )
         models_from_wv = extract_model_basenames(filtered_wv)
         models_from_wvn = (
@@ -406,7 +387,7 @@ def analyze_template(template_data: Dict) -> List[Issue]:
         )
 
         if has_wv_list_and_wvn_dict and (models_from_wv | models_from_wvn):
-            difference = _mirror_difference(node, filtered_wv, filtered_wvn)
+            difference = _mirror_difference(slots, filtered_wv, filtered_wvn)
             if difference:
                 node_id = node.get("id", "?")
                 issues.append(

@@ -190,7 +190,12 @@ jobs:
         add check-input-assets "${STEPS_INPUTS:-1}" "$(last inputs.log)"
         add validate-thumbnails "${STEPS_THUMBNAILS:-1}" "$(last thumbnails.log)"
         if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-          detail=$(grep -E '^(Templates scanned|Pre-existing errors|New errors|Hints):? ' notes.log | paste -sd ',' - | sed 's/,/, /g')
+          detail="Notes log unavailable. Check earlier workflow steps."
+          if [ -f notes.log ]; then
+            detail=$(awk '/^(Templates scanned:|Pre-existing errors|New errors:|Hints:)/ {
+              printf "%s%s", sep, $0; sep=", "
+            }' notes.log) || detail=""
+          fi
           add validate-template-notes "$STEPS_NOTES" "${detail:-See notes.log}"
         fi
         python3 scripts/validate/release_scan_summary.py \
