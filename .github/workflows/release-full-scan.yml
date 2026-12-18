@@ -167,8 +167,9 @@ jobs:
       if: github.event_name == 'pull_request'
       id: notes
       continue-on-error: true
+      # Compare against the base actually merged by GitHub, even if main advanced.
       env:
-        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        BASE_SHA: HEAD^1
       run: |
         set -o pipefail
         python3 scripts/validate/validate_template_notes.py --compare-base "$BASE_SHA" \

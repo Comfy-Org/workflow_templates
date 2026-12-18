@@ -60,7 +60,7 @@ jobs:
       - id: diff
         env:
           FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: HEAD^1
         run: |
           if [ "$GITHUB_EVENT_NAME" != pull_request ] || [ "$FULL_SCAN" = true ]; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
@@ -163,7 +163,7 @@ jobs:
       - name: List workflows changed by this PR
         if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: HEAD^1
         run: |
           git diff --name-only --diff-filter=AMR "$BASE_SHA" HEAD -- \
             'templates/*.json' 'blueprints/*.json' > changed_workflows.txt

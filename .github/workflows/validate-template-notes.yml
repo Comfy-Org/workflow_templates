@@ -38,8 +38,9 @@ jobs:
       run: python -m unittest test_validate_template_notes -v
 
     - name: Validate template model notes
+      # Compare against the base actually merged by GitHub, even if main advanced.
       env:
-        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        BASE_SHA: HEAD^1
         FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
       run: |
         scope=(--changed-only)
