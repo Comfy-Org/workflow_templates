@@ -307,11 +307,12 @@ class Catalog:
         """Replace the bytes of a logical media use the record already carries.
 
         `POST /draft/media` creates; creating a use that exists answers 409 (empty body), so a
-        re-upload goes through `PUT /draft/media/{uid}/file`. That endpoint wants the record's
-        own head (`expected_revision_uid`) plus the draft CAS token — the media's file version is
-        a different pin and is refused.
+        re-upload goes through `PUT /draft/media/{uid}/file`. That endpoint pins the MEDIA item's
+        own head (`expected_revision_uid` read from the media draft item, not the owning
+        record's — the record's token answers 409 RECORD_CHANGED naming the media's
+        current_revision_uid) plus the draft CAS token.
         """
-        fresh = self.draft_record(record_uid)
+        fresh = self.draft_record(media_uid)
         fresh = fresh.get("data") or fresh
         data = {
             "expected_draft_rev": self.state()["draft_rev"],
