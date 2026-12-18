@@ -70,6 +70,9 @@ their thumbnails and sample assets (`templates/<name>-1.webp`, `input/`, `output
 files they reference. These names are used as IDs outside this repo, and a rename breaks them
 silently: no redirect, no error message.
 
+This is about file names only. A template's display `title`, description and translations are not
+identifiers and can be renamed freely.
+
 ### Where the names are used
 
 - **`comfyui-workflow-templates*` wheels** (packaged from `packages/` into the ComfyUI frontend):
@@ -80,7 +83,7 @@ silently: no redirect, no error message.
   Comfy Cloud deep links, and what docs.comfy.org tutorials and `links.comfy.org` short links point
   at. Renaming makes those pages and links 404 or open nothing.
 - **Content Catalog / Hub**: descriptions, translations, thumbnails and usage stats are keyed by
-  `name`, `title` and media paths.
+  `name` and media paths.
 - **Hugging Face `Comfy-Org/*` model repos**: the `…/resolve/main/…` URLs written in template notes
   and the links from model cards back to templates.
 - **Inside a template JSON**: model loader widgets store the model file name verbatim, and
