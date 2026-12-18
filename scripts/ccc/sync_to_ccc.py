@@ -322,7 +322,8 @@ class Catalog:
         if change_id:
             data["change_id"] = change_id
         idem = "ccc-media-put-" + hashlib.sha256(
-            (media_uid + name + sha256_file(path) + str(data["expected_draft_rev"])).encode()).hexdigest()[:32]
+            (media_uid + name + sha256_file(path) + str(data["expected_draft_rev"])
+             + str(data["expected_revision_uid"])).encode()).hexdigest()[:32]
         with open(path, "rb") as fh:
             files = {"file": (path.name, fh.read())}
         return self.call("PUT", f"/draft/media/{media_uid}/file", files=files, idem=idem, data=data)
