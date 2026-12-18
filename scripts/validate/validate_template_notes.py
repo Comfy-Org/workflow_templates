@@ -186,6 +186,12 @@ def _subgraphs_by_id(template_data: Dict) -> Dict[str, Dict]:
     return result
 
 
+def _proxy_widgets(node: Dict) -> List:
+    properties = node.get("properties")
+    proxy = properties.get("proxyWidgets") if isinstance(properties, dict) else None
+    return proxy if isinstance(proxy, list) else []
+
+
 def _ignored_promoted_inputs(template_data: Dict) -> Dict[str, Set[str]]:
     """Map subgraph id -> promoted input names wired to an ignored inner node.
 
@@ -196,6 +202,13 @@ def _ignored_promoted_inputs(template_data: Dict) -> Dict[str, Set[str]]:
     identifies the inner loader.
     """
     result: Dict[str, Set[str]] = {}
+    interior_proxies: Dict[str, Set[Tuple[str, str]]] = {}
+    for instance in _iter_nodes(template_data):
+        for entry in _proxy_widgets(instance):
+            if isinstance(entry, list) and len(entry) in (2, 3) and str(entry[0]) != "-1":
+                sg_id = str(instance.get("type"))
+                interior_proxies.setdefault(sg_id, set()).add((str(entry[0]), str(entry[1])))
+
     for sg_id, subgraph in _subgraphs_by_id(template_data).items():
         node_types: Dict[str, str] = {}
         for node in subgraph.get("nodes") or []:
@@ -207,7 +220,11 @@ def _ignored_promoted_inputs(template_data: Dict) -> Dict[str, Set[str]]:
             if isinstance(link, dict) and "id" in link:
                 links_by_id[link["id"]] = link
 
-        ignored_names: Set[str] = set()
+        ignored_names = {
+            f"{source}/{name}"
+            for source, name in interior_proxies.get(sg_id, set())
+            if node_types.get(source) in IGNORED_NODE_TYPES
+        }
         for sg_input in subgraph.get("inputs") or []:
             if not isinstance(sg_input, dict):
                 continue
@@ -236,9 +253,8 @@ def _widget_slots(node: Dict, subgraph: Dict) -> Sequence[str]:
     values = node.get("widgets_values")
     if not isinstance(values, list):
         return ()
-    properties = node.get("properties")
-    proxy = properties.get("proxyWidgets") if isinstance(properties, dict) else None
-    if isinstance(proxy, list) and proxy:
+    proxy = _proxy_widgets(node)
+    if proxy:
         # Match check_widget_types._instance_slots. Keep unknown slots in place.
         slots = []
         for entry in proxy:

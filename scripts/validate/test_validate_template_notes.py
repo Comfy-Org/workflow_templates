@@ -242,6 +242,21 @@ class TemplateNoteValidationTests(unittest.TestCase):
         node["widgets_values"].reverse()
         self.assertEqual([i.kind for i in analyze_template(workflow)], ["widget_named_mismatch"])
 
+    def test_interior_ignored_loader_keeps_neighboring_slots(self):
+        sg = {"id": "sg", "nodes": [
+            {"id": 10, "type": "SeedVR2LoadDiTModel"},
+            {"id": 11, "type": "DualCLIPLoader"},
+        ]}
+        named = {"10/model": "auto.pt", "11/a": "a.pt", "11/b": "b.pt"}
+        node = _loader(1, "sg", ["auto.pt", "a.pt", "b.pt"], named)
+        node["properties"] = {"proxyWidgets": [[10, "model"], [11, "a"], [11, "b"]]}
+        workflow = _workflow([node, _note("a.pt and b.pt")], [sg])
+        self.assertEqual(analyze_template(workflow), [])
+        named["11/a"], named["11/b"] = "b.pt", "a.pt"
+        issues = analyze_template(workflow)
+        self.assertEqual([i.kind for i in issues], ["widget_named_mismatch"])
+        self.assertIn("widgets_values[1]", issues[0].message)
+
     def test_unknown_proxy_keeps_later_interior_widget_positions(self):
         node = _loader(1, "sg", [0, "a.pt", "b.pt"], {"7/a": "b.pt", "8/b": "a.pt"})
         node["properties"] = {"proxyWidgets": [None, [7, "a"], ["8", "b"]]}
