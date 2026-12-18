@@ -7,11 +7,11 @@ name: Validate Widget Value Types
 #
 # master moves, so a schema change upstream can surface a finding in a template
 # nobody touched. On pull requests only findings in the PR's changed templates and
-# blueprints fail the job (slot and coercible type); the rest are warnings. Label
-# the PR `full-slot-scan` to fail on slot/schema drift library-wide while keeping
+# blueprints fail the job (slot and coercible type); the rest are skipped. Label
+# the PR `full-scan` to fail on slot/schema drift library-wide while keeping
 # coercible mismatches PR-scoped. On push and manual runs coercible findings fail;
 # slot/schema drift is warning-only until the library backlog is cleared.
-# Adding or removing the full-slot-scan label re-runs this job (labeled/unlabeled).
+# Adding or removing the full-scan label re-runs this job (labeled/unlabeled).
 #
 # The job fails closed when a ComfyUI node module does not import: its node types
 # would be missing from /object_info and the check skips unknown types, so an
@@ -42,6 +42,9 @@ jobs:
   # and blocks them). A PR that changes none of the paths below skips `validate`,
   # which a required check counts as passing.
   changes:
+    if: >-
+      (github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
+      github.event.label.name == 'full-scan'
     runs-on: ubuntu-latest
     outputs:
       relevant: ${{ steps.diff.outputs.relevant }}
@@ -50,19 +53,20 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 2
           filter: blob:none
           persist-credentials: false
           sparse-checkout: .github
       - id: diff
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
+          BASE_SHA: HEAD^1
         run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ "$GITHUB_EVENT_NAME" != pull_request ] || [ "$FULL_SCAN" = true ]; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if git diff --name-only "$BASE_SHA"...HEAD -- \
+          if git diff --name-only "$BASE_SHA" HEAD -- \
               templates/ blueprints/ \
               scripts/validate/check_widget_types.py \
               scripts/validate/test_check_widget_types.py \
@@ -79,11 +83,13 @@ jobs:
     if: needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      report: ${{ steps.report.outputs.body }}
     steps:
       - name: Checkout workflow templates
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 2
           persist-credentials: false
           sparse-checkout: |
             templates/*.json
@@ -157,23 +163,73 @@ jobs:
       - name: List workflows changed by this PR
         if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: HEAD^1
         run: |
-          git diff --name-only --diff-filter=AMR "$BASE_SHA"...HEAD -- \
+          git diff --name-only --diff-filter=AMR "$BASE_SHA" HEAD -- \
             'templates/*.json' 'blueprints/*.json' > changed_workflows.txt
           cat changed_workflows.txt
 
       - name: Check widget value types
         env:
-          FULL_SLOT_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-slot-scan') }}
+          FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
         run: |
           blocking=()
-          full_slot=()
+          full_scan=()
           if [ -f changed_workflows.txt ]; then
             blocking=(--blocking-files changed_workflows.txt)
-            if [ "$FULL_SLOT_SCAN" = "true" ]; then
-              full_slot=(--full-slot-scan)
+            if [ "$FULL_SCAN" = "true" ]; then
+              full_scan=(--full-scan)
             fi
           fi
+          set -o pipefail
           python scripts/validate/check_widget_types.py \
-            --object-info object_info.json "${blocking[@]}" "${full_slot[@]}" templates blueprints
+            --object-info object_info.json "${blocking[@]}" "${full_scan[@]}" templates blueprints | tee widget-check.log
+
+      - name: Prepare full-scan widget findings
+        id: report
+        if: always() && contains(github.event.pull_request.labels.*.name, 'full-scan')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs')
+            if (!fs.existsSync('widget-check.log')) return
+            const lines = fs.readFileSync('widget-check.log', 'utf8').split('\n')
+            const summary = lines.find(l => l.startsWith('Checked '))
+            if (!summary) return
+            const findings = lines.filter(l => /^::(error|warning) file=/.test(l))
+              .map(l => l.replace(/^::(error|warning) file=.*?::/, '$1: ').replaceAll('`', "'"))
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const details = findings.join('\n')
+            core.setOutput('body', [
+              '### Widget full scan', summary, '',
+              'Match each widget to the current node schema and re-export affected workflows.',
+              '', '```text', details.slice(0, 56000) || 'No findings.', '```',
+              `[Complete check log](${run})`
+            ].join('\n'))
+
+  comment:
+    needs: validate
+    if: always() && needs.validate.outputs.report != '' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Update widget full scan comment
+        uses: actions/github-script@v7
+        env:
+          REPORT: ${{ needs.validate.outputs.report }}
+        with:
+          script: |
+            const marker = '<!-- widget-full-scan -->'
+            const body = marker + '\n' + process.env.REPORT
+            const {owner, repo} = context.repo
+            const issue_number = context.issue.number
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100
+            })
+            const previous = comments.find(c => c.user.login === 'github-actions[bot]' && c.body?.startsWith(marker))
+            if (previous) {
+              await github.rest.issues.updateComment({owner, repo, comment_id: previous.id, body})
+            } else {
+              await github.rest.issues.createComment({owner, repo, issue_number, body})
+            }
