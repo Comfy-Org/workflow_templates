@@ -236,6 +236,19 @@ def _widget_slots(node: Dict, subgraph: Dict) -> Sequence[str]:
     values = node.get("widgets_values")
     if not isinstance(values, list):
         return ()
+    properties = node.get("properties")
+    proxy = properties.get("proxyWidgets") if isinstance(properties, dict) else None
+    if isinstance(proxy, list) and proxy:
+        # Match check_widget_types._instance_slots. Keep unknown slots in place.
+        slots = []
+        for entry in proxy:
+            if not isinstance(entry, list) or len(entry) not in (2, 3):
+                slots.append("")
+            elif str(entry[0]) == "-1":
+                slots.append(str(entry[1]))
+            else:
+                slots.append(f"{entry[0]}/{entry[1]}")
+        return slots
     instance_slots = [
         inp["widget"].get("name") or inp.get("name")
         for inp in node.get("inputs") or []
@@ -347,7 +360,7 @@ def _mirror_difference(slots: Sequence[str], values: List, named: Dict) -> Optio
         )
 
     for index, key in enumerate(slots):
-        if index >= len(values) or key not in named:
+        if not key or index >= len(values) or key not in named:
             continue
         left = _model_paths(values[index])
         right = _model_paths(named[key])

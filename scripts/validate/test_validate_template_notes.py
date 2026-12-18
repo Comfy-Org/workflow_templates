@@ -232,6 +232,23 @@ class TemplateNoteValidationTests(unittest.TestCase):
 
         self.assertEqual(analyze_template(wf), [])
 
+    def test_proxy_widgets_override_inferred_input_order(self):
+        sg = {"id": "sg", "inputs": [{"name": "a"}, {"name": "b"}]}
+        node = _loader(1, "sg", ["b.pt", "a.pt"], {"a": "a.pt", "b": "b.pt"})
+        node["inputs"] = [{"widget": {"name": key}} for key in ("a", "b")]
+        node["properties"] = {"proxyWidgets": [["-1", "b", "7"], [-1, "a"]]}
+        workflow = _workflow([node, _note("a.pt and b.pt")], [sg])
+        self.assertEqual(analyze_template(workflow), [])
+        node["widgets_values"].reverse()
+        self.assertEqual([i.kind for i in analyze_template(workflow)], ["widget_named_mismatch"])
+
+    def test_unknown_proxy_keeps_later_interior_widget_positions(self):
+        node = _loader(1, "sg", [0, "a.pt", "b.pt"], {"7/a": "b.pt", "8/b": "a.pt"})
+        node["properties"] = {"proxyWidgets": [None, [7, "a"], ["8", "b"]]}
+        issues = analyze_template(_workflow([node, _note("a.pt and b.pt")], [{"id": "sg"}]))
+        self.assertEqual([i.kind for i in issues], ["widget_named_mismatch"])
+        self.assertIn("widgets_values[1]", issues[0].message)
+
     def test_ignored_promoted_slot_preserves_indices_and_ignores_named_key_order(self):
         subgraph = {
             "id": "sg",
