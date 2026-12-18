@@ -138,6 +138,35 @@ class TemplateNoteValidationTests(unittest.TestCase):
         self.assertIn("a.safetensors", errors[0].message)
         self.assertIn("b.safetensors", errors[0].message)
 
+    def test_dual_clip_slots_are_checked_by_name(self):
+        node = _loader(
+            1, "DualCLIPLoader", ["a.pt", "b.pt", "ace", "default"],
+            {"clip_name2": "a.pt", "clip_name1": "b.pt", "type": "ace", "device": "default"},
+        )
+        wf = _workflow([node, _note("a.pt and b.pt")])
+        self.assertEqual([i.kind for i in analyze_template(wf)], ["widget_named_mismatch"])
+        node["widgets_values_named"].update(clip_name1="a.pt", clip_name2="b.pt")
+        self.assertEqual(analyze_template(wf), [])
+
+    def test_mirror_paths_preserve_directories_and_normalize_separators(self):
+        node = _loader(1, "VAELoader", ["models/x.pt"], {"vae_name": "other/x.pt"})
+        wf = _workflow([node, _note("x.pt")])
+        self.assertEqual([i.kind for i in analyze_template(wf)], ["widget_named_mismatch"])
+        node["widgets_values_named"]["vae_name"] = r"models\x.pt"
+        self.assertEqual(analyze_template(wf), [])
+
+    def test_note_requires_complete_basename(self):
+        node = _loader(widgets_values=["vae.safetensors"])
+        for name in ("custom_vae.safetensors", "vae.safetensors.bak"):
+            with self.subTest(name=name):
+                wf = _workflow([node, _note("## Model Links\n" + name)])
+                self.assertEqual([i.kind for i in analyze_template(wf)], ["note_missing_model"])
+
+    def test_note_accepts_exact_filename_in_link_target(self):
+        node = _loader(widgets_values=["vae.safetensors"])
+        note = _note("[download](https://example.com/models/VAE.safetensors?download=true)")
+        self.assertEqual(analyze_template(_workflow([node, note])), [])
+
     def test_matching_widget_values_named_is_ok(self):
         wf = _workflow(
             [

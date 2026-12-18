@@ -56,6 +56,8 @@ MODEL_IN_TEXT_RE = re.compile(
     r"[A-Za-z0-9_\-.+]+\.(?:" + "|".join(MODEL_EXTENSIONS) + r")\b",
     re.IGNORECASE,
 )
+# Keep broad model-note detection separate from exact filename matching.
+MODEL_FILENAME_RE = re.compile(MODEL_IN_TEXT_RE.pattern + r"(?![.+-]\w)", re.IGNORECASE)
 MODEL_MARKDOWN_LINK_RE = re.compile(
     r"\[[^\]]*\]\([^)]*\.(?:" + "|".join(MODEL_EXTENSIONS) + r")(?:[?#][^)]*)?\)",
     re.IGNORECASE,
@@ -323,6 +325,52 @@ def _note_has_model_info(note_text: str) -> bool:
     )
 
 
+def _model_paths(values: object) -> List[str]:
+    return sorted(
+        value.replace("\\", "/") for value in _iter_strings(values) if _model_basename(value)
+    )
+
+
+# These loaders can omit widget inputs from the serialized node. JSON object
+# key order does not define which positional slot a named value mirrors.
+_MODEL_SLOTS = {
+    "DualCLIPLoader": ("clip_name1", "clip_name2"),
+    "TripleCLIPLoader": ("clip_name1", "clip_name2", "clip_name3"),
+    "QuadrupleCLIPLoader": ("clip_name1", "clip_name2", "clip_name3", "clip_name4"),
+    "LTXAVTextEncoderLoader": ("text_encoder", "ckpt_name"),
+}
+
+
+def _mirror_difference(node: Dict, values: List, named: Dict) -> Optional[str]:
+    positional_paths = _model_paths(values)
+    named_paths = _model_paths(named)
+    if positional_paths != named_paths:
+        return (
+            f"widgets_values models {positional_paths} != widgets_values_named models {named_paths}"
+        )
+
+    slots = _MODEL_SLOTS.get(node.get("type"))
+    if slots is None:
+        # Only infer positions when the complete widget layout is available.
+        widgets = [
+            inp["widget"].get("name", inp.get("name"))
+            for inp in node.get("inputs") or []
+            if isinstance(inp, dict) and isinstance(inp.get("widget"), dict)
+        ]
+        if len(widgets) != len(values) or len(set(widgets)) != len(values):
+            return None
+        slots = widgets
+
+    for index, key in enumerate(slots):
+        if index >= len(values) or key not in named:
+            continue
+        left = _model_paths(values[index])
+        right = _model_paths(named[key])
+        if left != right:
+            return f"widgets_values[{index}] {left} != widgets_values_named[{key}] {right}"
+    return None
+
+
 def analyze_template(template_data: Dict) -> List[Issue]:
     """Validate one parsed workflow template and return its issues."""
     issues: List[Issue] = []
@@ -353,14 +401,13 @@ def analyze_template(template_data: Dict) -> List[Issue]:
         )
 
         if has_wv_list_and_wvn_dict and (models_from_wv | models_from_wvn):
-            if models_from_wv != models_from_wvn:
+            difference = _mirror_difference(node, filtered_wv, filtered_wvn)
+            if difference:
                 node_id = node.get("id", "?")
                 issues.append(
                     Issue(
                         "widget_named_mismatch",
-                        f"node {node_id} ({node_type}) widgets_values models "
-                        f"{sorted(models_from_wv)} != widgets_values_named models "
-                        f"{sorted(models_from_wvn)}",
+                        f"node {node_id} ({node_type}) {difference}",
                     )
                 )
 
@@ -386,9 +433,10 @@ def analyze_template(template_data: Dict) -> List[Issue]:
             )
         return issues
 
-    note_lower = note_text.lower()
+    # Include Markdown link targets, but reject suffixes such as .safetensors.bak.
+    noted_models = {name.lower() for name in MODEL_FILENAME_RE.findall(note_text)}
     for model in sorted(loaded_models):
-        if model.lower() not in note_lower:
+        if model.lower() not in noted_models:
             issues.append(
                 Issue(
                     "note_missing_model",
