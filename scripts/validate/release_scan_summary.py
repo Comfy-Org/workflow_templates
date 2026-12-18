@@ -96,6 +96,8 @@ def main() -> None:
     lines.append("| --- | --- | --- |")
     for name, code, note in rows:
         mark = "✅ pass" if code == 0 else ("🟡 warn" if name not in BLOCKING else "❌ fail")
+        if name == "validate-manifests" and code == 0 and note.startswith("⚠"):
+            mark = "🟡 warn"
         note = (note or "").replace("|", "\\|")
         if len(note) > 160:
             note = note[:157] + "..."

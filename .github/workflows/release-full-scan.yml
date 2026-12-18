@@ -127,9 +127,18 @@ jobs:
     - name: Check 3/6 - manifest hashes
       id: manifests
       continue-on-error: true
+      env:
+        DIAGNOSTIC: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'release') && github.event.label.name != 'release' }}
       run: |
         set -o pipefail
-        python3 scripts/validate/validate_manifests.py 2>&1 | tee manifests.log
+        flags=()
+        # The release workflow regenerates hashes on version bumps. Keep strict
+        # validation for releases, manual runs, and edits to packaging metadata.
+        if [ "$DIAGNOSTIC" = true ] && git diff --quiet HEAD^1 HEAD -- \
+          pyproject.toml packages/core/src/comfyui_workflow_templates_core/manifest.json; then
+          flags+=(--warn-stale-hashes)
+        fi
+        python3 scripts/validate/validate_manifests.py "${flags[@]}" 2>&1 | tee manifests.log
         echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
     - name: Check 4/6 - input assets
@@ -193,7 +202,7 @@ jobs:
         }
         add frontend-zod-schema "${STEPS_ZOD:-1}" "$(zod_note)"
         add validate-templates "${STEPS_TEMPLATES:-1}" "$(last templates.log)"
-        add validate-manifests "${STEPS_MANIFESTS:-1}" "$(last manifests.log)"
+        add validate-manifests "${STEPS_MANIFESTS:-1}" "$(tail -1 manifests.log 2>/dev/null || true)"
         add check-input-assets "${STEPS_INPUTS:-1}" "$(last inputs.log)"
         add validate-thumbnails "${STEPS_THUMBNAILS:-1}" "$(last thumbnails.log)"
         if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
@@ -210,7 +219,7 @@ jobs:
           --compat-json compat_report.json \
           --out release_scan.md \
           --total "${{ steps.count.outputs.total }}"
-        if [ "${STEPS_MANIFESTS:-1}" != 0 ] && [ -f manifests.log ]; then
+        if [ -f manifests.log ] && grep -qE '^ +❌ |SHA256 mismatch for' manifests.log; then
           {
             echo
             echo '### Manifest findings'
@@ -220,7 +229,7 @@ jobs:
 
         ```text
         GUIDANCE
-            grep -E '^ +❌ ' manifests.log | tr -d '`' || echo 'See manifests.log for details.'
+            grep -E '^ +❌ |SHA256 mismatch for' manifests.log | tr -d '`' || echo 'See manifests.log for details.'
             echo '```'
           } >> release_scan.md
         fi

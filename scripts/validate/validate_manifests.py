@@ -2,6 +2,7 @@
 """
 Validate that manifest.json entries match actual template files
 """
+import argparse
 import json
 import hashlib
 import os
@@ -16,12 +17,13 @@ def sha256_file(filepath):
             hash_sha256.update(chunk)
     return hash_sha256.hexdigest()
 
-def validate_manifests():
+def validate_manifests(*, warn_stale_hashes=False):
     """Validate all manifest entries against actual files"""
     root_dir = Path(__file__).resolve().parents[2]
     manifest_path = root_dir / "packages/core/src/comfyui_workflow_templates_core/manifest.json"
     templates_dir = root_dir / "templates"
     
+    stale_hashes = []
     errors = []
     warnings = []
     
@@ -55,8 +57,8 @@ def validate_manifests():
             # Check SHA256 matches
             actual_sha = sha256_file(file_path)
             if actual_sha != expected_sha:
-                errors.append(
-                    f"❌ Template '{template_id}': SHA256 mismatch for '{filename}'"
+                stale_hashes.append(
+                    f"Template '{template_id}': SHA256 mismatch for '{filename}'"
                     f"\n     Expected: {expected_sha}\n     Actual:   {actual_sha}"
                 )
     
@@ -65,6 +67,11 @@ def validate_manifests():
         if file_path.name not in manifest_files:
             warnings.append(f"⚠️  Template file '{file_path.name}' exists but not referenced in manifest")
     
+    if warn_stale_hashes:
+        warnings.extend(f"⚠️  {message}" for message in stale_hashes)
+    else:
+        errors.extend(f"❌ {message}" for message in stale_hashes)
+
     # Report results
     print("🔍 Manifest Validation Results")
     print("=" * 50)
@@ -85,9 +92,17 @@ def validate_manifests():
         print(f"\n❌ Found {len(errors)} error(s)")
         return False
     
-    print(f"\n✅ No errors found ({len(warnings)} warning(s))")
+    if stale_hashes:
+        print(f"⚠️  {len(stale_hashes)} stale manifest hash(es) deferred to release")
+    else:
+        print(f"\n✅ No errors found ({len(warnings)} warning(s))")
     return True
 
 if __name__ == "__main__":
-    success = validate_manifests()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--warn-stale-hashes", action="store_true",
+        help="Report SHA drift as warnings outside release PRs. Missing files still fail.",
+    )
+    success = validate_manifests(warn_stale_hashes=parser.parse_args().warn_stale_hashes)
     sys.exit(0 if success else 1)
