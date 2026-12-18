@@ -1,0 +1,49 @@
+name: Validate Template Notes
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [ main ]
+    paths:
+      - 'templates/**'
+      - 'scripts/validate/validate_template_notes.py'
+      - 'scripts/validate/test_validate_template_notes.py'
+      - '.github/workflows/validate-template-notes.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: validate-template-notes-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-template-notes:
+    name: Validate Template Notes
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Run validator unit tests
+      working-directory: scripts/validate
+      run: python -m unittest test_validate_template_notes -v
+
+    - name: Fetch base branch
+      if: github.event_name == 'pull_request'
+      run: git fetch --no-tags origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+
+    - name: Validate template model notes
+      if: github.event_name == 'pull_request'
+      run: python3 scripts/validate/validate_template_notes.py --compare-base "origin/${{ github.base_ref }}"
+
+    - name: Validate template model notes (workflow dispatch)
+      if: github.event_name == 'workflow_dispatch'
+      run: |
+        git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+        python3 scripts/validate/validate_template_notes.py --compare-base origin/main

@@ -1,0 +1,600 @@
+#!/usr/bin/env python3
+"""Validate that workflow template model notes list the model files loaded.
+
+Templates ship a MarkdownNote / Note with model links. When a template has a
+model note, every model file loaded by its nodes must be mentioned in the note,
+and a node's positional ``widgets_values`` must agree with its
+``widgets_values_named`` mirror on the model file names.
+
+CI runs this in ``--compare-base`` mode: violations already present on main are
+reported as pre-existing and do not fail a PR, so only newly introduced
+violations break the build.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple
+
+NOTE_NODE_TYPES = frozenset({"MarkdownNote", "Note"})
+
+# Loader nodes that download or resolve their model files automatically, so the
+# workflow author cannot (and need not) list them in the model note.
+IGNORED_NODE_TYPES = frozenset(
+    {
+        "DownloadAndLoadSAM2Model",
+        "DownloadAndLoadDepthAnythingV2Model",
+        "DownloadAndLoadGIMMVFIModel",
+        "OnnxDetectionModelLoader",
+        "DWPreprocessor",
+        "RIFE VFI",
+        "FILM VFI",
+        "BBoxDetectorLoader(FaceParsing)",
+        "LoadSAM3Model",
+        "WanVideoLoraSelectMulti",
+        "WanVideoModelLoader",
+        "WanVideoVAELoader",
+        "LoadWanVideoT5TextEncoder",
+        "MelBandRoFormerModelLoader",
+        "SeedVR2LoadDiTModel",
+        "SeedVR2LoadVAEModel",
+    }
+)
+
+MODEL_EXTENSIONS = ("safetensors", "ckpt", "pth", "pt", "onnx", "bin", "gguf")
+MODEL_BASENAME_RE = re.compile(
+    r"^[A-Za-z0-9_\-.+]+\.(?:" + "|".join(MODEL_EXTENSIONS) + r")$"
+)
+MODEL_IN_TEXT_RE = re.compile(
+    r"[A-Za-z0-9_\-.+]+\.(?:" + "|".join(MODEL_EXTENSIONS) + r")\b",
+    re.IGNORECASE,
+)
+MODEL_MARKDOWN_LINK_RE = re.compile(
+    r"\[[^\]]*\]\([^)]*\.(?:" + "|".join(MODEL_EXTENSIONS) + r")(?:[?#][^)]*)?\)",
+    re.IGNORECASE,
+)
+MODEL_HEADING_RE = re.compile(r"(?im)^#{1,6}\s*model\s*links?\b")
+
+# Input types that are connection sockets rather than widgets. Used only as a
+# fallback when a subgraph instance has no widgets_values_named key order.
+SOCKET_INPUT_TYPES = frozenset(
+    {
+        "IMAGE",
+        "MASK",
+        "LATENT",
+        "CLIP",
+        "CLIP_VISION",
+        "VAE",
+        "MODEL",
+        "CONDITIONING",
+        "AUDIO",
+        "VIDEO",
+        "SPLAT",
+        "BACKGROUND_REMOVAL",
+        "CONTROL_NET",
+        "UPSCALE_MODEL",
+        "STYLE_MODEL",
+        "GLIGEN",
+        "SAMPLER",
+        "NOISE",
+        "SIGMAS",
+        "GUIDANCE",
+    }
+)
+
+
+@dataclass(frozen=True)
+class Issue:
+    """One validation finding for a template."""
+
+    kind: str
+    message: str
+    hint: bool = False
+
+
+@dataclass(frozen=True)
+class FileIssues:
+    """Issues grouped per template file name (e.g. ``foo.json``)."""
+
+    filename: str
+    issues: Tuple[Issue, ...]
+
+
+def _iter_strings(value: object) -> Iterator[str]:
+    """Yield every string inside a widgets_values structure, recursively."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, list):
+        for item in value:
+            yield from _iter_strings(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _iter_strings(item)
+
+
+def _model_basename(value: str) -> Optional[str]:
+    """Return the model file basename if ``value`` names a model file."""
+    if any(ch.isspace() for ch in value):
+        return None
+    basename = re.split(r"[\\/]", value)[-1]
+    if MODEL_BASENAME_RE.match(basename):
+        return basename
+    return None
+
+
+def extract_model_basenames(value: object) -> Set[str]:
+    """Collect model file basenames from a widgets_values structure."""
+    found: Set[str] = set()
+    for item in _iter_strings(value):
+        basename = _model_basename(item)
+        if basename:
+            found.add(basename)
+    return found
+
+
+def _iter_nodes(template_data: Dict) -> Iterator[Dict]:
+    """Yield all nodes, including those inside subgraph definitions."""
+    nodes = template_data.get("nodes")
+    if isinstance(nodes, list):
+        for node in nodes:
+            if isinstance(node, dict):
+                yield node
+
+    definitions = template_data.get("definitions") or {}
+    if not isinstance(definitions, dict):
+        return
+    subgraphs = definitions.get("subgraphs") or []
+    if not isinstance(subgraphs, list):
+        return
+    for subgraph in subgraphs:
+        if not isinstance(subgraph, dict):
+            continue
+        sg_nodes = subgraph.get("nodes") or []
+        if not isinstance(sg_nodes, list):
+            continue
+        for node in sg_nodes:
+            if isinstance(node, dict):
+                yield node
+
+
+def _subgraphs_by_id(template_data: Dict) -> Dict[str, Dict]:
+    """Map subgraph id -> subgraph definition."""
+    definitions = template_data.get("definitions") or {}
+    if not isinstance(definitions, dict):
+        return {}
+    subgraphs = definitions.get("subgraphs") or []
+    if not isinstance(subgraphs, list):
+        return {}
+    result: Dict[str, Dict] = {}
+    for subgraph in subgraphs:
+        if isinstance(subgraph, dict) and subgraph.get("id") is not None:
+            result[str(subgraph["id"])] = subgraph
+    return result
+
+
+def _ignored_promoted_inputs(template_data: Dict) -> Dict[str, Set[str]]:
+    """Map subgraph id -> promoted input names wired to an ignored inner node.
+
+    A subgraph instance node repeats the values of widgets promoted to it. If
+    the inner widget belongs to an auto-download loader in IGNORED_NODE_TYPES,
+    the outer value must be ignored too. Subgraph links use ``origin_id == -10``
+    for the subgraph input boundary, so link id -> target node id -> node type
+    identifies the inner loader.
+    """
+    result: Dict[str, Set[str]] = {}
+    for sg_id, subgraph in _subgraphs_by_id(template_data).items():
+        node_types: Dict[str, str] = {}
+        for node in subgraph.get("nodes") or []:
+            if isinstance(node, dict) and node.get("id") is not None:
+                node_types[str(node["id"])] = str(node.get("type", ""))
+
+        links_by_id: Dict[object, Dict] = {}
+        for link in subgraph.get("links") or []:
+            if isinstance(link, dict) and "id" in link:
+                links_by_id[link["id"]] = link
+
+        ignored_names: Set[str] = set()
+        for sg_input in subgraph.get("inputs") or []:
+            if not isinstance(sg_input, dict):
+                continue
+            for link_id in sg_input.get("linkIds") or []:
+                link = links_by_id.get(link_id)
+                if not isinstance(link, dict) or link.get("origin_id") != -10:
+                    continue
+                target_type = node_types.get(str(link.get("target_id")))
+                if target_type in IGNORED_NODE_TYPES:
+                    ignored_names.add(str(sg_input.get("name", "")))
+        if ignored_names:
+            result[sg_id] = ignored_names
+    return result
+
+
+def _is_widget_input(sg_input: Dict) -> bool:
+    input_type = sg_input.get("type")
+    return not (isinstance(input_type, str) and input_type in SOCKET_INPUT_TYPES)
+
+
+def _filtered_node_values(
+    node: Dict, subgraphs: Dict[str, Dict], ignored_promoted: Dict[str, Set[str]]
+) -> Tuple[object, object]:
+    """Return widgets_values / widgets_values_named with ignored promoted values removed."""
+    raw_wv = node.get("widgets_values")
+    raw_wvn = node.get("widgets_values_named")
+
+    node_type = str(node.get("type", ""))
+    ignored_names = ignored_promoted.get(node_type)
+    if not ignored_names:
+        return raw_wv, raw_wvn
+
+    subgraph = subgraphs.get(node_type) or {}
+
+    if isinstance(raw_wvn, dict):
+        filtered_wvn: object = {
+            key: value
+            for key, value in raw_wvn.items()
+            if key not in ignored_names
+        }
+    else:
+        filtered_wvn = raw_wvn
+
+    if isinstance(raw_wv, list):
+        if isinstance(raw_wvn, dict) and len(raw_wvn) == len(raw_wv):
+            excluded_idx = {
+                index
+                for index, key in enumerate(raw_wvn.keys())
+                if key in ignored_names
+            }
+        else:
+            widget_inputs = [
+                inp
+                for inp in subgraph.get("inputs") or []
+                if isinstance(inp, dict) and _is_widget_input(inp)
+            ]
+            excluded_idx = {
+                index
+                for index, inp in enumerate(widget_inputs)
+                if str(inp.get("name", "")) in ignored_names
+            }
+        filtered_wv: object = [
+            value for index, value in enumerate(raw_wv) if index not in excluded_idx
+        ]
+    elif isinstance(raw_wv, dict):
+        filtered_wv = {
+            key: value
+            for key, value in raw_wv.items()
+            if key not in ignored_names
+        }
+    else:
+        filtered_wv = raw_wv
+
+    return filtered_wv, filtered_wvn
+
+
+def _collect_note_texts(template_data: Dict) -> List[str]:
+    """Collect deduplicated note text from every MarkdownNote/Note node."""
+    texts: List[str] = []
+    seen: Set[str] = set()
+
+    def add(text: str) -> None:
+        if text and text not in seen:
+            seen.add(text)
+            texts.append(text)
+
+    for node in _iter_nodes(template_data):
+        if node.get("type") not in NOTE_NODE_TYPES:
+            continue
+
+        wv = node.get("widgets_values")
+        if isinstance(wv, str):
+            add(wv)
+        elif isinstance(wv, list):
+            for item in wv:
+                if isinstance(item, str):
+                    add(item)
+
+        wvn = node.get("widgets_values_named")
+        if isinstance(wvn, dict):
+            text = wvn.get("text")
+            if isinstance(text, str):
+                add(text)
+            else:
+                for value in wvn.values():
+                    if isinstance(value, str):
+                        add(value)
+        elif isinstance(wvn, str):
+            add(wvn)
+
+    return texts
+
+
+def _note_has_model_info(note_text: str) -> bool:
+    """True when the note reads like a model note (heading, file, or model link)."""
+    return bool(
+        MODEL_HEADING_RE.search(note_text)
+        or MODEL_IN_TEXT_RE.search(note_text)
+        or MODEL_MARKDOWN_LINK_RE.search(note_text)
+    )
+
+
+def analyze_template(template_data: Dict) -> List[Issue]:
+    """Validate one parsed workflow template and return its issues."""
+    issues: List[Issue] = []
+    subgraphs = _subgraphs_by_id(template_data)
+    ignored_promoted = _ignored_promoted_inputs(template_data)
+
+    loaded_models: Set[str] = set()
+
+    for node in _iter_nodes(template_data):
+        node_type = node.get("type")
+        if node_type in NOTE_NODE_TYPES:
+            continue
+        if node_type in IGNORED_NODE_TYPES:
+            continue
+
+        raw_wv = node.get("widgets_values")
+        raw_wvn = node.get("widgets_values_named")
+        has_wv_list_and_wvn_dict = isinstance(raw_wv, list) and isinstance(raw_wvn, dict)
+
+        filtered_wv, filtered_wvn = _filtered_node_values(
+            node, subgraphs, ignored_promoted
+        )
+        models_from_wv = extract_model_basenames(filtered_wv)
+        models_from_wvn = (
+            extract_model_basenames(filtered_wvn)
+            if isinstance(filtered_wvn, dict)
+            else set()
+        )
+
+        if has_wv_list_and_wvn_dict and (models_from_wv | models_from_wvn):
+            if models_from_wv != models_from_wvn:
+                node_id = node.get("id", "?")
+                issues.append(
+                    Issue(
+                        "widget_named_mismatch",
+                        f"node {node_id} ({node_type}) widgets_values models "
+                        f"{sorted(models_from_wv)} != widgets_values_named models "
+                        f"{sorted(models_from_wvn)}",
+                    )
+                )
+
+        if models_from_wv:
+            loaded_models.update(models_from_wv)
+        else:
+            loaded_models.update(models_from_wvn)
+
+    note_texts = _collect_note_texts(template_data)
+    note_text = "\n".join(note_texts)
+    has_note = bool(note_texts)
+    has_model_info = has_note and _note_has_model_info(note_text)
+
+    if not has_model_info:
+        if loaded_models:
+            issues.append(
+                Issue(
+                    "note_not_written",
+                    "template has no model note listing loaded models: "
+                    + ", ".join(sorted(loaded_models)),
+                    hint=True,
+                )
+            )
+        return issues
+
+    note_lower = note_text.lower()
+    for model in sorted(loaded_models):
+        if model.lower() not in note_lower:
+            issues.append(
+                Issue(
+                    "note_missing_model",
+                    f"model note is missing loaded model file: {model}",
+                )
+            )
+
+    return issues
+
+
+def validate_template_file(path: Path) -> List[Issue]:
+    """Load and validate a single template JSON file."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001 - report any parse/read failure
+        return [Issue("json_parse_error", f"failed to parse JSON: {exc}")]
+    if not isinstance(data, dict):
+        return [Issue("json_parse_error", "template root must be a JSON object")]
+    return analyze_template(data)
+
+
+def discover_template_files(templates_dir: Path) -> List[Path]:
+    """All workflow JSON files, skipping index*.json."""
+    if not templates_dir.is_dir():
+        return []
+    return sorted(
+        path
+        for path in templates_dir.glob("*.json")
+        if path.is_file() and not path.name.startswith("index")
+    )
+
+
+def scan_templates(templates_dir: Path) -> List[FileIssues]:
+    """Validate every workflow template in a directory."""
+    results: List[FileIssues] = []
+    for path in discover_template_files(templates_dir):
+        results.append(
+            FileIssues(path.name, tuple(validate_template_file(path)))
+        )
+    return results
+
+
+def _git_show_template(
+    repo_root: Path, git_ref: str, relative_path: str
+) -> Optional[str]:
+    """Return file text at ``git_ref`` or None when the file is absent."""
+    completed = subprocess.run(
+        ["git", "show", f"{git_ref}:{relative_path}"],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True,
+    )
+    if completed.returncode != 0:
+        return None
+    return completed.stdout
+
+
+def scan_base_templates(
+    repo_root: Path, git_ref: str, filenames: Sequence[str]
+) -> Dict[str, List[Issue]]:
+    """Validate each given template file as it exists at ``git_ref``."""
+    base_issues: Dict[str, List[Issue]] = {}
+    for filename in filenames:
+        text = _git_show_template(repo_root, git_ref, f"templates/{filename}")
+        if text is None:
+            base_issues[filename] = []
+            continue
+        try:
+            data = json.loads(text)
+        except Exception as exc:  # noqa: BLE001
+            base_issues[filename] = [
+                Issue("json_parse_error", f"failed to parse JSON: {exc}")
+            ]
+            continue
+        if not isinstance(data, dict):
+            base_issues[filename] = [
+                Issue("json_parse_error", "template root must be a JSON object")
+            ]
+            continue
+        base_issues[filename] = analyze_template(data)
+    return base_issues
+
+
+def _gh_escape(text: str) -> str:
+    """Escape GitHub Actions workflow command data."""
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def _emit_annotation(level: str, filename: str, title: str, message: str) -> None:
+    print(
+        f"::{level} file=templates/{filename},title={title}::"
+        f"{_gh_escape(message)}"
+    )
+
+
+def _print_group(filename: str, lines: List[str]) -> None:
+    print(f"templates/{filename}")
+    for line in lines:
+        print(f"  {line}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Validate workflow template model notes and widget mirrors."
+    )
+    parser.add_argument(
+        "--templates-dir",
+        default=None,
+        help="Directory containing template JSON files (default: repo templates/)",
+    )
+    parser.add_argument(
+        "--compare-base",
+        metavar="GIT_REF",
+        default=None,
+        help="Compare against templates at GIT_REF; only new errors fail.",
+    )
+    return parser
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    is_github_actions = os.environ.get("GITHUB_ACTIONS") == "true"
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    templates_dir = (
+        Path(args.templates_dir)
+        if args.templates_dir is not None
+        else repo_root / "templates"
+    )
+
+    if not templates_dir.is_dir():
+        print(f"Error: templates directory not found: {templates_dir}", file=sys.stderr)
+        return 1
+
+    head_results = scan_templates(templates_dir)
+    filenames = [result.filename for result in head_results]
+
+    base_issues: Optional[Dict[str, List[Issue]]] = None
+    if args.compare_base:
+        base_issues = scan_base_templates(repo_root, args.compare_base, filenames)
+
+    new_error_count = 0
+    pre_existing_count = 0
+    hint_count = 0
+    total_errors = 0
+
+    for result in head_results:
+        filename = result.filename
+        base_error_keys: Set[Tuple[str, str]] = set()
+        if base_issues is not None:
+            base_error_keys = {
+                (issue.kind, issue.message)
+                for issue in base_issues.get(filename, [])
+                if not issue.hint
+            }
+
+        lines: List[str] = []
+        annotations: List[Tuple[str, str, str]] = []
+
+        for issue in result.issues:
+            if issue.hint:
+                hint_count += 1
+                lines.append(f"HINT [{issue.kind}] {issue.message}")
+                annotations.append(("warning", issue.kind, issue.message))
+                continue
+
+            total_errors += 1
+            key = (issue.kind, issue.message)
+            if base_issues is not None and key in base_error_keys:
+                pre_existing_count += 1
+                lines.append(
+                    f"PRE-EXISTING ERROR [{issue.kind}] {issue.message} (non-blocking)"
+                )
+                annotations.append(
+                    ("warning", f"{issue.kind} (pre-existing)", issue.message)
+                )
+            else:
+                new_error_count += 1
+                lines.append(f"ERROR [{issue.kind}] {issue.message}")
+                annotations.append(("error", issue.kind, issue.message))
+
+        if lines:
+            _print_group(filename, lines)
+            if is_github_actions:
+                for level, title, message in annotations:
+                    _emit_annotation(level, filename, title, message)
+
+    # Summary
+    print()
+    print("=" * 50)
+    print(f"Templates scanned: {len(head_results)}")
+    print(f"Total errors: {total_errors}")
+    if base_issues is not None:
+        print(f"Pre-existing errors (ignored): {pre_existing_count}")
+        print(f"New errors: {new_error_count}")
+    else:
+        print(f"Errors: {new_error_count}")
+    print(f"Hints: {hint_count}")
+
+    if new_error_count:
+        print("❌ Template note validation failed with new error(s).")
+        return 1
+    print("✅ Template note validation passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
