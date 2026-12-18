@@ -190,7 +190,7 @@ jobs:
         add check-input-assets "${STEPS_INPUTS:-1}" "$(last inputs.log)"
         add validate-thumbnails "${STEPS_THUMBNAILS:-1}" "$(last thumbnails.log)"
         if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-          detail=$(grep -E '^(Templates scanned|Pre-existing errors|New errors|Hints):? ' notes.log | paste -sd ',' -)
+          detail=$(grep -E '^(Templates scanned|Pre-existing errors|New errors|Hints):? ' notes.log | paste -sd ',' - | sed 's/,/, /g')
           add validate-template-notes "$STEPS_NOTES" "${detail:-See notes.log}"
         fi
         python3 scripts/validate/release_scan_summary.py \
@@ -198,6 +198,20 @@ jobs:
           --compat-json compat_report.json \
           --out release_scan.md \
           --total "${{ steps.count.outputs.total }}"
+        if [ "${STEPS_MANIFESTS:-1}" != 0 ] && [ -f manifests.log ]; then
+          {
+            echo
+            echo '### Manifest findings'
+            echo
+            cat <<'GUIDANCE'
+        Check that the referenced files exist. For stale hashes, regenerate the manifest with `npm run sync:bundles` on the version-bump PR and rerun `npm run validate:manifests`. Template-only PRs can leave this to release automation.
+
+        ```text
+        GUIDANCE
+            grep -E '^ +❌ ' manifests.log | tr -d '`' || echo 'See manifests.log for details.'
+            echo '```'
+          } >> release_scan.md
+        fi
         if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ -f notes.md ]; then
           cat notes.md >> release_scan.md
         fi

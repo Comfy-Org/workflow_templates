@@ -55,9 +55,10 @@ def validate_manifests():
             # Check SHA256 matches
             actual_sha = sha256_file(file_path)
             if actual_sha != expected_sha:
-                errors.append(f"❌ Template '{template_id}': SHA256 mismatch for '{filename}'")
-                errors.append(f"   Expected: {expected_sha}")
-                errors.append(f"   Actual:   {actual_sha}")
+                errors.append(
+                    f"❌ Template '{template_id}': SHA256 mismatch for '{filename}'"
+                    f"\n     Expected: {expected_sha}\n     Actual:   {actual_sha}"
+                )
     
     # Check for template files not in manifest
     for file_path in templates_dir.glob("*.json"):
