@@ -25,6 +25,7 @@ from pathlib import Path
 BLOCKING = {
     "frontend-zod-schema",
     "validate-templates",
+    "validate-template-notes",
     "validate-manifests",
     "check-input-assets",
     "validate-thumbnails",

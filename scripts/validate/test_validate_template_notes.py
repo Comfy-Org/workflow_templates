@@ -1,7 +1,17 @@
 #!/usr/bin/env python3
 """Unit tests for validate_template_notes.py."""
 
+import io
+import json
+import os
+import subprocess
+import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+import validate_template_notes as validator
 
 from validate_template_notes import analyze_template
 
@@ -272,7 +282,7 @@ class TemplateNoteValidationTests(unittest.TestCase):
         wf = _workflow(
             [
                 _note("## Model Links\n\n- a.safetensors"),
-                _loader(1, widgets_values=None, widgets_values_named={"ckpt_name": "a.safetensors"}),
+                _loader(1, widgets_values_named={"ckpt_name": "a.safetensors"}),
                 _loader(2, "NestedLoader", widgets_values=[{"file": "b.safetensors"}]),
             ]
         )
@@ -281,6 +291,84 @@ class TemplateNoteValidationTests(unittest.TestCase):
         self.assertEqual(len(errors), 1, errors)
         self.assertEqual(errors[0].kind, "note_missing_model")
         self.assertIn("b.safetensors", errors[0].message)
+
+
+class TemplateScopeTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.templates = self.root / "templates"
+        self.templates.mkdir()
+        self.git("init", "-q")
+        for filename in ("untouched.json", "edited.json", "deleted.json"):
+            self.write(filename, "a.pt")
+        self.commit()
+        self.write("edited.json", "b.pt")
+        (self.templates / "deleted.json").unlink()
+        (self.templates / "index.json").write_text("[]")
+        self.commit()
+
+    def git(self, *args):
+        subprocess.run(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+             "-c", "commit.gpgSign=false", *args],
+            cwd=self.root, check=True, capture_output=True,
+        )
+
+    def commit(self):
+        self.git("add", ".")
+        self.git("commit", "-qm", "fixture")
+
+    def write(self, name, model):
+        data = _workflow([_loader(widgets_values=[model])])
+        (self.templates / name).write_text(json.dumps(data))
+
+    def validate(self, *args):
+        log = io.StringIO()
+        with (
+            patch.object(validator, "REPO_ROOT", self.root),
+            patch.dict(os.environ, GITHUB_ACTIONS="true"),
+            redirect_stdout(log),
+            redirect_stderr(log),
+        ):
+            code = validator.main(list(args))
+        return code, log.getvalue()
+
+    def test_pr_only_scans_edited_workflows(self):
+        code, log = self.validate("--compare-base", "HEAD^", "--changed-only")
+        self.assertEqual(code, 0, log)
+        self.assertIn("Templates scanned: 1", log)
+        self.assertIn("::warning file=templates/edited.json", log)
+        self.assertNotIn("untouched.json", log)
+
+    def test_release_logs_all_but_only_annotates_changes(self):
+        code, log = self.validate("--compare-base", "HEAD^")
+        self.assertEqual(code, 0, log)
+        self.assertIn("Templates scanned: 2", log)
+        self.assertIn("templates/untouched.json", log)
+        self.assertEqual(log.count("::warning"), 1)
+        self.assertIn("::warning file=templates/edited.json", log)
+
+    def test_new_loader_without_note_fails(self):
+        self.write("new.json", "x.pt")
+        self.commit()
+        code, log = self.validate("--compare-base", "HEAD^", "--changed-only")
+        self.assertEqual(code, 1, log)
+        self.assertIn("::error file=templates/new.json,title=note_not_written", log)
+        self.assertIn("New errors: 1", log)
+
+    def test_invalid_base_is_an_infrastructure_error(self):
+        code, log = self.validate("--compare-base", "origin/no-such-ref")
+        self.assertEqual(code, 2, log)
+        self.assertIn("Git infrastructure error", log)
+        self.assertNotIn("New errors:", log)
+
+    def test_no_changes_does_not_fall_back_to_full_scan(self):
+        code, log = self.validate("--compare-base", "HEAD", "--changed-only")
+        self.assertEqual(code, 0, log)
+        self.assertIn("Templates scanned: 0", log)
+        self.assertNotIn("::warning", log)
 
 
 if __name__ == "__main__":

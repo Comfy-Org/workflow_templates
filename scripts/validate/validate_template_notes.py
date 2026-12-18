@@ -6,7 +6,9 @@ model note, every model file loaded by its nodes must be mentioned in the note,
 and a node's positional ``widgets_values`` must agree with its
 ``widgets_values_named`` mirror on the model file names.
 
-CI runs this in ``--compare-base`` mode: violations already present on main are
+Ordinary PRs use --changed-only. Adding the release label scans all templates.
+New workflows loading models must include a model note.
+In --compare-base mode, violations already present on main are
 reported as pre-existing and do not fail a PR, so only newly introduced
 violations break the build.
 """
@@ -21,7 +23,10 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, Iterator, List, Optional, Sequence, Set, Tuple
+from typing import Dict, Iterator, List, Optional, Sequence, Set, Tuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+from paths import REPO_ROOT  # noqa: E402
 
 NOTE_NODE_TYPES = frozenset({"MarkdownNote", "Note"})
 
@@ -469,41 +474,21 @@ def discover_template_files(templates_dir: Path) -> List[Path]:
     )
 
 
-def scan_templates(templates_dir: Path) -> List[FileIssues]:
-    """Validate every workflow template in a directory."""
-    results: List[FileIssues] = []
-    for path in discover_template_files(templates_dir):
-        results.append(
-            FileIssues(path.name, tuple(validate_template_file(path)))
-        )
-    return results
+def _git(*args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+    ).stdout
 
 
-def _git_show_template(
-    repo_root: Path, git_ref: str, relative_path: str
-) -> Optional[str]:
-    """Return file text at ``git_ref`` or None when the file is absent."""
-    completed = subprocess.run(
-        ["git", "show", f"{git_ref}:{relative_path}"],
-        cwd=str(repo_root),
-        capture_output=True,
-        text=True,
-    )
-    if completed.returncode != 0:
-        return None
-    return completed.stdout
-
-
-def scan_base_templates(
-    repo_root: Path, git_ref: str, filenames: Sequence[str]
-) -> Dict[str, List[Issue]]:
-    """Validate each given template file as it exists at ``git_ref``."""
+def scan_base_templates(git_ref: str, filenames: Sequence[str]) -> Dict[str, List[Issue]]:
+    """Distinguish files absent at base from failures reading existing blobs."""
+    base_files = set(_git("ls-tree", "-z", "--name-only", git_ref, "templates/").split("\0"))
     base_issues: Dict[str, List[Issue]] = {}
     for filename in filenames:
-        text = _git_show_template(repo_root, git_ref, f"templates/{filename}")
-        if text is None:
-            base_issues[filename] = []
+        path = f"templates/{filename}"
+        if path not in base_files:
             continue
+        text = _git("show", f"{git_ref}:{path}")
         try:
             data = json.loads(text)
         except Exception as exc:  # noqa: BLE001
@@ -553,6 +538,10 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Compare against templates at GIT_REF; only new errors fail.",
     )
+    parser.add_argument(
+        "--changed-only", action="store_true",
+        help="Scan only templates changed between the base commit and HEAD.",
+    )
     return parser
 
 
@@ -561,23 +550,46 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     is_github_actions = os.environ.get("GITHUB_ACTIONS") == "true"
-    repo_root = Path(__file__).resolve().parent.parent.parent
+    if args.changed_only and not args.compare_base:
+        parser.error("--changed-only requires --compare-base")
     templates_dir = (
         Path(args.templates_dir)
         if args.templates_dir is not None
-        else repo_root / "templates"
+        else REPO_ROOT / "templates"
     )
 
     if not templates_dir.is_dir():
         print(f"Error: templates directory not found: {templates_dir}", file=sys.stderr)
         return 1
 
-    head_results = scan_templates(templates_dir)
-    filenames = [result.filename for result in head_results]
+    changed = None
+    base_issues = None
+    try:
+        if args.compare_base is not None:
+            base = _git(
+                "rev-parse", "--verify", "--end-of-options", f"{args.compare_base}^{{commit}}"
+            ).strip()
+            # GitHub checks out the synthetic merge commit. Its first parent is
+            # the event base, so a two-tree diff works even in a shallow clone.
+            changed = set(_git(
+                "diff", "--name-only", "-z", "--no-renames", base, "HEAD", "--", "templates/"
+            ).split("\0"))
 
-    base_issues: Optional[Dict[str, List[Issue]]] = None
-    if args.compare_base:
-        base_issues = scan_base_templates(repo_root, args.compare_base, filenames)
+        head_results = [
+            FileIssues(path.name, tuple(validate_template_file(path)))
+            for path in discover_template_files(templates_dir)
+            if not args.changed_only or f"templates/{path.name}" in changed
+        ]
+        if changed is not None:
+            # Clean templates need no historical comparison, even in a full scan.
+            candidates = [result.filename for result in head_results if result.issues]
+            base_issues = scan_base_templates(base, candidates) if candidates else {}
+    except subprocess.CalledProcessError as exc:
+        print(
+            f"Git infrastructure error comparing base {args.compare_base!r}: "
+            f"{exc.stderr.strip()}", file=sys.stderr,
+        )
+        return 2
 
     new_error_count = 0
     pre_existing_count = 0
@@ -598,7 +610,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         annotations: List[Tuple[str, str, str]] = []
 
         for issue in result.issues:
-            if issue.hint:
+            missing_new_note = (
+                issue.kind == "note_not_written"
+                and base_issues is not None
+                and filename not in base_issues
+            )
+            if issue.hint and not missing_new_note:
                 hint_count += 1
                 lines.append(f"HINT [{issue.kind}] {issue.message}")
                 annotations.append(("warning", issue.kind, issue.message))
@@ -621,7 +638,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
         if lines:
             _print_group(filename, lines)
-            if is_github_actions:
+            if is_github_actions and (changed is None or f"templates/{filename}" in changed):
                 for level, title, message in annotations:
                     _emit_annotation(level, filename, title, message)
 

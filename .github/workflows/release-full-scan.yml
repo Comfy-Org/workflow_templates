@@ -58,6 +58,8 @@ jobs:
       uses: actions/checkout@v7
       with:
         persist-credentials: false
+        # Include the merge commit's base parent for the release-only notes check.
+        fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -156,6 +158,16 @@ jobs:
           --no-fail 2>&1 | tee compat.log
         echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
+    - name: Validate model notes across all templates (release label only)
+      if: github.event_name == 'pull_request' && github.event.label.name == 'release'
+      id: notes
+      continue-on-error: true
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -o pipefail
+        python3 scripts/validate/validate_template_notes.py --compare-base "$BASE_SHA" 2>&1 | tee notes.log
+
     # --------------------------------------------------------------- report --
     - name: Assemble the report
       if: always()
@@ -177,6 +189,10 @@ jobs:
         add validate-manifests "${STEPS_MANIFESTS:-1}" "$(last manifests.log)"
         add check-input-assets "${STEPS_INPUTS:-1}" "$(last inputs.log)"
         add validate-thumbnails "${STEPS_THUMBNAILS:-1}" "$(last thumbnails.log)"
+        if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+          detail=$(grep -E '^(Templates scanned|Pre-existing errors|New errors|Hints):? ' notes.log | paste -sd ',' -)
+          add validate-template-notes "$STEPS_NOTES" "${detail:-See notes.log}"
+        fi
         python3 scripts/validate/release_scan_summary.py \
           --status scan_status.tsv \
           --compat-json compat_report.json \
@@ -184,6 +200,7 @@ jobs:
           --total "${{ steps.count.outputs.total }}"
         cat release_scan.md >> "$GITHUB_STEP_SUMMARY"
       env:
+        STEPS_NOTES: ${{ steps.notes.outcome == 'success' && '0' || '1' }}
         STEPS_ZOD: ${{ steps.zod.outputs.code }}
         STEPS_TEMPLATES: ${{ steps.templates.outputs.code }}
         STEPS_MANIFESTS: ${{ steps.manifests.outputs.code }}
@@ -200,6 +217,7 @@ jobs:
           scan_status.tsv
           zod.log
           templates.log
+          notes.log
           manifests.log
           inputs.log
           thumbnails.log
@@ -232,6 +250,7 @@ jobs:
     - name: Fail on a blocking finding
       if: always()
       env:
+        STEPS_NOTES: ${{ steps.notes.outcome == 'success' && '0' || '1' }}
         STEPS_ZOD: ${{ steps.zod.outputs.code }}
         STEPS_TEMPLATES: ${{ steps.templates.outputs.code }}
         STEPS_MANIFESTS: ${{ steps.manifests.outputs.code }}
@@ -240,6 +259,9 @@ jobs:
       run: |
         set -uo pipefail
         failed=()
+        if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$STEPS_NOTES" != 0 ]; then
+          failed+=("validate-template-notes")
+        fi
         for pair in "frontend-zod-schema:${STEPS_ZOD:-1}" "validate-templates:${STEPS_TEMPLATES:-1}" \
                     "validate-manifests:${STEPS_MANIFESTS:-1}" "check-input-assets:${STEPS_INPUTS:-1}" \
                     "validate-thumbnails:${STEPS_THUMBNAILS:-1}"; do

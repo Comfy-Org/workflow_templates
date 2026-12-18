@@ -3,16 +3,13 @@ name: Validate Template Notes
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: [ main ]
-    paths:
-      - 'templates/**'
-      - 'scripts/validate/validate_template_notes.py'
-      - 'scripts/validate/test_validate_template_notes.py'
-      - '.github/workflows/validate-template-notes.yml'
-  workflow_dispatch:
+    branches: [main]
+
+permissions:
+  contents: read
 
 concurrency:
-  group: validate-template-notes-${{ github.event.pull_request.number || github.ref }}
+  group: validate-template-notes-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -20,10 +17,16 @@ jobs:
     name: Validate Template Notes
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout repository
+    - name: Checkout merge commit and its parents
       uses: actions/checkout@v7
       with:
-        fetch-depth: 0
+        fetch-depth: 2
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /templates/*.json
+          /scripts/lib/
+          /scripts/validate/*validate_template_notes.py
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -34,16 +37,7 @@ jobs:
       working-directory: scripts/validate
       run: python -m unittest test_validate_template_notes -v
 
-    - name: Fetch base branch
-      if: github.event_name == 'pull_request'
-      run: git fetch --no-tags origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
-
-    - name: Validate template model notes
-      if: github.event_name == 'pull_request'
-      run: python3 scripts/validate/validate_template_notes.py --compare-base "origin/${{ github.base_ref }}"
-
-    - name: Validate template model notes (workflow dispatch)
-      if: github.event_name == 'workflow_dispatch'
-      run: |
-        git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
-        python3 scripts/validate/validate_template_notes.py --compare-base origin/main
+    - name: Validate changed template model notes
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: python3 scripts/validate/validate_template_notes.py --compare-base "$BASE_SHA" --changed-only
