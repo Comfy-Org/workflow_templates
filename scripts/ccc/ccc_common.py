@@ -180,9 +180,10 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     * `local_templates` never carries a template that requires custom nodes — Local hides those,
       and the catalog rejects the combination outright.
 
-    `desktop_starters` (the starter list on the Comfy Desktop Home screen) is never derived: it is
-    opt-in, ticked by a person in comfy.org/admin. The sync never adds it, and a record that
-    already carries it keeps it (the update merge only adds missing surfaces).
+    `desktop_starters` (the starter list on the Comfy Desktop Home screen) is checked by default
+    per operator policy: every template gets it unless it needs custom nodes or is cloud-only.
+    Records created before the policy were backfilled separately; the update merge only adds a
+    missing surface, never removes one.
 
     Pure function of the index entry; no I/O.
     """
@@ -201,6 +202,8 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
         surfaces.append("cloud_templates")
     if (not listed or any(d in ("local", "desktop", "mac", "windows") for d in listed)) and not needs_custom:
         surfaces.append("local_templates")
+    if not needs_custom and listed != ["cloud"]:
+        surfaces.append("desktop_starters")
     return surfaces
 
 
