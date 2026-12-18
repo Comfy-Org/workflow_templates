@@ -335,6 +335,8 @@ lexical_cue_veto = '\b(?:anime|manga|logo|svg|vector|poster|video|3d|edit|inpain
 lexical_cue = '\b(?:t2i|txt2img|text[\s\-]+to[\s\-]+image)\b|^\s*(?:image|photo|picture|art|drawing|illustration)\s*$'
 boost = 0.140
 describe = [
+  "hazme una imagen, imagen de una persona o paisaje, crie uma imagem, preciso de uma imagem, resim, görsel, resim oluştur, tạo ảnh, сгенерируй картинку, générer une image",
+  "cat, dog, cartoon character, baby crying, person dancing, minecraft world, woman portrait, everyday visual subject",
   "architecture render, interior design, modern living room interior, architectural rendering, 室内设计 建筑渲染",
   "generar imagen, crear imagen con ia, criar imagem, gerar imagem realista, générer une image, créer une illustration",
   "文生图 生成图片 高清照片 写实人像 画像生成 写真を生成 이미지 생성 사진 만들기",
@@ -451,13 +453,18 @@ anti = [
 lexical_cue = '\b(?:logos?|wordmarks?|monograms?|brand\s*marks?|svg|vector\s+(?:icons?|graphics?|illustrations?|emblems?|badges?|art))\b|徽标|矢量图标|标志设计'
 lexical_cue_veto = '\b(?:3d|videos?|animat(?:e|ed|ing|ion)|intro|outro|reveal|remov(?:e|al|ing)|eras(?:e|er)|watermark|upscal(?:e|ing)|inpaint(?:ing)?|outpaint(?:ing)?|mockups?|t-?shirts?|hoodies?|mugs?|posters?|flyers?|banners?|python|javascript|typescript|react|html5?|css3?|websites?|web\s*pages?|prompts?\s+for)\b'
 lexical_cue_bonus = 0.14
-prefer_local = ["image_krea2_turbo_t2i_int8", "image_ideogram_4_6_text_to_image", "image_qwen_image_2_1_t2i", "image_z_image_turbo", "image_moss_image_t2i"]
+prefer_local = [
+]
 prefer_partner = [
   "api_openai_gpt_image_26_sunburst_svg",
   "api_recraft_v4_1_text_to_vector",
   "api_quiver_arrow2_text_to_svg",
 ]
-cluster_order = ["api_openai_gpt_image_26_sunburst_svg", "image_ideogram_4_6_text_to_image", "image_qwen_image_2_1_t2i", "api_quiver_arrow2_text_to_svg", "image_z_image_turbo", "image_moss_image_t2i", "api_recraft_v4_1_text_to_vector", "image_krea2_turbo_t2i_int8"]
+cluster_order = [
+  "api_openai_gpt_image_26_sunburst_svg",
+  "api_quiver_arrow2_text_to_svg",
+  "api_recraft_v4_1_text_to_vector",
+]
 enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/other.md"
 enhance_policy = "passthrough"
@@ -527,6 +534,7 @@ lexical_cue_veto = '\b(?:video|v2v|inpaint|outpaint|upscale|relight|remove\s+bac
 lexical_cue = '\b(?:i2i|img2img|image[\s\-]+to[\s\-]+image)\b|^\s*(?:edit|edit\s+image|edit\s+photo)\s*$'
 boost = 0.055
 describe = [
+  "图生图, image to image, img2img, i2i, edit existing photo or picture",
   "replace sky, change sky, swap background, replace background in photo, edit sky in image, 换天空 替换背景",
   "edit, edit image, edit photo, i2i, image to image",
   "图生图, 老照片修复, 照片编辑, 人物换背景, 修改图片, 图像编辑, 画像編集 古い写真の修復 이미지 편집",
@@ -643,8 +651,8 @@ inputs = ["none"]
 output_modalities = ["video"]
 action = "prefer"
 lexical_cue_bonus = 0.22
-lexical_cue_veto = '\b(?:i2v|v2v|r2v|from\s+(?:a\s+|an\s+|my\s+|this\s+)?(?:photo|image|picture)|animate\s+(?:a\s+|an\s+|my\s+|this\s+)?(?:photo|image|picture)|upscale|inpaint|interpolat|60fps|120fps|lipsync|faceswap|remove\s+background)\b'
-lexical_cue = '\b(?:t2v|txt2vid|text[\s\-]+to[\s\-]+video|(?:make|create|generate)\s+(?:a\s+)?video)\b|^\s*(?:video|movie|animation|clip)\s*$'
+lexical_cue_veto = '\b(?:i2v|v2v|r2v|from\s+(?:a\s+|an\s+|my\s+|this\s+)?(?:photo|image|picture)|animate\s+(?:a\s+|an\s+|my\s+|this\s+)?(?:photo|image|picture)|upscale|inpaint|interpolat|60fps|120fps|lipsync|faceswap|remove\s+background|script|storyboard|scenes?|episode|spreadsheet|carousel|batch|narration|voiceover|shot\s+list|nsfw|uncensored|erotic|nude|hentai)\b'
+lexical_cue = '\b(?:t2v|txt2vid|text[\s\-]+to[\s\-]+video|(?:make|create|generate)\s+(?:a\s+|an\s+)?(?:[\w:0-9-]+\s+){0,3}video)\b|^\s*(?:video|movie|animation|clip)\s*$'
 boost = 0.16
 describe = [
   "make a video, create a video, generate a video, make video",
@@ -655,12 +663,14 @@ describe = [
   "動画生成 アニメ動画 テキストから動画を作成",
   "pixel art animation video loop, animated logo reveal intro video, extend video clip",
   "Create an anime video, cartoon animation, stylized 2D/3D animated clip, or cel-shaded motion scene from text",
-  "nsfw video, uncensored video generation, cinematic action scene from text",
+  "cinematic action video scene from text, vertical short video clip, 9:16 YouTube short video, TikTok video clip, reel video footage",
   "run open source text to video locally, local open-source T2V video generation workflow",
   "Generate a video clip from a text prompt, cinematic motion, optionally with native sound and audio",
   "文生视频 文本生成电影短片 带音效视频",
 ]
 anti = [
+  "multi-scene video script with 5 scenes, 6-shot commercial storyboard sequence with voiceover, 10-scene documentary script with shot list, batch product video carousel from spreadsheet",
+  "nsfw video, uncensored adult video, explicit erotica animation",
   "animate an attached photo or image to video",
   "video to video edit or restyle, reference photos to video",
   "still image or photograph, 3D mesh, audio-only music",
@@ -687,6 +697,9 @@ describe = [
   "image to video with sound, bring picture to life, 图生视频 图片动起来带音效 画像から動画",
 ]
 anti = [
+  "图生图, image to image, img2img, i2i, still photo edit",
+  "convert mp4 to gif, transcode mp4 to webm, convert video file format",
+  "hello, hola, merhaba, bonjour, Haz esto, do this, go ahead, continue, yes, ok, thanks",
   "make a video, create a video, generate a video from text without an image, text to video, t2v",
   "convert photo to 3D GLB mesh model",
   "remove background or edit still image",
@@ -745,6 +758,7 @@ output_modalities = ["video"]
 action = "prefer"
 boost = 0.115
 describe = [
+  "animatediff, animate diff video animation workflow",
   "Video to video editing, restyle an existing video clip into anime or new lighting, replace sky or objects in video",
   "video to video, video edit, restyle video, 视频编辑 视频风格迁移 影片重绘",
 ]
@@ -894,6 +908,7 @@ output_modalities = ["video"]
 action = "prefer"
 boost = 0.105
 describe = [
+  "r2v, ref2vid, reference to video, r2v consistent hero, consistent character reference video",
   "identity-locked reference character consistency video, keep same face and character across video shots, consistent character reference video",
   "角色一致性视频 保持人物面部一致 参考人物生视频 video con personaje consistente personnage cohérent vidéo",
   "Reference to video, generate a video clip keeping the character and setting from reference photos",
@@ -1114,6 +1129,8 @@ id = "assistant_chat"
 inputs = ["any"]
 action = "handoff_to_agent"
 describe = [
+  "Short greeting, salutation, or bare conversational approval such as hello, hi, hi there, hey, yes, ok, okay, sure, sounds good, go ahead, continue, proceed, do this, please, thanks, thank you",
+  "Multilingual short greeting or approval: hola, merhaba, bonjour, ciao, hallo, oi, olá, buenos días, bom dia, iyi günler, xin chào, привет, privet, 你好, はい, Haz esto, evet, sí, sim, да, gracias, obrigado, merci, danke, teşekkürler, cảm ơn, grazie",
   "Explain how a concept works, answer a how-to question, give advice on LoRA, CFG scale, samplers, or diffusion theory",
   "explain how LoRA works, what is the difference between Euler and DPM++, teach me how embeddings work",
   "Compare two models' quality or pricing, ask what GPU or VRAM hardware is needed to run a model locally, or ask for ComfyUI prompting tips",
@@ -1150,6 +1167,7 @@ id = "other_output"
 inputs = ["any"]
 action = "handoff_to_agent"
 describe = [
+  "convert mp4 to gif, convert video file format, transcode mp4 to gif or webm, compress video file",
   "convert mp4 to gif, convert wav to mp3, convert png to jpg, ffmpeg video format conversion, compress zip file, file format converter",
   "Create a PDF report, slide deck, PowerPoint presentation, Excel spreadsheet, CSV table, or Word docx document",
   "Write Python, JavaScript, TypeScript, SQL, bash, YAML, or HTML React web application code, unit tests, or software scripts",
@@ -1172,6 +1190,8 @@ id = "set_of_outputs"
 inputs = ["any"]
 action = "handoff_to_agent"
 describe = [
+  "Write a multi-scene YouTube Shorts or TikTok video script with 5 scenes, dialogue, narration, shot list, or episode breakdown",
+  "Create a 20-product batch video carousel from a spreadsheet with consistent brand intro and outro cards, bulk batch render videos from CSV",
   "Generate a batch, grid, carousel, or consistent set of multiple separate pictures or scenes at once",
   "create 10 matching product listing photos, batch render 200 SKU photos from a CSV, or a 6-panel storyboard series",
   "create a multi-shot commercial storyboard sequence with matching character and voiceover, 8-shot video storyboard pack",
@@ -3675,6 +3695,7 @@ describe = [
   "character turnaround sheet, multi-angle view sheet, front side back character reference sheet",
 ]
 anti = [
+  "12-panel animated storyboard pack, multi-shot storyboard pack with voiceover lines, commercial storyboard sequence",
   "faceswap, face swap, swap face, replace face",
   "3D mesh GLB OBJ STL model, 3D printable figurine, single landscape photograph, video clip",
   "remove background transparent cutout, upscale photo 4x",
@@ -3783,6 +3804,7 @@ describe = [
   "アニメの戦闘シーン サイバーパンクのカーチェイス 애니메이션 전투 장면 escena de batalla épica",
 ]
 anti = [
+  "vertical video, short video, YouTube short video, TikTok video clip, reel video, create a vertical video of a chef cooking, make a short video clip",
   "generate a video, video clip, footage, slow motion video, camera pans, camera tracks, camera push-in, cinematic video shot, animation, animation clip, animated video, 5 second video, animate this image, image to video",
   "dolly zoom, tracking shot, handheld camera footage, timelapse video, motion sequence, render a video",
   "nsfw, uncensored adult art, explicit adult content, erotic nudity",
@@ -3811,6 +3833,7 @@ describe = [
   "ambient soundscape, environmental foley sound, cinematic audio atmosphere, 雷雨声音氛围 森林鸟鸣环境音 电影音效氛围",
 ]
 anti = [
+  "sounds good, sounds great, looks good, okay, sure, thanks",
   "sound effects, sfx, generate sound effects, foley sfx, sound effect generator",
   "text to speech, voice clone, narrate script, voiceover, tts, lofi background music track, mp3 song with lyrics, pop song",
   "still photo, picture, painting, portrait, 3D mesh GLB",
@@ -4051,11 +4074,14 @@ inputs = ["none"]
 output_modalities = ["image"]
 action = "prefer"
 semantic_gate_margin = 0.55
-boost = 0.12
+boost = 0.09
 describe = [
   "app icon, mascot logo, svg vector logo, minimalist brand icon, t-shirt graphic emblem, flat icon design, 图标设计 吉祥物logo 矢量徽标 T恤图案",
 ]
 anti = [
+  "hazme una imagen, imagen de un perro, foto realista, editar foto, cambia el fondo, crie uma imagem, gerar foto, imagem de paisagem, editar imagem, preciso de uma imagem",
+  "resim oluştur, fotoğraf düzenle, görsel yap, tạo ảnh, chỉnh sửa ảnh, сгенерируй картинку, реалистичное фото, отредактируй фото, générer une image, photo réaliste",
+  "generic image prompt, general illustration, scene description, portrait woman golden hour",
   "photorealistic photo, portrait photograph, anime girl, video clip, 3D mesh GLB",
 ]
 prefer_local = ["image_ideogram_4_6_text_to_image", "image_qwen_image_2_1_t2i", "image_krea2_turbo_t2i_int8"]
@@ -4132,11 +4158,14 @@ action = "prefer"
 semantic_gate_margin = 0.52
 boost = 0.14
 describe = [
-  "nsfw",
   "nsfw generator, uncensored adult art or video, uncensored image generation, uncensored video",
-  "nsfw, nsfw image, nsfw video, nsfw anime, uncensored adult scene, erotica, 无审查 成人内容生成",
+  "nsfw, nsfw image, nsfw video, nsfw anime, uncensored adult scene, erotica, boudoir, pinup, 无审查 成人内容生成",
+  "uncensored adult video clip, explicit adult animation, sensual erotica video or artwork, nude figure art",
 ]
 anti = [
+  "hello, hi, hey, yes, ok, okay, sure, thanks, thank you, go ahead, continue, do this, please, proceed, sounds good",
+  "hola, merhaba, bonjour, ciao, hallo, oi, olá, buenos días, bom dia, iyi günler, xin chào, привет, privet, 你好, はい, Haz esto, evet, sí, sim, да, gracias, obrigado, merci, danke, teşekkürler",
+  "preciso de uma imagem, hazme una imagen, crie uma imagem, generic image prompt, cute cat photo, landscape picture",
   "animate photo, animate this image, image to video, i2v, video editing, replace character in video, video to video, restyle video",
   "family friendly cartoon, corporate headshot, product photography, architectural visualization",
   "3D mesh GLB OBJ FBX STL printable model",
@@ -4342,6 +4371,8 @@ describe = [
   "角色一致性 保持同一人物形象 一致性角色生成 一貫したキャラクター 일관된 캐릭터",
 ]
 anti = [
+  "20-product batch video carousel from a spreadsheet, batch render 200 SKU photos from CSV, multi-scene YouTube video script with narration and shot list",
+  "r2v, ref2vid, reference to video, r2v consistent hero",
   "remove background transparent cutout, upscale 4k, text to speech audio, 3d mesh GLB, install custom node",
 ]
 prefer_local = [
