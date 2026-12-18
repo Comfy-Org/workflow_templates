@@ -9,7 +9,7 @@ name: Release Full Scan
 # and the thumbnails — and the outcome is posted as one report.
 #
 # Triggers
-#   - label `release` added to a PR (removing and re-adding re-runs it)
+#   - label `full-scan` or `release` added to a PR (removing and re-adding re-runs it)
 #   - manual run (Actions -> Release Full Scan -> Run workflow)
 #
 # Blocking: frontend zod schema, validate-templates, validate-manifests,
@@ -43,12 +43,11 @@ permissions:
 
 jobs:
   full-scan:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'release'
+    if: github.event_name == 'workflow_dispatch' || contains(fromJSON('["release","full-scan"]'), github.event.label.name)
     runs-on: ubuntu-latest
-    # Job-level and keyed on the label: any other `labeled` event opens its own
-    # group instead of canceling a release scan that is already running.
+    # Both labels update the same PR report. Unrelated events skip this job.
     concurrency:
-      group: release-full-scan-${{ github.ref }}-${{ github.event.label.name || 'dispatch' }}
+      group: release-full-scan-${{ github.ref }}
       cancel-in-progress: true
     env:
       FRONTEND_REF: ${{ vars.FRONTEND_SCHEMA_REF || 'main' }}
@@ -158,15 +157,16 @@ jobs:
           --no-fail 2>&1 | tee compat.log
         echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
-    - name: Validate model notes across all templates (release label only)
-      if: github.event_name == 'pull_request' && github.event.label.name == 'release'
+    - name: Validate model notes across all templates (full-scan or release label)
+      if: github.event_name == 'pull_request'
       id: notes
       continue-on-error: true
       env:
         BASE_SHA: ${{ github.event.pull_request.base.sha }}
       run: |
         set -o pipefail
-        python3 scripts/validate/validate_template_notes.py --compare-base "$BASE_SHA" 2>&1 | tee notes.log
+        python3 scripts/validate/validate_template_notes.py --compare-base "$BASE_SHA" \
+          --markdown-output notes.md 2>&1 | tee notes.log
 
     # --------------------------------------------------------------- report --
     - name: Assemble the report
@@ -198,6 +198,9 @@ jobs:
           --compat-json compat_report.json \
           --out release_scan.md \
           --total "${{ steps.count.outputs.total }}"
+        if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ -f notes.md ]; then
+          cat notes.md >> release_scan.md
+        fi
         cat release_scan.md >> "$GITHUB_STEP_SUMMARY"
       env:
         STEPS_NOTES: ${{ steps.notes.outcome == 'success' && '0' || '1' }}
@@ -218,6 +221,7 @@ jobs:
           zod.log
           templates.log
           notes.log
+          notes.md
           manifests.log
           inputs.log
           thumbnails.log
@@ -234,13 +238,15 @@ jobs:
         script: |
           const fs = require('fs')
           const marker = '<!-- release-full-scan -->'
-          const body = `${marker}\n${fs.readFileSync('release_scan.md', 'utf8')}`
+          const report = fs.readFileSync('release_scan.md', 'utf8')
+          const body = `${marker}\n` + (report.length <= 64000 ? report :
+            report.slice(0, 64000) + '\n\nSee the release-full-scan artifact for the complete report.')
           const { owner, repo } = context.repo
           const issue_number = context.payload.pull_request.number
           const comments = await github.paginate(github.rest.issues.listComments, {
             owner, repo, issue_number, per_page: 100
           })
-          const existing = comments.find((c) => c.body?.includes(marker))
+          const existing = comments.find((c) => c.user.login === 'github-actions[bot]' && c.body?.startsWith(marker))
           if (existing) {
             await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body })
           } else {

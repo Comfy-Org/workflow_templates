@@ -358,6 +358,20 @@ class TemplateScopeTests(unittest.TestCase):
         self.assertIn("::error file=templates/new.json,title=note_not_written", log)
         self.assertIn("New errors: 1", log)
 
+    def test_report_prioritizes_new_errors_and_includes_fixes(self):
+        self.write("new.json", "x.pt")
+        self.commit()
+        report = self.root / "notes.md"
+        code, log = self.validate("--compare-base", "HEAD^", "--markdown-output", str(report))
+        self.assertEqual(code, 1, log)
+        body = report.read_text()
+        self.assertLess(body.index("New error (1)"), body.index("Hint (2)"))
+        self.assertIn("templates/new.json", body)
+        self.assertIn("x.pt", body)
+        self.assertIn("Add a MarkdownNote", body)
+        self.assertIn("templates/untouched.json", body)
+        self.assertNotIn("::warning", log)
+
     def test_invalid_base_is_an_infrastructure_error(self):
         code, log = self.validate("--compare-base", "origin/no-such-ref")
         self.assertEqual(code, 2, log)

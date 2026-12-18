@@ -6,7 +6,7 @@ model note, every model file loaded by its nodes must be mentioned in the note,
 and a node's positional ``widgets_values`` must agree with its
 ``widgets_values_named`` mirror on the model file names.
 
-Ordinary PRs use --changed-only. Adding the release label scans all templates.
+Ordinary PRs use --changed-only. Adding full-scan or release scans all templates.
 New workflows loading models must include a model note.
 In --compare-base mode, violations already present on main are
 reported as pre-existing and do not fail a PR, so only newly introduced
@@ -523,6 +523,27 @@ def _print_group(filename: str, lines: List[str]) -> None:
         print(f"  {line}")
 
 
+_FIXES = {
+    "note_missing_model": "Add the exact filename and download link to the model note.",
+    "note_not_written": "Add a MarkdownNote listing the required model files and download links.",
+    "widget_named_mismatch": (
+        "Align each named widget with its positional model path and re-export the workflow."
+    ),
+    "json_parse_error": "Repair the workflow JSON and re-run validation.",
+}
+
+
+def _report_row(status: str, filename: str, issue: Issue) -> str:
+    def cell(value: str) -> str:
+        # Keep workflow-supplied values inside one inline-code table cell.
+        return " ".join(value.split()).replace("`", "'").replace("|", r"\|")
+
+    return (
+        f"| {status} | `templates/{cell(filename)}` | `{cell(issue.message)}` "
+        f"| {_FIXES[issue.kind]} |"
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Validate workflow template model notes and widget mirrors."
@@ -542,6 +563,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--changed-only", action="store_true",
         help="Scan only templates changed between the base commit and HEAD.",
     )
+    parser.add_argument("--markdown-output", type=Path, help="Write PR findings and fixes.")
     return parser
 
 
@@ -591,6 +613,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         return 2
 
+    report = {"New error": [], "Existing": [], "Hint": []}
     new_error_count = 0
     pre_existing_count = 0
     hint_count = 0
@@ -616,6 +639,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 and filename not in base_issues
             )
             if issue.hint and not missing_new_note:
+                report["Hint"].append((filename, issue))
                 hint_count += 1
                 lines.append(f"HINT [{issue.kind}] {issue.message}")
                 annotations.append(("warning", issue.kind, issue.message))
@@ -624,6 +648,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             total_errors += 1
             key = (issue.kind, issue.message)
             if base_issues is not None and key in base_error_keys:
+                report["Existing"].append((filename, issue))
                 pre_existing_count += 1
                 lines.append(
                     f"PRE-EXISTING ERROR [{issue.kind}] {issue.message} (non-blocking)"
@@ -632,6 +657,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     ("warning", f"{issue.kind} (pre-existing)", issue.message)
                 )
             else:
+                report["New error"].append((filename, issue))
                 new_error_count += 1
                 lines.append(f"ERROR [{issue.kind}] {issue.message}")
                 annotations.append(("error", issue.kind, issue.message))
@@ -641,6 +667,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if is_github_actions and (changed is None or f"templates/{filename}" in changed):
                 for level, title, message in annotations:
                     _emit_annotation(level, filename, title, message)
+
+    if args.markdown_output:
+        details = ["", "### Template model notes", ""]
+        if not any(report.values()):
+            details.append("No findings.")
+        for status, findings in report.items():
+            if not findings:
+                continue
+            details.extend([
+                f"<details{' open' if status == 'New error' else ''}>",
+                f"<summary>{status} ({len(findings)})</summary>", "",
+                "| Status | Workflow | Finding | Suggested fix |",
+                "| --- | --- | --- | --- |",
+            ])
+            details.extend(_report_row(status, name, issue) for name, issue in findings)
+            details.extend(["", "</details>", ""])
+        args.markdown_output.write_text("\n".join(details) + "\n", encoding="utf-8")
 
     # Summary
     print()
