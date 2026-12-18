@@ -64,7 +64,7 @@ Also runs workflow I/O extraction via `generate_workflow_io.py` before locale sy
 | `validate-blueprints.yml` | `validate/validate_blueprints.py`, `validate/slot_index.py`, `blueprints/import_blueprints.py`, `sync/sync_blueprints.py` |
 | `link-checker.yml` | `validate/check_links.py`, `data/whitelist.json` |
 | `model-analysis.yml` | `validate/analyze_models.py`, `data/whitelist.json` |
-| `validate-template-notes.yml` | `validate/validate_template_notes.py` checks changed workflows. New workflows loading models require a model note. Add **`full-scan`** for a library-wide PR report with suggested fixes. The **`release`** label also includes notes in the release scan and can publish packages on merge. |
+| `validate-template-notes.yml` | `validate/validate_template_notes.py` checks changed workflows. New workflows loading models require a model note. Add **`full-scan`** for a library-wide PR report with suggested fixes. Each push or reopen refreshes the report while the label remains. The **`release`** label also includes notes in the release scan and can publish packages on merge. |
 | `validate-widget-types.yml` | `validate/check_widget_types.py` (live ComfyUI `master` `/object_info`: PRs fail on changed templates via `--blocking-files`; label **`full-scan`** for library-wide slot failure; push/manual fail coercible types only, slot drift warnings — #1387-class) |
 | `report-comfyui-node-compat.yml` | `comfyui_node_compat/check.py --static-scan` (deprecated baseline; PR comment only — **does not** check widget slots) |
 | `check_input_assets.yml`, `generate-upload-json.yml` | `validate/check_input_assets.py` |
