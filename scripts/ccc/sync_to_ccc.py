@@ -295,7 +295,7 @@ class Catalog:
         # across two runs with a different rev is an idempotency conflict, and the media API
         # answers 409 for it (the same key + same body would just replay the cached 201).
         idem = "ccc-media-" + hashlib.sha256(
-            (uid + role + name + sha256_file(path) + str(rev)).encode()).hexdigest()[:32]
+            (uid + role + name + sha256_file(path) + str(rev) + str(change_id)).encode()).hexdigest()[:32]
         with open(path, "rb") as fh:
             files = {"file": (path.name, fh.read())}
         return self.call("POST", "/draft/media", files=files, idem=idem, data={
@@ -1344,6 +1344,10 @@ class Syncer:
                     refs["api_workflow"] = current_version["api"]
                 else:
                     uploads.append(("api_workflow", "r2", f"{slug}/workflow-api-v1.json", api_path))
+            elif current_version.get("api"):
+                # no-graph (or a conversion that could not run): never drop the API twin the
+                # record already carries — only the UI graph may change.
+                refs["api_workflow"] = current_version["api"]
         for role, src, name, path in uploads:
             existing = existing_refs.get(role)
             if existing and existing.get("id"):
