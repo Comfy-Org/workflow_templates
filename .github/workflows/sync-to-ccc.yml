@@ -1,23 +1,21 @@
-name: CCC ledger check (no catalog writes)
+name: Sync templates to CCC (draft only)
 
-# The Content Catalog sync is NOT run by CI.
+# Validates the CCC identity ledger, unit tests, and public taxonomy.toml on every PR and push,
+# and syncs changed templates to the Comfy Content Catalog as DRAFTS when enabled.
 #
-# Rule: drafts are written from a person's machine, with the key that already lives beside the
-# checkout, and never automatically. This workflow used to run the sync on push to main behind
-# `CCC_SYNC_ENABLED` + `secrets.CCC_API_KEY`; that secret was never set, so every run only
-# printed "CCC_API_KEY is not set — the sync was skipped" and the green check said nothing
-# about the catalog. Removed instead of left looking like a sync.
+# Required repository configuration (for the optional draft sync job only; ledger/tests need none):
+#   secret  CCC_API_KEY        Comfy Cloud / Catalog API key
+#   var     CCC_API_BASE_URL   default https://cloud.comfy.org
+#   var     CCC_PUBLIC_ORIGIN  default https://comfy.org
+#   var     CCC_SYNC_ENABLED   'true' to enable push/manual draft writes; unset = skip push sync
 #
-# What runs here is offline only: the scripts must import, and the ledger must load and still
-# agree with templates/index.json. A real sync is a deliberate local run:
-#
-#   export CCC_API_KEY=…            # your own key, from the machine that runs the sync
-#   python scripts/ccc/ccc_sync.py status
-#   python scripts/ccc/ccc_sync.py push --stems <stem> [--write]
-#
-# Publishing stays manual: the catalog refuses the key on /draft/publish by design. `/draft/publish`
-# also refuses two records that share a template_name (case-insensitive), a template surface its
-# include_on_distributions excludes, and local_templates on a template that needs custom nodes.
+# Notes:
+#   * Every draft sync is serialised via the `ccc-catalog-draft` concurrency group because
+#     `expected_draft_rev` is one global CAS token for the shared draft.
+#   * Pull requests never write to the catalog; only the offline ledger + pytest job runs on PRs.
+#   * Publishing stays manual: `/draft/publish` refuses API keys by design, and also rejects
+#     duplicate `template_name` values, disallowed `include_on_distributions` surfaces, and
+#     `local_templates` on templates requiring custom nodes.
 
 on:
   pull_request:
@@ -26,34 +24,69 @@ on:
     paths:
       - 'templates/*.json'
       - 'scripts/ccc/**'
+      - 'tests/ccc/**'
+      - 'taxonomy.toml'
+      - '.github/workflows/sync-to-ccc.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'templates/*.json'
+      - '!templates/index*.json'
+      - 'scripts/ccc/**'
+      - 'tests/ccc/**'
+      - 'taxonomy.toml'
       - '.github/workflows/sync-to-ccc.yml'
   workflow_dispatch:
-
-concurrency:
-  group: ccc-ledger-check-${{ github.ref }}
-  cancel-in-progress: true
+    inputs:
+      templates:
+        description: 'Space-separated template stems, or "all"'
+        required: true
+        default: 'all'
+      write:
+        description: 'Really write drafts (needs repo variable CCC_SYNC_ENABLED=true)'
+        type: boolean
+        default: false
+      no_media:
+        description: 'Skip cover/sample uploads (fast metadata & available_surfaces backfill)'
+        type: boolean
+        default: false
+      jobs:
+        description: 'Parallel read/convert workers (catalog writes stay sequential)'
+        default: '4'
+      shard:
+        description: 'Split a long run: "1/4", "2/4", ... Leave empty for a single run'
+        default: ''
 
 permissions:
   contents: read
 
 jobs:
   ledger:
-    if: github.repository_owner == 'Comfy-Org'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    concurrency:
+      group: ccc-ledger-check-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           sparse-checkout: |
-            templates/
+            templates/index.json
             scripts/ccc/
+            tests/ccc/
+            taxonomy.toml
           sparse-checkout-cone-mode: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest requests
 
       - name: Compile the sync scripts
         run: python -m compileall -q scripts/ccc
@@ -91,3 +124,125 @@ jobs:
 
           print('ledger ok: every entry carries a uid, every stem exists in the index')
           PY
+
+      - name: Run CCC surface and taxonomy unit tests
+        run: pytest -q tests/ccc
+
+  sync:
+    needs: ledger
+    # Runs only in Comfy-Org on manual dispatch or on push to main when CCC_SYNC_ENABLED=true.
+    if: >-
+      github.repository_owner == 'Comfy-Org' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && vars.CCC_SYNC_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: ccc-catalog-draft
+      cancel-in-progress: false
+    env:
+      # A write requires both the repo kill-switch and explicit push/dispatch intent.
+      CCC_SYNC_WRITE: ${{ vars.CCC_SYNC_ENABLED == 'true' && (github.event_name == 'push' || inputs.write == true) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            templates/
+            scripts/ccc/
+            taxonomy.toml
+          sparse-checkout-cone-mode: false
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pillow comfy-cli
+
+      - name: Work out which templates to sync
+        id: targets
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TEMPLATES: ${{ inputs.templates }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          echo "write=$CCC_SYNC_WRITE" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ "$INPUT_TEMPLATES" = "all" ]; then
+              echo "mode=all" >> "$GITHUB_OUTPUT"
+              echo "stems=" >> "$GITHUB_OUTPUT"
+            else
+              stems=$(printf '%s\n' $INPUT_TEMPLATES | sed 's#^templates/##; s#\.json$##' | tr '\n' ' ')
+              echo "mode=list" >> "$GITHUB_OUTPUT"
+              echo "stems=$stems" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BEFORE..$AFTER" -- 'templates/*.json' | grep -v 'templates/index' || true)
+          stems=$(printf '%s\n' "$changed" | sed -n 's#^templates/\(.*\)\.json$#\1#p' | tr '\n' ' ')
+          echo "changed=$changed"
+          echo "mode=list" >> "$GITHUB_OUTPUT"
+          echo "stems=$stems" >> "$GITHUB_OUTPUT"
+
+      - name: Run sync (dry run unless writes are enabled)
+        if: steps.targets.outputs.mode == 'all' || steps.targets.outputs.stems != ''
+        env:
+          CCC_API_KEY: ${{ secrets.CCC_API_KEY }}
+          COMFY_CLOUD_API_KEY: ${{ secrets.CCC_API_KEY }}
+          CCC_API_BASE_URL: ${{ vars.CCC_API_BASE_URL || 'https://cloud.comfy.org' }}
+          CCC_PUBLIC_ORIGIN: ${{ vars.CCC_PUBLIC_ORIGIN || 'https://comfy.org' }}
+          MODE: ${{ steps.targets.outputs.mode }}
+          STEMS: ${{ steps.targets.outputs.stems }}
+          WRITE: ${{ steps.targets.outputs.write }}
+          NO_MEDIA: ${{ inputs.no_media }}
+          RUN_ID: ${{ github.run_id }}
+          JOBS: ${{ inputs.jobs }}
+          SHARD: ${{ inputs.shard }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CCC_API_KEY:-}" ]; then
+            echo "::warning::CCC_API_KEY secret is not configured; skipping catalog sync"
+            exit 0
+          fi
+          args=()
+          if [ "$MODE" = "all" ]; then
+            args+=(--all)
+          else
+            # shellcheck disable=SC2206 - stems is a space separated list
+            args+=(--stems $STEMS)
+          fi
+          args+=(--jobs "${JOBS:-4}")
+          if [ -n "${SHARD:-}" ]; then
+            args+=(--shard "$SHARD")
+          fi
+          if [ "${NO_MEDIA:-false}" = "true" ]; then
+            args+=(--no-media)
+          elif [ "$MODE" = "list" ]; then
+            # A graph-only edit leaves every metadata field identical; re-upload media for the
+            # templates a push actually touched.
+            args+=(--force-media)
+          fi
+          if [ "$WRITE" = "true" ]; then
+            args+=(--change-id "ci-sync-$RUN_ID")
+            echo "::notice::writing drafts, change id ci-sync-$RUN_ID"
+          else
+            args+=(--dry-run --change-id "ci-dryrun-$RUN_ID")
+            echo "::notice::dry run, no catalog writes"
+          fi
+          python scripts/ccc/sync_to_ccc.py "${args[@]}"
+
+      - name: Upload converted graphs and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccc-sync-${{ github.run_id }}
+          path: |
+            .ccc-work/
+          retention-days: 14
