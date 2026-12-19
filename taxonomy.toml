@@ -1,4 +1,6 @@
-# taxonomy-v02-21: zero-anti clean taxonomy for STE-W3 Arm B (z_task 192d bounded discriminative hull)
+# taxonomy-v02-22: zero-anti clean taxonomy for STE-W3 Arm B (z_task 192d bounded discriminative hull)
+# Forensic audit fixes: nb2/nb2.1 aliases, zero stale rename keys, modality_overrides for character_swap/runway_ref,
+# audio_stt LLM demotions, game_asset_dual 3D mesh ranking, dedicated relight/lipsync top ordering, bare-family ordering.
 # CLUSTER RANKING v0.2.4 (v0.2.3 + opt-in: no per-template anti_vecs, capped sample_searches, supported_versions/aliases,
 # guarded >160-token long-prompt windowing, dictionary-word context guard, local-hardware run guard, file-compat flex,
 # explicit-'locally' local-first, fallback_templates for non-agent surfaces, Apple Silicon mps + supported_backends)
@@ -248,9 +250,6 @@ title = "Z-Image-Turbo: Text to Image (Int8)"
 [catalog.rename."template_eric_exploded_view"]
 title = "Exploded View Animation (Seedance 2.0 + Nano Banana 2)"
 
-[catalog.rename."template_qwen_multiangle.app"]
-title = "Qwen Multi-Angle 3D Camera (No Text Prompt)"
-
 [catalog.rename."templates_all_in_one_image_edit_models.app"]
 title = "1 input and multiple editing model comparison (App)"
 
@@ -259,9 +258,6 @@ title = "Art Machine"
 
 [catalog.rename."templates_mjm_airt_machine_api"]
 title = "Art Machine (API)"
-
-[catalog.rename."templates_ohneis_i2v"]
-title = "Prompt to Image & Video (Kling + Nano Banana Pro)"
 
 [catalog.rename."templates_rob_image_to_real.app"]
 title = "Illustration to Realism (App)"
@@ -292,8 +288,10 @@ title = "SCAIL-2: Character Replacement (Int8)"
 # ==============================================================================
 
 [catalog.modality_overrides]
-# Fix geometry-audit metadata bug cleanly
+# Fix geometry-audit & forensic-audit metadata bugs cleanly
 utility_video_segment_sam3 = "video"
+image_minimax_h3_image_character_swap = "image"
+api_runway_reference_to_image = "image"
 
 [catalog.supported_versions]
 # Consolidated dropdown-superset workflows exposing older model versions directly in their node dropdown
@@ -303,8 +301,10 @@ api_tripo3_5_multiview_to_model = ["3.5", "3.1", "3.0", "2.5"]
 
 [catalog.aliases]
 "image_z_image_turbo" = ["zimage", "z-image", "z image", "zit"]
-"video_minimax_h3_t2v" = ["hailuo t2v", "minimax hailuo"]
-"video_minimax_h3_i2v" = ["hailuo i2v", "minimax hailuo i2v"]
+"video_minimax_h3_t2v" = ["hailuo t2v", "minimax hailuo", "h3", "minimax h3"]
+"video_minimax_h3_i2v" = ["hailuo i2v", "minimax hailuo i2v", "h3", "minimax h3"]
+"api_minimax_h3_max_t2v" = ["h3", "h3 max", "hailuo max t2v"]
+"api_minimax_h3_max_i2v" = ["h3", "h3 max", "hailuo max i2v"]
 "video_minimax_h3_r2v" = ["hailuo r2v", "minimax hailuo r2v"]
 "api_minimax_h3_max_lipsync" = ["hailuo lipsync", "hailuo max"]
 "audio-chatterbox_tts" = ["tts"]
@@ -312,6 +312,8 @@ api_tripo3_5_multiview_to_model = ["3.5", "3.1", "3.0", "2.5"]
 "audio_ace_step1_5_xl_turbo" = ["bgm"]
 "api_bytedance_seedance2_5_flash_t2v" = ["dreamina", "dreamina video"]
 "api_bytedance_seedream_5_5_t2i" = ["dreamina", "dreamina image"]
+"api_nano_banana_2_1_t2i" = ["nb2", "nb2.1", "nano banana 2.1", "nano banana 2"]
+"api_nano_banana_2_1_image_edit" = ["nb2", "nb2.1", "nb2 edit", "nb2.1 edit", "nano banana 2.1 edit"]
 "api_nano_banana_pro_3_t2i" = ["nano banana 3", "nb3"]
 "api_nano_banana_pro_3_image_edit" = ["nano banana 3 edit", "nb3 edit"]
 "api_openai_gpt_image_26_sunburst_t2i" = ["chatgpt image", "sunburst"]
@@ -325,6 +327,19 @@ flux_dev_full_text_to_image = ["Flux Dev", "Flux.1 Dev", "Flux 1 Dev"]
 flux_dev_checkpoint_example = ["Flux Dev", "Flux.1 Dev", "Flux 1 Dev"]
 "image_flux.1_fill_dev_OneReward" = ["Flux Dev Fill", "Flux.1 Fill Dev", "Flux 1 Dev Fill", "Flux Fill Dev"]
 flux_fill_inpaint_example = ["Flux Dev Fill", "Flux Fill"]
+# Bare-brand flagship aliases (Kling video + image balance, LTX open-weight + pro, Ideogram flagship)
+"api_kling4_t2v" = ["kling", "kling video"]
+"api_kling4_i2v" = ["kling", "kling i2v", "kling video"]
+"api_kling45_preview_t2v" = ["kling", "kling 4.5"]
+"api_kling45_preview_i2v" = ["kling", "kling 4.5"]
+"video_ltx2_5_t2v" = ["ltx video", "ltx"]
+"video_ltx2_5_i2v" = ["ltx video", "ltx"]
+"video_ltx2_3_t2v" = ["ltx video", "ltx"]
+"video_ltx2_3_i2v" = ["ltx video", "ltx"]
+"api_ltx2_5_t2v" = ["ltx video", "ltx"]
+"api_ltx2_5_i2v" = ["ltx video", "ltx"]
+"image_ideogram_4_6_text_to_image" = ["ideogram 4.6", "ideogram t2i"]
+"api_ideogram_v4_6_t2i" = ["ideogram 4.6", "ideogram t2i"]
 
 [[region]]
 id = "image_t2i_general"
@@ -485,9 +500,30 @@ describe = [
   "product scene relight, change lighting on photo, 商品溶图打光 换背景重光照 商品合成・リライト",
 ]
 anti = []
-prefer_local = ["templates_rob_portrait_light_migration.app", "image_ideogram_4_6_image_edit", "image_qwen_image_2_1_image_edit"]
-prefer_partner = ["api_nano_banana_pro", "api_beeble_switchx_image_edit"]
-cluster_order = ["image_qwen_image_2_1_image_edit", "api_nano_banana_pro", "image_ideogram_4_6_image_edit", "api_beeble_switchx_image_edit", "templates_rob_portrait_light_migration.app"]
+prefer_local = [
+  "templates_rob_portrait_light_migration.app",
+  "templates-portrait_light_migration",
+  "image_qwen_image_edit_2509_relight",
+  "templates-qwen_image_edit-crop_and_stitch-fusion",
+  "image_qwen_image_2_1_image_edit",
+  "image_ideogram_4_6_image_edit",
+]
+prefer_partner = [
+  "api_magnific_image_relight",
+  "api_beeble_switchx_image_edit",
+  "api_nano_banana_pro",
+]
+cluster_order = [
+  "templates_rob_portrait_light_migration.app",
+  "api_magnific_image_relight",
+  "api_beeble_switchx_image_edit",
+  "templates-portrait_light_migration",
+  "image_qwen_image_edit_2509_relight",
+  "templates-qwen_image_edit-crop_and_stitch-fusion",
+  "image_qwen_image_2_1_image_edit",
+  "api_nano_banana_pro",
+  "image_ideogram_4_6_image_edit",
+]
 enforce_cluster_rank = true
 demote = ["templates-product_scene_relight"]
 prompt_guide = "prompts/enhancer/v1/kinds/edit.md"
@@ -668,9 +704,32 @@ describe = [
   "lip sync video, talking head avatar, audio driven portrait video animation, dubbing video clip, 对口型 数字人说话 视频配音口型同步",
 ]
 anti = []
-prefer_local = ["video_ltx2_3_ia2v", "video_wan2_1_infinitetalk"]
-prefer_partner = ["api_bytedance_omnihuman_2_0", "api_veed_lipsync_2_0", "api_bytedance_seed_audio1_5_video_dubbing", "api_minimax_h3_max_lipsync", "api_creatify_aurora_2_avatar"]
-cluster_order = ["api_bytedance_omnihuman_2_0", "api_creatify_aurora_2_avatar", "video_ltx2_3_ia2v", "api_veed_lipsync_2_0", "api_minimax_h3_max_lipsync", "video_wan2_1_infinitetalk", "api_bytedance_seed_audio1_5_video_dubbing"]
+prefer_local = [
+  "video_wan2_1_infinitetalk",
+  "templates_liveportrait.app",
+  "video_ltx2_3_ia2v",
+]
+prefer_partner = [
+  "api_sync_so_talking_image",
+  "api_bytedance_omnihuman_2_0",
+  "api_sync_so_lip_sync_video",
+  "api_veed_lipsync_2_0",
+  "api_minimax_h3_max_lipsync",
+  "api_creatify_aurora_2_avatar",
+  "api_bytedance_seed_audio1_5_video_dubbing",
+]
+cluster_order = [
+  "video_wan2_1_infinitetalk",
+  "templates_liveportrait.app",
+  "api_sync_so_talking_image",
+  "api_bytedance_omnihuman_2_0",
+  "api_sync_so_lip_sync_video",
+  "api_veed_lipsync_2_0",
+  "api_minimax_h3_max_lipsync",
+  "api_creatify_aurora_2_avatar",
+  "api_bytedance_seed_audio1_5_video_dubbing",
+  "video_ltx2_3_ia2v",
+]
 enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/video.md"
 enhance_policy = "rewrite_with_motion_and_audio"
@@ -1142,9 +1201,99 @@ reason = "Bare ElevenLabs queries should serve flagship Eleven v4 Text to Speech
 
 [[override]]
 template = "templates_text_prompt_to_360hdr.app"
-require_any_keyword = ["360", "hdr", "hdri", "panorama", "equirectangular", "skybox"]
-penalty = 0.15
-reason = "Prevent 360 HDR panorama template from hijacking bare SeedVR2 upscaler lookups."
+require_any_keyword = ["360", "hdr", "hdri", "panorama", "panoramic", "equirectangular", "skybox", "environment map"]
+penalty = 0.35
+reason = "Keep Equirectangular HDR Skybox behind 3D mesh/character generators unless 360/HDRI/skybox is requested."
+
+[[override]]
+template = "api_kling_vto"
+require_any_keyword = ["try on", "virtual try", "outfit", "clothing", "garment", "vto", "vton"]
+penalty = 0.25
+reason = "Keep Kling Virtual Try-On behind flagship Kling video/image workflows unless try-on is requested."
+
+[[override]]
+template = "api_ltx_video_compositing"
+require_any_keyword = ["compositing", "composite", "vfx", "green screen"]
+penalty = 0.35
+reason = "Keep LTX VFX Compositing behind flagship LTX-2.5/2.3 T2V/I2V on bare LTX queries."
+
+[[override]]
+template = "api_ltx_video_shot_edit"
+require_any_keyword = ["shot edit", "vfx", "video edit", "edit video"]
+penalty = 0.35
+reason = "Keep LTX VFX Shot Edit behind flagship LTX-2.5/2.3 T2V/I2V on bare LTX queries."
+
+[[override]]
+template = "api_ltx_video_reframe"
+require_any_keyword = ["reframe", "aspect ratio", "vfx", "outpaint"]
+penalty = 0.35
+reason = "Keep LTX VFX Reframe behind flagship LTX-2.5/2.3 T2V/I2V on bare LTX queries."
+
+[[override]]
+template = "video_wan2_2_14B_flf2v"
+require_any_keyword = ["flf2v", "first", "last", "frame", "keyframe", "transition", "morph", "interpolate"]
+penalty = 0.14
+reason = "Keep Wan 2.2 FLF2V behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
+
+[[override]]
+template = "video_wan2_2_14B_fun_camera"
+require_any_keyword = ["camera", "pan", "zoom", "orbit", "dolly", "fun"]
+penalty = 0.14
+reason = "Keep Wan 2.2 Fun Camera behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
+
+[[override]]
+template = "video_wan2_2_14B_fun_control"
+require_any_keyword = ["control", "controlnet", "pose", "depth", "canny", "fun"]
+penalty = 0.14
+reason = "Keep Wan 2.2 Fun Control behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
+
+[[override]]
+template = "video_wan2_2_14B_fun_inpaint"
+require_any_keyword = ["inpaint", "mask", "fill", "fun"]
+penalty = 0.14
+reason = "Keep Wan 2.2 Fun Inpaint behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
+
+[[override]]
+template = "video_wan2_2_5B_fun_control"
+require_any_keyword = ["control", "controlnet", "pose", "depth", "canny", "fun"]
+penalty = 0.14
+reason = "Keep Wan 2.2 5B Fun Control behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
+
+[[override]]
+template = "video_wan2_2_5B_fun_inpaint"
+require_any_keyword = ["inpaint", "mask", "fill", "fun"]
+penalty = 0.14
+reason = "Keep Wan 2.2 5B Fun Inpaint behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
+
+[[override]]
+template = "api_ideogram_p_image_t2i"
+require_any_keyword = ["p-image", "p image", "p_image"]
+penalty = 0.14
+reason = "Keep Ideogram 4.6 flagship T2I ahead of P-Image on bare ideogram queries."
+
+[[override]]
+template = "api_ideogram_v4_5_precise_image_edit"
+require_any_keyword = ["precise", "edit", "inpaint", "mask", "4.5"]
+penalty = 0.14
+reason = "Keep Ideogram 4.6 flagship T2I ahead of 4.5 Precise Edit on bare ideogram queries."
+
+[[override]]
+template = "api_ideogram_v4_6_precise_image_edit"
+require_any_keyword = ["precise", "edit", "inpaint", "mask"]
+penalty = 0.12
+reason = "Keep Ideogram 4.6 flagship T2I ahead of Precise Edit on bare ideogram queries."
+
+[[override]]
+template = "api_ideogram_vector_1_text_to_svg"
+require_any_keyword = ["vector", "svg", "logo", "icon"]
+penalty = 0.18
+reason = "Keep Ideogram 4.6 flagship T2I ahead of Vector SVG on bare ideogram queries."
+
+[[override]]
+template = "api_ideogram_vector_1_image_to_svg"
+require_any_keyword = ["vector", "svg", "logo", "icon"]
+penalty = 0.18
+reason = "Keep Ideogram 4.6 flagship T2I ahead of Vector SVG on bare ideogram queries."
 
 [[override]]
 template = "video_wan2_2_14B_t2v"
@@ -3667,29 +3816,44 @@ enhance_policy = "rewrite_with_motion_and_audio"
 
 [[region]]
 id = "game_asset_dual"
-inputs = ["none"]
-output_modalities = ["image", "3d"]
-interleave_modalities = ["image", "3d"]
+inputs = ["none", "image"]
+output_modalities = ["3d", "image"]
+interleave_modalities = ["3d", "image"]
 action = "prefer"
 boost = 0.14
+semantic_gate_margin = 0.65
 describe = [
   "stylized game prop asset, 3d game weapon asset, low poly game prop, game ready 3d asset, rpg potion bottle 3d asset",
   "game prop asset, stylized game item, rpg weapon concept and 3d asset, 游戏道具资产 奇幻武器道具 低多边形游戏资产",
 ]
 anti = []
 prefer_local = [
-  "image_krea2_turbo_t2i_int8",
   "3d_hunyuan3d-v2.1",
-  "image_moss_image_t2i",
   "3d_pixal3d_trellis2_image_to_model",
+  "image_moss_image_t2i",
+  "image_krea2_turbo_t2i_int8",
 ]
 prefer_partner = [
-  "3d_seed3d_3_0_image_to_model",
-  "api_openai_gpt_image_26_sunburst_t2i",
   "api_tripo3_5_text_to_model",
+  "api_hunyuan3d_3_6_text_to_model",
+  "api_meshy7_1_text_to_model",
+  "3d_seed3d_3_0_image_to_model",
   "api_nano_banana_pro_3_t2i",
+  "api_openai_gpt_image_26_sunburst_t2i",
 ]
-cluster_order = ["3d_seed3d_3_0_image_to_model", "api_nano_banana_pro_3_t2i", "image_moss_image_t2i", "api_tripo3_5_text_to_model", "3d_hunyuan3d-v2.1", "3d_pixal3d_trellis2_image_to_model", "api_openai_gpt_image_26_sunburst_t2i", "image_krea2_turbo_t2i_int8"]
+cluster_order = [
+  "api_tripo3_5_text_to_model",
+  "3d_hunyuan3d-v2.1",
+  "api_hunyuan3d_3_6_text_to_model",
+  "3d_pixal3d_trellis2_image_to_model",
+  "api_meshy7_1_text_to_model",
+  "3d_seed3d_3_0_image_to_model",
+  "image_moss_image_t2i",
+  "api_nano_banana_pro_3_t2i",
+  "image_krea2_turbo_t2i_int8",
+  "api_openai_gpt_image_26_sunburst_t2i",
+]
+demote = ["templates_text_prompt_to_360hdr.app"]
 enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/image.md"
 enhance_policy = "own_enhancer_or_passthrough"
@@ -4077,6 +4241,33 @@ cluster_order = [
   "api_elevenLabs_speech_to_text",
   "api_fishaudio_speech_to_text",
   "api_fishaudio_transcribe_2_pro",
+]
+demote = [
+  "api_anthropic_claude",
+  "api_anthropic_claude_fable5",
+  "api_anthropic_claude_fable5_1",
+  "api_anthropic_claude_opus_5",
+  "api_anthropic_claude_opus_5_5",
+  "api_anthropic_claude_sonnet5",
+  "api_google_gemini",
+  "api_google_gemini_4_hydrogen",
+  "api_openai_chat",
+  "api_openai_gpt6_astra",
+  "api_openrouter_gpt5_6_luna",
+  "api_openrouter_gpt5_6_sol",
+  "api_openrouter_gpt5_6_terra",
+  "api_openrouter_grok4_5",
+  "api_openrouter_kimi_k3",
+  "api_openrouter_llm",
+  "api_tencent_hy4",
+  "api_bytedance_seed",
+  "audio_ace_step_1_5_split_llm",
+  "llm_gemma4_text_gen",
+  "llm_qwen3_text_gen",
+  "llm_qwen3_5_text_gen",
+  "llm_qwen3vl_text_gen",
+  "template_seedance_2_0_plus_llm_prompt_helper",
+  "templates_rob_kling3_0_multishot_llm_product",
 ]
 enforce_cluster_rank = true
 prompt_guide = "prompts/enhancer/v1/kinds/other.md"
