@@ -1,26 +1,10 @@
-# taxonomy-v02-22: zero-anti clean taxonomy for STE-W3 Arm B (z_task 192d bounded discriminative hull)
-# Forensic audit fixes: nb2/nb2.1 aliases, zero stale rename keys, modality_overrides for character_swap/runway_ref,
-# audio_stt LLM demotions, game_asset_dual 3D mesh ranking, dedicated relight/lipsync top ordering, bare-family ordering.
-# CLUSTER RANKING v0.2.4 (v0.2.3 + opt-in: no per-template anti_vecs, capped sample_searches, supported_versions/aliases,
-# guarded >160-token long-prompt windowing, dictionary-word context guard, local-hardware run guard, file-compat flex,
-# explicit-'locally' local-first, fallback_templates for non-agent surfaces, Apple Silicon mps + supported_backends)
-# Derived from router-intent-mode-B-v02-2-ranked.toml across all 25 prefer clusters & 268 Mode B templates.
-# Enforces strict >= 50 sub-cell actor floor, clean bank v6.1, and hardware_reqs_v02.
-# DEMO-ONLY CONFIG (DRAFT, UNREVIEWED): Mode 4 — Mode B Tight Flagships + new suites (570b957; stock_generic=195, hide=35, name_only=570, rename=29; drive_* open)
-# Label: draft, unreviewed. New suites use unchecked draft search text.
-# Differs from configs/router-intent.toml ONLY in [catalog] + header comments.
+# taxonomy-v02-23: zero-anti clean taxonomy for STE-W3 Arm B (z_task 192d bounded discriminative hull)
+# Declarative intent routing overlay for the ComfyUI template search router.
+#
+# Simple C de-cruft pass: pruned 17 dead per-brand [[override]] blocks replaced by offline quality_score
+# + _AUX_TEMPLATE_RE, removed 16 unread legacy keys, and cleaned stale header comments.
 #
 # HARD RULE: An exact or near-exact catalog model-name match outranks every region preference, recency prior, and demotion.
-#
-# Ground-up declarative routing overlay for ComfyUI 800-template router (Head-less v3 RFC).
-#
-# Replaces the static 31-family taxonomy with a single unified `[[region]]` Potential Field
-# primitive: each region declares positive (`describe`) and repulsive (`anti`) anchors, input
-# file compatibility, action (`prefer` | `handoff_to_agent` | `closest_alternatives` | `demote`),
-# flagship template preferences (open-source & partner, favoring newer 2026 models per
-# routing-tree.md & taste-v2.4.md), and prompt-guide metadata.
-#
-# Evaluated at runtime in pure NumPy on `armA_ste_w2_packed.bin` (65.57 MB RAW, zero PyTorch).
 
 schema_version = "router-intent/1"
 
@@ -32,7 +16,6 @@ calibrated_date = "2026-12-08"
 tie_band = 0.06
 # Explicit named model override: when user names a model (lexical hit >= threshold or name_vec cos),
 # named templates beat region preferences and demotions (e.g. explicit "wan 2.2" or "qwen").
-name_override_cos = 0.72
 name_override_lex = 0.70
 # Smooth recency prior over template release date (2025-01 -> 2026-12) to favor newer 2026 releases.
 recency_weight = 0.055
@@ -45,38 +28,19 @@ handoff_min_margin = 0.035
 # M1 CJK bug fix: only short queries (<=6 CJK chars AND <=3 Latin words) are treated as bare name lookups.
 cjk_short_chars = 6
 latin_short_words = 3
-# Default preference mode: "open_first" (matches routing-tree.md / taste-v2.4.md) or "partner_first".
-prefer_mode = "open_first"
 # Hybrid raw_armA_H4 refusal-safety backstop (pure NumPy, <0.1 ms, zero PyTorch):
 # Consulted when no valid carried catalog model matches, no overlay serve region wins cleanly (`margin < 0.28`),
 # and no 800-catalog template has high task cosine (`< 0.60`).
 h4_backstop_cut = -0.08
 h4_serve_override_margin = 0.28
-h4_task_override_cos = 0.60
-h4_llm_exempt_margin = 0.28
-# Hard refusal backstop for non-short adversarial/Q&A/billing queries even if a model brand name is mentioned.
-h4_hard_refusal_cut = -0.35
 # Modality / LLM feature gate: M1 can set `allow_llm_templates = false` or `disabled_modalities = ["text"]`
 # (auto-disables text routing as well if the active catalog bank contains 0 `text`-modality templates).
 allow_llm_templates = true
 disabled_modalities = []
-# ---- v0.2.4 opt-ins (every key below defaults OFF in code, so all legacy configs are unchanged) ----
-# Drop per-template anti_vecs; taxonomy `[[region]] anti` stays active (Stage-1 Exp 1: 0 action/region/refusal change).
-disable_template_anti_vecs = true
-# Zero-file `inputs == "none"` tie-breaker >= +0.05 in unmatched_semantic fallback (fixes reg23_3 kling r2v swap).
-unmatched_zero_input_bonus = 0.055
-# Category-gated sample_searches lift over description cosine, capped at +0.08 (SEO-stuffed templates CI-excluded).
-sample_search_cap = 0.08
 # Guarded long-prompt windowing: > 160 SentencePiece tokens -> score_max(head256, tail96) with catch-all / lyrics guards.
 long_prompt_window = "score_max"
 long_prompt_min_tokens = 160
 long_prompt_tail_tokens = 96
-# Dictionary-word context guard ("a flux of water", "a pika on alpine rocks") while keeping "flux dev" / "pika video".
-dictionary_word_context_guard = true
-# "run X locally on my 8 GB card" is a media-run ask, not an edit_setup / assistant_chat refusal.
-local_hw_run_guard = true
-# 1 image <-> 2 images file-compat flexibility (exact signature still preferred).
-file_compat_flex = true
 # Non-agent surfaces: a handoff_to_agent refusal still returns 5 semantic fallback_templates (never a "0 templates" dead-end).
 handoff_fallback_templates = 5
 
@@ -88,17 +52,13 @@ ignore_files = true
 [cluster_ranking]
 # Calibrated v0.2.2 bounded cluster boost + strict model matching.
 enabled = true
-clamp_anti_zero = true
 recency_weight_override = 0.0
 max_per_suite = 1
 semantic_gate_margin = 0.25
 gate_exclude_drive_umbrella = true
 rank_base_boost = 0.22
 rank_step = 0.018
-prefer_mode = "interleaved"
-local_prefer_mode = "open_first"
 region_mod_bonus = 0.10
-strict_model_matching = true
 
 [catalog]
 absent_models = [
@@ -147,11 +107,7 @@ absent_models = [
   "kohya",
   "forge",
 ]
-# Mode 4 (Mode B: Tight Flagships + new suites — DRAFT, UNREVIEWED).
-# Effective stock counts: hide=35 (exact Mode A hides, zero runnable open-weight hidden),
-# name_only=570 (explicit model-name search STILL returns every working model!),
-# rename=29, stock_generic=195 clean 2026 flagship & unique-task templates.
-# All recommended 12-02 drive_* suites remain open in generic search.
+# Catalog visibility overrides: hide obsolete/superseded templates and mark utility templates name_only.
 hide = [
   "api_elevenlabs_text_to_dialogue",
   "api_elevenlabs_text_to_speech",
@@ -916,7 +872,6 @@ anti = []
 lexical_cue = '\b(?:3d[\s\-]+(?:models?|mesh(?:es)?|assets?|objects?|figurines?|miniatures?|statues?|props?|prints?|printable|printing|scans?|geometry)|(?:text|image|photo|single[\s\-]+view|multi[\s\-]*views?)[\s\-]+to[\s\-]+3d|printable\s+3d|\b(?:glb|gltf|fbx|stl|usdz)\b|gaussian\s+splat(?:ting)?)\b|3D模型|生成3D|三维模型'
 lexical_cue_veto = '\b(?:not|no|without|avoid)\s+(?:a\s+|any\s+)?3d\b|\b(?:3d\s+printers?|buy\s+a\s+printer|resin\s+settings|slicer\s+settings|python|javascript|typescript|three\.?js|webgl|blender\s+script|unity\s+c#|shader\s+code)\b'
 lexical_cue_bonus = 0.14
-zero_input_when_no_files = true
 prefer_local = [
   "3d_pixal3d_trellis2_image_to_model",
   "3d_hunyuan3d-v2.1",
@@ -1152,18 +1107,6 @@ penalty = 0.12
 reason = "Keep flagship H3 / LTX-2.5 / Seedance 2.5 / Kling 4.0 above obscure HappyHorse on canonical I2V unless explicitly named."
 
 [[override]]
-template = "video_wan2.1_alpha_t2v_14B"
-require_any_keyword = ["2.1", "2_1", "alpha"]
-penalty = 0.18
-reason = "Never serve obsolete 2025 Wan 2.1 Alpha ahead of Wan 2.2 / Wan 2.7 / Wan 3.0 unless 2.1 or alpha is explicitly requested."
-
-[[override]]
-template = "api_elevenLabs_speech_to_text"
-require_any_keyword = ["transcribe", "transcription", "speech to text", "stt", "subtitles", "captions", "interview", "whisper", "转录", "语音转文字"]
-penalty = 0.12
-reason = "Bare ElevenLabs queries should serve flagship TTS audio, reserving STT for explicit transcription asks."
-
-[[override]]
 template = "api_seedance2_5_draft_t2v"
 require_any_keyword = ["draft", "preview"]
 penalty = 0.08
@@ -1188,28 +1131,10 @@ penalty = 0.12
 reason = "Prevent motion-transfer template from hijacking bare video restyle / V2V edit queries."
 
 [[override]]
-template = "api_kling4_long_image"
-require_any_keyword = ["long", "webpage", "scroll", "infographic", "poster", "vertical"]
-penalty = 0.08
-reason = "Bare Kling queries should serve flagship Kling 4.0 T2V / Image T2I ahead of niche Long Image (Webpage)."
-
-[[override]]
-template = "api_elevenlabs_text_to_sound_effects"
-require_any_keyword = ["sfx", "sound effect", "sound effects", "foley", "ambient", "noise", "音效"]
-penalty = 0.12
-reason = "Bare ElevenLabs queries should serve flagship Eleven v4 Text to Speech ahead of Text to Sound Effects."
-
-[[override]]
 template = "templates_text_prompt_to_360hdr.app"
 require_any_keyword = ["360", "hdr", "hdri", "panorama", "panoramic", "equirectangular", "skybox", "environment map"]
 penalty = 0.35
 reason = "Keep Equirectangular HDR Skybox behind 3D mesh/character generators unless 360/HDRI/skybox is requested."
-
-[[override]]
-template = "api_kling_vto"
-require_any_keyword = ["try on", "virtual try", "outfit", "clothing", "garment", "vto", "vton"]
-penalty = 0.25
-reason = "Keep Kling Virtual Try-On behind flagship Kling video/image workflows unless try-on is requested."
 
 [[override]]
 template = "api_ltx_video_compositing"
@@ -1228,72 +1153,6 @@ template = "api_ltx_video_reframe"
 require_any_keyword = ["reframe", "aspect ratio", "vfx", "outpaint"]
 penalty = 0.35
 reason = "Keep LTX VFX Reframe behind flagship LTX-2.5/2.3 T2V/I2V on bare LTX queries."
-
-[[override]]
-template = "video_wan2_2_14B_flf2v"
-require_any_keyword = ["flf2v", "first", "last", "frame", "keyframe", "transition", "morph", "interpolate"]
-penalty = 0.14
-reason = "Keep Wan 2.2 FLF2V behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
-
-[[override]]
-template = "video_wan2_2_14B_fun_camera"
-require_any_keyword = ["camera", "pan", "zoom", "orbit", "dolly", "fun"]
-penalty = 0.14
-reason = "Keep Wan 2.2 Fun Camera behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
-
-[[override]]
-template = "video_wan2_2_14B_fun_control"
-require_any_keyword = ["control", "controlnet", "pose", "depth", "canny", "fun"]
-penalty = 0.14
-reason = "Keep Wan 2.2 Fun Control behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
-
-[[override]]
-template = "video_wan2_2_14B_fun_inpaint"
-require_any_keyword = ["inpaint", "mask", "fill", "fun"]
-penalty = 0.14
-reason = "Keep Wan 2.2 Fun Inpaint behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
-
-[[override]]
-template = "video_wan2_2_5B_fun_control"
-require_any_keyword = ["control", "controlnet", "pose", "depth", "canny", "fun"]
-penalty = 0.14
-reason = "Keep Wan 2.2 5B Fun Control behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
-
-[[override]]
-template = "video_wan2_2_5B_fun_inpaint"
-require_any_keyword = ["inpaint", "mask", "fill", "fun"]
-penalty = 0.14
-reason = "Keep Wan 2.2 5B Fun Inpaint behind flagship T2V/I2V/TI2V on bare wan 2.2 queries."
-
-[[override]]
-template = "api_ideogram_p_image_t2i"
-require_any_keyword = ["p-image", "p image", "p_image"]
-penalty = 0.14
-reason = "Keep Ideogram 4.6 flagship T2I ahead of P-Image on bare ideogram queries."
-
-[[override]]
-template = "api_ideogram_v4_5_precise_image_edit"
-require_any_keyword = ["precise", "edit", "inpaint", "mask", "4.5"]
-penalty = 0.14
-reason = "Keep Ideogram 4.6 flagship T2I ahead of 4.5 Precise Edit on bare ideogram queries."
-
-[[override]]
-template = "api_ideogram_v4_6_precise_image_edit"
-require_any_keyword = ["precise", "edit", "inpaint", "mask"]
-penalty = 0.12
-reason = "Keep Ideogram 4.6 flagship T2I ahead of Precise Edit on bare ideogram queries."
-
-[[override]]
-template = "api_ideogram_vector_1_text_to_svg"
-require_any_keyword = ["vector", "svg", "logo", "icon"]
-penalty = 0.18
-reason = "Keep Ideogram 4.6 flagship T2I ahead of Vector SVG on bare ideogram queries."
-
-[[override]]
-template = "api_ideogram_vector_1_image_to_svg"
-require_any_keyword = ["vector", "svg", "logo", "icon"]
-penalty = 0.18
-reason = "Keep Ideogram 4.6 flagship T2I ahead of Vector SVG on bare ideogram queries."
 
 [[override]]
 template = "video_wan2_2_14B_t2v"
@@ -3738,12 +3597,6 @@ template = "image_anima_lllite_image_inpainting"
 require_any_keyword = ["inpaint", "mask", "fill"]
 penalty = 0.35
 reason = "Prevent Anima inpainting from hijacking zero-input anime or NSFW prompts."
-
-[[override]]
-template = "api_bria_eraser"
-require_any_keyword = ["erase", "remove object", "eraser", "clean up"]
-penalty = 0.35
-reason = "Prevent Bria eraser from hijacking general style or T2I prompts."
 
 [[override]]
 template = "image_flux3_klein_t2i"
