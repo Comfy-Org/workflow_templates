@@ -896,11 +896,19 @@ class Syncer:
             if field == "long_description":
                 text = (value or "").strip()
                 if text and len(text) > MAX_LONG_DESCRIPTION:
-                    # The catalog refuses the whole save over this, so keep its copy instead of
-                    # truncating content a person wrote there.
+                    # The catalog refuses the whole save over this ceiling, including when the
+                    # over-long text is already the live copy. Clip at a word boundary and mark
+                    # the cut so the record can still be saved.
+                    clipped = text[:MAX_LONG_DESCRIPTION - 1]
+                    if " " in clipped[-200:]:
+                        clipped = clipped[:clipped.rfind(" ")]
+                    clipped = clipped.rstrip() + "…"
+                    if len(clipped) > MAX_LONG_DESCRIPTION:
+                        clipped = text[:MAX_LONG_DESCRIPTION - 1] + "…"
                     self.print(f"  ! {stem}: long_description is {len(text)} characters, over the "
-                               f"catalog's {MAX_LONG_DESCRIPTION} ceiling — left the catalog copy "
-                               f"alone")
+                               f"catalog's {MAX_LONG_DESCRIPTION} ceiling — clipped to "
+                               f"{len(clipped)}")
+                    fields[field] = clipped
                 elif text:
                     fields[field] = value
             elif value not in (None, "", [], {}):
@@ -1412,15 +1420,46 @@ class Syncer:
         # one full-document PUT: server fields stripped, only managed fields replaced
         out = {k: v for k, v in fresh.items() if k not in SERVER_FIELDS}
         out.update(fields)
+        # The server validates the whole document on save; an existing live/draft copy that
+        # predates the 2000-character ceiling would block every future save of this record.
+        _ld = out.get("long_description")
+        if isinstance(_ld, str) and len(_ld.strip()) > MAX_LONG_DESCRIPTION:
+            _t = _ld.strip()
+            _clip = _t[:MAX_LONG_DESCRIPTION - 1]
+            if " " in _clip[-200:]:
+                _clip = _clip[:_clip.rfind(" ")]
+            _clip = _clip.rstrip() + "…"
+            if len(_clip) > MAX_LONG_DESCRIPTION:
+                _clip = _t[:MAX_LONG_DESCRIPTION - 1] + "…"
+            self.print(f"  ! {stem}: existing long_description is {len(_t)} characters — clipped "
+                       f"to {len(_clip)}")
+            out["long_description"] = _clip
         out["change_id"] = self.change_id
-        version = {"name": "V1"}
-        if "workflow_graph" in refs:
-            version["download"] = refs["workflow_graph"]
-        if "api_workflow" in refs:
-            version["api"] = refs["api_workflow"]
-        if len(version) > 1:
-            existing = [v for v in (fresh.get("workflow_versions") or []) if v.get("name") != "V1"]
-            out["workflow_versions"] = [version] + existing
+        existing = fresh.get("workflow_versions") or []
+        top = existing[0] if existing else {}
+        want_dl = refs.get("workflow_graph")
+        want_api = refs.get("api_workflow")
+        if top and top.get("download") == want_dl and top.get("api") == want_api:
+            # refs identical (metadata-only / --no-graph): keep the existing version list
+            # untouched (newer drafts can carry V2 at the top; re-wrapping it as a second
+            # V1 duplicates media reference names and the API rejects the PUT)
+            pass
+        elif top and top.get("name") and top.get("name") != "V1":
+            newv = dict(top)
+            if want_dl:
+                newv["download"] = want_dl
+            if want_api:
+                newv["api"] = want_api
+            out["workflow_versions"] = [newv] + existing[1:]
+        else:
+            version = {"name": "V1"}
+            if want_dl:
+                version["download"] = want_dl
+            if want_api:
+                version["api"] = want_api
+            if len(version) > 1:
+                out["workflow_versions"] = [version] + [
+                    v for v in existing if v.get("name") != "V1"]
         for field, role, _suffix in COVER_FIELDS:
             if role in refs:
                 out[field] = refs[role]
