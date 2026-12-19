@@ -27,6 +27,58 @@ VALID_INPUTS = {
     "audio",
 }
 
+# Arm B release schema invariants:
+# - Current taxonomy ships 60 regions (49 prefer + 11 handoff_to_agent) with zero anti anchors.
+MIN_REGION_COUNT = 60
+MIN_PREFER_REGION_COUNT = 49
+MIN_HANDOFF_REGION_COUNT = 11
+
+REQUIRED_TOP_LEVEL_SECTIONS = (
+    "meta",
+    "ranking",
+    "policy",
+    "cluster_ranking",
+    "catalog",
+    "region",
+    "override",
+    "hardware",
+)
+ALLOWED_TOP_LEVEL_KEYS = {"schema_version", *REQUIRED_TOP_LEVEL_SECTIONS}
+
+# Dead/legacy keys pruned during Arm B de-cruft must not regress back into taxonomy.toml.
+DISALLOWED_TOP_LEVEL_KEYS = {
+    "family",
+    "families",
+    "anti",
+    "thresholds",
+    "legacy",
+    "v1",
+    "routes",
+    "defaults",
+}
+DISALLOWED_RANKING_KEYS = {
+    "name_override_cos",
+    "prefer_mode",
+    "h4_task_override_cos",
+    "h4_llm_exempt_margin",
+    "h4_hard_refusal_cut",
+    "disable_template_anti_vecs",
+    "unmatched_zero_input_bonus",
+    "sample_search_cap",
+    "dictionary_word_context_guard",
+    "local_hw_run_guard",
+    "file_compat_flex",
+}
+DISALLOWED_CLUSTER_RANKING_KEYS = {
+    "clamp_anti_zero",
+    "prefer_mode",
+    "local_prefer_mode",
+    "strict_model_matching",
+}
+DISALLOWED_REGION_KEYS = {
+    "zero_input_when_no_files",
+}
+
 FORBIDDEN_PATTERNS = (
     re.compile(r"/home/[a-zA-Z0-9._-]+/"),
     re.compile(r"/Users/[a-zA-Z0-9._-]+/"),
@@ -47,18 +99,44 @@ def test_taxonomy_parses_with_tomllib_and_has_expected_top_level_sections():
     assert TAXONOMY_PATH.is_file(), "taxonomy.toml must exist at repository root"
     _, data = _load_taxonomy()
     assert data.get("schema_version") == "router-intent/1"
-    for section in ("ranking", "policy", "catalog", "region"):
+    for section in REQUIRED_TOP_LEVEL_SECTIONS:
         assert section in data, f"missing top-level section [{section}]"
-    assert isinstance(data["ranking"], dict)
-    assert isinstance(data["policy"], dict)
-    assert isinstance(data["catalog"], dict)
-    assert isinstance(data["region"], list) and len(data["region"]) >= 18
+    for section in ("meta", "ranking", "policy", "cluster_ranking", "catalog", "hardware"):
+        assert isinstance(data[section], dict), f"top-level [{section}] must be a table"
+    assert isinstance(data["override"], list), "top-level [[override]] must be an array of tables"
+    assert isinstance(data["region"], list) and len(data["region"]) >= MIN_REGION_COUNT, (
+        f"expected >= {MIN_REGION_COUNT} Arm B regions, got {len(data.get('region', []))}"
+    )
+
+
+def test_taxonomy_has_no_disallowed_or_legacy_dead_keys():
+    _, data = _load_taxonomy()
+
+    top_keys = set(data.keys())
+    disallowed_top = top_keys & DISALLOWED_TOP_LEVEL_KEYS
+    assert not disallowed_top, f"disallowed/legacy top-level keys present: {sorted(disallowed_top)}"
+    unexpected_top = top_keys - ALLOWED_TOP_LEVEL_KEYS
+    assert not unexpected_top, f"unexpected top-level keys present: {sorted(unexpected_top)}"
+
+    ranking_dead = set(data["ranking"].keys()) & DISALLOWED_RANKING_KEYS
+    assert not ranking_dead, f"pruned legacy keys regressed in [ranking]: {sorted(ranking_dead)}"
+
+    cluster_dead = set(data["cluster_ranking"].keys()) & DISALLOWED_CLUSTER_RANKING_KEYS
+    assert not cluster_dead, f"pruned legacy keys regressed in [cluster_ranking]: {sorted(cluster_dead)}"
+
+    region_dead = {
+        (region.get("id", f"index:{idx}"), key)
+        for idx, region in enumerate(data["region"])
+        for key in set(region.keys()) & DISALLOWED_REGION_KEYS
+    }
+    assert not region_dead, f"pruned legacy keys regressed in [[region]]: {sorted(region_dead)}"
 
 
 def test_taxonomy_regions_have_unique_ids_and_valid_schema():
     _, data = _load_taxonomy()
     seen_ids: set[str] = set()
     prefer_count = 0
+    handoff_count = 0
 
     for region in data["region"]:
         rid = region.get("id")
@@ -82,7 +160,7 @@ def test_taxonomy_regions_have_unique_ids_and_valid_schema():
         anti = region.get("anti", [])
         assert isinstance(anti, list) and all(
             isinstance(s, str) and s.strip() for s in anti
-        ), f"region {rid}: anti must be a list of non-empty strings (may be empty when using region hull)"
+        ), f"region {rid}: anti must be a list of non-empty strings"
 
         if action == "prefer":
             prefer_count += 1
@@ -99,8 +177,31 @@ def test_taxonomy_regions_have_unique_ids_and_valid_schema():
             )
             assert isinstance(region.get("prefer_local"), list)
             assert isinstance(region.get("prefer_partner"), list)
+        elif action == "handoff_to_agent":
+            handoff_count += 1
 
-    assert prefer_count >= 18
+    assert len(seen_ids) >= MIN_REGION_COUNT, (
+        f"expected >= {MIN_REGION_COUNT} unique Arm B regions, got {len(seen_ids)}"
+    )
+    assert prefer_count >= MIN_PREFER_REGION_COUNT, (
+        f"expected >= {MIN_PREFER_REGION_COUNT} prefer regions, got {prefer_count}"
+    )
+    assert handoff_count >= MIN_HANDOFF_REGION_COUNT, (
+        f"expected >= {MIN_HANDOFF_REGION_COUNT} handoff_to_agent regions, got {handoff_count}"
+    )
+
+
+def test_taxonomy_arm_b_zero_anti_invariant():
+    """Arm B uses the z_task discriminative hull instead of per-region anti anchors."""
+    _, data = _load_taxonomy()
+    non_empty_anti = {
+        region.get("id", f"index:{idx}"): region.get("anti")
+        for idx, region in enumerate(data["region"])
+        if region.get("anti")
+    }
+    assert not non_empty_anti, (
+        f"Arm B zero-anti invariant violated: regions have non-empty anti anchors: {non_empty_anti}"
+    )
 
 
 def test_taxonomy_overrides_are_well_formed():
