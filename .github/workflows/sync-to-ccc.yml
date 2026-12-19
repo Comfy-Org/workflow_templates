@@ -1,0 +1,93 @@
+name: CCC ledger check (no catalog writes)
+
+# The Content Catalog sync is NOT run by CI.
+#
+# Rule: drafts are written from a person's machine, with the key that already lives beside the
+# checkout, and never automatically. This workflow used to run the sync on push to main behind
+# `CCC_SYNC_ENABLED` + `secrets.CCC_API_KEY`; that secret was never set, so every run only
+# printed "CCC_API_KEY is not set — the sync was skipped" and the green check said nothing
+# about the catalog. Removed instead of left looking like a sync.
+#
+# What runs here is offline only: the scripts must import, and the ledger must load and still
+# agree with templates/index.json. A real sync is a deliberate local run:
+#
+#   export CCC_API_KEY=…            # your own key, from the machine that runs the sync
+#   python scripts/ccc/ccc_sync.py status
+#   python scripts/ccc/ccc_sync.py push --stems <stem> [--write]
+#
+# Publishing stays manual: the catalog refuses the key on /draft/publish by design. `/draft/publish`
+# also refuses two records that share a template_name (case-insensitive), a template surface its
+# include_on_distributions excludes, and local_templates on a template that needs custom nodes.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - 'templates/*.json'
+      - 'scripts/ccc/**'
+      - '.github/workflows/sync-to-ccc.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ccc-ledger-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ledger:
+    if: github.repository_owner == 'Comfy-Org'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            templates/
+            scripts/ccc/
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Compile the sync scripts
+        run: python -m compileall -q scripts/ccc
+
+      - name: Check the ledger against the template index
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          index = json.loads(pathlib.Path('templates/index.json').read_text())
+          names = {t['name'] for section in index for t in section.get('templates', [])}
+          ledger = json.loads(pathlib.Path('scripts/ccc/template-map.json').read_text())
+          stems = {k for k in ledger if not k.startswith('_')}
+
+          print('repo templates: %d | ledger entries: %d' % (len(names), len(stems)))
+
+          stale = sorted(stems - names)
+          if stale:
+              print('ledger stems the index no longer has (%d): %s' % (len(stale), ', '.join(stale)))
+              print('::error::the ledger names %d stem(s) that no template file backs' % len(stale))
+              sys.exit(1)
+
+          unmapped = sorted(names - stems)
+          if unmapped:
+              print('index templates without a ledger entry (%d): %s' % (len(unmapped), ', '.join(unmapped)))
+
+          for stem, entry in ledger.items():
+              if stem.startswith('_'):
+                  continue
+              if not isinstance(entry, dict) or not entry.get('uid'):
+                  print('::error::ledger entry %s carries no uid' % stem)
+                  sys.exit(1)
+
+          print('ledger ok: every entry carries a uid, every stem exists in the index')
+          PY
