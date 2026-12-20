@@ -166,21 +166,21 @@
         }
       },
       {
-        "name": "api_bytedance_seedream_5_5_image_edit",
-        "title": "Seedream 5.5: Image Edit",
-        "task": "Image Edit",
+        "name": "api_bytedance_seedream_5_5_t2i",
+        "title": "Seedream 5.5: Text to Image",
+        "task": "Text to Image",
         "model": "Seedream 5.5",
         "freshness": "recent",
-        "usage": 6456,
+        "usage": 3435,
         "recommend": "highly_recommended",
-        "description": "Upload an image and a text prompt to edit it. The result keeps the source resolution: the workflow reads the size from the input picture, so the edited image comes back at the same width and height.",
+        "description": "Generate an image from a text prompt with Seedream 5.5 through the partner API, including typography and transparent backgrounds in the same pass. The demo sits at (1K) 1024x1024; any recommended size preset works.",
         "io": {
-          "inputs": ["image: Reference image", "text: Edit prompt"],
-          "outputs": ["image: Edited image"]
+          "inputs": ["text: Prompt"],
+          "outputs": ["image: Generated image"]
         },
         "minComfyUIVersion": "0.45.0",
         "capabilities": {
-          "workflow": ["api", "image-edit"],
+          "workflow": ["api", "text-to-image"],
           "model_options": {
             "ByteDanceSeedreamNodeV3": ["seedream 5.5", "seedream 5.0 pro", "seedream 5.0 flash", "seedream 5.0 lite", "seedream-4-5-251128", "seedream-4-0-250828"]
           }
@@ -202,6 +202,66 @@
         "minComfyUIVersion": "0.45.0",
         "capabilities": {
           "workflow": ["text-to-image"]
+        }
+      },
+      {
+        "name": "api_bytedance_seedream_5_5_image_edit",
+        "title": "Seedream 5.5: Image Edit",
+        "task": "Image Edit",
+        "model": "Seedream 5.5",
+        "freshness": "recent",
+        "usage": 6456,
+        "recommend": "highly_recommended",
+        "description": "Upload an image and a text prompt to edit it. The result keeps the source resolution: the workflow reads the size from the input picture, so the edited image comes back at the same width and height.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Edit prompt"],
+          "outputs": ["image: Edited image"]
+        },
+        "minComfyUIVersion": "0.45.0",
+        "capabilities": {
+          "workflow": ["api", "image-edit"],
+          "model_options": {
+            "ByteDanceSeedreamNodeV3": ["seedream 5.5", "seedream 5.0 pro", "seedream 5.0 flash", "seedream 5.0 lite", "seedream-4-5-251128", "seedream-4-0-250828"]
+          }
+        }
+      },
+      {
+        "name": "api_grok_image_edit",
+        "title": "Grok: Image Edit",
+        "task": "Image Edit",
+        "model": "Grok",
+        "freshness": "established",
+        "usage": 2180,
+        "recommend": "top",
+        "description": "Upload an image to edit with the Grok model. Generate a modified version with expressive, cinematic visuals",
+        "io": {
+          "inputs": ["image: Reference image", "text: Edit prompt"],
+          "outputs": ["image: Edited image"]
+        },
+        "minComfyUIVersion": "0.21.1",
+        "capabilities": {
+          "workflow": ["api", "image-edit"],
+          "model_options": {
+            "GrokImageEditNodeV2": ["grok-imagine-image-2.0", "grok-imagine-image-quality", "grok-imagine-image-pro", "grok-imagine-image"]
+          }
+        }
+      },
+      {
+        "name": "image_qwen_image_2_1_turbo_image_edit",
+        "title": "Qwen Image 2.1 Turbo: Image edit",
+        "task": "Image Edit",
+        "model": "Qwen Image 2.1",
+        "freshness": "recent",
+        "usage": 1503,
+        "recommend": "top",
+        "description": "Edit images with Qwen-Image-2.1 by feeding two reference images through a single checkpoint that handles both generation and editing, then comparing the result against the original. Ideal for character-consistent edits, product cutout compositing with real transparency, and style-transfer passes at native 2K",
+        "io": {
+          "inputs": ["image: Reference image", "text: Edit prompt"],
+          "outputs": ["image: Edited image"]
+        },
+        "minComfyUIVersion": "0.44.0",
+        "capabilities": {
+          "workflow": ["image-edit"]
         }
       },
       {
@@ -244,24 +304,6 @@
           "model_options": {
             "GeminiNanoBanana2V2": ["Gemini Nano Banana 2.1", "Nano Banana 2 (Gemini 3.1 Flash Image)", "Nano Banana 2 Lite"]
           }
-        }
-      },
-      {
-        "name": "image_qwen_image_2_1_turbo_image_edit",
-        "title": "Qwen Image 2.1 Turbo: Image edit",
-        "task": "Image Edit",
-        "model": "Qwen Image 2.1",
-        "freshness": "recent",
-        "usage": 1503,
-        "recommend": "top",
-        "description": "Edit images with Qwen-Image-2.1 by feeding two reference images through a single checkpoint that handles both generation and editing, then comparing the result against the original. Ideal for character-consistent edits, product cutout compositing with real transparency, and style-transfer passes at native 2K",
-        "io": {
-          "inputs": ["image: Reference image", "text: Edit prompt"],
-          "outputs": ["image: Edited image"]
-        },
-        "minComfyUIVersion": "0.44.0",
-        "capabilities": {
-          "workflow": ["image-edit"]
         }
       },
       {
@@ -343,42 +385,6 @@
         }
       },
       {
-        "name": "api_minimax_h3_image_t2i",
-        "title": "MiniMax-H3-Image: Text to Image (API)",
-        "task": "Text to Image",
-        "model": "MiniMax H3 Image",
-        "freshness": "recent",
-        "usage": 433,
-        "recommend": "medium",
-        "description": "Generate an image from a text prompt with MiniMax-H3-Image through the partner API. One checkpoint covers text-to-image and image editing, generation is distilled to 6 steps with no CFG and returns about 16 MP natively. Ideal for poster, packaging and editorial concepts that need legible text and dense detail.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["image: Generated image"]
-        },
-        "minComfyUIVersion": "0.45.1",
-        "capabilities": {
-          "workflow": ["api", "text-to-image"]
-        }
-      },
-      {
-        "name": "api_bfl_flux3_1_image_bboxes",
-        "title": "FLUX 3.1 Image: Bounding Box Edit",
-        "task": "Image Edit",
-        "model": "FLUX 3.1 Image",
-        "freshness": "new",
-        "usage": 318,
-        "recommend": "medium",
-        "description": "Change one object and leave the rest of the photo alone with FLUX 3.1 Image. Draw a box over the area with Create Bounding Boxes, write the change into that box, and the boxes are passed to the model as its layout table; background boxes first so foreground elements sit on top. Output keeps the input size and framing. One image is output up to 4K. Ideal for swapping a prop, recolouring one garment, or turning a background detail into something else without losing the approved frame.\n",
-        "io": {
-          "inputs": ["image: Source image", "text: Edit prompt"],
-          "outputs": ["image: Edited image"]
-        },
-        "minComfyUIVersion": "0.47.2",
-        "capabilities": {
-          "workflow": ["api", "image-edit"]
-        }
-      },
-      {
         "name": "image_qwen_image_edit_2509",
         "title": "Qwen Image Edit 2509",
         "task": "Image Edit",
@@ -415,45 +421,39 @@
         }
       },
       {
-        "name": "api_bytedance_seedream_5_5_t2i",
-        "title": "Seedream 5.5: Text to Image",
+        "name": "api_minimax_h3_image_t2i",
+        "title": "MiniMax-H3-Image: Text to Image (API)",
         "task": "Text to Image",
-        "model": "Seedream 5.5",
+        "model": "MiniMax H3 Image",
         "freshness": "recent",
-        "usage": 3435,
-        "recommend": "highly_recommended",
-        "description": "Generate an image from a text prompt with Seedream 5.5 through the partner API, including typography and transparent backgrounds in the same pass. The demo sits at (1K) 1024x1024; any recommended size preset works.",
+        "usage": 433,
+        "recommend": "medium",
+        "description": "Generate an image from a text prompt with MiniMax-H3-Image through the partner API. One checkpoint covers text-to-image and image editing, generation is distilled to 6 steps with no CFG and returns about 16 MP natively. Ideal for poster, packaging and editorial concepts that need legible text and dense detail.",
         "io": {
           "inputs": ["text: Prompt"],
           "outputs": ["image: Generated image"]
         },
-        "minComfyUIVersion": "0.45.0",
+        "minComfyUIVersion": "0.45.1",
         "capabilities": {
-          "workflow": ["api", "text-to-image"],
-          "model_options": {
-            "ByteDanceSeedreamNodeV3": ["seedream 5.5", "seedream 5.0 pro", "seedream 5.0 flash", "seedream 5.0 lite", "seedream-4-5-251128", "seedream-4-0-250828"]
-          }
+          "workflow": ["api", "text-to-image"]
         }
       },
       {
-        "name": "api_grok_image_edit",
-        "title": "Grok: Image Edit",
+        "name": "api_bfl_flux3_1_image_bboxes",
+        "title": "FLUX 3.1 Image: Bounding Box Edit",
         "task": "Image Edit",
-        "model": "Grok",
-        "freshness": "established",
-        "usage": 2180,
-        "recommend": "top",
-        "description": "Upload an image to edit with the Grok model. Generate a modified version with expressive, cinematic visuals",
+        "model": "FLUX 3.1 Image",
+        "freshness": "new",
+        "usage": 318,
+        "recommend": "medium",
+        "description": "Change one object and leave the rest of the photo alone with FLUX 3.1 Image. Draw a box over the area with Create Bounding Boxes, write the change into that box, and the boxes are passed to the model as its layout table; background boxes first so foreground elements sit on top. Output keeps the input size and framing. One image is output up to 4K. Ideal for swapping a prop, recolouring one garment, or turning a background detail into something else without losing the approved frame.\n",
         "io": {
-          "inputs": ["image: Reference image", "text: Edit prompt"],
+          "inputs": ["image: Source image", "text: Edit prompt"],
           "outputs": ["image: Edited image"]
         },
-        "minComfyUIVersion": "0.21.1",
+        "minComfyUIVersion": "0.47.2",
         "capabilities": {
-          "workflow": ["api", "image-edit"],
-          "model_options": {
-            "GrokImageEditNodeV2": ["grok-imagine-image-2.0", "grok-imagine-image-quality", "grok-imagine-image-pro", "grok-imagine-image"]
-          }
+          "workflow": ["api", "image-edit"]
         }
       },
       {
@@ -5616,7 +5616,7 @@
         "task": "Image to Video",
         "model": "LTX-2.5",
         "freshness": "current",
-        "usage": 3463,
+        "usage": 8100,
         "recommend": "highly_recommended",
         "description": "Generate video from a single image using LTX-2.5, producing a high-fidelity clip with industry-leading pixel quality and native multishot capability that holds character, environment, and lighting across connected scenes. Ideal for cinematic production, VFX shot creation, and content pipelines requiring fast, locally deployable video generation.",
         "io": {
@@ -5644,6 +5644,129 @@
         "minComfyUIVersion": "0.16.4",
         "capabilities": {
           "workflow": ["image-to-video"]
+        }
+      },
+      {
+        "name": "api_seedance2_6_t2v",
+        "title": "Seedance 2.6: Text to Video",
+        "task": "Text to Video",
+        "model": "Seedance 2.6",
+        "freshness": "new",
+        "usage": 1100,
+        "recommend": "top",
+        "description": "Turn a timed prompt into an eight-second stop-motion comedy about a hamster chef.",
+        "io": {
+          "inputs": ["text: Video prompt"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.49.3",
+        "capabilities": {
+          "workflow": ["api", "text-to-video"],
+          "model_options": {
+            "ByteDance2TextToVideoNode": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
+        }
+      },
+      {
+        "name": "api_seedance2_6_i2v",
+        "title": "Seedance 2.6: Image to Video",
+        "task": "Image to Video",
+        "model": "Seedance 2.6",
+        "freshness": "new",
+        "usage": 5100,
+        "recommend": "highly_recommended",
+        "description": "Animate a fish-headed skater from one photo and orbit the frozen jump as he blinks.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.49.3",
+        "capabilities": {
+          "workflow": ["api", "image-to-video"],
+          "model_options": {
+            "ByteDance2FirstLastFrameNode": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
+        }
+      },
+      {
+        "name": "api_seedance2_6_r2v",
+        "title": "Seedance 2.6: Reference to Video",
+        "task": "Reference to Video",
+        "model": "Seedance 2.6",
+        "freshness": "new",
+        "usage": 5050,
+        "recommend": "highly_recommended",
+        "description": "Use four images to guide a pilot through debris from a crashing spacecraft.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.49.3",
+        "capabilities": {
+          "workflow": ["api", "reference-to-video"],
+          "model_options": {
+            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
+        }
+      },
+      {
+        "name": "api_seedance2_6_video_editing",
+        "title": "Seedance 2.6: Video Editing",
+        "task": "Video Edit",
+        "model": "Seedance 2.6",
+        "freshness": "new",
+        "usage": 1085,
+        "recommend": "top",
+        "description": "Replace the courier with a smiling sloth from a photo while keeping the original shots and timing.",
+        "io": {
+          "inputs": ["image: Input image", "video: Input video"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.49.3",
+        "capabilities": {
+          "workflow": ["api", "video-edit"],
+          "model_options": {
+            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
+        }
+      },
+      {
+        "name": "video_fastpan2",
+        "title": "FastPAN2: World Model",
+        "task": "Image to Video",
+        "model": "PAN2",
+        "freshness": "new",
+        "usage": 362,
+        "recommend": "medium",
+        "description": "A world model that simulates how a scene plays out: describe the scene and the action, and it renders the outcome as continuous video",
+        "io": {
+          "inputs": ["image: Input image", "text: Prompt"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.48.0",
+        "capabilities": {
+          "workflow": ["image-to-video", "text-to-video"]
+        }
+      },
+      {
+        "name": "api_seedance2_5_r2v",
+        "title": "Seedance 2.5: Reference to Video",
+        "task": "Reference to Video",
+        "model": "Seedance 2.5",
+        "freshness": "current",
+        "usage": 1079,
+        "recommend": "top",
+        "description": "Generate reference-driven videos with Seedance 2.5 by supplying up to 20 images, 6 video clips, and 6 audio clips to control character consistency, visual style, and motion rhythm in a single 4–30 second output with synchronized sound and lip-synced dialogue. Ideal for e-commerce product showcases, brand advertising, and character-driven short series.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.33.2",
+        "capabilities": {
+          "workflow": ["api", "reference-to-video"],
+          "model_options": {
+            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
         }
       },
       {
@@ -5683,6 +5806,27 @@
         }
       },
       {
+        "name": "api_seedance2_5_i2v_1080p",
+        "title": "Seedance2.5 1080P: Image to Video",
+        "task": "Image to Video",
+        "model": "Seedance 2.5",
+        "freshness": "current",
+        "usage": 671,
+        "recommend": "high",
+        "description": "Generate cinematic 1080P video clips from a single image using Seedance 2.5, animating the still into a moving scene with synchronized sound, music, and dialogue for clips up to 30 seconds across any aspect ratio. Ideal for breathing life into product shots, extending concept art into motion, and creating engaging social media content from photographs.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.33.2",
+        "capabilities": {
+          "workflow": ["api", "image-to-video"],
+          "model_options": {
+            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
+        }
+      },
+      {
         "name": "api_grok_video",
         "title": "Grok: Video generation",
         "task": "Image to Video",
@@ -5704,204 +5848,63 @@
         }
       },
       {
-        "name": "api_kling4_i2v",
-        "title": "Kling 4.0: Image to Video",
-        "task": "Image to Video",
-        "model": "Kling 4.0",
-        "freshness": "recent",
-        "usage": 403,
-        "recommend": "medium",
-        "description": "Animate a single still into a five-second clip with Kling 4.0, cutting three times inside one generation. The source image locks the subject and styling while the default prompt drives the camera moves and a beat-timed edit, and the model also produces stereo audio. Ideal for fashion, editorial, and product motion where the input frame defines the look.",
-        "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
-        },
-        "minComfyUIVersion": "0.43.0",
-        "capabilities": {
-          "workflow": ["api", "image-to-video"],
-          "model_options": {
-            "Kling4ImageToVideoNode": ["kling-4.0", "kling-4.0-flash"]
-          }
-        }
-      },
-      {
-        "name": "video_fastpan2",
-        "title": "FastPAN2: World Model",
-        "task": "Image to Video",
-        "model": "PAN2",
-        "freshness": "new",
-        "usage": 362,
-        "recommend": "medium",
-        "description": "A world model that simulates how a scene plays out: describe the scene and the action, and it renders the outcome as continuous video",
-        "io": {
-          "inputs": ["image: Input image", "text: Prompt"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.48.0",
-        "capabilities": {
-          "workflow": ["image-to-video", "text-to-video"]
-        }
-      },
-      {
-        "name": "api_happywan_t2v",
-        "title": "HappyWan: Text to Video",
-        "task": "Text to Video",
-        "model": "HappyWan",
-        "freshness": "new",
-        "usage": 306,
-        "recommend": "medium",
-        "description": "Turn a written shot into a finished clip with HappyWan. Describe the scene, the action, the camera and the sound, and the video comes back with a matching audio track in one pass. Generates 2 to 45 second clips at 480P, 720P or 1080P.",
-        "io": {
-          "inputs": ["text: Video prompt"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.47.4",
-        "capabilities": {
-          "workflow": ["api", "text-to-video"]
-        }
-      },
-      {
-        "name": "api_seedance2_6_t2v",
-        "title": "Seedance 2.6: Text to Video",
-        "task": "Text to Video",
-        "model": "Seedance 2.6",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Turn a timed prompt into an eight-second stop-motion comedy about a hamster chef.",
-        "io": {
-          "inputs": ["text: Video prompt"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.49.3",
-        "capabilities": {
-          "workflow": ["api", "text-to-video"],
-          "model_options": {
-            "ByteDance2TextToVideoNode": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
-          }
-        }
-      },
-      {
-        "name": "api_seedance2_6_i2v",
-        "title": "Seedance 2.6: Image to Video",
-        "task": "Image to Video",
-        "model": "Seedance 2.6",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Animate a fish-headed skater from one photo and orbit the frozen jump as he blinks.",
-        "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
-        },
-        "minComfyUIVersion": "0.49.3",
-        "capabilities": {
-          "workflow": ["api", "image-to-video"],
-          "model_options": {
-            "ByteDance2FirstLastFrameNode": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
-          }
-        }
-      },
-      {
-        "name": "api_seedance2_6_r2v",
-        "title": "Seedance 2.6: Reference to Video",
+        "name": "api_magi2_r2v",
+        "title": "MAGI-2: Reference to Video",
         "task": "Reference to Video",
-        "model": "Seedance 2.6",
+        "model": "MAGI-2",
         "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Use four images to guide a pilot through debris from a crashing spacecraft.",
+        "usage": 570,
+        "recommend": "high",
+        "description": "Generate a 1080p video of 4 to 30 seconds with native audio from up to ten reference images, five reference videos and five reference audio clips using MAGI-2, Sand.ai's 480B video model. Use it to hold a character, a location, a camera move or a voice consistent across shots - reference them in the prompt as @Image1, @Video1 and @Audio1.",
         "io": {
           "inputs": ["image: Reference image", "text: Motion or style prompt"],
           "outputs": ["video: Animated video"]
         },
-        "minComfyUIVersion": "0.49.3",
-        "capabilities": {
-          "workflow": ["api", "reference-to-video"],
-          "model_options": {
-            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
-          }
-        }
-      },
-      {
-        "name": "api_seedance2_6_video_editing",
-        "title": "Seedance 2.6: Video Editing",
-        "task": "Video Edit",
-        "model": "Seedance 2.6",
-        "freshness": "new",
-        "usage": 0,
-        "recommend": "medium",
-        "description": "Replace the courier with a smiling sloth from a photo while keeping the original shots and timing.",
-        "io": {
-          "inputs": ["image: Input image", "video: Input video"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.49.3",
-        "capabilities": {
-          "workflow": ["api", "video-edit"],
-          "model_options": {
-            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
-          }
-        }
-      },
-      {
-        "name": "api_seedance2_5_r2v",
-        "title": "Seedance 2.5: Reference to Video",
-        "task": "Reference to Video",
-        "model": "Seedance 2.5",
-        "freshness": "current",
-        "usage": 1079,
-        "recommend": "top",
-        "description": "Generate reference-driven videos with Seedance 2.5 by supplying up to 20 images, 6 video clips, and 6 audio clips to control character consistency, visual style, and motion rhythm in a single 4–30 second output with synchronized sound and lip-synced dialogue. Ideal for e-commerce product showcases, brand advertising, and character-driven short series.",
-        "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
-        },
-        "minComfyUIVersion": "0.33.2",
-        "capabilities": {
-          "workflow": ["api", "reference-to-video"],
-          "model_options": {
-            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
-          }
-        }
-      },
-      {
-        "name": "api_kling4_video_edit",
-        "title": "Kling 4.0: Video Edit",
-        "task": "Video Edit",
-        "model": "Kling 4.0",
-        "freshness": "recent",
-        "usage": 244,
-        "recommend": "medium",
-        "description": "Edit an existing clip in one pass with Kling 4.0: name the change and list what must survive, and the model rewrites only that part while keeping the subject, costume, shot count, camera work and timing intact. Output inherits the input's length and aspect ratio, and stereo audio is regenerated to match the new scene. Ideal for swapping environments, wardrobe or style on footage that is already cut.",
-        "io": {
-          "inputs": ["video: Input video"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.43.0",
-        "capabilities": {
-          "workflow": ["video-edit", "api"],
-          "model_options": {
-            "Kling4EditVideoNode": ["kling-4.0", "kling-4.0-flash"]
-          }
-        }
-      },
-      {
-        "name": "api_minimax_h3_max_turbo_i2v",
-        "title": "MiniMax H3 Max Turbo: Image to Video",
-        "task": "Reference to Video",
-        "model": "MiniMax H3",
-        "freshness": "current",
-        "usage": 141,
-        "recommend": "low",
-        "description": "Generate video sequences from a starting image using MiniMax H3 Max Turbo, producing two video outputs from a single input frame. This rapid image-to-video workflow generates short clips in seconds, with optional prompt enhancement and 2K upscaling stages. Ideal for animating still photographs, creating quick motion previews for storyboards, and fast visual effects iteration.",
-        "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
-        },
-        "minComfyUIVersion": "0.34.4",
+        "minComfyUIVersion": "0.46.4",
         "capabilities": {
           "workflow": ["api", "reference-to-video"]
+        }
+      },
+      {
+        "name": "api_bytedance_seedance2_5_flash_i2v",
+        "title": "Seedance 2.5 Flash: Image to Video",
+        "task": "Image to Video",
+        "model": "Seedance 2.5",
+        "freshness": "recent",
+        "usage": 514,
+        "recommend": "high",
+        "description": "Animate a still image with Seedance 2.5 Flash, the faster tier of Seedance 2.5: load a start image, describe the action in the prompt and it returns a multi-shot clip at 480p or 720p, up to 30 seconds, with synchronized sound. Ideal for turning stills, key art and product shots into motion.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.45.4",
+        "capabilities": {
+          "workflow": ["api", "image-to-video"],
+          "model_options": {
+            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
+        }
+      },
+      {
+        "name": "api_seedance2_5_draft_r2v",
+        "title": "Seedance2.5 Draft: Reference to Video",
+        "task": "Reference to Video",
+        "model": "Seedance 2.5",
+        "freshness": "recent",
+        "usage": 492,
+        "recommend": "medium",
+        "description": "Generate draft preview videos from reference images using Seedance 2.5's two-phase draft mode: stage one turns your references and prompt into a fast, low-cost 480p preview plus a reusable draft task ID, and stage two renders the 1080p final from that ID. Ideal for locking in a character or storyboard reference before committing to a full-quality render.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.37.3",
+        "capabilities": {
+          "workflow": ["api", "reference-to-video"],
+          "model_options": {
+            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
         }
       },
       {
@@ -5923,44 +5926,41 @@
         }
       },
       {
-        "name": "api_higgsfield_genjutsu_motion_transfer",
-        "title": "Higgsfield Genjutsu: Motion Transfer",
-        "task": "Motion Control",
-        "model": "Genjutsu 1.0",
-        "freshness": "recent",
-        "usage": 150,
-        "recommend": "low",
-        "description": "Recast an existing video with Higgsfield Genjutsu: the source clip keeps its motion, camera movement, timing and audio, while the cast, location and style are rebuilt from 1 to 8 reference images. Describe which reference replaces what in the optional prompt. Output length follows the source clip. Ideal for restyling footage, swapping the cast of a shot, and building scenes a shoot never covered.",
+        "name": "api_magi2_i2v",
+        "title": "MAGI-2: Image to Video",
+        "task": "Image to Video",
+        "model": "MAGI-2",
+        "freshness": "new",
+        "usage": 431,
+        "recommend": "medium",
+        "description": "Animate a first frame, or a first and last frame, into a 1080p video of 4 to 30 seconds with native audio using MAGI-2, Sand.ai's 480B video model. Keeps a supplied composition exactly where you put it while the camera, subject motion and sound all follow the prompt.",
         "io": {
-          "inputs": ["image×2: Input image", "video: Input video"],
-          "outputs": ["video: Generated video"]
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
         },
-        "minComfyUIVersion": "0.40.0",
+        "minComfyUIVersion": "0.46.4",
         "capabilities": {
-          "workflow": ["api", "character-replacement", "motion-control", "video-edit"],
-          "model_options": {
-            "HiggsfieldMotionTransferNode": ["genjutsu-v1.0"]
-          }
+          "workflow": ["api", "image-to-video"]
         }
       },
       {
-        "name": "api_vidu_q2_flf2v",
-        "title": "Vidu Q2: FLF2V",
-        "task": "FLF2V",
-        "model": "Vidu Q2",
-        "freshness": "established",
-        "usage": 160,
-        "recommend": "low",
-        "description": "Create smooth video transitions between start and end frames using Vidu Q2. This FLF2V workflow accepts two images and generates a transition video with cinematic camera movement and multi-subject consistency. It calls a third‑party API; execution time depends on server response.",
+        "name": "api_kling4_i2v",
+        "title": "Kling 4.0: Image to Video",
+        "task": "Image to Video",
+        "model": "Kling 4.0",
+        "freshness": "recent",
+        "usage": 403,
+        "recommend": "medium",
+        "description": "Animate a single still into a five-second clip with Kling 4.0, cutting three times inside one generation. The source image locks the subject and styling while the default prompt drives the camera moves and a beat-timed edit, and the model also produces stereo audio. Ideal for fashion, editorial, and product motion where the input frame defines the look.",
         "io": {
-          "inputs": ["image×2: Start frame and end frame defining the video transition boundaries"],
-          "outputs": ["video: Generated transition video between the two frames"]
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
         },
-        "minComfyUIVersion": "0.9.0",
+        "minComfyUIVersion": "0.43.0",
         "capabilities": {
-          "workflow": ["flf2v", "api"],
+          "workflow": ["api", "image-to-video"],
           "model_options": {
-            "Vidu2StartEndToVideoNode": ["viduq2-pro-fast", "viduq2-pro", "viduq2-turbo"]
+            "Kling4ImageToVideoNode": ["kling-4.0", "kling-4.0-flash"]
           }
         }
       },
@@ -6019,6 +6019,105 @@
         }
       },
       {
+        "name": "api_happywan_t2v",
+        "title": "HappyWan: Text to Video",
+        "task": "Text to Video",
+        "model": "HappyWan",
+        "freshness": "new",
+        "usage": 306,
+        "recommend": "medium",
+        "description": "Turn a written shot into a finished clip with HappyWan. Describe the scene, the action, the camera and the sound, and the video comes back with a matching audio track in one pass. Generates 2 to 45 second clips at 480P, 720P or 1080P.",
+        "io": {
+          "inputs": ["text: Video prompt"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.47.4",
+        "capabilities": {
+          "workflow": ["api", "text-to-video"]
+        }
+      },
+      {
+        "name": "api_kling4_video_edit",
+        "title": "Kling 4.0: Video Edit",
+        "task": "Video Edit",
+        "model": "Kling 4.0",
+        "freshness": "recent",
+        "usage": 244,
+        "recommend": "medium",
+        "description": "Edit an existing clip in one pass with Kling 4.0: name the change and list what must survive, and the model rewrites only that part while keeping the subject, costume, shot count, camera work and timing intact. Output inherits the input's length and aspect ratio, and stereo audio is regenerated to match the new scene. Ideal for swapping environments, wardrobe or style on footage that is already cut.",
+        "io": {
+          "inputs": ["video: Input video"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.43.0",
+        "capabilities": {
+          "workflow": ["video-edit", "api"],
+          "model_options": {
+            "Kling4EditVideoNode": ["kling-4.0", "kling-4.0-flash"]
+          }
+        }
+      },
+      {
+        "name": "api_minimax_h3_max_turbo_i2v",
+        "title": "MiniMax H3 Max Turbo: Image to Video",
+        "task": "Reference to Video",
+        "model": "MiniMax H3",
+        "freshness": "current",
+        "usage": 141,
+        "recommend": "low",
+        "description": "Generate video sequences from a starting image using MiniMax H3 Max Turbo, producing two video outputs from a single input frame. This rapid image-to-video workflow generates short clips in seconds, with optional prompt enhancement and 2K upscaling stages. Ideal for animating still photographs, creating quick motion previews for storyboards, and fast visual effects iteration.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.34.4",
+        "capabilities": {
+          "workflow": ["api", "reference-to-video"]
+        }
+      },
+      {
+        "name": "api_higgsfield_genjutsu_motion_transfer",
+        "title": "Higgsfield Genjutsu: Motion Transfer",
+        "task": "Motion Control",
+        "model": "Genjutsu 1.0",
+        "freshness": "recent",
+        "usage": 150,
+        "recommend": "low",
+        "description": "Recast an existing video with Higgsfield Genjutsu: the source clip keeps its motion, camera movement, timing and audio, while the cast, location and style are rebuilt from 1 to 8 reference images. Describe which reference replaces what in the optional prompt. Output length follows the source clip. Ideal for restyling footage, swapping the cast of a shot, and building scenes a shoot never covered.",
+        "io": {
+          "inputs": ["image×2: Input image", "video: Input video"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.40.0",
+        "capabilities": {
+          "workflow": ["api", "character-replacement", "motion-control", "video-edit"],
+          "model_options": {
+            "HiggsfieldMotionTransferNode": ["genjutsu-v1.0"]
+          }
+        }
+      },
+      {
+        "name": "api_vidu_q2_flf2v",
+        "title": "Vidu Q2: FLF2V",
+        "task": "FLF2V",
+        "model": "Vidu Q2",
+        "freshness": "established",
+        "usage": 160,
+        "recommend": "low",
+        "description": "Create smooth video transitions between start and end frames using Vidu Q2. This FLF2V workflow accepts two images and generates a transition video with cinematic camera movement and multi-subject consistency. It calls a third‑party API; execution time depends on server response.",
+        "io": {
+          "inputs": ["image×2: Start frame and end frame defining the video transition boundaries"],
+          "outputs": ["video: Generated transition video between the two frames"]
+        },
+        "minComfyUIVersion": "0.9.0",
+        "capabilities": {
+          "workflow": ["flf2v", "api"],
+          "model_options": {
+            "Vidu2StartEndToVideoNode": ["viduq2-pro-fast", "viduq2-pro", "viduq2-turbo"]
+          }
+        }
+      },
+      {
         "name": "api_kling45_preview_i2v",
         "title": "Kling 4.5 Preview: Image to Video",
         "task": "Image to Video",
@@ -6034,6 +6133,24 @@
         "minComfyUIVersion": "0.49.0",
         "capabilities": {
           "workflow": ["api", "image-to-video"]
+        }
+      },
+      {
+        "name": "video_minimax_h3_t2v",
+        "title": "MiniMax H3: Text to Video",
+        "task": "Text to Video",
+        "model": "MiniMax H3",
+        "freshness": "current",
+        "usage": 2348,
+        "recommend": "top",
+        "description": "Generate video with native stereo audio directly from a text prompt using MiniMax H3, an omni-modal model that synthesizes voice, sound effects, and music in a single pass. Output is up to 2K resolution, 24fps, and roughly 15 seconds long, with no file inputs required — just a prompt to one video output. Ideal for rapid concept visualization, social media content creation, and audio-synced storytelling.",
+        "io": {
+          "inputs": ["text: Video prompt"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.30.0",
+        "capabilities": {
+          "workflow": ["text-to-video", "int8"]
         }
       },
       {
@@ -6127,24 +6244,6 @@
         }
       },
       {
-        "name": "video_minimax_h3_t2v",
-        "title": "MiniMax H3: Text to Video",
-        "task": "Text to Video",
-        "model": "MiniMax H3",
-        "freshness": "current",
-        "usage": 2348,
-        "recommend": "top",
-        "description": "Generate video with native stereo audio directly from a text prompt using MiniMax H3, an omni-modal model that synthesizes voice, sound effects, and music in a single pass. Output is up to 2K resolution, 24fps, and roughly 15 seconds long, with no file inputs required — just a prompt to one video output. Ideal for rapid concept visualization, social media content creation, and audio-synced storytelling.",
-        "io": {
-          "inputs": ["text: Video prompt"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.30.0",
-        "capabilities": {
-          "workflow": ["text-to-video", "int8"]
-        }
-      },
-      {
         "name": "api_bfl_flux3_1_r2v",
         "title": "FLUX 3.1 Video: Reference to Video",
         "task": "Reference to Video",
@@ -6160,24 +6259,6 @@
         "minComfyUIVersion": "0.48.2",
         "capabilities": {
           "workflow": ["api", "reference-to-video"]
-        }
-      },
-      {
-        "name": "api_magi2_i2v",
-        "title": "MAGI-2: Image to Video",
-        "task": "Image to Video",
-        "model": "MAGI-2",
-        "freshness": "new",
-        "usage": 431,
-        "recommend": "medium",
-        "description": "Animate a first frame, or a first and last frame, into a 1080p video of 4 to 30 seconds with native audio using MAGI-2, Sand.ai's 480B video model. Keeps a supplied composition exactly where you put it while the camera, subject motion and sound all follow the prompt.",
-        "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
-        },
-        "minComfyUIVersion": "0.46.4",
-        "capabilities": {
-          "workflow": ["api", "image-to-video"]
         }
       },
       {
@@ -6199,21 +6280,39 @@
         }
       },
       {
-        "name": "api_magi2_r2v",
-        "title": "MAGI-2: Reference to Video",
+        "name": "video_pika_h3_flex_ref2va",
+        "title": "Pika H3 Flex: Reference to Video",
         "task": "Reference to Video",
-        "model": "MAGI-2",
-        "freshness": "new",
-        "usage": 570,
-        "recommend": "high",
-        "description": "Generate a 1080p video of 4 to 30 seconds with native audio from up to ten reference images, five reference videos and five reference audio clips using MAGI-2, Sand.ai's 480B video model. Use it to hold a character, a location, a camera move or a voice consistent across shots - reference them in the prompt as @Image1, @Video1 and @Audio1.",
+        "model": "MiniMax H3",
+        "freshness": "recent",
+        "usage": 1671,
+        "recommend": "top",
+        "description": "Generate a video with synchronized audio from reference images with Pika H3 Flex, keeping the identity, costume and look of the references while the prompt carries the story. Two image inputs are wired as Picture 1 and Picture 2, and the Pika adapter runs at strength 1.0 with the lcm sampler and a six-step sigma list on the MiniMax H3 Ref2VA base. Ideal for character-consistent short clips with native sound.",
         "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
+          "inputs": ["image×2: Input image", "text: Prompt"],
+          "outputs": ["video: Generated video"]
         },
-        "minComfyUIVersion": "0.46.4",
+        "minComfyUIVersion": "0.44.0",
         "capabilities": {
-          "workflow": ["api", "reference-to-video"]
+          "workflow": ["reference-to-video", "lora"]
+        }
+      },
+      {
+        "name": "video_pika_h3_flex_t2v",
+        "title": "Pika H3 Flex: Text to Video",
+        "task": "Text to Video",
+        "model": "MiniMax H3",
+        "freshness": "recent",
+        "usage": 972,
+        "recommend": "high",
+        "description": "Generate a video with synchronized audio from a text prompt with Pika H3 Flex, a Pika post-trained adapter for MiniMax H3 that lands a finished 1344x768, 124-frame clip in six sampling steps. The adapter runs at strength 1.0 on the int8 MiniMax H3 base with the lcm sampler and Pika's own six-value sigma list, so a full render takes about a minute instead of a 20-step run. Ideal for fast prompt exploration and concept iteration on H3, with no image input to prepare.",
+        "io": {
+          "inputs": ["text: Video prompt"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.44.0",
+        "capabilities": {
+          "workflow": ["text-to-video"]
         }
       },
       {
@@ -6273,105 +6372,6 @@
           "workflow": ["api", "image-to-video"],
           "model_options": {
             "Wan3ImageToVideoApi": ["wan3.0-video", "wan3.0-video-prime"]
-          }
-        }
-      },
-      {
-        "name": "video_pika_h3_flex_ref2va",
-        "title": "Pika H3 Flex: Reference to Video",
-        "task": "Reference to Video",
-        "model": "MiniMax H3",
-        "freshness": "recent",
-        "usage": 1671,
-        "recommend": "top",
-        "description": "Generate a video with synchronized audio from reference images with Pika H3 Flex, keeping the identity, costume and look of the references while the prompt carries the story. Two image inputs are wired as Picture 1 and Picture 2, and the Pika adapter runs at strength 1.0 with the lcm sampler and a six-step sigma list on the MiniMax H3 Ref2VA base. Ideal for character-consistent short clips with native sound.",
-        "io": {
-          "inputs": ["image×2: Input image", "text: Prompt"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.44.0",
-        "capabilities": {
-          "workflow": ["reference-to-video", "lora"]
-        }
-      },
-      {
-        "name": "video_pika_h3_flex_t2v",
-        "title": "Pika H3 Flex: Text to Video",
-        "task": "Text to Video",
-        "model": "MiniMax H3",
-        "freshness": "recent",
-        "usage": 972,
-        "recommend": "high",
-        "description": "Generate a video with synchronized audio from a text prompt with Pika H3 Flex, a Pika post-trained adapter for MiniMax H3 that lands a finished 1344x768, 124-frame clip in six sampling steps. The adapter runs at strength 1.0 on the int8 MiniMax H3 base with the lcm sampler and Pika's own six-value sigma list, so a full render takes about a minute instead of a 20-step run. Ideal for fast prompt exploration and concept iteration on H3, with no image input to prepare.",
-        "io": {
-          "inputs": ["text: Video prompt"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.44.0",
-        "capabilities": {
-          "workflow": ["text-to-video"]
-        }
-      },
-      {
-        "name": "api_seedance2_5_blockout_to_video",
-        "title": "Seedance 2.5: 3D Blockout to Video",
-        "task": "Reference to Video",
-        "model": "Seedance 2.5",
-        "freshness": "new",
-        "usage": 198,
-        "recommend": "medium",
-        "description": "Upload a grey-box 3D blockout and reference images of the cast, props and set. Seedance 2.5 renders the final shot and keeps the camera move, blocking and timing of the blockout across 4 to 30 seconds.",
-        "io": {
-          "inputs": ["image×4: Input image", "video: Input video"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.33.2",
-        "capabilities": {
-          "workflow": ["api", "reference-to-video"],
-          "model_options": {
-            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
-          }
-        }
-      },
-      {
-        "name": "api_seedance2_5_i2v_1080p",
-        "title": "Seedance2.5 1080P: Image to Video",
-        "task": "Image to Video",
-        "model": "Seedance 2.5",
-        "freshness": "current",
-        "usage": 671,
-        "recommend": "high",
-        "description": "Generate cinematic 1080P video clips from a single image using Seedance 2.5, animating the still into a moving scene with synchronized sound, music, and dialogue for clips up to 30 seconds across any aspect ratio. Ideal for breathing life into product shots, extending concept art into motion, and creating engaging social media content from photographs.",
-        "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
-        },
-        "minComfyUIVersion": "0.33.2",
-        "capabilities": {
-          "workflow": ["api", "image-to-video"],
-          "model_options": {
-            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
-          }
-        }
-      },
-      {
-        "name": "api_seedance2_5_draft_r2v",
-        "title": "Seedance2.5 Draft: Reference to Video",
-        "task": "Reference to Video",
-        "model": "Seedance 2.5",
-        "freshness": "recent",
-        "usage": 492,
-        "recommend": "medium",
-        "description": "Generate draft preview videos from reference images using Seedance 2.5's two-phase draft mode: stage one turns your references and prompt into a fast, low-cost 480p preview plus a reusable draft task ID, and stage two renders the 1080p final from that ID. Ideal for locking in a character or storyboard reference before committing to a full-quality render.",
-        "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
-        },
-        "minComfyUIVersion": "0.37.3",
-        "capabilities": {
-          "workflow": ["api", "reference-to-video"],
-          "model_options": {
-            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
           }
         }
       },
@@ -6538,6 +6538,27 @@
         }
       },
       {
+        "name": "api_seedance2_5_blockout_to_video",
+        "title": "Seedance 2.5: 3D Blockout to Video",
+        "task": "Reference to Video",
+        "model": "Seedance 2.5",
+        "freshness": "new",
+        "usage": 198,
+        "recommend": "medium",
+        "description": "Upload a grey-box 3D blockout and reference images of the cast, props and set. Seedance 2.5 renders the final shot and keeps the camera move, blocking and timing of the blockout across 4 to 30 seconds.",
+        "io": {
+          "inputs": ["image×4: Input image", "video: Input video"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.33.2",
+        "capabilities": {
+          "workflow": ["api", "reference-to-video"],
+          "model_options": {
+            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
+          }
+        }
+      },
+      {
         "name": "api_seedance2_5_video_editing",
         "title": "Seedance2.5: Video Editing",
         "task": "Video Edit",
@@ -6660,27 +6681,6 @@
           "workflow": ["api", "text-to-video"],
           "model_options": {
             "ByteDance2TextToVideoNode": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
-          }
-        }
-      },
-      {
-        "name": "api_bytedance_seedance2_5_flash_i2v",
-        "title": "Seedance 2.5 Flash: Image to Video",
-        "task": "Image to Video",
-        "model": "Seedance 2.5",
-        "freshness": "recent",
-        "usage": 514,
-        "recommend": "high",
-        "description": "Animate a still image with Seedance 2.5 Flash, the faster tier of Seedance 2.5: load a start image, describe the action in the prompt and it returns a multi-shot clip at 480p or 720p, up to 30 seconds, with synchronized sound. Ideal for turning stills, key art and product shots into motion.",
-        "io": {
-          "inputs": ["image: Reference image", "text: Motion or style prompt"],
-          "outputs": ["video: Animated video"]
-        },
-        "minComfyUIVersion": "0.45.4",
-        "capabilities": {
-          "workflow": ["api", "image-to-video"],
-          "model_options": {
-            "ByteDance2ReferenceNodeV2": ["Seedance 2.6", "Seedance 2.5", "Seedance 2.5 Draft", "Seedance 2.5 Flash", "Seedance 2.0", "Seedance 2.0 Fast", "Seedance 2.0 Mini"]
           }
         }
       },
@@ -10285,21 +10285,24 @@
         }
       },
       {
-        "name": "api_minimax_h3_max_recast",
-        "title": "Cast Swap: MiniMax H3 Max",
+        "name": "api_ltx_video_shot_edit",
+        "title": "Shot Edit: LTX VFX",
         "task": "Video Edit",
-        "model": "MiniMax H3",
-        "freshness": "recent",
-        "usage": 234,
+        "model": "LTX-2.5",
+        "freshness": "new",
+        "usage": 260,
         "recommend": "medium",
-        "description": "Swap the people in a finished clip with MiniMax H3 Max Recast: connect up to four reference photos and the model rewrites the cast while keeping the motion, the framing, the cuts and the original audio. Clips run 5 to 30 seconds with no shot longer than 15 seconds, at 480P to 1080P, with an option for more natural skin and blending. Ideal for recasting a shot without a reshoot, localising a presenter, or testing a look with a different face.",
+        "description": "Edit one detail of a finished shot with LTX VFX through the partner API. Pick a frame, repaint it in any image editor or image model, then send that frame back with the clip: the model carries the change through the whole shot while keeping the size, frame rate, frame count and audio of the input. One edited frame covers a continuous take, so a garment recolour, a removed prop, a relight or a stylised character all come back as a finished clip instead of a re-render.",
         "io": {
-          "inputs": ["image: Input image", "video: Input video"],
-          "outputs": ["video: Generated video"]
+          "inputs": ["video: Input video"],
+          "outputs": ["video: Generated video", "image: Generated image"]
         },
-        "minComfyUIVersion": "0.44.0",
+        "minComfyUIVersion": "0.47.2",
         "capabilities": {
-          "workflow": ["api", "video-edit"]
+          "workflow": ["api", "video-edit"],
+          "model_options": {
+            "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
+          }
         }
       },
       {
@@ -10318,6 +10321,42 @@
         "minComfyUIVersion": "0.16.4",
         "capabilities": {
           "workflow": ["outpainting", "lora"]
+        }
+      },
+      {
+        "name": "api_minimax_h3_max_recast",
+        "title": "Cast Swap: MiniMax H3 Max",
+        "task": "Video Edit",
+        "model": "MiniMax H3",
+        "freshness": "recent",
+        "usage": 234,
+        "recommend": "medium",
+        "description": "Swap the people in a finished clip with MiniMax H3 Max Recast: connect up to four reference photos and the model rewrites the cast while keeping the motion, the framing, the cuts and the original audio. Clips run 5 to 30 seconds with no shot longer than 15 seconds, at 480P to 1080P, with an option for more natural skin and blending. Ideal for recasting a shot without a reshoot, localising a presenter, or testing a look with a different face.",
+        "io": {
+          "inputs": ["image: Input image", "video: Input video"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.44.0",
+        "capabilities": {
+          "workflow": ["api", "video-edit"]
+        }
+      },
+      {
+        "name": "api_happywan_video_edit",
+        "title": "HappyWan: Video Edit",
+        "task": "Video Edit",
+        "model": "HappyWan",
+        "freshness": "new",
+        "usage": 219,
+        "recommend": "medium",
+        "description": "Swap a product inside an existing shot. Load Video is the plate, @Image1 is the product you want in frame, and the prompt keeps the hands, the motion, the camera and the light while rewriting only the object and the way the highlight travels across it.",
+        "io": {
+          "inputs": ["image: Input image", "video: Input video"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.47.4",
+        "capabilities": {
+          "workflow": ["api", "video-edit"]
         }
       },
       {
@@ -10357,6 +10396,24 @@
         }
       },
       {
+        "name": "utility_depth_anything3_video_depth_estimation",
+        "title": "Depth Map: Depth Anything 3",
+        "task": "Depth Estimation",
+        "model": "Depth Anything v3",
+        "freshness": "established",
+        "usage": 130,
+        "recommend": "low",
+        "description": "Upload 1 image to generate a depth map for video depth estimation. Output a single depth-processed image ready for use in downstream workflows. Ideal for video generation tasks requiring depth control, 3D scene preprocessing, and animation depth mapping.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["image: Depth map"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["controlnet"]
+        }
+      },
+      {
         "name": "api_topaz_starlight_precise25",
         "title": "Video Upscale: Topaz Starlight Precise 2.5",
         "task": "Video Upscale",
@@ -10390,24 +10447,6 @@
         "minComfyUIVersion": "0.20.2",
         "capabilities": {
           "workflow": ["api", "video-upscale"]
-        }
-      },
-      {
-        "name": "utility_depth_anything3_video_depth_estimation",
-        "title": "Depth Map: Depth Anything 3",
-        "task": "Depth Estimation",
-        "model": "Depth Anything v3",
-        "freshness": "established",
-        "usage": 130,
-        "recommend": "low",
-        "description": "Upload 1 image to generate a depth map for video depth estimation. Output a single depth-processed image ready for use in downstream workflows. Ideal for video generation tasks requiring depth control, 3D scene preprocessing, and animation depth mapping.",
-        "io": {
-          "inputs": ["image: Input image"],
-          "outputs": ["image: Depth map"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["controlnet"]
         }
       },
       {
@@ -10447,27 +10486,6 @@
         }
       },
       {
-        "name": "api_ltx_video_shot_edit",
-        "title": "Shot Edit: LTX VFX",
-        "task": "Video Edit",
-        "model": "LTX-2.5",
-        "freshness": "new",
-        "usage": 260,
-        "recommend": "medium",
-        "description": "Edit one detail of a finished shot with LTX VFX through the partner API. Pick a frame, repaint it in any image editor or image model, then send that frame back with the clip: the model carries the change through the whole shot while keeping the size, frame rate, frame count and audio of the input. One edited frame covers a continuous take, so a garment recolour, a removed prop, a relight or a stylised character all come back as a finished clip instead of a re-render.",
-        "io": {
-          "inputs": ["video: Input video"],
-          "outputs": ["video: Generated video", "image: Generated image"]
-        },
-        "minComfyUIVersion": "0.47.2",
-        "capabilities": {
-          "workflow": ["api", "video-edit"],
-          "model_options": {
-            "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
-          }
-        }
-      },
-      {
         "name": "api_ltx_video_layout_to_render",
         "title": "Layout to Render: LTX VFX",
         "task": "Video Generation",
@@ -10501,24 +10519,6 @@
         "minComfyUIVersion": "0.49.2",
         "capabilities": {
           "workflow": ["api"]
-        }
-      },
-      {
-        "name": "api_flux_video_upscale",
-        "title": "Flux Video Upscale",
-        "task": "Video Upscale",
-        "model": "FLUX",
-        "freshness": "new",
-        "usage": 65,
-        "recommend": "medium",
-        "description": "Upscale a finished clip with FLUX super-resolution: pick 1080p, 2K or 4K, or a 1.5x to 3x factor, and the model rebuilds every frame instead of stretching pixels. creative restores and invents fine detail for generated footage and scenery, precise sharpens real footage, faces and products without changing them. Accepts 1 to 20 second clips and returns them at 24 fps.",
-        "io": {
-          "inputs": ["video: Input video"],
-          "outputs": ["video: Upscaled video"]
-        },
-        "minComfyUIVersion": "0.44.0",
-        "capabilities": {
-          "workflow": ["api", "upscale", "video-upscale"]
         }
       },
       {
@@ -10558,6 +10558,24 @@
         }
       },
       {
+        "name": "api_flux_video_upscale",
+        "title": "Flux Video Upscale",
+        "task": "Video Upscale",
+        "model": "FLUX",
+        "freshness": "new",
+        "usage": 65,
+        "recommend": "medium",
+        "description": "Upscale a finished clip with FLUX super-resolution: pick 1080p, 2K or 4K, or a 1.5x to 3x factor, and the model rebuilds every frame instead of stretching pixels. creative restores and invents fine detail for generated footage and scenery, precise sharpens real footage, faces and products without changing them. Accepts 1 to 20 second clips and returns them at 24 fps.",
+        "io": {
+          "inputs": ["video: Input video"],
+          "outputs": ["video: Upscaled video"]
+        },
+        "minComfyUIVersion": "0.44.0",
+        "capabilities": {
+          "workflow": ["api", "upscale", "video-upscale"]
+        }
+      },
+      {
         "name": "api_happywan_video_extend",
         "title": "HappyWan: Video Extension",
         "task": "Video Extension",
@@ -10573,24 +10591,6 @@
         "minComfyUIVersion": "0.47.4",
         "capabilities": {
           "workflow": ["api", "video-extension"]
-        }
-      },
-      {
-        "name": "api_happywan_video_edit",
-        "title": "HappyWan: Video Edit",
-        "task": "Video Edit",
-        "model": "HappyWan",
-        "freshness": "new",
-        "usage": 219,
-        "recommend": "medium",
-        "description": "Swap a product inside an existing shot. Load Video is the plate, @Image1 is the product you want in frame, and the prompt keeps the hands, the motion, the camera and the light while rewriting only the object and the way the highlight travels across it.",
-        "io": {
-          "inputs": ["image: Input image", "video: Input video"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.47.4",
-        "capabilities": {
-          "workflow": ["api", "video-edit"]
         }
       },
       {
@@ -11494,6 +11494,24 @@
         }
       },
       {
+        "name": "api_gemini_38_flash_text_to_speech",
+        "title": "Gemini 3.8 Flash: Text to Speech",
+        "task": "Text to Speech",
+        "model": "Google Gemini",
+        "freshness": "new",
+        "usage": 403,
+        "recommend": "medium",
+        "description": "Speak any script with Gemini 3.8 Flash TTS, Google's high-fidelity text-to-speech model. Voices are grouped by native language and accent, delivery goes in a style field, and inline tags such as <laugh> or <short pause> are performed instead of read aloud. One audio file is output. Suits narration, audiobooks and character voiceover.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.47.3",
+        "capabilities": {
+          "workflow": ["text-to-speech", "api"]
+        }
+      },
+      {
         "name": "api_fishaudio_voice_clone_tts",
         "title": "Fish Audio: Voice Clone to Speech",
         "task": "Text to Speech",
@@ -11509,6 +11527,27 @@
         "minComfyUIVersion": "0.34.0",
         "capabilities": {
           "workflow": ["api", "tts", "voice-cloning"],
+          "model_options": {
+            "FishAudioTextToSpeech": ["s3-pro", "drama-3", "s2.1-pro", "s1"]
+          }
+        }
+      },
+      {
+        "name": "api_fishaudio_drama3_directed",
+        "title": "Fish Audio Drama 3: Directed Performance",
+        "task": "Audio Generation",
+        "model": "Fish Audio",
+        "freshness": "recent",
+        "usage": 234,
+        "recommend": "medium",
+        "description": "Direct a single Fish Audio Drama 3 performance from the text: shift the delivery mid-line with [plain-language directions] and wrap words with <whisper>...</whisper> tags.",
+        "io": {
+          "inputs": ["audio: Input audio"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.40.0",
+        "capabilities": {
+          "workflow": ["api", "tts"],
           "model_options": {
             "FishAudioTextToSpeech": ["s3-pro", "drama-3", "s2.1-pro", "s1"]
           }
@@ -11674,6 +11713,42 @@
         }
       },
       {
+        "name": "audio-chatterbox_tts_multilingual",
+        "title": "Chatter Box: Multilingual Text-to-Speech with Voice Cloning",
+        "task": "Text to Speech",
+        "model": "Chatter Box",
+        "freshness": "established",
+        "usage": 63,
+        "recommend": "low",
+        "description": "Upload a short voice sample and input your text prompt. Select a target language to generate spoken audio in multiple languages using the cloned reference voice.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["text-to-audio", "voice-cloning"]
+        }
+      },
+      {
+        "name": "audio-chatterbox_tts",
+        "title": "Chatter Box: Voice Cloning with TTS",
+        "task": "Text to Speech",
+        "model": "Chatter Box",
+        "freshness": "established",
+        "usage": 425,
+        "recommend": "medium",
+        "description": "Upload a short voice clip and input text to generate new speech in the cloned voice.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.25.0",
+        "capabilities": {
+          "workflow": ["voice-cloning"]
+        }
+      },
+      {
         "name": "api_fishaudio_s3_pro_text_to_speech",
         "title": "Fish Audio S3 Pro: Text to Speech",
         "task": "Text to Speech",
@@ -11713,42 +11788,6 @@
           "model_options": {
             "FishAudioSpeechToText": ["transcribe-2-pro", "transcribe-1-pro"]
           }
-        }
-      },
-      {
-        "name": "audio-chatterbox_tts_multilingual",
-        "title": "Chatter Box: Multilingual Text-to-Speech with Voice Cloning",
-        "task": "Text to Speech",
-        "model": "Chatter Box",
-        "freshness": "established",
-        "usage": 63,
-        "recommend": "low",
-        "description": "Upload a short voice sample and input your text prompt. Select a target language to generate spoken audio in multiple languages using the cloned reference voice.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["text-to-audio", "voice-cloning"]
-        }
-      },
-      {
-        "name": "audio-chatterbox_tts",
-        "title": "Chatter Box: Voice Cloning with TTS",
-        "task": "Text to Speech",
-        "model": "Chatter Box",
-        "freshness": "established",
-        "usage": 425,
-        "recommend": "medium",
-        "description": "Upload a short voice clip and input text to generate new speech in the cloned voice.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.25.0",
-        "capabilities": {
-          "workflow": ["voice-cloning"]
         }
       },
       {
@@ -11833,42 +11872,6 @@
         }
       },
       {
-        "name": "api_veed_clean_audio",
-        "title": "VEED Clean Audio: Speech Cleanup",
-        "task": "Audio Editing",
-        "model": "VEED",
-        "freshness": "recent",
-        "usage": 18,
-        "recommend": "not_recommended",
-        "description": "Remove background noise from a speech recording with VEED Clean Audio: music and effects go with the noise, pauses are cleaned completely, and the voice comes back as 48 kHz mono audio, optionally normalized to a target loudness. Audio up to 1799 seconds.",
-        "io": {
-          "inputs": ["audio: Input audio"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.43.0",
-        "capabilities": {
-          "workflow": ["api", "audio-edit"]
-        }
-      },
-      {
-        "name": "api_heygen_text_to_speech",
-        "title": "HeyGen: Text to Speech",
-        "task": "Text to Speech",
-        "model": "HeyGen",
-        "freshness": "current",
-        "usage": 15,
-        "recommend": "not_recommended",
-        "description": "Convert text input into realistic speech and generate a talking avatar image using HeyGen's API. The workflow leverages lip-sync technology to produce a still image of the speaker with synchronized mouth movements. Ideal for creating animated photo characters from simple text prompts.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.28.1",
-        "capabilities": {
-          "workflow": ["api", "text-to-speech"]
-        }
-      },
-      {
         "name": "audio-chatterbox_tts_dialog",
         "title": "Chatter Box: Multi-Speaker Conversation with Cloned Voices",
         "task": "Text to Speech",
@@ -11902,6 +11905,42 @@
         "minComfyUIVersion": "0.25.0",
         "capabilities": {
           "workflow": ["audio-edit", "voice-cloning"]
+        }
+      },
+      {
+        "name": "api_veed_clean_audio",
+        "title": "VEED Clean Audio: Speech Cleanup",
+        "task": "Audio Editing",
+        "model": "VEED",
+        "freshness": "recent",
+        "usage": 18,
+        "recommend": "not_recommended",
+        "description": "Remove background noise from a speech recording with VEED Clean Audio: music and effects go with the noise, pauses are cleaned completely, and the voice comes back as 48 kHz mono audio, optionally normalized to a target loudness. Audio up to 1799 seconds.",
+        "io": {
+          "inputs": ["audio: Input audio"],
+          "outputs": ["audio: Generated audio"]
+        },
+        "minComfyUIVersion": "0.43.0",
+        "capabilities": {
+          "workflow": ["api", "audio-edit"]
+        }
+      },
+      {
+        "name": "api_heygen_text_to_speech",
+        "title": "HeyGen: Text to Speech",
+        "task": "Text to Speech",
+        "model": "HeyGen",
+        "freshness": "current",
+        "usage": 15,
+        "recommend": "not_recommended",
+        "description": "Convert text input into realistic speech and generate a talking avatar image using HeyGen's API. The workflow leverages lip-sync technology to produce a still image of the speaker with synchronized mouth movements. Ideal for creating animated photo characters from simple text prompts.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["audio: Generated speech"]
+        },
+        "minComfyUIVersion": "0.28.1",
+        "capabilities": {
+          "workflow": ["api", "text-to-speech"]
         }
       },
       {
@@ -11968,24 +12007,6 @@
         }
       },
       {
-        "name": "api_gemini_38_flash_text_to_speech",
-        "title": "Gemini 3.8 Flash: Text to Speech",
-        "task": "Text to Speech",
-        "model": "Google Gemini",
-        "freshness": "new",
-        "usage": 403,
-        "recommend": "medium",
-        "description": "Speak any script with Gemini 3.8 Flash TTS, Google's high-fidelity text-to-speech model. Voices are grouped by native language and accent, delivery goes in a style field, and inline tags such as <laugh> or <short pause> are performed instead of read aloud. One audio file is output. Suits narration, audiobooks and character voiceover.",
-        "io": {
-          "inputs": ["text: Prompt"],
-          "outputs": ["audio: Generated speech"]
-        },
-        "minComfyUIVersion": "0.47.3",
-        "capabilities": {
-          "workflow": ["text-to-speech", "api"]
-        }
-      },
-      {
         "name": "api_gemini_38_flash_text_to_dialog",
         "title": "Gemini 3.8 Flash: Text to Dialog",
         "task": "Text to Speech",
@@ -12001,27 +12022,6 @@
         "minComfyUIVersion": "0.47.3",
         "capabilities": {
           "workflow": ["text-to-speech", "api"]
-        }
-      },
-      {
-        "name": "api_fishaudio_drama3_directed",
-        "title": "Fish Audio Drama 3: Directed Performance",
-        "task": "Audio Generation",
-        "model": "Fish Audio",
-        "freshness": "recent",
-        "usage": 234,
-        "recommend": "medium",
-        "description": "Direct a single Fish Audio Drama 3 performance from the text: shift the delivery mid-line with [plain-language directions] and wrap words with <whisper>...</whisper> tags.",
-        "io": {
-          "inputs": ["audio: Input audio"],
-          "outputs": ["audio: Generated audio"]
-        },
-        "minComfyUIVersion": "0.40.0",
-        "capabilities": {
-          "workflow": ["api", "tts"],
-          "model_options": {
-            "FishAudioTextToSpeech": ["s3-pro", "drama-3", "s2.1-pro", "s1"]
-          }
         }
       },
       {
