@@ -76,6 +76,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stems", nargs="*", default=[])
     ap.add_argument("--jobs", type=int, default=4, help="parallel GETs (reads only)")
     ap.add_argument("--dry-run", action="store_true", help="report changes, write nothing")
+    ap.add_argument("--skip-missing", action="store_true",
+                    help="warn and leave out mapped records whose live item answers 404")
     args = ap.parse_args(argv)
 
     repo = args.repo
@@ -113,6 +115,13 @@ def main(argv: list[str] | None = None) -> int:
             if done % 50 == 0:
                 print(f"  {done}/{len(stems)} pulled", flush=True)
 
+    if errors and args.skip_missing:
+        missing = {k: v for k, v in errors.items() if "-> 404" in v}
+        if missing:
+            print(f"\n{len(missing)} mapped record(s) are not live (404) — skipped:", file=sys.stderr)
+            for stem, err in sorted(missing.items()):
+                print(f"  ~ {stem}: {err}", file=sys.stderr)
+            errors = {k: v for k, v in errors.items() if k not in missing}
     if errors:
         print(f"\n{len(errors)} record(s) could not be pulled — nothing written:", file=sys.stderr)
         for stem, err in sorted(errors.items()):
