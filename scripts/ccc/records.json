@@ -1327,40 +1327,44 @@
     ]
    }
   },
-  "description": "Generate images from text prompts using Nano Banana 2.1, Google's fast Gemini-based image model, delivering one finished image with no input files required. Ideal for brand marketing posters, e-commerce product visuals, and IP character series.\n\n",
-  "faq": [
+  "description": "Seedream 5.0 Flash renders one image from text at 1K, 1.5K or 2K, with cinematic lighting and sharp typography.",
+  "generation_type": "generate-images",
+  "io": {
+   "outputs": [
+    {
+     "file": "api_bytedance_seedream_5_0_flash_t2i.png",
+     "mediaType": "image",
+     "nodeId": 37,
+     "nodeType": "SaveImageAdvanced"
+    }
+   ]
+  },
+  "long_description": "Seedream 5.0 Flash renders one image from a text brief, at any recommended preset from 1K 1024x1024 to 2K 2048x2048, with cinematic light and type that stays legible.\n\nGraph: ByteDanceSeedreamNodeV3 (model seedream 5.0 flash, prompt, size_preset (1K) 1024x1024, seed, watermark off) -> SaveImageAdvanced writing png. The shipped prompt is a high-fashion sports campaign built around a runner, written as a single frame with the type in mind.\n\nRuns through the ByteDance partner API node; no local weights.",
+  "model_labels": [
    {
-    "answer": "In most setups, yes. ByteDanceSeedreamNodeV3 queries a remote service. Open the node\u2019s settings and add your API key and endpoint as instructed by the node provider. If you see authentication errors, verify the key, endpoint, and any usage limits.",
-    "question": "Do I need an API key to use ByteDanceSeedreamNodeV3?"
-   },
-   {
-    "answer": "Set a fixed seed value in ByteDanceSeedreamNodeV3 and keep prompt, resolution, and other parameters unchanged. SaveImageAdvanced can embed metadata so you can recall exact settings later.",
-    "question": "How can I get consistent, repeatable results?"
-   },
-   {
-    "answer": "Adjust width/height in ByteDanceSeedreamNodeV3, but stay within limits enforced by the backend (often specific max dimensions or aspect ratios). If a size isn\u2019t allowed, the node will typically return an error\u2014reduce dimensions or try a common aspect like 1:1, 3:4, 4:3, or 16:9.",
-    "question": "What resolutions are supported?"
-   },
-   {
-    "answer": "This workflow is set to produce one image. To batch, duplicate the generation path or add a batching/loop construct feeding multiple prompts or seeds. For upscaling, add an upscaler node (e.g., ESRGAN/4x-UltraSharp) after ByteDanceSeedreamNodeV3 and route its output to SaveImageAdvanced.",
-    "question": "Can I generate batches or upscale the output?"
+    "display_name": "Seedream 5.0",
+    "name": "seedream-5-0"
    }
   ],
-  "long_description": "This ComfyUI tutorial workflow, Nano Banana 2.1: Text to Image, is a minimal, fast text-to-image pipeline built around two nodes: ByteDanceSeedreamNodeV3 for image generation and SaveImageAdvanced for output. Your prompt flows directly into ByteDanceSeedreamNodeV3, which calls a remote API backend labeled \"Nano Banana 2.1\" to synthesize a single image without requiring any input files. Typical controls on this node include prompt/negative prompt, width/height, and seed for reproducibility (exact options depend on your installed node version and provider limits).\n\nThe generated image tensor is passed to SaveImageAdvanced, which handles file naming, format, metadata, and output directory. This makes it ideal for quick iterations on brand marketing posters, e-commerce product shots, or character series: type a clear prompt, optionally lock the seed for consistency, pick an aspect ratio, and hit Queue. The result is a clean, self-contained image saved to disk with metadata, ready for review or downstream editing.",
-  "runnable": false,
-  "slug": "nano-banana-2-1-text-to-image-322063a63900",
+  "output_type": "image",
+  "runnable": true,
+  "slug": "seedream-5-0-flash-text-to-image",
   "tags": [
-   "Text to Image",
-   "API"
+   "API",
+   "Image",
+   "Text to Image"
   ],
-  "title": "Nano Banana 2.1: Text to Image",
-  "uid": "1033878d-10c4-4818-aaba-c677a274f267",
+  "template_category": {
+   "category": "Foundation",
+   "moduleName": "default",
+   "title": "Image",
+   "type": "image"
+  },
+  "template_name": "api_bytedance_seedream_5_0_flash_t2i",
+  "title": "Seedream 5.0 Flash: Text to Image",
+  "uid": "748db51b-8b8f-42dd-8a06-e5283f42f3f8",
   "use_cases": [
-   "Brand marketing posters: Generate bold, poster-style visuals from concise creative briefs.",
-   "E-commerce product visuals: Create clean product hero shots or themed variants quickly.",
-   "IP character series: Maintain consistent character traits by fixing a seed and iterating prompts.",
-   "Social media banners and thumbnails: Rapidly try different aspect ratios and compositions.",
-   "Concept art thumbnails: Fast exploration of styles and moods before detailed refinement."
+   "Generate images"
   ]
  },
  "api_bytedance_seedream_5_0_lite_image_edit": {
@@ -6634,6 +6638,47 @@
    "Portrait cleanup: Weigh full-scene enhancements against targeted edits (skin, teeth, background) to maintain subject identity.",
    "Creative A/B testing: Rapidly prototype global vs localized variations before handing off to stakeholders.",
    "Multi-round revisions: Use saved versions and notes to justify masked refinements over earlier global transformations."
+  ]
+ },
+ "api_nano_banana_2_1_t2i": {
+  "compatibility": {
+   "website": {
+    "categories": [
+     "generate-images"
+    ]
+   }
+  },
+  "description": "Generate images from text prompts using Nano Banana 2.1, Google's fast Gemini-based image model, delivering one finished image with no input files required. Ideal for brand marketing posters, e-commerce product visuals, and IP character series.\n\n",
+  "faq": [
+   {
+    "answer": "No. GeminiNanoBanana2V2 is a Partner Node backed by a remote API. Partner Node access and credits are required.",
+    "question": "Do I need local model weights?"
+   },
+   {
+    "answer": "Choose the aspect ratio and resolution on GeminiNanoBanana2V2. The supplied workflow uses Auto and 1K.",
+    "question": "How can I control the output size?"
+   },
+   {
+    "answer": "Set a seed and change control after generate to fixed to reuse it on subsequent runs. The remote model may still produce variation.",
+    "question": "Can I reuse the same seed?"
+   }
+  ],
+  "long_description": "Generate an image from text with Google's Gemini Nano Banana 2.1 partner node. Enter your prompt in GeminiNanoBanana2V2 and select the aspect ratio, resolution, and thinking level. The example creates a high-contrast typographic poster with a banana and glass forms; no image input is required. The generated image is sent to SaveImageAdvanced, configured to save a PNG.",
+  "runnable": false,
+  "slug": "nano-banana-2-1-text-to-image-322063a63900",
+  "tags": [
+   "Text to Image",
+   "API"
+  ],
+  "template_name": "api_nano_banana_2_1_t2i",
+  "title": "Nano Banana 2.1: Text to Image",
+  "uid": "1033878d-10c4-4818-aaba-c677a274f267",
+  "use_cases": [
+   "Brand marketing posters: Generate bold, poster-style visuals from concise creative briefs.",
+   "E-commerce product visuals: Create clean product hero shots or themed variants quickly.",
+   "IP character series: Maintain consistent character traits by fixing a seed and iterating prompts.",
+   "Social media banners and thumbnails: Rapidly try different aspect ratios and compositions.",
+   "Concept art thumbnails: Fast exploration of styles and moods before detailed refinement."
   ]
  },
  "api_nano_banana_2_lite_image_edit": {
