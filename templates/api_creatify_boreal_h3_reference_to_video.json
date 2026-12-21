@@ -1,0 +1,256 @@
+{
+  "id": "f9fef9f8-359d-5c3e-98fc-1a5b4c718d3a",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        100
+      ],
+      "size": [
+        320,
+        350
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "boreal_keeper.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "boreal_keeper.png",
+        "upload": "image"
+      },
+      "title": "@Image1 · Keeper"
+    },
+    {
+      "id": 5,
+      "type": "LoadImage",
+      "pos": [
+        50,
+        515
+      ],
+      "size": [
+        320,
+        350
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "boreal_lens.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "boreal_lens.png",
+        "upload": "image"
+      },
+      "title": "@Image2 · Lantern room"
+    },
+    {
+      "id": 2,
+      "type": "CreatifyBorealH3ReferenceVideoNode",
+      "pos": [
+        440,
+        100
+      ],
+      "size": [
+        525,
+        670
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_images.image_1",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "name": "reference_images.image_2",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreatifyBorealH3ReferenceVideoNode"
+      },
+      "widgets_values": [
+        "A single handcrafted stop-motion shot. Place the felt lighthouse keeper from @Image1 on the left inside the lantern room from @Image2. Keep his round glasses, wool mustache and yellow hat. He raises his glowing lantern toward the giant unlit lens. The lens wakes up and casts a sweeping amber beam across his delighted face. Slowly dolly closer as he blinks. Distant surf and a soft mechanical click, no speech or text.",
+        "768p",
+        "auto",
+        5,
+        "none",
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "prompt": "A single handcrafted stop-motion shot. Place the felt lighthouse keeper from @Image1 on the left inside the lantern room from @Image2. Keep his round glasses, wool mustache and yellow hat. He raises his glowing lantern toward the giant unlit lens. The lens wakes up and casts a sweeping amber beam across his delighted face. Slowly dolly closer as he blinks. Distant surf and a soft mechanical click, no speech or text.",
+        "resolution": "768p",
+        "aspect_ratio": "auto",
+        "duration": 5,
+        "prompt_enhancement": "none",
+        "seed": 42,
+        "control_after_generate": "fixed"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 3,
+      "type": "SaveVideo",
+      "pos": [
+        1040,
+        100
+      ],
+      "size": [
+        490,
+        635
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": [
+        "api_creatify_boreal_h3_reference_to_video",
+        "mp4",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_creatify_boreal_h3_reference_to_video",
+        "format": "mp4",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "type": "MarkdownNote",
+      "pos": [
+        -480,
+        100
+      ],
+      "size": [
+        465,
+        485
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: Input Asset",
+      "properties": {},
+      "widgets_values": [
+        "## Input Asset\n\n[boreal_keeper.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/boreal_keeper.png)  \n[boreal_lens.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/boreal_lens.png)  \n\n## Reference To Video\n\n**@Image1** supplies the keeper and **@Image2** supplies the room. These guide the scene without fixing its first or last frame. Match the numbers in the prompt to the connection order.\n\nConnect up to 9 images, 3 videos and 3 audio clips, with 12 references total. Include at least one image or video. Use **@Video1** for motion or **@Audio1** for sound. Videos must be at least one second long.\n\n## Generation settings\n\nStart at **768p** for 5 seconds. Duration ranges from 1 to 15 seconds, or up to 14 at 2k. **none** uses your prompt as written. Try **general** for a rewrite. **auto** and **ads** can add spoken lines.\n\nSign in to ComfyUI to run this paid API. Check the estimated cost before running. Save Video writes an MP4 to the output folder.\n\n## Report Issue\n\n[Report a template issue](https://github.com/Comfy-Org/workflow_templates/issues/new/choose)"
+      ],
+      "widgets_values_named": {
+        "text": "## Input Asset\n\n[boreal_keeper.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/boreal_keeper.png)  \n[boreal_lens.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/boreal_lens.png)  \n\n## Reference To Video\n\n**@Image1** supplies the keeper and **@Image2** supplies the room. These guide the scene without fixing its first or last frame. Match the numbers in the prompt to the connection order.\n\nConnect up to 9 images, 3 videos and 3 audio clips, with 12 references total. Include at least one image or video. Use **@Video1** for motion or **@Audio1** for sound. Videos must be at least one second long.\n\n## Generation settings\n\nStart at **768p** for 5 seconds. Duration ranges from 1 to 15 seconds, or up to 14 at 2k. **none** uses your prompt as written. Try **general** for a rewrite. **auto** and **ads** can add spoken lines.\n\nSign in to ComfyUI to run this paid API. Check the estimated cost before running. Save Video writes an MP4 to the output folder.\n\n## Report Issue\n\n[Report a template issue](https://github.com/Comfy-Org/workflow_templates/issues/new/choose)"
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      5,
+      0,
+      2,
+      1,
+      "IMAGE"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8,
+      "offset": [
+        560,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

@@ -27,6 +27,7 @@ BUNDLE_PACKAGE_MAP = {
     "media-assets-01": "comfyui_workflow_templates_media_assets_01",
     "media-assets-02": "comfyui_workflow_templates_media_assets_02",
     "media-assets-03": "comfyui_workflow_templates_media_assets_03",
+    "media-assets-04": "comfyui_workflow_templates_media_assets_04",
 }
 
 JSON_PACKAGE = "comfyui_workflow_templates_json"

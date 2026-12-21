@@ -18,12 +18,15 @@ Maintaining, updating and repairing ComfyUI workflow JSON (the frontend's graph 
 - **Never replace a node's own name.** A custom `title` keeps the UI display name plus at most a parenthetical hint
   (`Int (Turbo steps)`); numbered stage names (`1. Trim…`) and bare names (`Fit 4x2 Grid`) hide the type too.
   **The default is no `title` at all** — order/role belong in the **group** title.
-- **Groups, not sentences.** Short noun phrases (`Models` / `Sampling` / `Mask & Output`), never a sentence; every
-  non-note node in a group, no "Core Pipeline" frame; numbers **1..N, no gaps, reading order** (renumber titles,
-  not ids).
-- **Compute each `bounding` from its members, then assert containment.** `bounding = [min(x)-30, min(y)-65,
-  max(x+w)-min(x)+60, max(y+h)-min(y)+95]`; every non-note node inside exactly ONE frame (groupless export →
-  `scripts/make_groups.py`).
+- **Keep simple workflows ungrouped.** A short input → model → output chain needs no frames.
+  A note or a second save node does not change this. Use groups only to distinguish meaningful stages
+  or branches in complex graphs. Give them short noun phrases and number them in reading order.
+- **For grouped workflows**, compute each `bounding` from its members as
+  `[min(x)-30, min(y)-100, max(x+w)-min(x)+60, max(y+h)-min(y)+130]` for standard headers.
+  Leave **40 px of visible space** between the group header and the first node's title bar.
+  At scale 1, verify the gap after rendering. Check containment and adjacent groups again.
+- **Check empty and populated previews.** Give expanding save nodes separate columns. Measure note
+  content to its last rendered element and leave a small bottom margin.
 - **A mode switch is a switch on ONE graph, not another file.** Variants differing only by a widget value ship as
   one graph whose note carries the switches; separate files only when the family or wiring changes. **Ship only
   shipped files** — presets, reference export, test renders go to `<task>-work/`.
@@ -57,9 +60,17 @@ screen taller). A `MarkdownNote` does not auto-grow — measure the rendered hei
 (`references/note-authoring-and-render-verification.md`) and re-shoot after editing. The frontend's `Graph`
 breadcrumb and sign-in banner graze a top-aligned leftmost note on auto-fit: the frontend, not a layout bug.
 
+For every MarkdownNote, store the same nonempty Markdown in `widgets_values[0]` and
+`widgets_values_named.text`. An empty named map can render a blank note in Nodes 2.0 even
+when the positional text exists. Verify visible text after loading, then measure the last
+element. For stacked nodes, check actual rendered gaps including the title bars and players.
+
 Shipped-template notes carry `## Input Asset` (raw GitHub link to the example input), `## About this workflow`,
 capability notes, `## Report Issue`, in that order; the asset filename must equal the `Load Image` widget value
 **and** the file in `input/`.
+
+For new motion examples, use a fresh source video unless the user approves reuse. Check existing
+workflow references and input files before submitting a paid run.
 
 ## Routing table
 
@@ -67,7 +78,7 @@ capability notes, `## Report Issue`, in that order; the asset filename must equa
 |---|---|
 | build / lay out / save / run a graph in a live frontend tab; screenshot | `references/building-workflows-in-ui.md` |
 | explain someone else's workflow (vendor example, other repo) | `references/inspecting-workflow-graphs.md` |
-| lay out / re-group a graph: frames, grids, gaps, sizes, fit, colour; tidy a hand-off export | `references/layout-and-groups.md`; groupless → `scripts/make_groups.py` → `scripts/layout_grid.py` |
+| lay out / re-group a graph: frames, grids, gaps, sizes, fit, colour; tidy a hand-off export | `references/layout-and-groups.md`; when adding groups to a complex graph → `scripts/make_groups.py` → `scripts/layout_grid.py` |
 | multi-case graph (caption per case, 2-col block grid) | `references/layout-and-groups.md` §Multi-case + `scripts/layout_cases_grid.py` |
 | 3D graph: `model_file`/`GLB`/`MESH` sockets, `Preview 3D` vs Advanced, Meshy/Tripo | `references/3d-node-graphs.md` |
 | template broke after an edit — links, ids, slots, sockets, hidden links | `references/link-integrity.md` |
@@ -110,14 +121,21 @@ Batch edits across files: one Python script (ABOUT dict by filename, shared MODE
 
 ## Verifying a workflow change for real against a local ComfyUI
 
+When available, use the local `forge2-debug` skill for open-source template testing and
+`comfyui-staging` for partner API tests. Keep machine details and credentials outside the repository.
+Check mixed workflows for paid nodes before execution.
+
 A local server is usually on `http://127.0.0.1:8188` (`curl -s --noproxy '*' .../system_stats`); `--noproxy '*'` is
 **required** — the proxy env swallows localhost.
 
 * `POST /prompt` with `{"prompt": <API format>, "client_id": "..."}`, poll `/history/<prompt_id>`; `Preview as Text`
   → `outputs[<id>]['text']`, `status.messages` the real error. API format: dynamic combo = flat dotted keys,
   autogrow = `inputs.input0` / `values.a`, MatchType = a link.
-* **Widget values are checked only by the server** (`node_errors`): submit, read `node_errors`, then `POST /queue
-  {"clear": true}` + `POST /interrupt` — free validation, no render. Canvas→API conversion and remote runs:
+* **Separate inspection from execution.** Check links, schema, and `/object_info`, then inspect
+  `await app.graphToPrompt()` for the intended input names and source slots. These checks do not prove inference.
+  `POST /prompt` can start work immediately and incur charges. Only submit for an authorized run and inspect
+  `node_errors` and the returned prompt's history. Never clear a shared queue or interrupt other jobs to validate a graph.
+  Canvas→API conversion and remote runs:
   `references/ui-json-to-api-and-remote-runs.md`; never hand-convert dynamic-combo / matchtype / autogrow graphs —
   let the frontend convert on its public URL.
 * When the user works against a remote GPU box, an empty local checkpoint list is normal — probe the remote
