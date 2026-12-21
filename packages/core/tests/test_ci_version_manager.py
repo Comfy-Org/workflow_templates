@@ -218,7 +218,9 @@ class VersionDetectionTests(unittest.TestCase):
     def test_shard_03_cover_requires_migration_or_unfreezing(self):
         with (
             patch.object(ci_version_manager, "get_merge_base", return_value="base"),
-            patch.object(ci_version_manager, "get_frozen_packages", return_value={"media_assets_03"}),
+            patch.object(
+                ci_version_manager, "get_frozen_packages", return_value={"media_assets_03"}
+            ),
             patch.object(ci_version_manager, "load_version_policy", return_value={}),
             patch.object(ci_version_manager, "get_files_affecting_package",
                          return_value=["templates/demo-1.webp"]),
