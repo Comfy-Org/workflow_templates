@@ -24,6 +24,7 @@ ALL_PACKAGE_IDS = (
     "media_assets_01",
     "media_assets_02",
     "media_assets_03",
+    "media_assets_04",
     "blueprints",
     "meta",
 )
@@ -57,6 +58,7 @@ BUNDLE_PACKAGE_MAP = {
     "media-assets-01": "media_assets_01",
     "media-assets-02": "media_assets_02",
     "media-assets-03": "media_assets_03",
+    "media-assets-04": "media_assets_04",
 }
 
 
@@ -518,6 +520,7 @@ def update_dependencies(changed_packages: Set[str]) -> None:
         "media_assets_01": "packages/media_assets_01/pyproject.toml",
         "media_assets_02": "packages/media_assets_02/pyproject.toml",
         "media_assets_03": "packages/media_assets_03/pyproject.toml",
+        "media_assets_04": "packages/media_assets_04/pyproject.toml",
     }
 
     frozen = get_frozen_packages()

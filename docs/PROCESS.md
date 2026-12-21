@@ -19,7 +19,7 @@ Four artifacts that have to agree with each other:
 | 1 | Workflow JSON | `templates/<name>.json` | `<name>` is `snake_case` and matches the `name` field in `index.json`; no spaces, dots or special characters |
 | 2 | Thumbnail(s) | `templates/<name>-1.webp`, optional `<name>-2.webp` | webp; animated webp for video templates; `-2` only for `compareSlider` / `hoverDissolve` |
 | 3 | Index entry | `templates/index.json`, inside one category's `templates[]` | title, description, tags, models, logos, `minComfyUIVersion`, date, thumbnail |
-| 4 | Bundle row | `bundles.json` | every template must be assigned to exactly one media bundle; **new media goes to `media-assets-02`** |
+| 4 | Bundle row | `bundles.json` | every template must be assigned to exactly one media bundle; **new media goes to `media-assets-04`** |
 
 Two delivery paths come out of the same source: the `comfyui-workflow-templates*` wheels on PyPI
 (they ship with local ComfyUI installs) and the template catalog built from `index.json` (site + MCP index).
@@ -100,7 +100,7 @@ and never in `index.json` — `index.json`'s `models` array is display names for
 |-------|------------------------|-----------------|
 | Build the workflow, produce the thumbnail | yes | — |
 | Index entry: title, description, tags | yes, following the existing category/tag list | category choice, marketing framing |
-| `bundles.json` row | yes — always `media-assets-02` | frozen-bundle questions ([frozen_bundles.md](../scripts/docs/frozen_bundles.md)) |
+| `bundles.json` row | yes — always `media-assets-04` | frozen-bundle questions ([frozen_bundles.md](../scripts/docs/frozen_bundles.md)) |
 | Translations | yes, the script does the mechanical part | English title wording |
 | Model embedding, download URLs, `size` | no | owner |
 | `minComfyUIVersion`, node-class compatibility | no | owner |

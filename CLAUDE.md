@@ -23,7 +23,9 @@ workflow_templates/
 │   ├── media_video/        # Video generation templates
 │   ├── media_other/        # Audio, 3D, utilities
 │   ├── media_assets_01/    # Frozen asset shard 01
-│   ├── media_assets_02/    # Active asset shard (new templates)
+│   ├── media_assets_02/    # Frozen asset shard
+│   ├── media_assets_03/    # Frozen asset shard
+│   ├── media_assets_04/    # Active asset shard (new templates)
 │   ├── meta/               # Meta package aggregating all above
 │   └── blueprints/         # Subgraph blueprints package
 ├── scripts/                # Python: validation, sync, i18n (see scripts/README.md)
@@ -209,7 +211,8 @@ Templates in `bundles.json` map to Python packages:
 | `media-other` | Audio, 3D, utilities          | **Frozen** (0.3.229, **85.0 MB** on PyPI) |
 | `media-assets-01` | Template thumbnails/media (shard 01) | **Frozen** (0.1.48, **89.8 MB** on PyPI) |
 | `media-assets-02` | Template thumbnails/media (shard 02) | **Frozen** (0.1.36, **91.3 MB** on PyPI) |
-| `media-assets-03` | **New** template thumbnails/media | Active — new media goes here, never into a frozen bundle |
+| `media-assets-03` | Template thumbnails/media (shard 03) | **Frozen** (0.1.20) |
+| `media-assets-04` | **New** template thumbnails/media | Active — new media goes here, never into a frozen bundle |
 
 Frozen media bundles: [`scripts/docs/frozen_bundles.md`](scripts/docs/frozen_bundles.md) (why frozen, CI, publishing).
 
