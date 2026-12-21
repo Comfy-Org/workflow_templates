@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import patch
 
-from node_template_coverage import coverage, node_ids, registered
+from node_template_coverage import coverage, node_ids, pr_coverage, registered
 
 
 class NodeCoverageTests(unittest.TestCase):
@@ -40,3 +41,36 @@ class Extension:
     def test_archived(self):
         index = '[{"templates":[{"name":"demo"},{"name":"old","status":"archived"}]}]'
         self.assertEqual(registered(index), {"templates/demo.json"})
+
+    def test_index_only_activation(self):
+        files = {
+            ("base", "templates/index.json"): (
+                '[{"templates":[{"name":"old","status":"archived"},{"name":"unchanged"}]}]'
+            ),
+            ("head", "templates/index.json"): (
+                '[{"templates":[{"name":"old"},{"name":"unchanged"},{"name":"new"}]}]'
+            ),
+            ("head", "templates/old.json"): '{"nodes":[{"type":"Restored"}]}',
+            ("head", "templates/new.json"): '{"nodes":[{"type":"New","mode":4}]}',
+        }
+        pr = {
+            "headRefOid": "head",
+            "baseRefOid": "base",
+            "files": [{"path": "templates/index.json"}],
+        }
+        with patch("node_template_coverage.pr_file", side_effect=lambda *args: files[args]):
+            active, optional = pr_coverage(pr)
+        self.assertEqual(active, {"Restored": ["old"]})
+        self.assertEqual(optional, {"New": ["new"]})
+
+    def test_index_only_reordering_does_not_claim_coverage(self):
+        pr = {
+            "headRefOid": "head",
+            "baseRefOid": "base",
+            "files": [{"path": "templates/index.json"}],
+        }
+        with patch("node_template_coverage.pr_file", side_effect=[
+            '[{"templates":[{"name":"a"},{"name":"b"}]}]',
+            '[{"templates":[{"name":"b"},{"name":"a"}]}]',
+        ]):
+            self.assertEqual(pr_coverage(pr), ({}, {}))

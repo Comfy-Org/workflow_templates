@@ -112,13 +112,17 @@ def pr_coverage(pr):
     changed = {
         f["path"] for f in files if re.fullmatch(r"templates/(?!index\.)[^/]+\.json", f["path"])
     }
-    if not changed:
+    index_changed = any(f["path"] == "templates/index.json" for f in files)
+    if not changed and not index_changed:
         return {}, {}
 
     def read(path):
         return pr_file(pr["headRefOid"], path)
 
     active = registered(read("templates/index.json"))
+    if index_changed:
+        base = registered(pr_file(pr["baseRefOid"], "templates/index.json"))
+        changed.update(active - base)
     return coverage(changed & active, read)
 
 
@@ -135,7 +139,7 @@ def open_prs():
             "-L",
             "1000",
             "--json",
-            "number,headRefOid,title,files,changedFiles",
+            "number,baseRefOid,headRefOid,title,files,changedFiles",
         )
     )
     if len(prs) == 1000:
