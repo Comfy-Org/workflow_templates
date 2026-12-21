@@ -101,9 +101,8 @@ gh api "repos/Comfy-Org/ComfyUI/tags?per_page=15" --jq '.[].name'
 ```
 
 - **Support merged and released** → the earliest tag containing the merge: `git merge-base --is-ancestor <merge-sha> <tag>` (non-zero exit = not included).
-- **Support not merged yet** (open PR / unreleased node) → the **next patch version after the newest tag**: newest tag `v0.39.1` → `"minComfyUIVersion": "0.39.2"`. Use the future version rather than leaving the field out, so the catalog carries the version the template will actually require.
-
-Existing catalog values follow this rule — the `0.39.1` / `0.39.2` entries were written while their support was not released yet.
+- **Unreleased open-source support** — If no release tag contains all required nodes and model support, use the next minor version with patch zero. For example, with latest tag `v0.49.3`, set `"minComfyUIVersion": "0.50.0"`. Recheck the actual release tag before publishing, including any backports.
+- **Unreleased partner API support** — Keep the next patch estimate after the newest tag. For example, `v0.49.3` gives `0.49.4`.
 
 ### Step 4 — Bundle
 
