@@ -110,14 +110,21 @@ Batch edits across files: one Python script (ABOUT dict by filename, shared MODE
 
 ## Verifying a workflow change for real against a local ComfyUI
 
+When available, use the local `forge2-debug` skill for open-source template testing and
+`comfyui-staging` for partner API tests. Keep machine details and credentials outside the repository.
+Check mixed workflows for paid nodes before execution.
+
 A local server is usually on `http://127.0.0.1:8188` (`curl -s --noproxy '*' .../system_stats`); `--noproxy '*'` is
 **required** — the proxy env swallows localhost.
 
 * `POST /prompt` with `{"prompt": <API format>, "client_id": "..."}`, poll `/history/<prompt_id>`; `Preview as Text`
   → `outputs[<id>]['text']`, `status.messages` the real error. API format: dynamic combo = flat dotted keys,
   autogrow = `inputs.input0` / `values.a`, MatchType = a link.
-* **Widget values are checked only by the server** (`node_errors`): submit, read `node_errors`, then `POST /queue
-  {"clear": true}` + `POST /interrupt` — free validation, no render. Canvas→API conversion and remote runs:
+* **Separate inspection from execution.** Check links, schema, and `/object_info`, then inspect
+  `await app.graphToPrompt()` for the intended input names and source slots. These checks do not prove inference.
+  `POST /prompt` can start work immediately and incur charges. Only submit for an authorized run and inspect
+  `node_errors` and the returned prompt's history. Never clear a shared queue or interrupt other jobs to validate a graph.
+  Canvas→API conversion and remote runs:
   `references/ui-json-to-api-and-remote-runs.md`; never hand-convert dynamic-combo / matchtype / autogrow graphs —
   let the frontend convert on its public URL.
 * When the user works against a remote GPU box, an empty local checkpoint list is normal — probe the remote
