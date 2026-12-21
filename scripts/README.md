@@ -12,6 +12,7 @@ Python maintenance scripts for ComfyUI workflow templates (packages, CI, i18n).
 | Sync blueprints | `python scripts/sync/sync_blueprints.py` |
 | Sync App Mode flag | `python scripts/sync/sync_is_app.py` (`--dry-run`, `--check`) |
 | Validate templates | `python scripts/validate/validate_templates.py` |
+| Audit new ComfyUI node IDs against main, open template PRs and local workflows | `python scripts/validate/node_template_coverage.py --comfyui-dir ../ComfyUI --days 30` (requires authenticated gh and full ComfyUI history, writes `scripts/.output/coverage/nodes.{md,json}`) |
 | Validate manifests | `python scripts/validate/validate_manifests.py` |
 | ComfyUI node compatibility | `npm run validate:comfyui-nodes` |
 | Widget value types (needs running ComfyUI) | `npm run validate:widget-types` |
