@@ -36,21 +36,24 @@ def layers(source):
     for key in ("width", "height"):
         root.attrib.pop(key, None)
     # Standalone image documents retain shared definitions without colliding IDs.
+    # Composite overlapping groups before fading the artwork as a whole.
+    opacity = root.attrib.pop("opacity", "1")
     shared = [node for node in root if node not in groups]
     images = []
     for group in groups:
         root[:] = [*shared, group]
         encoded = base64.b64encode(ET.tostring(root)).decode("ascii")
         images.append(f'<img src="data:image/svg+xml;base64,{encoded}">')
-    return "".join(images)
+    return "".join(images), opacity
 
 
 HTML = """<!doctype html><style>
-body { margin:0; height:100vh; perspective:1800px;
+body { margin:0; height:100vh;
        background:radial-gradient(ellipse at 34% 24%,#f5f3e9,#b5b79f) }
+section { height:100%; perspective:1800px }
 main { position:absolute; inset:50px; transform-style:preserve-3d }
 img { position:absolute; width:100%; height:100%; border-radius:4px }
-</style><main>"""
+</style><section><main>"""
 POSE = """a => {
   const cards = [...document.images];
   document.querySelector('main').style.transform =
@@ -63,8 +66,14 @@ POSE = """a => {
 }"""
 
 
+def load_artwork(page, artwork, opacity):
+    page.set_content(HTML + artwork + "</main></section>")
+    page.evaluate("value => document.querySelector('section').style.opacity = value", opacity)
+    page.evaluate("Promise.all([...document.images].map(img => img.decode()))")
+
+
 def render(source, out):
-    artwork = layers(source)
+    artwork, opacity = layers(source)
     if not shutil.which("img2webp"):
         raise SystemExit("Install the WebP tools (img2webp)")
     out.mkdir(exist_ok=True, parents=True)
@@ -75,8 +84,7 @@ def render(source, out):
         page = browser.new_page(
             viewport={"width": 640, "height": 640}, offline=True, device_scale_factor=0.75
         )
-        page.set_content(HTML + artwork + "</main>")
-        page.evaluate("Promise.all([...document.images].map(img => img.decode()))")
+        load_artwork(page, artwork, opacity)
         frames = []
         for i in range(31):
             t = max(0, min(1, (i - 6) / 17))

@@ -36,7 +36,7 @@ plain Python works too.
 skill=.claude/skills/managing-templates
 name=api_nano_banana_pro_3_svg_layering
 out=scripts/.output/svg-cover-test
-uv run --with playwright python "$skill/scripts/render_layered_svg.py" \
+uv run --no-project --with playwright python "$skill/scripts/render_layered_svg.py" \
   "output/$name.svg" "$out"
 webpmux -info "$out/layers.webp"
 ```
