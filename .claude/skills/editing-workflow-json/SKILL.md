@@ -58,6 +58,11 @@ screen taller). A `MarkdownNote` does not auto-grow — measure the rendered hei
 (`references/note-authoring-and-render-verification.md`) and re-shoot after editing. The frontend's `Graph`
 breadcrumb and sign-in banner graze a top-aligned leftmost note on auto-fit: the frontend, not a layout bug.
 
+For every MarkdownNote, store the same nonempty Markdown in `widgets_values[0]` and
+`widgets_values_named.text`. An empty named map can render a blank note in Nodes 2.0 even
+when the positional text exists. Verify visible text after loading, then measure the last
+element. For stacked nodes, check actual rendered gaps including the title bars and players.
+
 Shipped-template notes carry `## Input Asset` (raw GitHub link to the example input), `## About this workflow`,
 capability notes, `## Report Issue`, in that order; the asset filename must equal the `Load Image` widget value
 **and** the file in `input/`.
