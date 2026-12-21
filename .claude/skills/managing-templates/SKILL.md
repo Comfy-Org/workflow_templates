@@ -44,6 +44,7 @@ Do not invent `FLUX 2` (space), `FLUX.3` / `Flux.3` (dot), or mixed casing (`Flu
 | User intent | Go to |
 |-------------|--------|
 | Add / create / register a new template | [Adding a Workflow Template](#adding-a-workflow-template) |
+| Show an original clip and its continuation | [Video extension timeline](references/video-extend-cover.md) |
 | Rename / change template slug / `old_name` → `new_name` | [Renaming a Template](#renaming-a-template) |
 
 ---
