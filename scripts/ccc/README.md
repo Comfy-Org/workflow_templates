@@ -54,6 +54,18 @@ draft write. `scripts/ccc/runs/fix-ccc-push-20261211.json` is the first one: 272
 For brand-new templates, `status` lists create candidates, then `create --write` opens the
 draft and records the uid in the ledger.
 
+**Last-sync watermark.** `scripts/ccc/last-sync.json` records `last_synced_commit`: the commit
+whose `templates/` tree was last mirrored to CCC. To see the pending delta before a sync:
+
+```bash
+git diff --name-status \
+  "$(python3 -c 'import json;print(json.load(open("scripts/ccc/last-sync.json"))["last_synced_commit"])')"..HEAD \
+  -- templates/
+```
+
+After syncing, update `last_synced_commit` to the template-tree commit you actually synced
+(not a CCC-only bookkeeping commit) and add the `change_ids` used.
+
 Lower-level tools (`sync_to_ccc.py`, `pull_records.py`, `audit_map.py`) remain available; CI
 and one-off audits still call them directly.
 

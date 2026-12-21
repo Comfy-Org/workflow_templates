@@ -1104,6 +1104,10 @@ class Syncer:
                         extra_uids.add(uid)
         for row in draft_rows:
             content = row.get("content") or {}
+            # Draft rows cover every catalog type; a MODEL (or media) draft owning the same
+            # title/slug is not a workflow pairing and must not block creating the workflow.
+            if content.get("type") not in (None, "workflow"):
+                continue
             document = content.get("document") or {}
             uid = content.get("uid")
             if not uid or uid in seen:
