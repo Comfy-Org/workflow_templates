@@ -1,8 +1,8 @@
 {
   "id": "71020812-82be-4bed-8708-6afa7fc70950",
   "revision": 0,
-  "last_node_id": 5,
-  "last_link_id": 3,
+  "last_node_id": 6,
+  "last_link_id": 4,
   "nodes": [
     {
       "id": 1,
@@ -160,7 +160,10 @@
       "outputs": [
         {
           "name": "model_file",
-          "type": "FILE_3D"
+          "type": "FILE_3D",
+          "links": [
+            4
+          ]
         },
         {
           "name": "rodin_task_id",
@@ -194,6 +197,43 @@
       "bgcolor": "#653"
     },
     {
+      "id": 6,
+      "type": "SaveGLB",
+      "pos": [
+        855,
+        490
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 4
+        },
+        {
+          "name": "filename_prefix",
+          "type": "STRING"
+        },
+        {
+          "name": "image",
+          "type": "PREVIEW_3D"
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "3d/api_rodin3d_rigging_base",
+        ""
+      ],
+      "title": "Save GLB · Original model"
+    },
+    {
       "id": 3,
       "type": "Rodin3D_Rigging",
       "pos": [
@@ -201,11 +241,11 @@
         120
       ],
       "size": [
-        320,
+        400,
         240
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "properties": {
         "Node name for S&R": "Rodin3D_Rigging"
@@ -272,7 +312,7 @@
       "id": 4,
       "type": "SaveGLB",
       "pos": [
-        1305,
+        1385,
         120
       ],
       "size": [
@@ -280,7 +320,7 @@
         550
       ],
       "flags": {},
-      "order": 3,
+      "order": 4,
       "mode": 0,
       "properties": {},
       "inputs": [
@@ -302,7 +342,8 @@
       "widgets_values": [
         "3d/api_rodin3d_rigging",
         ""
-      ]
+      ],
+      "title": "Save GLB · Rigged model"
     },
     {
       "id": 5,
@@ -313,16 +354,16 @@
       ],
       "size": [
         400,
-        380
+        470
       ],
       "flags": {},
-      "order": 4,
+      "order": 0,
       "mode": 0,
       "properties": {},
       "inputs": [],
       "outputs": [],
       "widgets_values": [
-        "# Rodin 3D Rigging\n\n## Input Asset\n\n- [racer.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/racer.png)\n\n## About this workflow\n\nBuilds a 3D racing driver from a full-body photo, then adds a humanoid skeleton, skin weights and a stock walk cycle. The rigged, animated model is saved as a GLB you can open in Blender or drop into a game engine.\n\n## How to Use\n\n1. Load a full-body image of a character standing upright, facing the camera.\n2. Leave `skeleton` on `human` and pick a different `animation`, or set it to `none` for a rig without motion.\n3. Queue the prompt; both Rodin nodes bill per run.\n"
+        "# Rodin 3D Rigging\n\n## Input Asset\n\n- [racer.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/racer.png)\n\n## About this workflow\n\nRodin Gen-2.5 saves the original character as `api_rodin3d_rigging_base`. Rigging uses the same task ID and saves a separate GLB with a skeleton, skin weights and a walk cycle.\n\n## How to Use\n\n1. Load a full-body image of one upright character facing the camera.\n2. Choose a human animation or select `none` for a rig without motion. Both API steps are billed.\n3. To reuse a GLB, disconnect `rodin_task_id`, connect Load 3D to `model_3d` and run only **Save GLB · Rigged model**."
       ],
       "color": "#222",
       "bgcolor": "#000"
@@ -350,6 +391,14 @@
       3,
       0,
       4,
+      0,
+      "FILE_3D"
+    ],
+    [
+      4,
+      2,
+      0,
+      6,
       0,
       "FILE_3D"
     ]
