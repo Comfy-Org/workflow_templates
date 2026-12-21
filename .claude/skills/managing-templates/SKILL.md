@@ -78,7 +78,7 @@ Add the object to the right category's `templates` array.
 
 **`minComfyUIVersion` is required for every new template** — see [`minComfyUIVersion`](#mincomfyuiversion-required) below.
 
-**Position in the category:** a template from a brand-new or lesser-known provider does **not** get a prominent slot. Place it next to its closest peers and leave `usage` / `searchRank` at `0` — a good default position is earned by real performance, never granted at add time. See `/managing-bundles`.
+**Default category position** — Check usage of earlier templates in the series. Give new entries some visibility unless the series consistently sees little use. Keep `usage` and `searchRank` at zero. Follow the placement guidance in `/managing-bundles`.
 
 ```json
 {
