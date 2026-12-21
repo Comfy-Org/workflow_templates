@@ -1,15 +1,14 @@
 ---
 name: managing-templates
-description: "Manages ComfyUI workflow templates end-to-end: add new templates and rename existing ones (files, index metadata, bundles, i18n, package sync). Use when asked to: add a template, create a new template, submit a workflow, rename a template, retitle a template slug, change a template name, rename workflow template, onboard a template, register a template, ship a template. Triggers on: add template, new template, new workflow, rename template, rename workflow, change template name, template rename."
+description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
 ---
 
 # Managing Templates
 
-Covers **adding** new templates and **renaming** existing ones in this repository.
+Use the operation table for new templates, renames and standalone cover work.
 
 Related skills (do not replace this one):
 - `/managing-bundles` — move between bundles / categories / order
-- `/managing-thumbnails` — thumbnail-only work
 - `/managing-translations` — broader i18n work
 - `/managing-mcp-index` — MCP index only
 
@@ -46,6 +45,9 @@ Do not invent `FLUX 2` (space), `FLUX.3` / `Flux.3` (dot), or mixed casing (`Flu
 | Add / create / register a new template | [Adding a Workflow Template](#adding-a-workflow-template) |
 | Show an original clip and its continuation | [Video extension timeline](references/video-extend-cover.md) |
 | Rename / change template slug / `old_name` → `new_name` | [Renaming a Template](#renaming-a-template) |
+| Add, replace or audit covers only | [Thumbnails](references/thumbnails.md) |
+| Animate layered SVG artwork | [Layered SVG cover](references/layered-svg-cover.md) |
+| Show motion transfer, rigging or mesh topology | [3D covers](references/3d-covers.md) |
 
 ---
 
@@ -61,19 +63,10 @@ Place `your_template_name.json` in `templates/`.
 
 ### Step 2 — Thumbnails
 
-In `templates/`:
-
-```
-{template_name}-1.webp          # required
-{template_name}-2.webp          # optional — compareSlider / hoverDissolve
-```
-
-| Variant | Files needed |
-|---------|--------------|
-| *(default)* / `video` / `audio` / `zoomHover` | `-1` only |
-| `compareSlider` / `hoverDissolve` | `-1` and `-2` |
-
-Prepare as webp (lossy ~65%), reasonable resolution; animated webp for video thumbs before resize.
+Prepare `templates/{name}-1.webp` using the [thumbnail guide](references/thumbnails.md).
+For `compareSlider` or `hoverDissolve`, also supply `{name}-2.webp`. Choose the variant
+before registering the template. For a cover-only request, follow the guide through
+validation and stop there.
 
 ### Step 3 — Entry in `templates/index.json`
 
@@ -303,7 +296,7 @@ python3 scripts/validate/validate_thumbnails.py
 | "I have a JSON file, make it a template" | Adding from Step 1 |
 | "Rename X to Y" / "把 X 重命名成 Y" | Renaming Steps 1–6 |
 | "Change the template name / slug" | Renaming (not title-only) |
-| "Add a thumbnail for template X" | Prefer `/managing-thumbnails` |
+| "Add a thumbnail for template X" | [Thumbnail guide](references/thumbnails.md) |
 | "What bundle?" | New media → `media-assets-04`; `media-*`, `media-assets-01`, `media-assets-02` and `media-assets-03` frozen |
 | "Validate my template" | Validation section |
 | "Sync translations" / "加翻译" | Edit `scripts/data/i18n.json` first, then Adding Step 8 / `/managing-translations` |

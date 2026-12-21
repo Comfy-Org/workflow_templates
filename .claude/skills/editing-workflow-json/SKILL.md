@@ -18,12 +18,13 @@ Maintaining, updating and repairing ComfyUI workflow JSON (the frontend's graph 
 - **Never replace a node's own name.** A custom `title` keeps the UI display name plus at most a parenthetical hint
   (`Int (Turbo steps)`); numbered stage names (`1. Trim…`) and bare names (`Fit 4x2 Grid`) hide the type too.
   **The default is no `title` at all** — order/role belong in the **group** title.
-- **Groups, not sentences.** Short noun phrases (`Models` / `Sampling` / `Mask & Output`), never a sentence; every
-  non-note node in a group, no "Core Pipeline" frame; numbers **1..N, no gaps, reading order** (renumber titles,
-  not ids).
-- **Compute each `bounding` from its members, then assert containment.** `bounding = [min(x)-30, min(y)-65,
-  max(x+w)-min(x)+60, max(y+h)-min(y)+95]`; every non-note node inside exactly ONE frame (groupless export →
-  `scripts/make_groups.py`).
+- **Keep simple workflows ungrouped.** A short input → model → output chain needs no frames.
+  A note or a second save node does not change this. Use groups only to distinguish meaningful stages
+  or branches in complex graphs. Give them short noun phrases and number them in reading order.
+- **For grouped workflows**, compute each `bounding` from its members as
+  `[min(x)-30, min(y)-65, max(x+w)-min(x)+60, max(y+h)-min(y)+95]` and check containment.
+- **Check empty and populated previews.** Give expanding save nodes separate columns. Measure note
+  content to its last rendered element and leave a small bottom margin.
 - **A mode switch is a switch on ONE graph, not another file.** Variants differing only by a widget value ship as
   one graph whose note carries the switches; separate files only when the family or wiring changes. **Ship only
   shipped files** — presets, reference export, test renders go to `<task>-work/`.
@@ -61,13 +62,16 @@ Shipped-template notes carry `## Input Asset` (raw GitHub link to the example in
 capability notes, `## Report Issue`, in that order; the asset filename must equal the `Load Image` widget value
 **and** the file in `input/`.
 
+For new motion examples, use a fresh source video unless the user approves reuse. Check existing
+workflow references and input files before submitting a paid run.
+
 ## Routing table
 
 | task | load |
 |---|---|
 | build / lay out / save / run a graph in a live frontend tab; screenshot | `references/building-workflows-in-ui.md` |
 | explain someone else's workflow (vendor example, other repo) | `references/inspecting-workflow-graphs.md` |
-| lay out / re-group a graph: frames, grids, gaps, sizes, fit, colour; tidy a hand-off export | `references/layout-and-groups.md`; groupless → `scripts/make_groups.py` → `scripts/layout_grid.py` |
+| lay out / re-group a graph: frames, grids, gaps, sizes, fit, colour; tidy a hand-off export | `references/layout-and-groups.md`; when adding groups to a complex graph → `scripts/make_groups.py` → `scripts/layout_grid.py` |
 | multi-case graph (caption per case, 2-col block grid) | `references/layout-and-groups.md` §Multi-case + `scripts/layout_cases_grid.py` |
 | 3D graph: `model_file`/`GLB`/`MESH` sockets, `Preview 3D` vs Advanced, Meshy/Tripo | `references/3d-node-graphs.md` |
 | template broke after an edit — links, ids, slots, sockets, hidden links | `references/link-integrity.md` |

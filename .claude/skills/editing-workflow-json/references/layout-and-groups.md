@@ -3,6 +3,18 @@
 How a template's canvas is arranged: module groups, row grids, gaps, node sizes, and the
 pixel numbers the user has signed off on. Load this before laying out or re-grouping any graph.
 
+## Simple graphs
+
+Leave `groups` empty for straightforward chains, including two or three processing nodes
+plus a note. Align them left to right. Skip the grouping scripts for these workflows.
+Reserve frames for distinct stages that would be hard to follow without them.
+
+Measure output nodes twice, before and after loading a representative result. Save SVG
+can grow from 120 to 332 px when its preview arrives. Put Save Image and Save SVG in
+separate columns and leave a clear path for both wires. Test the actual rendered rectangles.
+For MarkdownNote, compare the last child’s bottom edge to the content top. Equal client
+and scroll heights alone cannot detect excess blank space.
+
 ## Template layout standards (partner / API workflows)
 
 Shipped `api_*` audio templates (`api_fishaudio_voice_clone_tts`, `api_elevenlabs_v4_text_to_speech`) plus the user's corrections — "it runs" is not reviewable.
@@ -77,13 +89,13 @@ Trigger: a template that demonstrates several independent ways to use one node f
 - **Notes leftmost column**: `MarkdownNote`s flush on the canvas's left edge, edges aligned, stacked; groups to their right — never right of or below the groups.
 - **Group = module, not chain**: modules (Loaders | Prompts | Sampling). One `Loaders` group holds **all** loaders (UNET / CLIP / VAE / LoRA, incl. control adapters); `ModelSamplingAuraFlow` / `SkipLayerGuidanceDiTSimple` / `TemporalScoreRescaling` in a sibling `Model Patches`. No "Core Pipeline" frame.
 - **One band = LINEAR graphs only** (shipped `api_*`: aux/control group underneath; loop/branching in one band = 4000+ px) → **one band per dataflow row**, inputs/settings above, loop body and output below: SenseNova U1.6 `1 Load Models | 2 Prompts | 3 Resolution & Latent | 4 Sampling Settings` / `5 Loop Setup | 6 Self-Correction Loop | 7 Decode & Save`. Rows share ONE column grid: same widths, same `grid_x`, start/end on one x (±60), widths once (e.g. 800/900/900); a last group 900px wider is a mistake. Align within a row only.
-- **No node outside a group**: a loose bridge node reads as floating in an empty gap once the real 30 px gaps exist → give it a narrow group in the same band (`MOSS Control`). Padding left ≥ 70, right ≥ 40, bottom ≥ 190; `group.x <= node.x`, `node.x + w <= group.x + group.w` for every non-note node ("the node is outside the group"). Tail: `SaveImage` + `ImageCompare` outside, right of `Sampling and Output` (its right column ends at `VAEDecode`).
+- **In a grouped, multi-stage layout**: a loose bridge node reads as floating in an empty gap once the real 30 px gaps exist → give it a narrow group in the same band (`MOSS Control`). Padding left ≥ 70, right ≥ 40, bottom ≥ 190; `group.x <= node.x`, `node.x + w <= group.x + group.w` for every non-note node ("the node is outside the group"). Tail: `SaveImage` + `ImageCompare` outside, right of `Sampling and Output` (its right column ends at `VAEDecode`).
 - **Columns = data flow, left to right**: scheduler/sigma → sampler → `VAEDecode` in `Sampling and Output`; `Sampling` over `VAE Decode` over `Save` in one column reads as a confusing vertical stack. Internal columns evenly spaced between the side margins, never one x, one `size[0]` (group inner width) each, never content-sized.
 - **Gaps** (`audio_ace_step_1_5_split`, signed off): group↔group **30**, note↔group **80**, node in group **L/R 70 / top 90** (bottom 30–50), stacked column nodes **47–70 (≈50)**, ungrouped column beside a group **80** horizontal / **60** between nodes; stacked nodes ~70, not 50 (an erroring node adds a banner row and closes a 50 px gap).
 - **Frames align, and heights equalise**: primary groups share one top edge, bottoms lined up (pad the shorter); optional/experimental groups underneath, same left/right edges. **A small height difference is a mistake, not a design choice** — when frames in one row differ by under ~40% / 150 px, every frame in that row takes the taller height; only a frame whose content genuinely needs ≥1.5× keeps its own height (a 1010 px `Save Video` beside 620 px prompt frames), and even then the row shares one top edge. `y2 + gap <= y1` per band pair — node-only checks pass on frames 40px apart; aux top = `band_top + band_height + 30`. Centre columns vertically: `y0 = group_top + (group_h - content_h) / 2`, never from a fixed top margin (a stack that hugs the top reads as uneven margins).
 - **`ImageCompare` for any input-image template** (image edit, control adapters, upscalers, style transfer): `image_a` = source, `image_b` = result, no widgets, ~300–500 wide, ~500x710, outside and right of `SaveImage`; 700+ tall nodes get their own frame (~400 px hole in Main Path). Registry `"thumbnailVariant": "compareSlider"`, `-1` = after, `-2` = before; text-to-image: none.
-- **Never hand-place**: `scripts/layout_grid.py <workflow.json> <spec.json> [--write]` — notes leftmost; per-row column widths, shared top/bottom per row, margins 70/90/70/40, uniform centred columns; a third entry (`["Sampling and Output", 1200, 2]`) gives two equal internal columns. Prints overlap count, unplaced nodes, ragged columns; exits 1 without `--write`; groups must still contain their nodes.
-  - Membership comes from *existing* group boxes, so a groupless export needs `scripts/make_groups.py <in> <out> <members.json>` first (member ids → provisional frames, spread far apart so a padded box can't swallow a neighbour).
+- **For grouped grids**: `scripts/layout_grid.py <workflow.json> <spec.json> [--write]` — notes leftmost; per-row column widths, shared top/bottom per row, margins 70/90/70/40, uniform centred columns; a third entry (`["Sampling and Output", 1200, 2]`) gives two equal internal columns. Prints overlap count, unplaced nodes, ragged columns; exits 1 without `--write`; groups must still contain their nodes.
+  - Membership comes from *existing* group boxes, so a complex export being grouped needs `scripts/make_groups.py <in> <out> <members.json>` first (member ids → provisional frames, spread far apart so a padded box can't swallow a neighbour).
   - `margin` is `[left, top, right, bottom]`, so inner node width is `colw - ml - mr` (140 with the default) — a 480-wide column yields 340-wide nodes, not 370.
   - A multi-column group's height is computed from its **first** column only; check the last node of every other column still ends inside the frame before shipping.
 

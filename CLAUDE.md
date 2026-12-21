@@ -368,9 +368,8 @@ All Vue components MUST use standard Vue 3 Composition API and idiomatic Astro p
 
 ## Claude Skills Available
 
-- `/managing-templates` — Add or rename workflow templates (files, index, bundles, i18n, sync)
+- `/managing-templates` — Add or rename workflow templates and create, replace or audit their covers
 - `/managing-bundles` — Move templates between bundles, reorder
-- `/managing-thumbnails` — Add/replace/audit thumbnails
 - `/managing-mcp-index` — Sync and AI-enhance `index.mcp.json` for MCP tools
 - `/managing-translations` — Sync/check translations across 11 languages
 - `/editing-site-content` — Edit site page content with overrides
