@@ -119,10 +119,14 @@ See also: [`docs/PUBLISHING.md`](../../docs/PUBLISHING.md), [`docs/cicd/README.m
 
 To ship a new frozen wheel:
 
-1. Manually bump `packages/media_<bundle>/pyproject.toml` (or `packages/media_assets_01/pyproject.toml`, `packages/media_assets_02/pyproject.toml`)
-2. Update the matching pin in root `pyproject.toml`
-3. Optionally remove the package from `frozen_packages` for one release PR
-4. Merge with `release` label (or force publish after merge)
+1. For a release PR that edits frozen media, **remove the package ID** (for example,
+   `media_assets_03`) from `frozen_packages` in `scripts/data/version_policy.json` for
+   that release. The media check runs before version comparison, so a version bump
+   alone cannot clear it.
+2. Bump `packages/<package_id>/pyproject.toml`, update its exact dependency pin in
+   root `pyproject.toml`, and bump the root project version.
+3. Check wheel size and quota, then merge with the `release` label.
+4. After publication, restore the package ID to `frozen_packages` in a follow-up PR.
 
 ## Local dry-run
 

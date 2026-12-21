@@ -31,7 +31,15 @@ formats, check `mediaSubtype` and remove obsolete files for this entry.
 For a direct replacement, keep the filename and existing variant. If switching to a
 single animation, remove the dual variant and its unused second file. Sync locale
 indexes when metadata changes. Check any separate `thumbnail` paths before replacing
-static previews. Leave workflow settings and bundle assignments alone for cover-only work.
+static previews. Leave workflow settings alone for cover-only work.
+
+Check the template's owner in `bundles.json` against `scripts/data/version_policy.json`.
+Keep active assignments. For a replacement in a frozen bundle, move the template ID
+to `recommended_asset_bundle` (currently `media-assets-04`) exactly once so the new
+cover ships with the next release. Run `python3 scripts/sync/sync_frozen_inventory.py`
+before bundle sync. Verify that the manifest points to the new bundle for all of the
+template's media. For an intentional legacy wheel release, follow the
+[frozen bundle policy](../../../../scripts/docs/frozen_bundles.md#intentional-frozen-media-release).
 
 The Astro site's `pnpm run generate:previews` command generates workflow graph images.
 Keep template covers out of `site/`.

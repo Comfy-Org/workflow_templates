@@ -381,8 +381,10 @@ def get_changed_packages() -> Set[str]:
         details = ", ".join(sorted(blocked))
         raise SystemExit(
             "Frozen media packages need an update but are not auto-bumped: "
-            f"{details}. Move new assets to the recommended asset bundle "
-            "(see scripts/data/version_policy.json) or manually bump the frozen package version."
+            f"{details}. Move templates with new or replaced media to the recommended "
+            "asset bundle in scripts/data/version_policy.json. For an intentional legacy "
+            "release, temporarily remove the package from frozen_packages before bumping "
+            "its version and root pin (see scripts/docs/frozen_bundles.md)."
         )
 
     tags = run_git(["tag", "--merged", "HEAD", "--list", "v[0-9]*", "--sort=-version:refname"])

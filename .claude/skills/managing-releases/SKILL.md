@@ -75,7 +75,9 @@ Then check **"Force publish to PyPI"** in the UI (or the equivalent input). Reco
 - **New template assets go to `media-assets-04`** — never add new templates/media to the frozen bundles (`media-*`, `media-assets-01`, `media-assets-02`, `media-assets-03`).
 - Full policy: [`scripts/docs/frozen_bundles.md`](../../../scripts/docs/frozen_bundles.md). `check_frozen_policy.py` posts a non-blocking PR comment if a PR violates it.
 
-To deliberately ship a legacy wheel (rare): manually bump `packages/media_<bundle>/pyproject.toml`, update the root pin, optionally un-freeze for one release, merge with `release` label.
+A release that edits legacy media requires temporarily removing the package from
+`frozen_packages` before bumping its version and root pin. Restore the freeze after
+publication. Follow the [intentional release steps](../../../scripts/docs/frozen_bundles.md#intentional-frozen-media-release).
 
 ## PyPI quota gate
 
