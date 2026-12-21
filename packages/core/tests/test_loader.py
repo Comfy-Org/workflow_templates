@@ -15,6 +15,7 @@ PACKAGE_ROOTS = [
     "packages/media_assets_01/src",
     "packages/media_assets_02/src",
     "packages/media_assets_03/src",
+    "packages/media_assets_04/src",
 ]
 
 REPO_ROOT = Path(__file__).resolve().parents[3]

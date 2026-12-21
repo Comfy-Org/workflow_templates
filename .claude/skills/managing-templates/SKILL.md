@@ -1,15 +1,14 @@
 ---
 name: managing-templates
-description: "Manages ComfyUI workflow templates end-to-end: add new templates and rename existing ones (files, index metadata, bundles, i18n, package sync). Use when asked to: add a template, create a new template, submit a workflow, rename a template, retitle a template slug, change a template name, rename workflow template, onboard a template, register a template, ship a template. Triggers on: add template, new template, new workflow, rename template, rename workflow, change template name, template rename."
+description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
 ---
 
 # Managing Templates
 
-Covers **adding** new templates and **renaming** existing ones in this repository.
+Use the operation table for new templates, renames and standalone cover work.
 
 Related skills (do not replace this one):
 - `/managing-bundles` — move between bundles / categories / order
-- `/managing-thumbnails` — thumbnail-only work
 - `/managing-translations` — broader i18n work
 - `/managing-mcp-index` — MCP index only
 
@@ -20,7 +19,7 @@ Related skills (do not replace this one):
 - `name` must match the workflow JSON filename (without `.json`).
 - **Always** run `python3 scripts/sync/sync_bundles.py` after editing `bundles.json` or renaming template assets.
 - **Always** validate after structural changes (see Validation below).
-- For **new** templates, assign media to `media-assets-03` — see [`scripts/docs/frozen_bundles.md`](../../../scripts/docs/frozen_bundles.md).
+- For **new** templates, assign media to `media-assets-04` — see [`scripts/docs/frozen_bundles.md`](../../../scripts/docs/frozen_bundles.md).
 - Bump root `pyproject.toml` only for intentional PyPI releases (`release` label).
 - Use double-quotes `"` in all JSON files.
 - Model download URLs must produce filenames that **exactly** match `widgets_values` in the workflow JSON.
@@ -44,7 +43,11 @@ Do not invent `FLUX 2` (space), `FLUX.3` / `Flux.3` (dot), or mixed casing (`Flu
 | User intent | Go to |
 |-------------|--------|
 | Add / create / register a new template | [Adding a Workflow Template](#adding-a-workflow-template) |
+| Show an original clip and its continuation | [Video extension timeline](references/video-extend-cover.md) |
 | Rename / change template slug / `old_name` → `new_name` | [Renaming a Template](#renaming-a-template) |
+| Add, replace or audit covers only | [Thumbnails](references/thumbnails.md) |
+| Animate layered SVG artwork | [Layered SVG cover](references/layered-svg-cover.md) |
+| Show motion transfer, rigging or mesh topology | [3D covers](references/3d-covers.md) |
 
 ---
 
@@ -60,19 +63,10 @@ Place `your_template_name.json` in `templates/`.
 
 ### Step 2 — Thumbnails
 
-In `templates/`:
-
-```
-{template_name}-1.webp          # required
-{template_name}-2.webp          # optional — compareSlider / hoverDissolve
-```
-
-| Variant | Files needed |
-|---------|--------------|
-| *(default)* / `video` / `audio` / `zoomHover` | `-1` only |
-| `compareSlider` / `hoverDissolve` | `-1` and `-2` |
-
-Prepare as webp (lossy ~65%), reasonable resolution; animated webp for video thumbs before resize.
+Prepare `templates/{name}-1.webp` using the [thumbnail guide](references/thumbnails.md).
+For `compareSlider` or `hoverDissolve`, also supply `{name}-2.webp`. Choose the variant
+before registering the template. For a cover-only request, follow the guide through
+validation and stop there.
 
 ### Step 3 — Entry in `templates/index.json`
 
@@ -84,7 +78,7 @@ Add the object to the right category's `templates` array.
 
 **`minComfyUIVersion` is required for every new template** — see [`minComfyUIVersion`](#mincomfyuiversion-required) below.
 
-**Position in the category:** a template from a brand-new or lesser-known provider does **not** get a prominent slot. Place it next to its closest peers and leave `usage` / `searchRank` at `0` — a good default position is earned by real performance, never granted at add time. See `/managing-bundles`.
+**Default category position** — Check usage of earlier templates in the series. Give new entries some visibility unless the series consistently sees little use. Keep `usage` and `searchRank` at zero. Follow the placement guidance in `/managing-bundles`.
 
 ```json
 {
@@ -107,13 +101,12 @@ gh api "repos/Comfy-Org/ComfyUI/tags?per_page=15" --jq '.[].name'
 ```
 
 - **Support merged and released** → the earliest tag containing the merge: `git merge-base --is-ancestor <merge-sha> <tag>` (non-zero exit = not included).
-- **Support not merged yet** (open PR / unreleased node) → the **next patch version after the newest tag**: newest tag `v0.39.1` → `"minComfyUIVersion": "0.39.2"`. Use the future version rather than leaving the field out, so the catalog carries the version the template will actually require.
-
-Existing catalog values follow this rule — the `0.39.1` / `0.39.2` entries were written while their support was not released yet.
+- **Unreleased open-source support** — If no release tag contains all required nodes and model support, use the next minor version with patch zero. For example, with latest tag `v0.49.3`, set `"minComfyUIVersion": "0.50.0"`. Recheck the actual release tag before publishing, including any backports.
+- **Unreleased partner API support** — Keep the next patch estimate after the newest tag. For example, `v0.49.3` gives `0.49.4`.
 
 ### Step 4 — Bundle
 
-Add the name to the correct array in `bundles.json`. New media → `media-assets-03`.
+Add the name to the correct array in `bundles.json`. New media → `media-assets-04`.
 
 ```bash
 python3 scripts/sync/sync_bundles.py
@@ -302,8 +295,8 @@ python3 scripts/validate/validate_thumbnails.py
 | "I have a JSON file, make it a template" | Adding from Step 1 |
 | "Rename X to Y" / "把 X 重命名成 Y" | Renaming Steps 1–6 |
 | "Change the template name / slug" | Renaming (not title-only) |
-| "Add a thumbnail for template X" | Prefer `/managing-thumbnails` |
-| "What bundle?" | New media → `media-assets-03`; `media-*`, `media-assets-01` and `media-assets-02` frozen |
+| "Add a thumbnail for template X" | [Thumbnail guide](references/thumbnails.md) |
+| "What bundle?" | New media → `media-assets-04`; `media-*`, `media-assets-01`, `media-assets-02` and `media-assets-03` frozen |
 | "Validate my template" | Validation section |
 | "Sync translations" / "加翻译" | Edit `scripts/data/i18n.json` first, then Adding Step 8 / `/managing-translations` |
 | "FLUX title" / "BFL brand name" | [Black Forest Labs product names](#black-forest-labs-product-names) |

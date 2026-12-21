@@ -215,6 +215,23 @@ class VersionDetectionTests(unittest.TestCase):
                 ci_version_manager.get_changed_packages()
         run_git.assert_not_called()
 
+    def test_shard_03_cover_requires_migration_or_unfreezing(self):
+        with (
+            patch.object(ci_version_manager, "get_merge_base", return_value="base"),
+            patch.object(
+                ci_version_manager, "get_frozen_packages", return_value={"media_assets_03"}
+            ),
+            patch.object(ci_version_manager, "load_version_policy", return_value={}),
+            patch.object(ci_version_manager, "get_files_affecting_package",
+                         return_value=["templates/demo-1.webp"]),
+            patch.object(Path, "exists", return_value=True),
+            patch.object(Path, "read_text", return_value='{"media-assets-03":["demo"]}') as read,
+        ):
+            with self.assertRaisesRegex(SystemExit, "media_assets_03.*remove.*frozen_packages"):
+                ci_version_manager.get_changed_packages()
+            read.return_value = '{"media-assets-04":["demo"]}'
+            self.assertEqual(ci_version_manager._blocked_frozen_media_updates("base"), set())
+
     def test_detection_git_error_is_reported_without_a_traceback(self):
         with (
             patch.object(ci_version_manager, "_parse_args", return_value=type(
