@@ -152,7 +152,7 @@ jobs:
             scripts/ccc/
             taxonomy.toml
           sparse-checkout-cone-mode: false
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -185,7 +185,27 @@ jobs:
             fi
             exit 0
           fi
-          changed=$(git diff --name-only "$BEFORE..$AFTER" -- 'templates/*.json' | grep -v 'templates/index' || true)
+          if [ -z "${BEFORE:-}" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "::notice::initial or zero-before push; triggering full draft reconciliation"
+            echo "mode=all" >> "$GITHUB_OUTPUT"
+            echo "stems=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            echo "::notice::fetching missing comparison commit $BEFORE"
+            git fetch --no-tags origin "$BEFORE"
+          fi
+          # Fail loudly if git diff fails (never swallow invalid ranges).
+          all_changed=$(git diff --name-only "$BEFORE..$AFTER")
+          echo "all_changed:"
+          printf '%s\n' "$all_changed"
+          if printf '%s\n' "$all_changed" | grep -Eq '^(scripts/ccc/|taxonomy\.toml$)'; then
+            echo "::notice::derivation rules or taxonomy changed (scripts/ccc/** or taxonomy.toml); triggering full draft reconciliation"
+            echo "mode=all" >> "$GITHUB_OUTPUT"
+            echo "stems=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(printf '%s\n' "$all_changed" | grep -E '^templates/[^/]+\.json$' | grep -Ev '^templates/index.*\.json$' || true)
           stems=$(printf '%s\n' "$changed" | sed -n 's#^templates/\(.*\)\.json$#\1#p' | tr '\n' ' ')
           echo "changed=$changed"
           echo "mode=list" >> "$GITHUB_OUTPUT"
@@ -198,6 +218,7 @@ jobs:
           COMFY_CLOUD_API_KEY: ${{ secrets.CCC_API_KEY }}
           CCC_API_BASE_URL: ${{ vars.CCC_API_BASE_URL || 'https://cloud.comfy.org' }}
           CCC_PUBLIC_ORIGIN: ${{ vars.CCC_PUBLIC_ORIGIN || 'https://comfy.org' }}
+          SYNC_ENABLED: ${{ vars.CCC_SYNC_ENABLED }}
           MODE: ${{ steps.targets.outputs.mode }}
           STEMS: ${{ steps.targets.outputs.stems }}
           WRITE: ${{ steps.targets.outputs.write }}
@@ -208,7 +229,11 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${CCC_API_KEY:-}" ]; then
-            echo "::warning::CCC_API_KEY secret is not configured; skipping catalog sync"
+            if [ "${SYNC_ENABLED:-}" = "true" ] || [ "${WRITE:-false}" = "true" ]; then
+              echo "::error::CCC_SYNC_ENABLED=true (or write=true) but CCC_API_KEY secret is not configured"
+              exit 1
+            fi
+            echo "::notice::CCC_SYNC_ENABLED is not 'true' and CCC_API_KEY is unset; sync is intentionally disabled"
             exit 0
           fi
           args=()
