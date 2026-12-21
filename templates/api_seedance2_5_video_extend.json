@@ -1,8 +1,8 @@
 {
   "id": "7a06a6de-067d-4d41-b7bf-7d6add20ec8c",
   "revision": 0,
-  "last_node_id": 43,
-  "last_link_id": 86,
+  "last_node_id": 46,
+  "last_link_id": 9004,
   "nodes": [
     {
       "id": 16,
@@ -106,7 +106,7 @@
         "Node name for S&R": "Video Slice"
       },
       "widgets_values": [
-        0,
+        -5,
         5,
         false
       ]
@@ -322,7 +322,7 @@
       "title": "Note: Video Extend",
       "properties": {},
       "widgets_values": [
-        "**Input Assets** \n- [sloth_bullfight.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/sloth_bullfight.mp4)\n\nThis template extends an existing video forward or backward for a new segment (default 5 seconds). The model keeps the character, scene, aspect ratio, and overall style consistent with your source footage. Only the new segment is generated; the source video is not included in the output.\n\n**How to write the prompt:**\n\n1. **State the extension intent first.** Begin with phrases like \"Continuing from the previous shot\" or \"Extend forward from the source video\" so the model knows this is a continuation, not a new video.\n\n2. **Describe only the new segment.** Don't re-describe the whole scene. Write what happens in the 5 seconds you're adding, e.g., the character lands, reacts, walks away.\n\n3. **Keep the character and environment consistent.** Reference the same character and outfit from the source (\"the same sloth in the cowboy hat\"), and stay in the same location and style.\n\n4. **One camera move, one lighting keyword.** Pick a single camera movement (slow push in, steadicam follow, low angle) and one lighting term (golden hour cinematography). One strong keyword beats a pile of adjectives.\n\n5. **Add audio.** Seedance generates sound natively. Describe the music and sound effects at the end (\"western arena music swells\").\n\n6. **Close with constraints.** End with \"No black frames, no text overlays\" to keep the output clean.\n\n**Example:**\n\n> Continuing from the previous shot, live-action western rodeo, dusty arena, golden hour. The raging bull calms down and stops, the buzzer rings. The sloth in the cowboy hat hops off the bull's back, lands steadily in the dust, slowly dusts off his hat, then strolls away unhurriedly with a deadpan expression. Slow motion, dust floating in warm sunlight, cheering crowd roars and waves hats in the background. Steadicam follow shot. Western arena music swells. No black frames, no text overlays.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare required models. Desktop/Cloud updates follow stable releases, so some nightly-supported models may not be available yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
+        "**Input Assets** \n- [sloth_bullfight.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/sloth_bullfight.mp4)\n\nFor a forward extension, Trim Video starts at -5 seconds so Seedance sees the end of your clip. One save gives the new segment, the other appends it to the full source. To extend backward, set the start to 0, ask to extend backward and put the new segment first in both picture and audio joins.\n\n**How to write the prompt:**\n\n1. **State the extension intent first.** Begin with phrases like \"Continuing from the previous shot\" or \"Extend forward from the source video\" so the model knows this is a continuation, not a new video.\n\n2. **Describe only the new segment.** Don't re-describe the whole scene. Write what happens in the 5 seconds you're adding, e.g., the character lands, reacts, walks away.\n\n3. **Keep the character and environment consistent.** Reference the same character and outfit from the source (\"the same sloth in the cowboy hat\"), and stay in the same location and style.\n\n4. **One camera move, one lighting keyword.** Pick a single camera movement (slow push in, steadicam follow, low angle) and one lighting term (golden hour cinematography). One strong keyword beats a pile of adjectives.\n\n5. **Add audio.** Seedance generates sound natively. Describe the music and sound effects at the end (\"western arena music swells\").\n\n6. **Close with constraints.** End with \"No black frames, no text overlays\" to keep the output clean.\n\n**Example:**\n\n> Continuing from the previous shot, live-action western rodeo, dusty arena, golden hour. The raging bull calms down and stops, the buzzer rings. The sloth in the cowboy hat hops off the bull's back, lands steadily in the dust, slowly dusts off his hat, then strolls away unhurriedly with a deadpan expression. Slow motion, dust floating in warm sunlight, cheering crowd roars and waves hats in the background. Steadicam follow shot. Western arena music swells. No black frames, no text overlays.\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)\n"
       ],
       "color": "#222",
       "bgcolor": "#000"
@@ -386,8 +386,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 2,
-          "lastNodeId": 43,
-          "lastLinkId": 86,
+          "lastNodeId": 46,
+          "lastLinkId": 9004,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -996,7 +996,8 @@
                 "name": "fps",
                 "type": "FLOAT",
                 "links": [
-                  15
+                  15,
+                  9001
                 ]
               },
               {
@@ -1063,7 +1064,9 @@
                 "localized_name": "batch_size",
                 "name": "batch_size",
                 "type": "INT",
-                "links": null
+                "links": [
+                  9000
+                ]
               }
             ],
             "properties": {
@@ -1213,13 +1216,13 @@
                 "localized_name": "audio1",
                 "name": "audio1",
                 "type": "AUDIO",
-                "link": 83
+                "link": 9004
               },
               {
                 "localized_name": "audio2",
                 "name": "audio2",
                 "type": "AUDIO",
-                "link": 84
+                "link": 83
               }
             ],
             "outputs": [
@@ -1238,6 +1241,181 @@
             "widgets_values": [
               "after"
             ]
+          },
+          {
+            "id": 44,
+            "type": "ComfyMathExpression",
+            "pos": [
+              -1620,
+              900
+            ],
+            "size": [
+              270,
+              150
+            ],
+            "flags": {},
+            "order": 12,
+            "mode": 0,
+            "inputs": [
+              {
+                "label": "a",
+                "localized_name": "values.a",
+                "name": "values.a",
+                "type": "FLOAT,INT",
+                "link": 9000
+              },
+              {
+                "label": "b",
+                "localized_name": "values.b",
+                "name": "values.b",
+                "shape": 7,
+                "type": "FLOAT,INT",
+                "link": 9001
+              },
+              {
+                "label": "c",
+                "localized_name": "values.c",
+                "name": "values.c",
+                "shape": 7,
+                "type": "FLOAT,INT",
+                "link": null
+              },
+              {
+                "localized_name": "expression",
+                "name": "expression",
+                "type": "STRING",
+                "widget": {
+                  "name": "expression"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [
+                  9002
+                ]
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": null
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression",
+              "cnr_id": "comfy-core",
+              "ver": "0.21.1"
+            },
+            "widgets_values": [
+              "a / b"
+            ]
+          },
+          {
+            "id": 45,
+            "type": "EmptyAudio",
+            "pos": [
+              -1620,
+              1100
+            ],
+            "size": [
+              270,
+              110
+            ],
+            "flags": {},
+            "order": 13,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "duration",
+                "name": "duration",
+                "type": "FLOAT",
+                "widget": {
+                  "name": "duration"
+                },
+                "link": 9002
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "AUDIO",
+                "name": "AUDIO",
+                "type": "AUDIO",
+                "links": [
+                  9003
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "EmptyAudio",
+              "cnr_id": "comfy-core",
+              "ver": "0.21.1"
+            },
+            "widgets_values": [
+              60,
+              44100,
+              1
+            ]
+          },
+          {
+            "id": 46,
+            "type": "AudioMerge",
+            "pos": [
+              -1300,
+              900
+            ],
+            "size": [
+              270,
+              110
+            ],
+            "flags": {},
+            "order": 14,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "audio1",
+                "name": "audio1",
+                "type": "AUDIO",
+                "link": 9003
+              },
+              {
+                "localized_name": "audio2",
+                "name": "audio2",
+                "type": "AUDIO",
+                "link": 84
+              },
+              {
+                "localized_name": "merge_method",
+                "name": "merge_method",
+                "type": "COMBO",
+                "widget": {
+                  "name": "merge_method"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "AUDIO",
+                "name": "AUDIO",
+                "type": "AUDIO",
+                "links": [
+                  9004
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "AudioMerge",
+              "cnr_id": "comfy-core",
+              "ver": "0.21.1"
+            },
+            "widgets_values": [
+              "add"
+            ]
           }
         ],
         "groups": [
@@ -1245,9 +1423,9 @@
             "id": 1,
             "title": "Audio",
             "bounding": [
-              -1000,
+              -1650,
               820,
-              915,
+              1565,
               496
             ],
             "color": "#3f789e",
@@ -1436,15 +1614,55 @@
             "origin_id": 2,
             "origin_slot": 1,
             "target_id": 42,
-            "target_slot": 0,
+            "target_slot": 1,
             "type": "AUDIO"
           },
           {
             "id": 84,
             "origin_id": 1,
             "origin_slot": 1,
-            "target_id": 42,
+            "target_id": 46,
             "target_slot": 1,
+            "type": "AUDIO"
+          },
+          {
+            "id": 9000,
+            "origin_id": 7,
+            "origin_slot": 2,
+            "target_id": 44,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 9001,
+            "origin_id": 1,
+            "origin_slot": 2,
+            "target_id": 44,
+            "target_slot": 1,
+            "type": "FLOAT"
+          },
+          {
+            "id": 9002,
+            "origin_id": 44,
+            "origin_slot": 0,
+            "target_id": 45,
+            "target_slot": 0,
+            "type": "FLOAT"
+          },
+          {
+            "id": 9003,
+            "origin_id": 45,
+            "origin_slot": 0,
+            "target_id": 46,
+            "target_slot": 0,
+            "type": "AUDIO"
+          },
+          {
+            "id": 9004,
+            "origin_id": 46,
+            "origin_slot": 0,
+            "target_id": 42,
+            "target_slot": 0,
             "type": "AUDIO"
           }
         ],

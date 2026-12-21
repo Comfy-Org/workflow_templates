@@ -1,0 +1,302 @@
+{
+  "id": "7375f269-3ec2-4872-afc1-a1e2efecec52",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        430,
+        580
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "# Hi3D 3.0: Texture Model\n\nRepaint an existing GLB model from one reference image. The geometry is kept, only the surface changes, so it re-skins a scan or a clay model without remeshing.\n\n## Input Asset\n\n- [dragon_geometry.glb](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/dragon_geometry.glb): the geometry to paint\n- [dragon_reference.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/dragon_reference.png): colour reference\n\n## Controls\n\n| control | what it does |\n|---|---|\n| `model` | `Flash` writes a 4096 px texture, `Quality` 8192 px |\n| `pbr` | adds a metallic-roughness map on top of the base colour |\n| `seed` | re-run toggle only, results are non-deterministic |\n\n- Input must be a GLB file; the node checks the format before upload.\n- One reference image is enough: a view that shows the main colours works best.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      ],
+      "widgets_values_named": {
+        "text": "# Hi3D 3.0: Texture Model\n\nRepaint an existing GLB model from one reference image. The geometry is kept, only the surface changes, so it re-skins a scan or a clay model without remeshing.\n\n## Input Asset\n\n- [dragon_geometry.glb](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/dragon_geometry.glb): the geometry to paint\n- [dragon_reference.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/dragon_reference.png): colour reference\n\n## Controls\n\n| control | what it does |\n|---|---|\n| `model` | `Flash` writes a 4096 px texture, `Quality` 8192 px |\n| `pbr` | adds a metallic-roughness map on top of the base colour |\n| `seed` | re-run toggle only, results are non-deterministic |\n\n- Input must be a GLB file; the node checks the format before upload.\n- One reference image is enough: a view that shows the main colours works best.\n\n## Report Issue\n\nNote: Please update ComfyUI first ([guide](https://docs.comfy.org/installation/update_comfyui)) and prepare the input asset.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "Load3D",
+      "pos": [
+        520,
+        0
+      ],
+      "size": [
+        380,
+        620
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Resource Folder": "",
+        "Node name for S&R": "Load3D",
+        "Camera Config": {
+          "cameraType": "perspective",
+          "fov": 35,
+          "hasCustomUp": false
+        },
+        "Light Config": {
+          "intensity": 3,
+          "hdri": {
+            "enabled": false,
+            "hdriPath": "",
+            "showAsBackground": false,
+            "intensity": 1
+          }
+        },
+        "Scene Config": {
+          "showGrid": true,
+          "backgroundColor": "#282828",
+          "backgroundImage": "",
+          "backgroundRenderMode": "tiled",
+          "models": []
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": null
+        },
+        {
+          "name": "mesh_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "normal",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "recording_video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            1
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "dragon_geometry.glb",
+        "upload3dmodel",
+        "uploadExtraResources",
+        "clear",
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "model_file": "dragon_geometry.glb",
+        "upload 3d model": "upload3dmodel",
+        "upload extra resources": "uploadExtraResources",
+        "clear": "clear",
+        "image": "",
+        "width": 1024,
+        "height": 1024
+      }
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        520,
+        670
+      ],
+      "size": [
+        300,
+        370
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "dragon_reference.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "dragon_reference.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Hi3DTextureModelNode",
+      "pos": [
+        1040,
+        0
+      ],
+      "size": [
+        320,
+        220
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Hi3DTextureModelNode"
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D",
+          "link": 1
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "widgets_values": [
+        "Quality",
+        true,
+        42,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "model": "Quality",
+        "pbr": true,
+        "seed": 42,
+        "control_after_generate": "randomize"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 5,
+      "type": "SaveGLB",
+      "pos": [
+        1500,
+        0
+      ],
+      "size": [
+        400,
+        550
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 3
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "3d/api_hi3d_texture_model",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/api_hi3d_texture_model",
+        "image": ""
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      6,
+      4,
+      0,
+      "FILE_3D"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      0,
+      5,
+      0,
+      "FILE_3D_GLB"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.8269040800571382,
+      "offset": [
+        7.885250673379062,
+        348.09510922774933
+      ]
+    },
+    "frontendVersion": "1.61.21"
+  },
+  "version": 0.4
+}

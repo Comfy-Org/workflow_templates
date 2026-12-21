@@ -2,6 +2,9 @@
 
 This repo hosts the official ComfyUI **workflow templates** and **subgraph blueprints**.
 
+New to the process? Start with [docs/PROCESS.md](docs/PROCESS.md) — the end-to-end map, who can own
+which stage, and the definition of done. The step-by-step instructions are further down.
+
 ## Overview
 
 | Content | Description | Location |
@@ -19,7 +22,7 @@ The repository uses a **package-per-media** structure for Python distribution:
 
 ### Template Site (`site/`)
 
-The `site/` directory contains an independent Astro static site that provides a browsable, searchable interface for all workflow templates. It includes AI-generated descriptions, i18n support (11 languages), SEO optimization, and automated content pipelines. See [site/AGENTS.md](site/AGENTS.md) for full documentation.
+The `site/` directory contains an independent Astro static site that provides a browsable, searchable interface for all workflow templates. It includes AI-generated descriptions, i18n support (12 languages), SEO optimization, and automated content pipelines. See [site/AGENTS.md](site/AGENTS.md) for full documentation.
 
 ```bash
 cd site
@@ -60,6 +63,46 @@ PR opened/updated
 
 **Status filtering** is controlled by the `PUBLIC_APPROVED_ONLY` environment variable at build time. When set to `'true'`, only workflows with `status: 'approved'` from the hub API index endpoint are included in the build. Preview environments omit this flag to show all workflows (pending, approved, rejected, deprecated) for internal review.
 
+## File naming is a public contract
+
+**Do not rename existing files in this repository** — template JSONs (`templates/<name>.json`),
+their thumbnails and sample assets (`templates/<name>-1.webp`, `input/`, `output/`), or the model
+files they reference. These names are used as IDs outside this repo, and a rename breaks them
+silently: no redirect, no error message.
+
+This is about file names only. A template's display `title`, description and translations are not
+identifiers and can be renamed freely.
+
+### Where the names are used
+
+- **`comfyui-workflow-templates*` wheels** (packaged from `packages/` into the ComfyUI frontend):
+  file names under `templates/`, `input/`, `output/` and `thumbnail/`. Renaming hides the template,
+  its thumbnail or its inputs from installed users.
+- **`templates/index.json`** (`name`, `thumbnail`, `io.*`): the `name` is the slug on
+  [comfy.org/workflows](https://comfy.org/workflows/) (`site/`), the `?template=<name>` parameter in
+  Comfy Cloud deep links, and what docs.comfy.org tutorials and `links.comfy.org` short links point
+  at. Renaming makes those pages and links 404 or open nothing.
+- **Content Catalog / Hub**: descriptions, translations, thumbnails and usage stats are keyed by
+  `name` and media paths.
+- **Hugging Face `Comfy-Org/*` model repos**: the `…/resolve/main/…` URLs written in template notes
+  and the links from model cards back to templates.
+- **Inside a template JSON**: model loader widgets store the model file name verbatim, and
+  `LoadImage` stores the input asset file name verbatim. Renaming one side without the other makes
+  the template fail on first load.
+
+### Before renaming anything
+
+Open the related PRs in the consuming repos and keep the HF links in sync first, then land the rename
+in one PR across everything that spells the name: the file itself, `templates/index.json`, the locale
+`index.<locale>.json` files (generated from `scripts/data/i18n.json`), `bundles.json` and any note
+URLs — then run `pnpm sync:templates` and the validators. For an open-weight model file, the loader
+widget value, the file name in the `Comfy-Org/*` Hugging Face repo and the `resolve` URL in the note
+must stay identical, so update Hugging Face first and keep the old file in place until every template
+is updated. Closed-source / partner API models have no downloadable file, so there is no HF file name
+involved — but if a vendor renames a model, update the model id in the node widget together with the
+title, description, translations and note copy; the template's own `name` and asset file names still
+have to stay consistent.
+
 ## Quick Start
 
 | Task | Commands |
@@ -73,6 +116,7 @@ PR opened/updated
 
 - [workflow\_templates](#workflow_templates)
   - [Overview](#overview)
+  - [File naming is a public contract](#file-naming-is-a-public-contract)
   - [Quick Start](#quick-start)
   - [Adding New Templates](#adding-new-templates)
   - [Adding New Blueprints](#adding-new-blueprints)
@@ -481,19 +525,16 @@ For detailed instructions, see [scripts/I18N_GUIDE.md](scripts/I18N_GUIDE.md).
 4. Clone the fork to your system (if not a collaborator)
 5. Copy your new workflow and thumbnail(s) into the `templates` folder
 6. Add your changes to the `templates/index.json` file
-7. **Bump the version in the root `pyproject.toml`** ([example](https://github.com/Comfy-Org/workflow_templates/pull/32))
-8. Commit and push changes
-9. Create a PR on https://github.com/Comfy-Org/workflow_templates
+7. Commit and push changes
+8. Create a PR on https://github.com/Comfy-Org/workflow_templates
 
-Version bumping and package building are automated via CI/CD. Bumping the root `pyproject.toml` version automatically:
-- Detects which subpackages have changed since their last release
-- Bumps versions only for affected packages
-- Updates all dependency references
-- Builds and publishes packages to PyPI
+Do **not** bump the root `pyproject.toml` version for a template-only PR. CI regenerates the derived
+index files and commits them back to your PR, and merging publishes a GitHub Release only. A version
+bump is a deliberate release: change the root `pyproject.toml` version and add the `release` label to
+the PR, which regenerates the manifests, bumps the affected subpackages and publishes the wheels to
+PyPI. See [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 Here is the PR I made for the Wan template: https://github.com/Comfy-Org/workflow_templates/pull/16
-
-Once the PR is merged, if you followed step 6 correctly, a new version will be published to the [comfyui-workflow-templates PyPi package](https://pypi.org/project/comfyui-workflow-templates).
 
 ---
 
