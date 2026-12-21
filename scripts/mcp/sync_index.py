@@ -566,7 +566,9 @@ def _graph_media_io(node_types: list[str], wants_text: bool = False) -> dict:
         inputs.append(_encode_slot("video", "Input video", videos))
     if audios:
         inputs.append(_encode_slot("audio", "Input audio", audios))
-    if has_text_in:
+    if "PikaSoundtrackNode" in types:
+        inputs.append(_encode_slot("text", "Optional soundtrack instruction"))
+    elif has_text_in:
         inputs.append(_encode_slot("text", "Prompt"))
 
     outputs: list[str] = []
