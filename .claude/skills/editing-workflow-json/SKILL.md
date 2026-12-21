@@ -22,7 +22,9 @@ Maintaining, updating and repairing ComfyUI workflow JSON (the frontend's graph 
   A note or a second save node does not change this. Use groups only to distinguish meaningful stages
   or branches in complex graphs. Give them short noun phrases and number them in reading order.
 - **For grouped workflows**, compute each `bounding` from its members as
-  `[min(x)-30, min(y)-65, max(x+w)-min(x)+60, max(y+h)-min(y)+95]` and check containment.
+  `[min(x)-30, min(y)-100, max(x+w)-min(x)+60, max(y+h)-min(y)+130]` for standard headers.
+  Leave **40 px of visible space** between the group header and the first node's title bar.
+  At scale 1, verify the gap after rendering. Check containment and adjacent groups again.
 - **Check empty and populated previews.** Give expanding save nodes separate columns. Measure note
   content to its last rendered element and leave a small bottom margin.
 - **A mode switch is a switch on ONE graph, not another file.** Variants differing only by a widget value ship as

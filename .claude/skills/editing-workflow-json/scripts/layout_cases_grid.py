@@ -16,7 +16,7 @@ overlap; this script spaces by the DOM box and leaves `size` untouched.
 spec.json:
 {
   "note_w": 560, "note_gap": 20, "block_gap": 130, "row_gap": 90,
-  "margin": [70, 90, 70, 40], "node_gap": 70, "col_gap": 80,
+  "margin": [70, 100, 70, 40], "node_gap": 70, "col_gap": 80,
   "note_heights": {"7": 195},
   "blocks": [
     [{"note": 7, "group": "Case 1 · ...", "columns": [[2], [3], [4,5,6]]},
@@ -43,7 +43,7 @@ def main():
         dom = g.get("dom")
         return tuple(dom) if dom else tuple(nodes[nid]["size"])
 
-    ml, mt, mr, mb = spec.get("margin", [70, 90, 70, 40])
+    ml, mt, mr, mb = spec.get("margin", [70, 100, 70, 40])
     node_gap = spec.get("node_gap", 70)
     col_gap = spec.get("col_gap", 80)
     note_w = spec.get("note_w", 560)
