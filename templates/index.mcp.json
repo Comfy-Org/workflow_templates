@@ -7906,48 +7906,6 @@
         }
       },
       {
-        "name": "api_veed_lipsync_2_0",
-        "title": "VEED Lipsync 2.0: Lip Sync",
-        "task": "Lip Sync",
-        "model": "VEED",
-        "freshness": "recent",
-        "usage": 18,
-        "recommend": "not_recommended",
-        "description": "Re-sync a speaker's mouth in footage you already shot to a new speech track with VEED Lipsync 2.0. The person on camera speaks the new audio while the rest of the shot stays as recorded; the output keeps the video's resolution at 25 fps and runs as long as the audio, up to 600 seconds. If the clip is shorter than the speech it plays forward and backward until the audio ends. Ideal for dubbing a line, swapping a script without re-shooting, or making localized versions of existing footage.",
-        "io": {
-          "inputs": ["video: Input video", "audio: Input audio"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.43.0",
-        "capabilities": {
-          "workflow": ["api", "lip-sync", "video-edit"],
-          "model_options": {
-            "VeedLipsyncNode": ["lipsync-2.0"]
-          }
-        }
-      },
-      {
-        "name": "api_veed_fabric_1_0",
-        "title": "VEED Fabric 1.0: Talking Photo",
-        "task": "Image to Video",
-        "model": "VEED",
-        "freshness": "recent",
-        "usage": 15,
-        "recommend": "not_recommended",
-        "description": "Turn a still photo and a speech track into a talking, lip-synced video with VEED Fabric 1.0. The face in the image speaks the audio, the clip keeps the image's aspect ratio and runs as long as the audio, up to 300 seconds at 480p or 720p. Ideal for avatars, mascots and localized spokesperson clips driven by your own voice recording or a TTS node.",
-        "io": {
-          "inputs": ["image: Input image", "audio: Input audio"],
-          "outputs": ["video: Generated video"]
-        },
-        "minComfyUIVersion": "0.43.0",
-        "capabilities": {
-          "workflow": ["api", "image-to-video", "lip-sync"],
-          "model_options": {
-            "VeedFabricNode": ["fabric-1.0"]
-          }
-        }
-      },
-      {
         "name": "api_pruna_p_video_i2v",
         "title": "Pruna P-Video 2: Image to Video",
         "task": "Image to Video",
@@ -11161,6 +11119,27 @@
         "minComfyUIVersion": "0.43.1",
         "capabilities": {
           "workflow": ["api"]
+        }
+      },
+      {
+        "name": "api_veed_lipsync_2_0",
+        "title": "VEED Lipsync 2.0: Lip Sync",
+        "task": "Lip Sync",
+        "model": "VEED",
+        "freshness": "recent",
+        "usage": 21,
+        "recommend": "not_recommended",
+        "description": "Re-sync a speaker's mouth in footage you already shot to a new speech track with VEED Lipsync 2.0. The person on camera speaks the new audio while the rest of the shot stays as recorded; the output keeps the video's resolution at 25 fps and runs as long as the audio, up to 600 seconds. If the clip is shorter than the speech it plays forward and backward until the audio ends. Ideal for dubbing a line, swapping a script without re-shooting, or making localized versions of existing footage.",
+        "io": {
+          "inputs": ["video: Input video", "audio: Input audio"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.43.0",
+        "capabilities": {
+          "workflow": ["api", "lip-sync", "video-edit"],
+          "model_options": {
+            "VeedLipsyncNode": ["lipsync-2.0"]
+          }
         }
       },
       {
@@ -15100,6 +15079,684 @@
           "model_options": {
             "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
           }
+        }
+      }
+    ]
+  },
+  {
+    "category": "Characters & Avatars",
+    "description": "Workflows for character design, consistent portraits, talking avatars, lip sync, and motion transfer from images, audio, or video.",
+    "templates": [
+      {
+        "name": "image_minimax_h3_image_character_swap",
+        "title": "MiniMax-H3-Image: Character Swap",
+        "task": "Image Edit",
+        "model": "MiniMax H3 Image",
+        "freshness": "recent",
+        "usage": 2152,
+        "recommend": "top",
+        "description": "Swap the person in a photo for a character from a reference image. The adapter reads the picture as <Picture 1> and the character as <Picture 2>, keeps the pose, framing and lighting of the shot, and carries over the reference character's face, costume and materials. Built on MiniMax-H3-Image with the h3_image_character_swap_v1 LoRA at strength 1.0.",
+        "io": {
+          "inputs": ["image×2: Input image", "text: Prompt"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.45.0",
+        "capabilities": {
+          "workflow": ["character-replacement", "image-edit"]
+        }
+      },
+      {
+        "name": "api_minimax_h3_max_lipsync",
+        "title": "Lip Sync: MiniMax H3 Max",
+        "task": "Lip Sync",
+        "model": "MiniMax H3",
+        "freshness": "recent",
+        "usage": 63,
+        "recommend": "low",
+        "description": "Animate a portrait from an audio track with MiniMax H3 Max lip sync. Connect one image and one voice clip and the model renders the performance, matching the mouth to the audio and keeping the length of the recording, at 480P to 2K. An optional transcription pass steers the mouth shapes with the spoken text. Ideal for talking-head ads, narration and dubbing a still portrait.",
+        "io": {
+          "inputs": ["image: Input image", "audio: Input audio"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.44.0",
+        "capabilities": {
+          "workflow": ["api", "lip-sync"]
+        }
+      },
+      {
+        "name": "api_veed_fabric_h3",
+        "title": "VEED Fabric H3: Talking Photo",
+        "task": "Image to Video",
+        "model": "VEED",
+        "freshness": "new",
+        "usage": 36,
+        "recommend": "medium",
+        "description": "Turn one still photo and a speech track into a lip-synced talking video with VEED Fabric H3. An optional prompt directs gestures, object handling, emotion and camera movement, so the performance follows your script as well as the audio. The clip keeps the image's aspect ratio and runs as long as the audio, up to 14 seconds at 768p - ideal for short avatar replies, product explainers and localized spokesperson clips.",
+        "io": {
+          "inputs": ["image: Input image", "audio: Input audio"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.47.1",
+        "capabilities": {
+          "workflow": ["api", "image-to-video", "lip-sync"]
+        }
+      },
+      {
+        "name": "api_veed_fabric_2_0",
+        "title": "VEED Fabric 2.0: Talking Photo",
+        "task": "Image to Video",
+        "model": "VEED",
+        "freshness": "new",
+        "usage": 15,
+        "recommend": "medium",
+        "description": "Turn a still photo and a speech track into a talking, lip-synced video with VEED Fabric 2.0. Made for long takes, the face follows the audio for the whole clip, up to 5 minutes, at 720p, 1080p or 2k. Ideal for avatars, narrators and localized spokesperson clips driven by your own voice recording or a TTS node.",
+        "io": {
+          "inputs": ["image: Input image", "audio: Input audio"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.49.2",
+        "capabilities": {
+          "workflow": ["api", "image-to-video", "lip-sync"]
+        }
+      },
+      {
+        "name": "api_veed_fabric_1_0",
+        "title": "VEED Fabric 1.0: Talking Photo",
+        "task": "Image to Video",
+        "model": "VEED",
+        "freshness": "recent",
+        "usage": 15,
+        "recommend": "low",
+        "description": "Turn a still photo and a speech track into a talking, lip-synced video with VEED Fabric 1.0. The face in the image speaks the audio, the clip keeps the image's aspect ratio and runs as long as the audio, up to 300 seconds at 480p or 720p. Ideal for avatars, mascots and localized spokesperson clips driven by your own voice recording or a TTS node.",
+        "io": {
+          "inputs": ["image: Input image", "audio: Input audio"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.43.0",
+        "capabilities": {
+          "workflow": ["api", "image-to-video", "lip-sync"],
+          "model_options": {
+            "VeedFabricNode": ["fabric-1.0"]
+          }
+        }
+      },
+      {
+        "name": "api_creatify_aurora_2_avatar",
+        "title": "Creatify Aurora 2.0: Talking Avatar",
+        "task": "Lip Sync",
+        "model": "Creatify Aurora 2.0",
+        "freshness": "recent",
+        "usage": 17,
+        "recommend": "low",
+        "description": "Turn one portrait and one voice track into a talking or singing clip. Aurora 2.0 animates the mouth and upper body from the audio, passes the audio through unchanged, and returns a clip exactly as long as the audio — stage the performance with an optional text prompt instead of a second model.",
+        "io": {
+          "inputs": ["image: Input image", "audio×2: Input audio"],
+          "outputs": ["audio: Generated audio", "video: Generated video"]
+        },
+        "minComfyUIVersion": "0.46.2",
+        "capabilities": {
+          "workflow": ["api", "lip-sync"]
+        }
+      },
+      {
+        "name": "template_purz_wan22_animate_auto_character_replace",
+        "title": "Wan2.2 Animate: Automatic Character Replacement",
+        "task": "Video Edit",
+        "model": "wan2.2 Animate",
+        "freshness": "established",
+        "usage": 692,
+        "recommend": "high",
+        "description": "Upload a video and a character reference image, then enter a prompt. Wan2.2 Animate automatically replaces the character in the video using the reference for consistent insertion. The model edits the video frames to integrate the new character based on your description.",
+        "io": {
+          "inputs": ["image: Reference character image of a person to insert into the video", "video: Input video in which to replace the character"],
+          "outputs": ["video: Output video with the character replaced"]
+        },
+        "minComfyUIVersion": "0.3.60",
+        "capabilities": {
+          "workflow": ["character-replacement", "video-edit"]
+        }
+      },
+      {
+        "name": "templates-wan2_1_infinitetalk_music",
+        "title": "Audio-Driven Character Lip Sync Video",
+        "task": "Lip Sync",
+        "model": "Wan2.1 InfiniteTalk",
+        "freshness": "established",
+        "usage": 253,
+        "recommend": "medium",
+        "description": "Use Wan2.1 InfiniteTalk to generate a lip-sync video from a single character portrait and an audio file. The model accurately synchronizes mouth movements to the provided speech or music track, producing a talking character animation that matches the audio input.",
+        "io": {
+          "inputs": ["image: Character portrait image to animate", "audio: Audio file to drive the lip-sync animation"],
+          "outputs": ["video: Generated lip-sync video with character speaking"]
+        },
+        "minComfyUIVersion": "0.11.0",
+        "capabilities": {
+          "workflow": ["audio-to-video", "lip-sync"]
+        }
+      },
+      {
+        "name": "api_heygen_avatar_6_i2v",
+        "title": "HeyGen Avatar 6: Photo to Video",
+        "task": "Image to Video",
+        "model": "HeyGen Avatar 6",
+        "freshness": "recent",
+        "usage": 93,
+        "recommend": "low",
+        "description": "Turn one photo and one voice track into a talking clip. HeyGen Avatar 6 keeps the photo's identity and scene, lip-syncs the performance to your audio and follows a motion prompt for gestures, expression, posture and camera. The clip runs the length of the audio, renders at 1080p or 2K, and can use Avatar 6 or the cheaper Avatar 6 Turbo. Ideal for giving a portrait a voice, making presenter clips without a shoot, and bringing character art to life.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.46.0",
+        "capabilities": {
+          "workflow": ["api", "image-to-video"]
+        }
+      },
+      {
+        "name": "templates-1_click_multiple_character_angles-v1.0",
+        "title": "1 Click Multiple Character Angles",
+        "task": "Image Edit",
+        "model": "Qwen-Image-Edit",
+        "freshness": "established",
+        "usage": 189,
+        "recommend": "low",
+        "description": "Upload an image of your character and get multiple views of that image from different angles",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.5.0",
+        "capabilities": {
+          "workflow": ["image-edit"]
+        }
+      },
+      {
+        "name": "api_heygen_video_1_i2v",
+        "title": "HeyGen Video 1.0: Image to Video",
+        "task": "Image to Video",
+        "model": "HeyGen",
+        "freshness": "recent",
+        "usage": 60,
+        "recommend": "low",
+        "description": "Generate a 5-15 second clip with synchronized dialogue and sound from a single image using HeyGen Video 1.0, which starts on that exact frame and keeps the image's aspect ratio, at 480p or 768p. The prompt drives both the action and the spoken line, and one video is output. Ideal for giving a portrait or product photo a voice, producing talking-head clips without a shoot, and bringing stills to life.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.38.1",
+        "capabilities": {
+          "workflow": ["api", "image-to-video"],
+          "model_options": {
+            "HeyGenImageToVideoNode": ["heygen-video-1"]
+          }
+        }
+      },
+      {
+        "name": "templates-character_sheet",
+        "title": "360 Full-body Turnaround",
+        "task": "Character Reference",
+        "model": "Gemini3 Pro Image Preview",
+        "freshness": "established",
+        "usage": 77,
+        "recommend": "low",
+        "description": "Upload a character or outfit reference to generate a stitched 360° full-body turnaround sheet with close-up views. Gemini3 Pro Image Preview’s multi-angle support ensures consistent perspectives across the sheet. The workflow runs through a third-party API, so response time depends on server availability.",
+        "io": {
+          "inputs": ["image: Character or outfit reference image"],
+          "outputs": ["image: Stitched 360 turnaround sheet with full-body and close-up views"]
+        },
+        "minComfyUIVersion": "0.3.71",
+        "capabilities": {
+          "workflow": ["api", "character-reference"],
+          "model_options": {
+            "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
+          }
+        }
+      },
+      {
+        "name": "template_3x3_contact_sheet",
+        "title": "3x3 Contact Sheet",
+        "task": "Image Edit",
+        "model": "Nano Banana 2",
+        "freshness": "established",
+        "usage": 118,
+        "recommend": "low",
+        "description": "Generate a 3×3 grid of image variations from a reference image and text prompt using Nano Banana 2 (Gemini 3.1 Flash Image), which offers fast generation and up to 4K resolution. Browse the grid to select your favorite concept, then recreate that frame as a standalone high‑quality image while preserving character and outfit consistency. This workflow executes via a third‑party API, enabling rapid visual exploration without generating each variation individually.",
+        "io": {
+          "inputs": ["image: Subject reference image", "text: Text prompt describing the desired concept, action, or scene"],
+          "outputs": ["image: 3x3 grid of image variations", "image: Selected individual high-quality image (optional)"]
+        },
+        "minComfyUIVersion": "0.20.3",
+        "capabilities": {
+          "workflow": ["api", "image-edit"],
+          "model_options": {
+            "GeminiNanoBanana2V2": ["Gemini Nano Banana 2.1", "Nano Banana 2 (Gemini 3.1 Flash Image)", "Nano Banana 2 Lite"]
+          }
+        }
+      },
+      {
+        "name": "api_heygen_video_1_r2v",
+        "title": "HeyGen Video 1.0: Reference to Video",
+        "task": "Reference to Video",
+        "model": "HeyGen",
+        "freshness": "recent",
+        "usage": 13,
+        "recommend": "low",
+        "description": "Generate a 5-15 second video with dialogue and sound from a prompt plus up to nine images, three videos and three audio clips using HeyGen Video 1.0, addressed in the prompt as @Image1, @Video1 and @Audio1. One video is output, with the people, products and places you supply driving the shot. Ideal for product demos, UGC-style clips that keep one presenter or product consistent, and placing your product into a scene of your own.",
+        "io": {
+          "inputs": ["image: Reference image", "text: Motion or style prompt"],
+          "outputs": ["video: Animated video"]
+        },
+        "minComfyUIVersion": "0.38.1",
+        "capabilities": {
+          "workflow": ["api", "reference-to-video"],
+          "model_options": {
+            "HeyGenReferenceToVideoNode": ["heygen-video-1"]
+          }
+        }
+      },
+      {
+        "name": "templates-1_click_multiple_scene_angles-v1.0",
+        "title": "1 click Multiple Scene Angles",
+        "task": "Image Edit",
+        "model": "Qwen-Image-Edit",
+        "freshness": "established",
+        "usage": 53,
+        "recommend": "low",
+        "description": "Upload an image of your scene and generate multiple views of your input scene with 1 click.",
+        "io": {
+          "inputs": ["image: Input image", "text: Prompt"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.3.60",
+        "capabilities": {
+          "workflow": ["image-edit"]
+        }
+      },
+      {
+        "name": "template_ltx2_3_ic_lora_ingredients",
+        "title": "LTX-2.3 IC-LoRA: Reference Sheet Control",
+        "task": "Reference to Video",
+        "model": "LTX-2.3",
+        "freshness": "current",
+        "usage": 70,
+        "recommend": "low",
+        "description": "Generate short video clips that stay visually consistent with a reference sheet inventorying characters, props, and locations. Input a composite reference image and a split prompt describing the action, outputting a single video clip. Ideal for character-driven animation, consistent prop visualization, and location-specific scene generation.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["video: Generated video", "image: Generated image"]
+        },
+        "minComfyUIVersion": "0.22.0",
+        "capabilities": {
+          "workflow": ["reference-to-video"]
+        }
+      },
+      {
+        "name": "api_heygen_avatar_6_id2v",
+        "title": "HeyGen Avatar 6: Identity to Video",
+        "task": "Lip Sync",
+        "model": "HeyGen Avatar 6",
+        "freshness": "recent",
+        "usage": 18,
+        "recommend": "low",
+        "description": "Write a line and pick a presenter. HeyGen Avatar 6 renders a stock avatar or your own digital twin speaking that script in the chosen voice, with a motion prompt directing gestures, expression, posture and camera. No photo or audio file needed: the node synthesizes the speech, and the frame comes from the chosen avatar look, at 1080p or 2K in 16:9, 9:16, 1:1, 4:5, 5:4 or the look's own shape. Avatar 6 or the cheaper Avatar 6 Turbo. Ideal for presenter and explainer clips, product updates and any talking-head shot you would otherwise have to film.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.46.0",
+        "capabilities": {
+          "workflow": ["api", "lip-sync", "text-to-video"]
+        }
+      },
+      {
+        "name": "template_contact_sheet-step_1.app",
+        "title": "Step 1: Contact Sheet Workflow",
+        "task": "Image Edit",
+        "model": "Nano Banana Pro",
+        "freshness": "established",
+        "usage": 17,
+        "recommend": "low",
+        "description": "Provide character, scene, and product reference images plus a text description. Nano Banana Pro’s superior prompt adherence and image editing composite them into a fashion editorial photo. This workflow executes via a third-party API, so response time depends on server load.",
+        "io": {
+          "inputs": ["image×3: Character reference, scene reference, and product reference images", "text: Text description of the desired fashion editorial scene"],
+          "outputs": ["image: Fashion editorial style composite photograph"]
+        },
+        "minComfyUIVersion": "0.8.0",
+        "capabilities": {
+          "workflow": ["api", "image-edit"],
+          "model_options": {
+            "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
+          }
+        }
+      },
+      {
+        "name": "templates-multiple_consistent_shots-nb_pro",
+        "title": "Single Image to Multiple Consistent Shots",
+        "task": "Image Edit",
+        "model": "Nano Banana Pro",
+        "freshness": "established",
+        "usage": 20,
+        "recommend": "low",
+        "description": "Upload an input image and automatically generate X prompts for camera angle and shot type.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["api", "image-edit", "character-reference"],
+          "model_options": {
+            "GeminiNodeV3": ["Gemini 4 Neon", "Gemini 4 Hydrogen", "Gemini 4 Argon", "Gemini 4 Carbon", "Gemini 3.8 Flash", "Gemini 3.7 Flash", "Gemini 3.5 Flash", "Gemini 3.1 Pro", "Gemini 3.1 Flash-Lite"]
+          }
+        }
+      },
+      {
+        "name": "template_rob_split_stack_qwen_multi_wan22",
+        "title": "1 image input Split Stack - Qwen Multiangle + Wan 2.2",
+        "task": "Image to Video",
+        "model": "Qwen-Image-Edit",
+        "freshness": "established",
+        "usage": 17,
+        "recommend": "low",
+        "description": "Upload 1 input image and generate 5 alternate angles to be used as start frames with Wan2.2. Each video is stacked horizontally in a final 9x16 video.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["video: Generated video", "image: Generated image"]
+        },
+        "minComfyUIVersion": "0.8.0",
+        "capabilities": {
+          "workflow": ["image-to-video"]
+        }
+      },
+      {
+        "name": "templates_rob_portrait_light_migration.app",
+        "title": "Portrait Relight",
+        "task": "Image Edit",
+        "model": "Qwen-Image-Edit",
+        "freshness": "established",
+        "usage": 54,
+        "recommend": "low",
+        "description": "Upload your target image and a reference lighting image. Relights your target image.",
+        "io": {
+          "inputs": ["image×2: Input image"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.4.0",
+        "capabilities": {
+          "workflow": ["image-edit", "lora", "relight"]
+        }
+      },
+      {
+        "name": "api_heygen_talking_photo",
+        "title": "HeyGen: Talking Photo",
+        "task": "Image to Video",
+        "model": "HeyGen",
+        "freshness": "current",
+        "usage": 30,
+        "recommend": "low",
+        "description": "Generate a talking-head video from a single photograph using HeyGen's API, with realistic lip-synced speech, facial expressions, and head movements. This image-to-video workflow takes a text prompt as input and produces an animated avatar output, ideal for digital presentations and personalized video messages.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.28.1",
+        "capabilities": {
+          "workflow": ["api", "image-to-video", "lip-sync"]
+        }
+      },
+      {
+        "name": "template_character_portrait_relighting",
+        "title": "Character Portrait Relighting",
+        "task": "Relight",
+        "model": "Nano Banana Pro",
+        "freshness": "established",
+        "usage": 15,
+        "recommend": "low",
+        "description": "Upload a character portrait and a text description of your desired lighting. Nano Banana Pro's superior prompt adherence and intelligent image editing applies cinematic relighting while preserving identity. This workflow calls a third-party API, so execution time depends on server response—ideal for quickly exploring mood and atmosphere.",
+        "io": {
+          "inputs": ["image: Portrait of the character to relight", "text: Description of desired lighting conditions"],
+          "outputs": ["image: Relit portrait with cinematic lighting"]
+        },
+        "minComfyUIVersion": "0.16.0",
+        "capabilities": {
+          "workflow": ["relight", "portrait", "api"],
+          "model_options": {
+            "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
+          }
+        }
+      },
+      {
+        "name": "templates_liveportrait.app",
+        "title": "LivePortrait for Facial Expression",
+        "task": "Lip Sync",
+        "model": "LivePortrait",
+        "freshness": "established",
+        "usage": 16,
+        "recommend": "low",
+        "description": "This workflow animates a portrait image using a reference expression video, with LivePortrait retargeting facial movements and emotions precisely. You provide a portrait image and a driving video; the output is a video where the portrait mimics the reference’s expressions. It achieves realistic portrait animation with precise expression control.",
+        "io": {
+          "inputs": ["image: Portrait image to animate", "video: Reference expression video driving the facial animation"],
+          "outputs": ["video: Generated video with portrait mimicking reference expressions"]
+        },
+        "minComfyUIVersion": "0.0.1",
+        "capabilities": {
+          "workflow": ["lip-sync"]
+        }
+      },
+      {
+        "name": "template_seedance2_0_viral_videos_character_swap",
+        "title": "Seedance 2.0: Viral Videos Character Swap",
+        "task": "Image to Video",
+        "model": "GPT Image 2",
+        "freshness": "established",
+        "usage": 14,
+        "recommend": "low",
+        "description": "A one click workflow to recreate an input video with your character. All you need to do is upload the video and your character. This workflow uses Google Gemini LLM to analyze the input video and reverse engineer a prompt. You can prompt for specific details to inject into this analysis. The workflow extracts the first frame of the video and swaps your character into it, sends this into Seedance 2.0 Reference-to-Video and generates",
+        "io": {
+          "inputs": ["image: Input image", "video: Input video"],
+          "outputs": ["video: Generated video", "image: Generated image"]
+        },
+        "minComfyUIVersion": "0.35.2",
+        "capabilities": {
+          "workflow": ["api", "character-replacement", "image-to-video"]
+        }
+      },
+      {
+        "name": "templates_purz_wan22_animate_auto_full_scene",
+        "title": "Wan Animate 2.2 Character Replacement Workflow",
+        "task": "Image to Video",
+        "model": "wan2.2 Animate",
+        "freshness": "established",
+        "usage": 34,
+        "recommend": "low",
+        "description": "Wan Animate 2.2 — Character & Scene Replacement - Uses Nano Banana 2 to generate a reference image from the first frame, then swaps the full scene. Optimized for human subjects.",
+        "io": {
+          "inputs": ["video: Input video"],
+          "outputs": ["video: Generated video", "image: Generated image"]
+        },
+        "minComfyUIVersion": "0.20.3",
+        "capabilities": {
+          "workflow": ["api", "character-replacement", "image-to-video"],
+          "model_options": {
+            "GeminiNanoBanana2V2": ["Gemini Nano Banana 2.1", "Nano Banana 2 (Gemini 3.1 Flash Image)", "Nano Banana 2 Lite"]
+          }
+        }
+      },
+      {
+        "name": "api_heygen_video_1_t2v",
+        "title": "HeyGen Video 1.0: Text to Video",
+        "task": "Text to Video",
+        "model": "HeyGen",
+        "freshness": "recent",
+        "usage": 14,
+        "recommend": "low",
+        "description": "Generate a 5-15 second clip with synchronized dialogue and sound from a text prompt using HeyGen Video 1.0, at 480p or 768p in any of six aspect ratios, with no input files required. One video is output. Ideal for UGC-style talking clips, product explainers, and short social ads where the spoken line and the ambience have to match the scene.\n",
+        "io": {
+          "inputs": ["text: Video prompt"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.38.1",
+        "capabilities": {
+          "workflow": ["api", "text-to-video"],
+          "model_options": {
+            "HeyGenReferenceToVideoNode": ["heygen-video-1"]
+          }
+        }
+      },
+      {
+        "name": "templates-portrait_light_migration",
+        "title": "Light Migration for Character Portrait",
+        "task": "Relight",
+        "model": "Qwen",
+        "freshness": "established",
+        "usage": 19,
+        "recommend": "low",
+        "description": "Upload a portrait of your character and a reference lighting image. Generate an image with reference lighting applied and character consistency.",
+        "io": {
+          "inputs": ["image×2: Input image"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.4.0",
+        "capabilities": {
+          "workflow": ["relight", "lora", "portrait"]
+        }
+      },
+      {
+        "name": "templates-split_stack",
+        "title": "Character × 4 Scene Explorer",
+        "task": "Image Edit",
+        "model": "Google Gemini Image",
+        "freshness": "established",
+        "usage": 12,
+        "recommend": "low",
+        "description": "Upload a reference image and generate a 1x4 grid. Select desired image and upscale/refine with Nano Banana Pro.",
+        "io": {
+          "inputs": ["image: Input image", "text: Prompt"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.15.0",
+        "capabilities": {
+          "workflow": ["api", "image-edit", "character-reference"],
+          "model_options": {
+            "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
+          }
+        }
+      },
+      {
+        "name": "api_heygen_avatar_video",
+        "title": "HeyGen: Avatar Video",
+        "task": "Lip Sync",
+        "model": "HeyGen",
+        "freshness": "current",
+        "usage": 11,
+        "recommend": "low",
+        "description": "Generate a talking‑head avatar video from a text prompt using the HeyGen API, with realistic lip‑sync animation. This API‑only workflow takes a text input and outputs a short clip suitable for digital presenters or social media content.",
+        "io": {
+          "inputs": ["text: Prompt"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.28.1",
+        "capabilities": {
+          "workflow": ["api", "lip-sync"]
+        }
+      },
+      {
+        "name": "template_contact_sheet-step_3.app",
+        "title": "Step 3: Contact Sheet Workflow",
+        "task": "FLF2V",
+        "model": "Gemini-3.1-flash-lite",
+        "freshness": "established",
+        "usage": 9,
+        "recommend": "low",
+        "description": "Upload 8 images (in order) to be used as keyframes for 7 Kling 3.0 FLF2V videos.",
+        "io": {
+          "inputs": ["image×7: Input image"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["api", "flf2v"]
+        }
+      },
+      {
+        "name": "template_contact_sheet-step_2.app",
+        "title": "Step 2: Contact Sheet Workflow",
+        "task": "Image Edit",
+        "model": "Nano Banana Pro",
+        "freshness": "established",
+        "usage": 8,
+        "recommend": "low",
+        "description": "This Step 2 contact sheet workflow uses Nano Banana Pro’s superior prompt adherence and image‑editing intelligence to generate 8 distinct angle variations from two input images—a fashion editorial and a product shot. Provide both images plus a text prompt describing the desired angles; the model outputs a consistent product across all variations via third‑party API.",
+        "io": {
+          "inputs": ["image×2: Fashion editorial image and product image", "text: Text prompt for angle variations"],
+          "outputs": ["image×8: 8 distinct angle variations with product consistency"]
+        },
+        "minComfyUIVersion": "0.8.0",
+        "capabilities": {
+          "workflow": ["api", "image-edit"],
+          "model_options": {
+            "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
+          }
+        }
+      },
+      {
+        "name": "templates-2x2_grid-iso_miniatures",
+        "title": "Isometric Miniatures from a Selfie",
+        "task": "Image Generation",
+        "model": "Nano Banana Pro",
+        "freshness": "established",
+        "usage": 4,
+        "recommend": "low",
+        "description": "Upload a character or selfie and prompt the outfit/scene. Generate a 2x2 grid of isometric figurines of your character.",
+        "io": {
+          "inputs": ["image: Input image", "text: Prompt"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.15.0",
+        "capabilities": {
+          "workflow": ["api", "portrait"],
+          "model_options": {
+            "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
+          }
+        }
+      },
+      {
+        "name": "templates-8x8_grid-pfp",
+        "title": "Profile Picture Stylized Variations",
+        "task": "Image Edit",
+        "model": "Nano Banana Pro",
+        "freshness": "established",
+        "usage": 1,
+        "recommend": "low",
+        "description": "Upload your profile picture, enter a theme and generate 64 variations.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["image: Generated image"]
+        },
+        "minComfyUIVersion": "0.15.0",
+        "capabilities": {
+          "workflow": ["api", "image-edit"],
+          "model_options": {
+            "GeminiImage2Node": ["gemini-3-pro-image-preview", "Nano Banana 2 (Gemini 3.1 Flash Image)"]
+          }
+        }
+      },
+      {
+        "name": "api_pruna_p_video_2_pro_avatar",
+        "title": "Pruna P-Video-2 Pro Avatar: Portrait to Talking Video",
+        "task": "Image to Video",
+        "model": "P-Video-2",
+        "freshness": "current",
+        "usage": 0,
+        "recommend": "low",
+        "description": "Turn one portrait into a talking clip with Pruna P-Video-2 Pro Avatar. Your own line of script is spoken by text-to-speech in one of 30 voices and 10 languages, or connect an audio clip and the person lip-syncs it while the clip's length sets the render length. The portrait keeps its framing and scene, 768p is generated and 1080p, 2k or 4k upscale it. Ideal for spokesperson clips, product explainers and character dialogue without a local GPU.",
+        "io": {
+          "inputs": ["image: Input image"],
+          "outputs": ["video: Generated video"]
+        },
+        "minComfyUIVersion": "0.36.0",
+        "capabilities": {
+          "workflow": ["api", "image-to-video"]
         }
       }
     ]

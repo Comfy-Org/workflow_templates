@@ -34,7 +34,7 @@ RECOMMEND_RANK: dict[str, int] = {
 CATEGORY_RECOMMEND_FLOOR: dict[str, str] = {
     "Use Cases": "low",
     "Product & Ads": "low",
-    "Character & Fashion": "low",
+    "Characters & Avatars": "low",
     "Brand & Design": "low",
 }
 
