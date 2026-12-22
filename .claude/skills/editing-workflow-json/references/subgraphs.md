@@ -25,10 +25,21 @@ bypassed branches. A switch for a feature does not expose its model selection.
    model, text encoder, VAE, LoRA, ControlNet and upscaler. Check every slot on
    multi-model loaders. Keep existing top-level loader dropdowns directly accessible.
 2. Promote each native dropdown through every enclosing subgraph. Preserve its selected
-   filename, model metadata and widget order. Give similar fields distinct labels such
+   filename, model metadata and widget bindings. Give similar fields distinct labels such
    as `video_vae` and `audio_vae`. Avoid text or list nodes that hide the model picker.
-   For H3, expose `LatentUpscaleModelLoader.model_name` alongside `enable_latent_upscale`.
-3. Load the saved template with all subgraphs closed. Match the visible selectors to
+3. Keep each feature’s controls together on the outer card. Place its toggle first,
+   followed by the native model selector and its settings. Omit any controls the
+   feature does not have. Keep unrelated controls outside the group. For example,
+   expose H3’s `LatentUpscaleModelLoader.model_name` as `upscale_model` and use
+   these consecutive rows for each feature:
+
+   - `enable_latent_upscale` → `upscale_model` → `upscale_factor`
+   - `turbo_mode` → `lora_name` → `turbo_model_strength` → `turbo_steps`
+
+   When reordering, update the definition, boundary link slots, instance widgets
+   and any `proxyWidgets` mappings together. Preserve unrelated controls’ order.
+4. Load the saved template with all subgraphs closed. Check the visible row order
+   and confirm each feature occupies one contiguous group. Match the selectors to
    the inventory and check their defaults. In a test copy, change a selection and use
    `app.graphToPrompt()` to verify the intended loader receives that filename and
    unrelated selections stay unchanged. Check each instance and test both states of
