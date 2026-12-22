@@ -1,5 +1,5 @@
 {
-  "id": "e3f2b845-8f2c-4b5a-9caf-eac1029d3e7e",
+  "id": "35ed7f9f-a178-4d85-a33d-04914470b7f7",
   "revision": 0,
   "last_node_id": 164,
   "last_link_id": 316,
@@ -12,12 +12,16 @@
         5230
       ],
       "size": [
-        1380,
-        970
+        1340,
+        860
       ],
       "flags": {},
-      "order": 28,
+      "order": 40,
       "mode": 0,
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
           "name": "video",
@@ -32,18 +36,16 @@
           "links": null
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0"
-      },
       "widgets_values": [
         "video/MiniMax_H3",
+        "auto",
         "auto",
         "auto"
       ],
       "widgets_values_named": {
         "filename_prefix": "video/MiniMax_H3",
         "format": "auto",
+        "format.codec": "auto",
         "codec": "auto"
       }
     },
@@ -62,6 +64,11 @@
       "order": 0,
       "mode": 0,
       "showAdvanced": false,
+      "properties": {
+        "Node name for S&R": "ResolutionSelector",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -82,11 +89,6 @@
         }
       ],
       "title": "Resolution Selector (Size)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "ResolutionSelector"
-      },
       "widgets_values": [
         "16:9 (Widescreen)",
         0.4,
@@ -109,15 +111,15 @@
       ],
       "size": [
         590,
-        835
+        840
       ],
       "flags": {},
       "order": 1,
       "mode": 0,
+      "properties": {},
       "inputs": [],
       "outputs": [],
       "title": "Note: MiniMax H3",
-      "properties": {},
       "widgets_values": [
         "## [MiniMax H3](https://www.minimax.io/blog/minimax-h3) · Reference to Video\n\nConnect up to 9 images, 3 videos and 3 audio clips. Cite them in connection order with `<Picture 1>`, `<Video 1>` or `<Audio 1>`. Use **ref_image_size** `match` for previews or `max` for detail.\n\n### Quick start\n\nSet **duration** in seconds in **User Inputs**. Video includes stereo audio.\n\n| Goal | Settings |\n| --- | --- |\n| First preview | 5 s · Windows off · Upscale off |\n| Faster preview | **Turbo mode** on · 4 steps instead of 20 |\n| Long shot, limited VRAM | 10 s · Windows on · Upscale off |\n| Final detail | Keep duration · Upscale on at 1.5× |\n\n### Context windows\n\nUse **enable context windows** to save VRAM. Set clip length with **duration**.\n\n| Parameter | Start | How to tune |\n| --- | --- | --- |\n| `context_length` | 124 | Try 107 to save VRAM |\n| `context_overlap` | 39 | Try 56 to smooth seams |\n| `fuse_method` | pyramid | Blends overlapping frames |\n| `sequential_steps` | 0 | Try 1 for continuous motion |\n| `carry_frames` | 5 | Used with sequential steps |\n\nAdjust length and overlap in steps of 17. Keep overlap below length.\n\n### Latent upscale\n\n1. Once motion looks right, turn on **enable latent upscale**.\n2. Select the H3 model in **Load Latent Upscale Model**.\n3. Set **upscale factor** to **1.5×** (640 × 640 → 960 × 960).\n\nH3 enlarges the video latent and refines it in a second pass. Audio stays unchanged. Higher scales (1–2×) need more VRAM.\n\n## Input Assets\n\n- [red_superboy_on_city_roof.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/red_superboy_on_city_roof.png) — required workflow input (`input/red_superboy_on_city_roof.png`)\n- [mecha_dragon_lightning.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/mecha_dragon_lightning.png) — required workflow input (`input/mecha_dragon_lightning.png`)"
       ],
@@ -141,10 +143,10 @@
       "flags": {},
       "order": 2,
       "mode": 0,
+      "properties": {},
       "inputs": [],
       "outputs": [],
       "title": "Note: Model Links",
-      "properties": {},
       "widgets_values": [
         "## Model Links\n\n- [Hugging Face:Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n### Alternative Repos\n\n- [ModelScope:Comfy-Org/MiniMax-H3](https://modelscope.cn/models/Comfy-Org/MiniMax-H3)\n\n**vae**\n\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) (2.62 GB)\n- [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) (577.2 MB)\n\n**diffusion_models**\n\n- [minimax_h3_ref2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) (19.53 GB)\n\n**text_encoders**\n\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) (14.61 GB)\n\n**loras**\n\n- 4 steps: [minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors) (1.82 GB)\n\n**latent_upscale_models** (optional)\n\n- [minimax_h3_latent_upscaler_3d_v1_bf16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/latent_upscale_models/minimax_h3_latent_upscaler_3d_v1_bf16.safetensors) (691 MB)\n\n**embeddings**\n\n- [10 style embeddings](https://huggingface.co/Comfy-Org/MiniMax-H3/tree/main/embeddings) (`minimaxh3_*.safetensors`), for example `minimaxh3_art_is_explosion`\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 vae/\n│   │   ├── minimax_h3_video_vae_int8_convrot.safetensors\n│   │   └── minimax_h3_audio_vae_fp32.safetensors\n│   ├── 📂 diffusion_models/\n│   │   └── minimax_h3_ref2va_pruned_int8_convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   └── qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n│   ├── 📂 loras/\n│   │   └── minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors\n│   ├── 📂 latent_upscale_models/\n│   │   └── minimax_h3_latent_upscaler_3d_v1_bf16.safetensors\n│   └── 📂 embeddings/\n│       └── minimaxh3_art_is_explosion.safetensors\n```\n\n## Using Prompt Embeddings\n\nPrompt embeddings (supported since [ComfyUI#15697](https://github.com/Comfy-Org/ComfyUI/pull/15697)) add reusable style tokens to your prompt. Download one or more embeddings from the folder above into `ComfyUI/models/embeddings/`, then reference one in the prompt text with the `embedding:` prefix and the filename without its extension, for example:\n\n`embedding:minimaxh3_art_is_explosion`\n\nUsing an embedding is optional and the template runs fine without one.\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
       ],
@@ -168,6 +170,18 @@
       "flags": {},
       "order": 3,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "models": [
+          {
+            "name": "minimax_h3_video_vae_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -179,18 +193,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "VAELoader",
-        "models": [
-          {
-            "name": "minimax_h3_video_vae_int8_convrot.safetensors",
-            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors",
-            "directory": "vae"
-          }
-        ]
-      },
       "widgets_values": [
         "minimax_h3_video_vae_int8_convrot.safetensors"
       ],
@@ -212,6 +214,18 @@
       "flags": {},
       "order": 4,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "models": [
+          {
+            "name": "minimax_h3_audio_vae_fp32.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -223,18 +237,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "VAELoader",
-        "models": [
-          {
-            "name": "minimax_h3_audio_vae_fp32.safetensors",
-            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
-            "directory": "vae"
-          }
-        ]
-      },
       "widgets_values": [
         "minimax_h3_audio_vae_fp32.safetensors"
       ],
@@ -246,8 +248,8 @@
       "id": 121,
       "type": "VAEDecodeAudio",
       "pos": [
-        3120,
-        5680
+        3000,
+        5710
       ],
       "size": [
         230,
@@ -256,8 +258,13 @@
       "flags": {
         "collapsed": false
       },
-      "order": 26,
+      "order": 34,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecodeAudio",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
           "name": "samples",
@@ -278,19 +285,14 @@
             259
           ]
         }
-      ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "VAEDecodeAudio"
-      }
+      ]
     },
     {
       "id": 122,
       "type": "VAEDecode",
       "pos": [
-        3120,
-        5540
+        3000,
+        5570
       ],
       "size": [
         230,
@@ -299,8 +301,13 @@
       "flags": {
         "collapsed": false
       },
-      "order": 25,
+      "order": 38,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
           "name": "samples",
@@ -321,12 +328,7 @@
             258
           ]
         }
-      ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "VAEDecode"
-      }
+      ]
     },
     {
       "id": 123,
@@ -342,6 +344,11 @@
       "flags": {},
       "order": 5,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSamplerSelect",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -353,11 +360,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "KSamplerSelect"
-      },
       "widgets_values": [
         "res_multistep"
       ],
@@ -377,8 +379,13 @@
         150
       ],
       "flags": {},
-      "order": 22,
+      "order": 30,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "BasicScheduler",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
           "name": "model",
@@ -404,11 +411,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "BasicScheduler"
-      },
       "widgets_values": [
         "simple",
         20,
@@ -432,8 +434,13 @@
         310
       ],
       "flags": {},
-      "order": 24,
+      "order": 33,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
           "name": "noise",
@@ -476,12 +483,7 @@
           "type": "LATENT",
           "links": []
         }
-      ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "SamplerCustomAdvanced"
-      }
+      ]
     },
     {
       "id": 126,
@@ -495,8 +497,13 @@
         80
       ],
       "flags": {},
-      "order": 23,
+      "order": 31,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "BasicGuider",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
           "name": "model",
@@ -518,12 +525,7 @@
             303
           ]
         }
-      ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "BasicGuider"
-      }
+      ]
     },
     {
       "id": 127,
@@ -539,6 +541,18 @@
       "flags": {},
       "order": 6,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "models": [
+          {
+            "name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -550,18 +564,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "UNETLoader",
-        "models": [
-          {
-            "name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-            "directory": "diffusion_models"
-          }
-        ]
-      },
       "widgets_values": [
         "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
         "default"
@@ -585,6 +587,18 @@
       "flags": {},
       "order": 7,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "models": [
+          {
+            "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
       "inputs": [],
       "outputs": [
         {
@@ -595,18 +609,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "CLIPLoader",
-        "models": [
-          {
-            "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
-            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
-            "directory": "text_encoders"
-          }
-        ]
-      },
       "widgets_values": [
         "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
         "minimax",
@@ -632,6 +634,11 @@
       "flags": {},
       "order": 8,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "RandomNoise",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -643,17 +650,12 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "RandomNoise"
-      },
       "widgets_values": [
-        261662374822964,
+        301150262480530,
         "randomize"
       ],
       "widgets_values_named": {
-        "noise_seed": 261662374822964,
+        "noise_seed": 301150262480530,
         "control_after_generate": "randomize"
       }
     },
@@ -661,7 +663,7 @@
       "id": 130,
       "type": "CreateVideo",
       "pos": [
-        3450,
+        3330,
         5580
       ],
       "size": [
@@ -669,8 +671,13 @@
         180
       ],
       "flags": {},
-      "order": 27,
+      "order": 39,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "CreateVideo",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
           "name": "images",
@@ -693,18 +700,19 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "CreateVideo"
-      },
       "widgets_values": [
         24,
-        8
+        8,
+        "sRGB",
+        "auto",
+        "none"
       ],
       "widgets_values_named": {
         "fps": 24,
-        "bit_depth": 8
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "chroma_subsampling": "auto",
+        "codec": "none"
       }
     },
     {
@@ -719,12 +727,23 @@
         190
       ],
       "flags": {},
-      "order": 18,
+      "order": 21,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
+        {
+          "name": "values",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
         {
           "label": "a",
           "name": "values.a",
+          "shape": 7,
           "type": "FLOAT,INT,BOOLEAN",
           "link": 261
         },
@@ -755,11 +774,6 @@
           "links": []
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "ComfyMathExpression"
-      },
       "widgets_values": [
         "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17"
       ],
@@ -781,6 +795,11 @@
       "flags": {},
       "order": 9,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveFloat",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -792,11 +811,6 @@
         }
       ],
       "title": "Float (Duration)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "PrimitiveFloat"
-      },
       "widgets_values": [
         5
       ],
@@ -815,68 +829,21 @@
       ],
       "size": [
         430,
-        545
+        550
       ],
       "flags": {},
-      "order": 21,
+      "order": 26,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ReferenceToVideo",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
           "name": "clip",
           "type": "CLIP",
           "link": 272
-        },
-        {
-          "name": "vae",
-          "type": "VAE",
-          "link": 273
-        },
-        {
-          "name": "audio_vae",
-          "type": "VAE",
-          "link": 274
-        },
-        {
-          "label": "ref_image_0",
-          "name": "ref_images.ref_image_0",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": 278
-        },
-        {
-          "label": "ref_image_1",
-          "name": "ref_images.ref_image_1",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": 282
-        },
-        {
-          "label": "ref_image_2",
-          "name": "ref_images.ref_image_2",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": null
-        },
-        {
-          "label": "ref_video_0",
-          "name": "ref_videos.ref_video_0",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": null
-        },
-        {
-          "label": "ref_video_audio_0",
-          "name": "ref_video_audios.ref_video_audio_0",
-          "shape": 7,
-          "type": "AUDIO",
-          "link": null
-        },
-        {
-          "label": "ref_audio_0",
-          "name": "ref_audios.ref_audio_0",
-          "shape": 7,
-          "type": "AUDIO",
-          "link": null
         },
         {
           "name": "prompt",
@@ -909,6 +876,80 @@
             "name": "length"
           },
           "link": 275
+        },
+        {
+          "name": "vae",
+          "shape": 7,
+          "type": "VAE",
+          "link": 273
+        },
+        {
+          "name": "audio_vae",
+          "shape": 7,
+          "type": "VAE",
+          "link": 274
+        },
+        {
+          "name": "ref_images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "label": "ref_image_0",
+          "name": "ref_images.ref_image_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 278
+        },
+        {
+          "label": "ref_image_1",
+          "name": "ref_images.ref_image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 282
+        },
+        {
+          "label": "ref_image_2",
+          "name": "ref_images.ref_image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "ref_videos",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "label": "ref_video_0",
+          "name": "ref_videos.ref_video_0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "ref_video_audios",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "label": "ref_video_audio_0",
+          "name": "ref_video_audios.ref_video_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "ref_audios",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "label": "ref_audio_0",
+          "name": "ref_audios.ref_audio_0",
+          "shape": 7,
+          "type": "AUDIO",
+          "link": null
         }
       ],
       "outputs": [
@@ -927,11 +968,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "MiniMaxH3ReferenceToVideo"
-      },
       "widgets_values": [
         "",
         1344,
@@ -961,6 +997,11 @@
       "flags": {},
       "order": 10,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -976,11 +1017,6 @@
           "links": null
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "LoadImage"
-      },
       "widgets_values": [
         "red_superboy_on_city_roof.png",
         "image"
@@ -998,12 +1034,17 @@
         6470
       ],
       "size": [
-        1840,
-        455
+        370,
+        500
       ],
       "flags": {},
       "order": 11,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -1015,11 +1056,6 @@
         }
       ],
       "title": "Input Text (Prompt)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "PrimitiveStringMultiline"
-      },
       "widgets_values": [
         "Bold comic-book ink style, heavy linework, red and blue-black palette, night city. Use <Picture 2> and <Picture 1> as reference frames\nCUT 1: top-down view of the little boy superhero on the rooftop — red cape fluttering in the wind, hands planted on his hips, freckles and a cocky grin as he looks straight up into the camera. The camera slowly descends toward him as he delivers his line — as he speaks, comic-book graphic overlay text word by word in sync with his voice: \"GET READY TO\" - \"MEET\" — \"YOUR\" — \"MAKER\" — huge jagged comic lettering, white with heavy black outlines and red drop shadows, tilted at scrappy angles, until the three words hang stacked in the air above him between his face and the lens.\nTRANSITION: a violent WHIP PAN off the rooftop that SMEARS the floating words away with it, motion-streaked —\nCUT 2: low hero angle on the colossal black mech-kaiju towering over the skyline as it rears back and unleashes a GIANT terrifying ROAR — jaws wide with fangs, red eyes and chest-core flaring blinding bright, blue lightning arcing off its head, the roar's shockwave rippling dust and rattling windows down the buildings, comic-style speed-lines and ink splatter bursting from the impact of the sound. It leans INTO the camera as the roar peaks. Hold on the roar."
       ],
@@ -1033,8 +1069,8 @@
       "id": 139,
       "type": "LoadImage",
       "pos": [
-        -260,
-        5990
+        -980,
+        6460
       ],
       "size": [
         650,
@@ -1043,6 +1079,11 @@
       "flags": {},
       "order": 12,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -1058,11 +1099,6 @@
           "links": null
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "LoadImage"
-      },
       "widgets_values": [
         "mecha_dragon_lightning.png",
         "image"
@@ -1084,19 +1120,14 @@
         110
       ],
       "flags": {},
-      "order": 20,
+      "order": 25,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
-        {
-          "name": "on_false",
-          "type": "MODEL",
-          "link": 287
-        },
-        {
-          "name": "on_true",
-          "type": "MODEL",
-          "link": 286
-        },
         {
           "name": "switch",
           "type": "BOOLEAN",
@@ -1104,6 +1135,18 @@
             "name": "switch"
           },
           "link": 290
+        },
+        {
+          "name": "on_false",
+          "shape": 7,
+          "type": "MODEL",
+          "link": 287
+        },
+        {
+          "name": "on_true",
+          "shape": 7,
+          "type": "MODEL",
+          "link": 286
         }
       ],
       "outputs": [
@@ -1117,11 +1160,6 @@
         }
       ],
       "title": "If/Else Switch (model)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "ComfySwitchNode"
-      },
       "widgets_values": [
         false
       ],
@@ -1141,19 +1179,14 @@
         110
       ],
       "flags": {},
-      "order": 19,
+      "order": 22,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
-        {
-          "name": "on_false",
-          "type": "INT",
-          "link": 284
-        },
-        {
-          "name": "on_true",
-          "type": "INT",
-          "link": 283
-        },
         {
           "name": "switch",
           "type": "BOOLEAN",
@@ -1161,6 +1194,18 @@
             "name": "switch"
           },
           "link": 291
+        },
+        {
+          "name": "on_false",
+          "shape": 7,
+          "type": "INT",
+          "link": 284
+        },
+        {
+          "name": "on_true",
+          "shape": 7,
+          "type": "INT",
+          "link": 283
         }
       ],
       "outputs": [
@@ -1174,11 +1219,6 @@
         }
       ],
       "title": "If/Else Switch (Steps)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "ComfySwitchNode"
-      },
       "widgets_values": [
         false
       ],
@@ -1198,8 +1238,13 @@
         90
       ],
       "flags": {},
-      "order": 14,
+      "order": 13,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveInt",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -1211,18 +1256,13 @@
         }
       ],
       "title": "Int (Full)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "PrimitiveInt"
-      },
       "widgets_values": [
         20,
         "fixed"
       ],
       "widgets_values_named": {
         "value": 20,
-        "fixed": "fixed"
+        "control_after_generate": "fixed"
       }
     },
     {
@@ -1237,8 +1277,13 @@
         90
       ],
       "flags": {},
-      "order": 15,
+      "order": 14,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveInt",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -1250,18 +1295,13 @@
         }
       ],
       "title": "Int (Lightning LoRA)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "PrimitiveInt"
-      },
       "widgets_values": [
         4,
         "fixed"
       ],
       "widgets_values_named": {
         "value": 4,
-        "fixed": "fixed"
+        "control_after_generate": "fixed"
       }
     },
     {
@@ -1276,8 +1316,20 @@
         130
       ],
       "flags": {},
-      "order": 17,
+      "order": 20,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "models": [
+          {
+            "name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+            "directory": "loras"
+          }
+        ]
+      },
       "inputs": [
         {
           "name": "model",
@@ -1294,18 +1346,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "LoraLoaderModelOnly",
-        "models": [
-          {
-            "name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
-            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
-            "directory": "loras"
-          }
-        ]
-      },
       "widgets_values": [
         "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
         1
@@ -1319,16 +1359,21 @@
       "id": 146,
       "type": "PrimitiveBoolean",
       "pos": [
-        -220,
-        5510
+        90,
+        5980
       ],
       "size": [
-        270,
+        340,
         90
       ],
       "flags": {},
-      "order": 16,
+      "order": 15,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
@@ -1341,11 +1386,6 @@
         }
       ],
       "title": "Boolean (Turbo mode)",
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "PrimitiveBoolean"
-      },
       "widgets_values": [
         false
       ],
@@ -1359,20 +1399,24 @@
       "id": 150,
       "type": "PrimitiveBoolean",
       "pos": [
-        610,
-        5550
+        90,
+        6140
       ],
       "size": [
         340,
         90
       ],
       "flags": {},
-      "order": 29,
+      "order": 16,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
-          "localized_name": "BOOLEAN",
           "name": "BOOLEAN",
           "type": "BOOLEAN",
           "links": [
@@ -1380,11 +1424,7 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "PrimitiveBoolean"
-      },
+      "title": "Boolean (enable context windows)",
       "widgets_values": [
         false
       ],
@@ -1392,27 +1432,30 @@
         "value": false
       },
       "color": "#322",
-      "bgcolor": "#533",
-      "title": "Boolean (enable context windows)"
+      "bgcolor": "#533"
     },
     {
       "id": 162,
       "type": "PrimitiveBoolean",
       "pos": [
-        2570,
-        5550
+        90,
+        6300
       ],
       "size": [
         340,
         90
       ],
       "flags": {},
-      "order": 30,
+      "order": 17,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
-          "localized_name": "BOOLEAN",
           "name": "BOOLEAN",
           "type": "BOOLEAN",
           "links": [
@@ -1420,11 +1463,7 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "PrimitiveBoolean"
-      },
+      "title": "Boolean (enable latent upscale)",
       "widgets_values": [
         false
       ],
@@ -1432,27 +1471,30 @@
         "value": false
       },
       "color": "#322",
-      "bgcolor": "#533",
-      "title": "Boolean (enable latent upscale)"
+      "bgcolor": "#533"
     },
     {
       "id": 153,
       "type": "PrimitiveFloat",
       "pos": [
-        540,
-        6020
+        90,
+        6450
       ],
       "size": [
-        390,
+        340,
         90
       ],
       "flags": {},
-      "order": 31,
+      "order": 18,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveFloat",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [],
       "outputs": [
         {
-          "localized_name": "FLOAT",
           "name": "FLOAT",
           "type": "FLOAT",
           "links": [
@@ -1461,18 +1503,13 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "PrimitiveFloat"
-      },
+      "title": "Float (upscale factor)",
       "widgets_values": [
         1.5
       ],
       "widgets_values_named": {
         "value": 1.5
-      },
-      "title": "Float (upscale factor)"
+      }
     },
     {
       "id": 151,
@@ -1486,84 +1523,22 @@
         340
       ],
       "flags": {},
-      "order": 32,
+      "order": 28,
       "mode": 0,
+      "showAdvanced": true,
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ContextWindows",
+        "cnr_id": "comfy-core"
+      },
       "inputs": [
         {
-          "localized_name": "model",
           "name": "model",
           "type": "MODEL",
           "link": 292
-        },
-        {
-          "localized_name": "context_length",
-          "name": "context_length",
-          "type": "INT",
-          "widget": {
-            "name": "context_length"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "context_overlap",
-          "name": "context_overlap",
-          "type": "INT",
-          "widget": {
-            "name": "context_overlap"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "fuse_method",
-          "name": "fuse_method",
-          "type": "COMBO",
-          "widget": {
-            "name": "fuse_method"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "freenoise",
-          "name": "freenoise",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "freenoise"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "split_conds_to_windows",
-          "name": "split_conds_to_windows",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "split_conds_to_windows"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "sequential_steps",
-          "name": "sequential_steps",
-          "shape": 7,
-          "type": "INT",
-          "widget": {
-            "name": "sequential_steps"
-          },
-          "link": null
-        },
-        {
-          "localized_name": "carry_frames",
-          "name": "carry_frames",
-          "shape": 7,
-          "type": "INT",
-          "widget": {
-            "name": "carry_frames"
-          },
-          "link": null
         }
       ],
       "outputs": [
         {
-          "localized_name": "MODEL",
           "name": "MODEL",
           "type": "MODEL",
           "slot_index": 0,
@@ -1572,10 +1547,6 @@
           ]
         }
       ],
-      "properties": {
-        "Node name for S&R": "MiniMaxH3ContextWindows",
-        "cnr_id": "comfy-core"
-      },
       "widgets_values": [
         124,
         39,
@@ -1594,48 +1565,52 @@
         "sequential_steps": 0,
         "carry_frames": 5
       },
-      "showAdvanced": true
+      "color": "#223",
+      "bgcolor": "#335"
     },
     {
       "id": 152,
       "type": "ComfySwitchNode",
       "pos": [
-        1050,
-        5120
+        1040,
+        5240
       ],
       "size": [
         280,
         120
       ],
       "flags": {},
-      "order": 33,
+      "order": 29,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
-          "localized_name": "on_false",
-          "name": "on_false",
-          "type": "MODEL",
-          "link": 293
-        },
-        {
-          "localized_name": "on_true",
-          "name": "on_true",
-          "type": "MODEL",
-          "link": 294
-        },
-        {
-          "localized_name": "switch",
           "name": "switch",
           "type": "BOOLEAN",
           "widget": {
             "name": "switch"
           },
           "link": 295
+        },
+        {
+          "name": "on_false",
+          "shape": 7,
+          "type": "MODEL",
+          "link": 293
+        },
+        {
+          "name": "on_true",
+          "shape": 7,
+          "type": "MODEL",
+          "link": 294
         }
       ],
       "outputs": [
         {
-          "localized_name": "output",
           "name": "output",
           "type": "MODEL",
           "links": [
@@ -1644,11 +1619,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "ComfySwitchNode"
-      },
       "widgets_values": [
         false
       ],
@@ -1664,47 +1634,54 @@
         6200
       ],
       "size": [
-        415,
+        420,
         190
       ],
       "flags": {
         "collapsed": false
       },
-      "order": 34,
+      "order": 23,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
+          "name": "values",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
           "label": "a",
-          "localized_name": "values.a",
           "name": "values.a",
+          "shape": 7,
           "type": "FLOAT,INT,BOOLEAN",
           "link": 309
         },
         {
           "label": "b",
-          "localized_name": "values.b",
           "name": "values.b",
           "shape": 7,
           "type": "FLOAT,INT,BOOLEAN",
           "link": 310
         },
         {
-          "name": "values.c",
           "label": "c",
+          "name": "values.c",
+          "shape": 7,
           "type": "FLOAT,INT,BOOLEAN",
-          "link": null,
-          "shape": 7
+          "link": null
         }
       ],
       "outputs": [
         {
-          "localized_name": "FLOAT",
           "name": "FLOAT",
           "type": "FLOAT",
           "links": null
         },
         {
-          "localized_name": "INT",
           "name": "INT",
           "type": "INT",
           "links": [
@@ -1712,17 +1689,11 @@
           ]
         },
         {
-          "localized_name": "BOOL",
           "name": "BOOL",
           "type": "BOOLEAN",
           "links": null
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "ComfyMathExpression"
-      },
       "widgets_values": [
         "max(32, round(a * min(2, max(1, b)) / 32) * 32)"
       ],
@@ -1738,47 +1709,54 @@
         6200
       ],
       "size": [
-        415,
+        420,
         190
       ],
       "flags": {
         "collapsed": false
       },
-      "order": 35,
+      "order": 24,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
+          "name": "values",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
           "label": "a",
-          "localized_name": "values.a",
           "name": "values.a",
+          "shape": 7,
           "type": "FLOAT,INT,BOOLEAN",
           "link": 312
         },
         {
           "label": "b",
-          "localized_name": "values.b",
           "name": "values.b",
           "shape": 7,
           "type": "FLOAT,INT,BOOLEAN",
           "link": 313
         },
         {
-          "name": "values.c",
           "label": "c",
+          "name": "values.c",
+          "shape": 7,
           "type": "FLOAT,INT,BOOLEAN",
-          "link": null,
-          "shape": 7
+          "link": null
         }
       ],
       "outputs": [
         {
-          "localized_name": "FLOAT",
           "name": "FLOAT",
           "type": "FLOAT",
           "links": null
         },
         {
-          "localized_name": "INT",
           "name": "INT",
           "type": "INT",
           "links": [
@@ -1786,17 +1764,11 @@
           ]
         },
         {
-          "localized_name": "BOOL",
           "name": "BOOL",
           "type": "BOOLEAN",
           "links": null
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "ComfyMathExpression"
-      },
       "widgets_values": [
         "max(32, round(a * min(2, max(1, b)) / 32) * 32)"
       ],
@@ -1809,30 +1781,19 @@
       "type": "LatentUpscaleModelLoader",
       "pos": [
         540,
-        6700
+        6670
       ],
       "size": [
         500,
         100
       ],
       "flags": {},
-      "order": 38,
+      "order": 19,
       "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "localized_name": "LATENT_UPSCALE_MODEL",
-          "name": "LATENT_UPSCALE_MODEL",
-          "type": "LATENT_UPSCALE_MODEL",
-          "links": [
-            298
-          ]
-        }
-      ],
       "properties": {
+        "Node name for S&R": "LatentUpscaleModelLoader",
         "cnr_id": "comfy-core",
         "ver": "0.44.0",
-        "Node name for S&R": "LatentUpscaleModelLoader",
         "models": [
           {
             "name": "minimax_h3_latent_upscaler_3d_v1_bf16.safetensors",
@@ -1843,12 +1804,24 @@
           }
         ]
       },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT_UPSCALE_MODEL",
+          "type": "LATENT_UPSCALE_MODEL",
+          "links": [
+            298
+          ]
+        }
+      ],
       "widgets_values": [
         "minimax_h3_latent_upscaler_3d_v1_bf16.safetensors"
       ],
       "widgets_values_named": {
         "model_name": "minimax_h3_latent_upscaler_3d_v1_bf16.safetensors"
-      }
+      },
+      "color": "#223",
+      "bgcolor": "#335"
     },
     {
       "id": 158,
@@ -1862,17 +1835,20 @@
         170
       ],
       "flags": {},
-      "order": 39,
+      "order": 35,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "MiniMaxH3LatentUpscaleWithModel",
+        "cnr_id": "comfy-core",
+        "ver": "0.44.0"
+      },
       "inputs": [
         {
-          "localized_name": "model",
           "name": "model",
           "type": "LATENT_UPSCALE_MODEL",
           "link": 298
         },
         {
-          "localized_name": "samples",
           "name": "samples",
           "type": "LATENT",
           "link": 299
@@ -1896,7 +1872,6 @@
       ],
       "outputs": [
         {
-          "localized_name": "LATENT",
           "name": "LATENT",
           "type": "LATENT",
           "links": [
@@ -1904,11 +1879,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.44.0",
-        "Node name for S&R": "MiniMaxH3LatentUpscaleWithModel"
-      },
       "widgets_values": [
         1536,
         1536
@@ -1922,29 +1892,38 @@
       "id": 159,
       "type": "ComfyMathExpression",
       "pos": [
-        1620,
-        6000
+        1590,
+        6040
       ],
       "size": [
-        380,
-        170
+        370,
+        150
       ],
       "flags": {
         "collapsed": false
       },
-      "order": 40,
+      "order": 27,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfyMathExpression",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
+          "name": "values",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
           "label": "a",
-          "localized_name": "values.a",
           "name": "values.a",
+          "shape": 7,
           "type": "FLOAT,INT,BOOLEAN",
           "link": 300
         },
         {
           "label": "b",
-          "localized_name": "values.b",
           "name": "values.b",
           "shape": 7,
           "type": "FLOAT,INT,BOOLEAN",
@@ -1953,13 +1932,11 @@
       ],
       "outputs": [
         {
-          "localized_name": "FLOAT",
           "name": "FLOAT",
           "type": "FLOAT",
           "links": null
         },
         {
-          "localized_name": "INT",
           "name": "INT",
           "type": "INT",
           "links": [
@@ -1967,17 +1944,11 @@
           ]
         },
         {
-          "localized_name": "BOOL",
           "name": "BOOL",
           "type": "BOOLEAN",
           "links": null
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "ComfyMathExpression"
-      },
       "widgets_values": [
         "max(0, a // 2)"
       ],
@@ -1989,19 +1960,23 @@
       "id": 160,
       "type": "SplitSigmas",
       "pos": [
-        1620,
-        6230
+        1600,
+        6250
       ],
       "size": [
         340,
         120
       ],
       "flags": {},
-      "order": 41,
+      "order": 32,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "SplitSigmas",
+        "cnr_id": "comfy-core",
+        "ver": "0.44.0"
+      },
       "inputs": [
         {
-          "localized_name": "sigmas",
           "name": "sigmas",
           "type": "SIGMAS",
           "link": 301
@@ -2017,13 +1992,11 @@
       ],
       "outputs": [
         {
-          "localized_name": "high_sigmas",
           "name": "high_sigmas",
           "type": "SIGMAS",
           "links": null
         },
         {
-          "localized_name": "low_sigmas",
           "name": "low_sigmas",
           "type": "SIGMAS",
           "links": [
@@ -2031,11 +2004,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.44.0",
-        "Node name for S&R": "SplitSigmas"
-      },
       "widgets_values": [
         4
       ],
@@ -2055,35 +2023,35 @@
         550
       ],
       "flags": {},
-      "order": 42,
+      "order": 36,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
-          "localized_name": "noise",
           "name": "noise",
           "type": "NOISE",
           "link": 302
         },
         {
-          "localized_name": "guider",
           "name": "guider",
           "type": "GUIDER",
           "link": 303
         },
         {
-          "localized_name": "sampler",
           "name": "sampler",
           "type": "SAMPLER",
           "link": 304
         },
         {
-          "localized_name": "sigmas",
           "name": "sigmas",
           "type": "SIGMAS",
           "link": 316
         },
         {
-          "localized_name": "latent_image",
           "name": "latent_image",
           "type": "LATENT",
           "link": 305
@@ -2091,7 +2059,6 @@
       ],
       "outputs": [
         {
-          "localized_name": "output",
           "name": "output",
           "type": "LATENT",
           "links": [
@@ -2099,58 +2066,55 @@
           ]
         },
         {
-          "localized_name": "denoised_output",
           "name": "denoised_output",
           "type": "LATENT",
           "links": null
         }
-      ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "SamplerCustomAdvanced"
-      }
+      ]
     },
     {
       "id": 164,
       "type": "ComfySwitchNode",
       "pos": [
-        2590,
-        5690
+        2610,
+        5610
       ],
       "size": [
         290,
         90
       ],
       "flags": {},
-      "order": 43,
+      "order": 37,
       "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0"
+      },
       "inputs": [
         {
-          "localized_name": "on_false",
-          "name": "on_false",
-          "type": "LATENT",
-          "link": 306
-        },
-        {
-          "localized_name": "on_true",
-          "name": "on_true",
-          "type": "LATENT",
-          "link": 307
-        },
-        {
-          "localized_name": "switch",
           "name": "switch",
           "type": "BOOLEAN",
           "widget": {
             "name": "switch"
           },
           "link": 308
+        },
+        {
+          "name": "on_false",
+          "shape": 7,
+          "type": "LATENT",
+          "link": 306
+        },
+        {
+          "name": "on_true",
+          "shape": 7,
+          "type": "LATENT",
+          "link": 307
         }
       ],
       "outputs": [
         {
-          "localized_name": "output",
           "name": "output",
           "type": "LATENT",
           "links": [
@@ -2158,11 +2122,6 @@
           ]
         }
       ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.33.0",
-        "Node name for S&R": "ComfySwitchNode"
-      },
       "widgets_values": [
         false
       ],
@@ -2237,30 +2196,6 @@
       "IMAGE"
     ],
     [
-      259,
-      121,
-      0,
-      130,
-      1,
-      "AUDIO"
-    ],
-    [
-      260,
-      130,
-      0,
-      92,
-      0,
-      "VIDEO"
-    ],
-    [
-      261,
-      132,
-      0,
-      131,
-      0,
-      "FLOAT"
-    ],
-    [
       270,
       136,
       0,
@@ -2275,70 +2210,6 @@
       125,
       4,
       "LATENT"
-    ],
-    [
-      272,
-      128,
-      0,
-      136,
-      0,
-      "CLIP"
-    ],
-    [
-      273,
-      119,
-      0,
-      136,
-      1,
-      "VAE"
-    ],
-    [
-      274,
-      120,
-      0,
-      136,
-      2,
-      "VAE"
-    ],
-    [
-      275,
-      131,
-      1,
-      136,
-      12,
-      "INT"
-    ],
-    [
-      276,
-      115,
-      0,
-      136,
-      10,
-      "INT"
-    ],
-    [
-      277,
-      115,
-      1,
-      136,
-      11,
-      "INT"
-    ],
-    [
-      278,
-      137,
-      0,
-      136,
-      3,
-      "IMAGE"
-    ],
-    [
-      279,
-      138,
-      0,
-      136,
-      9,
-      "STRING"
     ],
     [
       280,
@@ -2357,50 +2228,10 @@
       "LATENT"
     ],
     [
-      282,
-      139,
-      0,
-      136,
-      4,
-      "IMAGE"
-    ],
-    [
-      283,
-      144,
-      0,
-      142,
-      1,
-      "INT"
-    ],
-    [
-      284,
-      143,
-      0,
-      142,
-      0,
-      "INT"
-    ],
-    [
       285,
       127,
       0,
       145,
-      0,
-      "MODEL"
-    ],
-    [
-      286,
-      145,
-      0,
-      141,
-      1,
-      "MODEL"
-    ],
-    [
-      287,
-      127,
-      0,
-      141,
       0,
       "MODEL"
     ],
@@ -2413,60 +2244,12 @@
       "MODEL"
     ],
     [
-      289,
-      142,
-      0,
-      124,
-      1,
-      "INT"
-    ],
-    [
-      290,
-      146,
-      0,
-      141,
-      2,
-      "BOOLEAN"
-    ],
-    [
-      291,
-      146,
-      0,
-      142,
-      2,
-      "BOOLEAN"
-    ],
-    [
       292,
       141,
       0,
       151,
       0,
       "MODEL"
-    ],
-    [
-      293,
-      141,
-      0,
-      152,
-      0,
-      "MODEL"
-    ],
-    [
-      294,
-      151,
-      0,
-      152,
-      1,
-      "MODEL"
-    ],
-    [
-      295,
-      150,
-      0,
-      152,
-      2,
-      "BOOLEAN"
     ],
     [
       298,
@@ -2483,14 +2266,6 @@
       158,
       1,
       "LATENT"
-    ],
-    [
-      300,
-      142,
-      0,
-      159,
-      0,
-      "INT"
     ],
     [
       301,
@@ -2533,68 +2308,12 @@
       "LATENT"
     ],
     [
-      306,
-      125,
-      0,
-      164,
-      0,
-      "LATENT"
-    ],
-    [
-      307,
-      163,
-      0,
-      164,
-      1,
-      "LATENT"
-    ],
-    [
-      308,
-      162,
-      0,
-      164,
-      2,
-      "BOOLEAN"
-    ],
-    [
-      309,
-      115,
-      0,
-      154,
-      0,
-      "INT"
-    ],
-    [
-      310,
-      153,
-      0,
-      154,
-      1,
-      "FLOAT"
-    ],
-    [
       311,
       154,
       1,
       158,
       2,
       "INT"
-    ],
-    [
-      312,
-      115,
-      1,
-      155,
-      0,
-      "INT"
-    ],
-    [
-      313,
-      153,
-      0,
-      155,
-      1,
-      "FLOAT"
     ],
     [
       314,
@@ -2619,6 +2338,246 @@
       163,
       3,
       "SIGMAS"
+    ],
+    [
+      261,
+      132,
+      0,
+      131,
+      1,
+      "FLOAT"
+    ],
+    [
+      272,
+      128,
+      0,
+      136,
+      0,
+      "CLIP"
+    ],
+    [
+      279,
+      138,
+      0,
+      136,
+      1,
+      "STRING"
+    ],
+    [
+      276,
+      115,
+      0,
+      136,
+      2,
+      "INT"
+    ],
+    [
+      277,
+      115,
+      1,
+      136,
+      3,
+      "INT"
+    ],
+    [
+      275,
+      131,
+      1,
+      136,
+      4,
+      "INT"
+    ],
+    [
+      273,
+      119,
+      0,
+      136,
+      5,
+      "VAE"
+    ],
+    [
+      274,
+      120,
+      0,
+      136,
+      6,
+      "VAE"
+    ],
+    [
+      278,
+      137,
+      0,
+      136,
+      8,
+      "IMAGE"
+    ],
+    [
+      282,
+      139,
+      0,
+      136,
+      9,
+      "IMAGE"
+    ],
+    [
+      309,
+      115,
+      0,
+      154,
+      1,
+      "INT"
+    ],
+    [
+      310,
+      153,
+      0,
+      154,
+      2,
+      "FLOAT"
+    ],
+    [
+      312,
+      115,
+      1,
+      155,
+      1,
+      "INT"
+    ],
+    [
+      313,
+      153,
+      0,
+      155,
+      2,
+      "FLOAT"
+    ],
+    [
+      300,
+      142,
+      0,
+      159,
+      1,
+      "INT"
+    ],
+    [
+      289,
+      142,
+      0,
+      124,
+      1,
+      "INT"
+    ],
+    [
+      259,
+      121,
+      0,
+      130,
+      1,
+      "AUDIO"
+    ],
+    [
+      287,
+      127,
+      0,
+      141,
+      1,
+      "MODEL"
+    ],
+    [
+      286,
+      145,
+      0,
+      141,
+      2,
+      "MODEL"
+    ],
+    [
+      290,
+      146,
+      0,
+      141,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      284,
+      143,
+      0,
+      142,
+      1,
+      "INT"
+    ],
+    [
+      283,
+      144,
+      0,
+      142,
+      2,
+      "INT"
+    ],
+    [
+      291,
+      146,
+      0,
+      142,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      293,
+      141,
+      0,
+      152,
+      1,
+      "MODEL"
+    ],
+    [
+      294,
+      151,
+      0,
+      152,
+      2,
+      "MODEL"
+    ],
+    [
+      295,
+      150,
+      0,
+      152,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      306,
+      125,
+      0,
+      164,
+      1,
+      "LATENT"
+    ],
+    [
+      307,
+      163,
+      0,
+      164,
+      2,
+      "LATENT"
+    ],
+    [
+      308,
+      162,
+      0,
+      164,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      260,
+      130,
+      0,
+      92,
+      0,
+      "VIDEO"
     ]
   ],
   "groups": [
@@ -2631,8 +2590,8 @@
         700,
         980
       ],
-      "flags": {},
-      "color": "#3f789e"
+      "color": "#3f789e",
+      "flags": {}
     },
     {
       "id": 6,
@@ -2643,8 +2602,8 @@
         470,
         980
       ],
-      "flags": {},
-      "color": "#3f789e"
+      "color": "#444",
+      "flags": {}
     },
     {
       "id": 3,
@@ -2655,8 +2614,8 @@
         750,
         980
       ],
-      "flags": {},
-      "color": "#3f789e"
+      "color": "#444",
+      "flags": {}
     },
     {
       "id": 7,
@@ -2667,6 +2626,7 @@
         890,
         980
       ],
+      "color": "#444",
       "flags": {}
     },
     {
@@ -2678,8 +2638,8 @@
         1080,
         980
       ],
-      "flags": {},
-      "color": "#3f789e"
+      "color": "#444",
+      "flags": {}
     },
     {
       "id": 12,
@@ -2690,20 +2650,20 @@
         360,
         330
       ],
-      "flags": {},
-      "color": "#3f789e"
+      "color": "#444",
+      "flags": {}
     },
     {
       "id": 4,
       "title": "Decoding and create video",
       "bounding": [
-        3060,
-        5230,
+        2950,
+        5480,
         700,
-        800
+        330
       ],
-      "flags": {},
-      "color": "#3f789e"
+      "color": "#444",
+      "flags": {}
     },
     {
       "id": 5,
@@ -2714,8 +2674,8 @@
         1990,
         1130
       ],
-      "flags": {},
-      "color": "#3f789e"
+      "color": "#3f789e",
+      "flags": {}
     },
     {
       "id": 11,
@@ -2726,8 +2686,8 @@
         2000,
         1130
       ],
-      "flags": {},
-      "color": "#a1309b"
+      "color": "#444",
+      "flags": {}
     },
     {
       "id": 8,
@@ -2738,11 +2698,12 @@
         975,
         510
       ],
+      "color": "#444",
       "flags": {}
     },
     {
       "id": 10,
-      "title": "Optional latent upscaler",
+      "title": "Upscale latent",
       "bounding": [
         520,
         6490,
@@ -2761,18 +2722,30 @@
         1020
       ],
       "flags": {}
+    },
+    {
+      "id": 13,
+      "title": "feature flags",
+      "bounding": [
+        70,
+        5910,
+        370,
+        680
+      ],
+      "color": "#444",
+      "flags": {}
     }
   ],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.21,
+      "scale": 0.26868665273195,
       "offset": [
-        3250,
-        -4230
+        3636.7116096516725,
+        -3758.3338387289477
       ]
     },
-    "frontendVersion": "1.49.6",
+    "frontendVersion": "1.61.21",
     "VHS_latentpreview": false,
     "VHS_latentpreviewrate": 0,
     "VHS_MetadataImage": true,
