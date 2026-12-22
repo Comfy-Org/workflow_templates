@@ -104,12 +104,12 @@
       "id": 116,
       "type": "MarkdownNote",
       "pos": [
-        -2030,
+        -2140,
         4850
       ],
       "size": [
-        450,
-        1180
+        590,
+        910
       ],
       "flags": {},
       "order": 1,
@@ -119,10 +119,10 @@
       "title": "Note: MiniMax H3",
       "properties": {},
       "widgets_values": [
-        "## MiniMax H3\n\n**Input Assets**\n- [red_superboy_on_city_roof.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/red_superboy_on_city_roof.png) — required workflow input (`input/red_superboy_on_city_roof.png`)\n- [mecha_dragon_lightning.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/mecha_dragon_lightning.png) — required workflow input (`input/mecha_dragon_lightning.png`)\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## ComfyUI links\n- [ComfyUI#15224](https://github.com/Comfy-Org/ComfyUI/pull/15224)\n- [🤗 Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n## About this workflow\n\nConnect up to 9 images, 3 videos with optional paired soundtracks and 3 standalone audio clips to **MiniMax H3 Reference to Video**. Use the `ref2va` weights listed in Model Links.\n\n- In the prompt, identify each reference by connection order using `<Picture 1>`, `<Video 1>` or `<Audio 1>`. Describe which subject, movement or sound to take from each input.\n- **ref_image_size** defaults to `match` to limit reference pixels to the base canvas area. Use `max` for more detail at a higher memory cost.\n- Set the base resolution in **Resolution Selector** and duration in seconds. The workflow rounds up to a valid 17n + 5 frame count at 24 fps.\n- The default scheduler is `simple`. Try `beta` or `normal` for scenes with many references.\n\n## Optional controls in User Inputs\n\n- **Enable context windows** splits long shots into overlapping windows. Start with 124 frames and 39 frames of overlap. Use 17n + 5 for both settings.\n- **Enable latent upscale** runs the model selected in **Load Latent Upscale Model**. Install the model from Model Links before queuing, even when this switch is off. Both passes share the same references. Refinement uses the last 10 of 20 steps or the last 2 of 4 Turbo steps. Audio comes from the first pass.\n- **Upscale factor** defaults to 1.5×. Each side rounds to a multiple of 32. The factor is limited to 1–2×. Disable upscaling to skip refinement."
+        "## [MiniMax H3](https://www.minimax.io/blog/minimax-h3) · Reference to Video\n\n## About this workflow\n\nConnect references to **MiniMax H3 Reference to Video**. Use up to 9 images, 3 videos with optional paired soundtracks and 3 standalone audio clips. Refer to each by connection order with `<Picture 1>`, `<Video 1>` or `<Audio 1>`. Specify which appearance, motion or sound to use. Keep **ref_image_size** on `match` for previews. Use `max` for more reference detail at a higher memory cost.\n\nSet the base size in **Resolution Selector**. Both passes share the same reference inputs. Start with **duration** at 5 seconds and both enhancements off. In **User Inputs**, adjust **MiniMax H3 Context Windows** beside the upscale controls. H3 generates video and stereo audio together at 24 fps. Enable **Turbo mode** for a faster 4-step preview with the matching LoRA. The standard pass uses 20 steps.\n\n## Context windows · longer shots\n\n**duration** sets the total length. Turning on **Enable context windows** divides sampling into overlapping windows to reduce peak memory on longer clips. It does not extend the clip by itself.\n\n- **5 s** rounds up to 124 frames. Leave windows off for this single window.\n- **10 s** rounds up to 243 frames. If memory is tight, enable windows in **User Inputs** and start with **context_length** 124, **context_overlap** 39 and **fuse_method** `pyramid`.\n- Adjust length and overlap in 17-frame increments. Keep overlap below length. Try 107 for a smaller window or 56 for more overlap if seams show. More overlap adds work.\n- Leave **sequential_steps** at 0 for joint sampling with **freenoise**. For a long continuous shot, try 1 sequential step with **carry_frames** 5 to carry motion across windows. Sequential steps replace FreeNoise. Leave **split_conds_to_windows** off for a single prompt.\n\n## Latent upscale · final detail\n\nOnce the motion looks right, enable **Enable latent upscale**. Select the H3 latent upscaler in **Load Latent Upscale Model** and set **Upscale factor** to 1.5 for a first test. Each side scales by 1–2× and rounds to a multiple of 32. A 640 × 640 base becomes 960 × 960 at 1.5×.\n\nThe upscaler enlarges the video latent before decoding. A second pass refines it using the last half of the schedule (10 standard steps or 2 Turbo steps). Audio comes from the first pass. Reduce the scale or base resolution if VRAM runs low.\n\nIf ComfyUI flags the model even with upscaling off, download it from **Model Links** into `ComfyUI/models/latent_upscale_models/`, refresh the model list and select it again.\n\n## Input Assets\n\n- [red_superboy_on_city_roof.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/red_superboy_on_city_roof.png) — required workflow input (`input/red_superboy_on_city_roof.png`)\n- [mecha_dragon_lightning.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/mecha_dragon_lightning.png) — required workflow input (`input/mecha_dragon_lightning.png`)"
       ],
       "widgets_values_named": {
-        "text": "## MiniMax H3\n\n**Input Assets**\n- [red_superboy_on_city_roof.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/red_superboy_on_city_roof.png) — required workflow input (`input/red_superboy_on_city_roof.png`)\n- [mecha_dragon_lightning.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/mecha_dragon_lightning.png) — required workflow input (`input/mecha_dragon_lightning.png`)\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## ComfyUI links\n- [ComfyUI#15224](https://github.com/Comfy-Org/ComfyUI/pull/15224)\n- [🤗 Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n## About this workflow\n\nConnect up to 9 images, 3 videos with optional paired soundtracks and 3 standalone audio clips to **MiniMax H3 Reference to Video**. Use the `ref2va` weights listed in Model Links.\n\n- In the prompt, identify each reference by connection order using `<Picture 1>`, `<Video 1>` or `<Audio 1>`. Describe which subject, movement or sound to take from each input.\n- **ref_image_size** defaults to `match` to limit reference pixels to the base canvas area. Use `max` for more detail at a higher memory cost.\n- Set the base resolution in **Resolution Selector** and duration in seconds. The workflow rounds up to a valid 17n + 5 frame count at 24 fps.\n- The default scheduler is `simple`. Try `beta` or `normal` for scenes with many references.\n\n## Optional controls in User Inputs\n\n- **Enable context windows** splits long shots into overlapping windows. Start with 124 frames and 39 frames of overlap. Use 17n + 5 for both settings.\n- **Enable latent upscale** runs the model selected in **Load Latent Upscale Model**. Install the model from Model Links before queuing, even when this switch is off. Both passes share the same references. Refinement uses the last 10 of 20 steps or the last 2 of 4 Turbo steps. Audio comes from the first pass.\n- **Upscale factor** defaults to 1.5×. Each side rounds to a multiple of 32. The factor is limited to 1–2×. Disable upscaling to skip refinement."
+        "text": "## [MiniMax H3](https://www.minimax.io/blog/minimax-h3) · Reference to Video\n\n## About this workflow\n\nConnect references to **MiniMax H3 Reference to Video**. Use up to 9 images, 3 videos with optional paired soundtracks and 3 standalone audio clips. Refer to each by connection order with `<Picture 1>`, `<Video 1>` or `<Audio 1>`. Specify which appearance, motion or sound to use. Keep **ref_image_size** on `match` for previews. Use `max` for more reference detail at a higher memory cost.\n\nSet the base size in **Resolution Selector**. Both passes share the same reference inputs. Start with **duration** at 5 seconds and both enhancements off. In **User Inputs**, adjust **MiniMax H3 Context Windows** beside the upscale controls. H3 generates video and stereo audio together at 24 fps. Enable **Turbo mode** for a faster 4-step preview with the matching LoRA. The standard pass uses 20 steps.\n\n## Context windows · longer shots\n\n**duration** sets the total length. Turning on **Enable context windows** divides sampling into overlapping windows to reduce peak memory on longer clips. It does not extend the clip by itself.\n\n- **5 s** rounds up to 124 frames. Leave windows off for this single window.\n- **10 s** rounds up to 243 frames. If memory is tight, enable windows in **User Inputs** and start with **context_length** 124, **context_overlap** 39 and **fuse_method** `pyramid`.\n- Adjust length and overlap in 17-frame increments. Keep overlap below length. Try 107 for a smaller window or 56 for more overlap if seams show. More overlap adds work.\n- Leave **sequential_steps** at 0 for joint sampling with **freenoise**. For a long continuous shot, try 1 sequential step with **carry_frames** 5 to carry motion across windows. Sequential steps replace FreeNoise. Leave **split_conds_to_windows** off for a single prompt.\n\n## Latent upscale · final detail\n\nOnce the motion looks right, enable **Enable latent upscale**. Select the H3 latent upscaler in **Load Latent Upscale Model** and set **Upscale factor** to 1.5 for a first test. Each side scales by 1–2× and rounds to a multiple of 32. A 640 × 640 base becomes 960 × 960 at 1.5×.\n\nThe upscaler enlarges the video latent before decoding. A second pass refines it using the last half of the schedule (10 standard steps or 2 Turbo steps). Audio comes from the first pass. Reduce the scale or base resolution if VRAM runs low.\n\nIf ComfyUI flags the model even with upscaling off, download it from **Model Links** into `ComfyUI/models/latent_upscale_models/`, refresh the model list and select it again.\n\n## Input Assets\n\n- [red_superboy_on_city_roof.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/red_superboy_on_city_roof.png) — required workflow input (`input/red_superboy_on_city_roof.png`)\n- [mecha_dragon_lightning.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/mecha_dragon_lightning.png) — required workflow input (`input/mecha_dragon_lightning.png`)"
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -131,12 +131,12 @@
       "id": 117,
       "type": "MarkdownNote",
       "pos": [
-        -2500,
+        -2830,
         4850
       ],
       "size": [
-        440,
-        1440
+        650,
+        1290
       ],
       "flags": {},
       "order": 2,
@@ -428,8 +428,8 @@
         5120
       ],
       "size": [
-        230,
-        140
+        320,
+        300
       ],
       "flags": {},
       "order": 24,
@@ -1073,33 +1073,6 @@
       }
     },
     {
-      "id": 140,
-      "type": "MarkdownNote",
-      "pos": [
-        -1880,
-        6180
-      ],
-      "size": [
-        300,
-        520
-      ],
-      "flags": {},
-      "order": 13,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [],
-      "title": "Note: Size Settings Reference",
-      "properties": {},
-      "widgets_values": [
-        "| megapixels | Aspect | Output (multiple=32) |\n|---|---|---|\n| 0.2 | 16:9 | 608 x 352 |\n| 0.3 | 16:9 | 736 x 416 |\n| 0.4 | 16:9 | 864 x 480 |\n| 0.5 | 16:9 | 960 x 544 |\n| 0.6 | 16:9 | 1056 x 608 |\n| 0.7 | 16:9 | 1152 x 640 |\n| 0.8 | 16:9 | 1216 x 672 |\n| 0.9 | 16:9 | 1280 x 736 |\n| 0.98 | 16:9 | 1344 x 768 (official 768p) |"
-      ],
-      "widgets_values_named": {
-        "text": "| megapixels | Aspect | Output (multiple=32) |\n|---|---|---|\n| 0.2 | 16:9 | 608 x 352 |\n| 0.3 | 16:9 | 736 x 416 |\n| 0.4 | 16:9 | 864 x 480 |\n| 0.5 | 16:9 | 960 x 544 |\n| 0.6 | 16:9 | 1056 x 608 |\n| 0.7 | 16:9 | 1152 x 640 |\n| 0.8 | 16:9 | 1216 x 672 |\n| 0.9 | 16:9 | 1280 x 736 |\n| 0.98 | 16:9 | 1344 x 768 (official 768p) |"
-      },
-      "color": "#222",
-      "bgcolor": "#000"
-    },
-    {
       "id": 141,
       "type": "ComfySwitchNode",
       "pos": [
@@ -1386,8 +1359,8 @@
       "id": 150,
       "type": "PrimitiveBoolean",
       "pos": [
-        -310,
-        6200
+        280,
+        6050
       ],
       "size": [
         370,
@@ -1427,7 +1400,7 @@
       "type": "PrimitiveBoolean",
       "pos": [
         -310,
-        6350
+        6210
       ],
       "size": [
         370,
@@ -1467,7 +1440,7 @@
       "type": "PrimitiveFloat",
       "pos": [
         -310,
-        6500
+        6520
       ],
       "size": [
         370,
@@ -1505,12 +1478,12 @@
       "id": 151,
       "type": "MiniMaxH3ContextWindows",
       "pos": [
-        0,
-        4940
+        280,
+        6210
       ],
       "size": [
-        395,
-        335
+        410,
+        345
       ],
       "flags": {},
       "order": 32,
@@ -1566,6 +1539,26 @@
             "name": "split_conds_to_windows"
           },
           "link": null
+        },
+        {
+          "localized_name": "sequential_steps",
+          "name": "sequential_steps",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "sequential_steps"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "carry_frames",
+          "name": "carry_frames",
+          "shape": 7,
+          "type": "INT",
+          "widget": {
+            "name": "carry_frames"
+          },
+          "link": null
         }
       ],
       "outputs": [
@@ -1588,22 +1581,27 @@
         39,
         "pyramid",
         true,
-        false
+        false,
+        0,
+        5
       ],
       "widgets_values_named": {
         "context_length": 124,
         "context_overlap": 39,
         "fuse_method": "pyramid",
         "freenoise": true,
-        "split_conds_to_windows": false
-      }
+        "split_conds_to_windows": false,
+        "sequential_steps": 0,
+        "carry_frames": 5
+      },
+      "showAdvanced": true
     },
     {
       "id": 152,
       "type": "ComfySwitchNode",
       "pos": [
         0,
-        5350
+        5210
       ],
       "size": [
         280,
@@ -1662,7 +1660,7 @@
       "id": 154,
       "type": "ComfyMathExpression",
       "pos": [
-        1220,
+        1315,
         4940
       ],
       "size": [
@@ -1736,7 +1734,7 @@
       "id": 155,
       "type": "ComfyMathExpression",
       "pos": [
-        1220,
+        1315,
         5170
       ],
       "size": [
@@ -1810,8 +1808,8 @@
       "id": 157,
       "type": "LatentUpscaleModelLoader",
       "pos": [
-        1220,
-        5410
+        -310,
+        6360
       ],
       "size": [
         500,
@@ -1856,8 +1854,8 @@
       "id": 158,
       "type": "MiniMaxH3LatentUpscaleWithModel",
       "pos": [
-        1220,
-        5590
+        1315,
+        5410
       ],
       "size": [
         335,
@@ -2642,7 +2640,7 @@
       "bounding": [
         460,
         4840,
-        690,
+        790,
         700
       ],
       "color": "#3f789e",
@@ -2678,7 +2676,7 @@
       "bounding": [
         -1520,
         5950,
-        1610,
+        2240,
         1090
       ],
       "color": "#3f789e",
@@ -2698,12 +2696,12 @@
     },
     {
       "id": 7,
-      "title": "Context windows",
+      "title": "Window switch",
       "bounding": [
         -30,
-        4840,
+        5110,
         455,
-        655
+        275
       ],
       "flags": {}
     },
@@ -2711,10 +2709,10 @@
       "id": 8,
       "title": "Optional latent upscale",
       "bounding": [
-        1190,
+        1285,
         4840,
-        560,
-        950
+        495,
+        780
       ],
       "flags": {}
     },

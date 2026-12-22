@@ -243,20 +243,20 @@
           "link": null
         },
         {
-          "label": "upscale_factor",
-          "name": "value_5",
-          "type": "FLOAT",
-          "widget": {
-            "name": "value_5"
-          },
-          "link": null
-        },
-        {
           "label": "upscale_model",
           "name": "model_name",
           "type": "COMBO",
           "widget": {
             "name": "model_name"
+          },
+          "link": null
+        },
+        {
+          "label": "upscale_factor",
+          "name": "value_5",
+          "type": "FLOAT",
+          "widget": {
+            "name": "value_5"
           },
           "link": null
         },
@@ -294,16 +294,16 @@
         1,
         8,
         false,
-        1.5,
         "minimax_h3_latent_upscaler_3d_v1_bf16.safetensors",
-        false,
+        1.5,
         false,
         124,
         39,
-        0,
         "pyramid",
         true,
-        5
+        0,
+        5,
+        false
       ],
       "widgets_values_named": {
         "prompt": "Editorial tech product film. The transparent gaming mouse from <Picture 1> in its original scene: a pitch-black studio void with a dark, subtle reflective surface, lit by dramatic duotone vibrant blue and warm neon orange rim lighting, deep soft shadow falloff into pure black. Monochromatic dark palette with electric blue and amber accents. Material motif: glowing internal metallic micro-components and glossy acrylic refractions. The environment is constant throughout.\nSHOT 1: The scene opens exactly on image 1, the mouse resting confidently on the dark surface; the blue and orange lights slowly pulse brighter, refracting deeply through the transparent acrylic shell as the camera executes a slow, deliberate push-in to reveal the intricate circuitry.\nSHOT 2: Cut to an extreme macro profile of the ridged scroll wheel and layered internal micro-components; the camera glides slowly along the side as a sharp beam of warm orange light sweeps across the metallic textures, contrasting perfectly against the deep blue ambient glow.\nSHOT 3: Cut to a low-angle beauty shot: the mouse levitates weightlessly a few centimeters above the dark reflective surface, rotating in a slow, precise orbit; the duotone lighting flares gently along the glassy transparent edges before fading slowly into a sleek silhouette.\nAudio: deep pulsing sub-bass room tone, sharp tactile mechanical clicks, a sweeping glassy whoosh on cuts, and a rising electronic swell that resolves to near-silence on the final fade. ",
@@ -320,16 +320,16 @@
         "strength_model_1": 1,
         "value_2": 8,
         "value_4": false,
-        "value_5": 1.5,
         "model_name": "minimax_h3_latent_upscaler_3d_v1_bf16.safetensors",
-        "split_conds_to_windows": false,
+        "value_5": 1.5,
         "value_3": false,
         "context_length": 124,
         "context_overlap": 39,
-        "sequential_steps": 0,
         "fuse_method": "pyramid",
         "freenoise": true,
-        "carry_frames": 5
+        "sequential_steps": 0,
+        "carry_frames": 5,
+        "split_conds_to_windows": false
       }
     },
     {
@@ -341,7 +341,7 @@
       ],
       "size": [
         590,
-        720
+        700
       ],
       "flags": {},
       "order": 2,
@@ -351,10 +351,10 @@
       "outputs": [],
       "title": "Note: MiniMax H3",
       "widgets_values": [
-        "## MiniMax H3\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## About this workflow\n\nThis template runs the **Image to Video** task (`MiniMaxH3ImageToVideo` node), which covers both:\n\n- **t2va** (text-to-video), when no images are connected\n- **fl2va** (first/last-frame image-to-video), when `first_frame` and/or `last_frame` are connected\n\n**Key inputs**\n\n- **first_frame / last_frame**: optional keyframes; the model generates the motion between them\n- **prompt**: describe the shots, motion, and the accompanying audio (dialogue, SFX, music) in one block\n- **width / height**: set via Resolution Selector. H3's native canvas is a 768px short edge, capped at 768x1344 pixels, rounded to a multiple of 32\n- **duration (seconds)**: converted to a valid frame `length` by the Math Expression node, snapping up to the model's 17-frame-per-block (17k+5) grid at 24fps\n\n## Optional controls\n\n- **enable_context_windows** divides longer shots into overlapping windows. Open the subgraph to adjust the 124-frame window and 39-frame overlap. Both use 17n + 5 frames. Short shots within one window need no split.\n- **enable_latent_upscale** uses the **upscale_model** dropdown on this subgraph. Install the model from Model Links before queuing, even when this switch is off. It adds a second pass using the last half of the sampling schedule and keeps the original audio.\n- **upscale_factor** defaults to 1.5×. Values are clamped to 1–2× and each side rounds to a multiple of 32. Turn off upscaling to skip refinement."
+        "## [MiniMax H3](https://www.minimax.io/blog/minimax-h3) · Image to Video\n\n## About this workflow\n\nLoad a starting image into **first_frame** and choose a matching aspect ratio in **Resolution Selector**. Describe how the subject and camera move, then add dialogue or sound cues. Connect an optional **last_frame** to guide the ending. Both passes use the same prompt and keyframes.\n\nStart with **duration** at 5 seconds and both enhancements off. Adjust both options directly on the **Image to Video** node below the Turbo controls. H3 generates video and stereo audio together at 24 fps. Enable **turbo_mode** for a faster 8-step preview with the matching LoRA. The standard pass uses 20 steps.\n\n## Context windows · longer shots\n\n**duration** sets the total length. Turning on **enable_context_windows** divides sampling into overlapping windows to reduce peak memory on longer clips. It does not extend the clip by itself.\n\n- **5 s** rounds up to 124 frames. Leave windows off for this single window.\n- **10 s** rounds up to 243 frames. If memory is tight, enable windows and start with **context_length** 124, **context_overlap** 39 and **fuse_method** `pyramid`.\n- Adjust length and overlap in 17-frame increments. Keep overlap below length. Try 107 for a smaller window or 56 for more overlap if seams show. More overlap adds work.\n- Leave **sequential_steps** at 0 for joint sampling with **freenoise**. For a long continuous shot, try 1 sequential step with **carry_frames** 5 to carry motion across windows. Sequential steps replace FreeNoise. Leave **split_conds_to_windows** off for a single prompt.\n\n## Latent upscale · final detail\n\nOnce the motion looks right, enable **enable_latent_upscale**. Select the H3 latent upscaler in **upscale_model** and set **upscale_factor** to 1.5 for a first test. Each side scales by 1–2× and rounds to a multiple of 32. A 640 × 640 base becomes 960 × 960 at 1.5×.\n\nThe upscaler enlarges the video latent before decoding. A second pass refines it using the last half of the schedule (10 standard steps or 4 Turbo steps). Audio comes from the first pass. Reduce the scale or base resolution if VRAM runs low.\n\nIf ComfyUI flags the model even with upscaling off, download it from **Model Links** into `ComfyUI/models/latent_upscale_models/`, refresh the model list and select it again."
       ],
       "widgets_values_named": {
-        "text": "## MiniMax H3\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## About this workflow\n\nThis template runs the **Image to Video** task (`MiniMaxH3ImageToVideo` node), which covers both:\n\n- **t2va** (text-to-video), when no images are connected\n- **fl2va** (first/last-frame image-to-video), when `first_frame` and/or `last_frame` are connected\n\n**Key inputs**\n\n- **first_frame / last_frame**: optional keyframes; the model generates the motion between them\n- **prompt**: describe the shots, motion, and the accompanying audio (dialogue, SFX, music) in one block\n- **width / height**: set via Resolution Selector. H3's native canvas is a 768px short edge, capped at 768x1344 pixels, rounded to a multiple of 32\n- **duration (seconds)**: converted to a valid frame `length` by the Math Expression node, snapping up to the model's 17-frame-per-block (17k+5) grid at 24fps\n\n## Optional controls\n\n- **enable_context_windows** divides longer shots into overlapping windows. Open the subgraph to adjust the 124-frame window and 39-frame overlap. Both use 17n + 5 frames. Short shots within one window need no split.\n- **enable_latent_upscale** uses the **upscale_model** dropdown on this subgraph. Install the model from Model Links before queuing, even when this switch is off. It adds a second pass using the last half of the sampling schedule and keeps the original audio.\n- **upscale_factor** defaults to 1.5×. Values are clamped to 1–2× and each side rounds to a multiple of 32. Turn off upscaling to skip refinement."
+        "text": "## [MiniMax H3](https://www.minimax.io/blog/minimax-h3) · Image to Video\n\n## About this workflow\n\nLoad a starting image into **first_frame** and choose a matching aspect ratio in **Resolution Selector**. Describe how the subject and camera move, then add dialogue or sound cues. Connect an optional **last_frame** to guide the ending. Both passes use the same prompt and keyframes.\n\nStart with **duration** at 5 seconds and both enhancements off. Adjust both options directly on the **Image to Video** node below the Turbo controls. H3 generates video and stereo audio together at 24 fps. Enable **turbo_mode** for a faster 8-step preview with the matching LoRA. The standard pass uses 20 steps.\n\n## Context windows · longer shots\n\n**duration** sets the total length. Turning on **enable_context_windows** divides sampling into overlapping windows to reduce peak memory on longer clips. It does not extend the clip by itself.\n\n- **5 s** rounds up to 124 frames. Leave windows off for this single window.\n- **10 s** rounds up to 243 frames. If memory is tight, enable windows and start with **context_length** 124, **context_overlap** 39 and **fuse_method** `pyramid`.\n- Adjust length and overlap in 17-frame increments. Keep overlap below length. Try 107 for a smaller window or 56 for more overlap if seams show. More overlap adds work.\n- Leave **sequential_steps** at 0 for joint sampling with **freenoise**. For a long continuous shot, try 1 sequential step with **carry_frames** 5 to carry motion across windows. Sequential steps replace FreeNoise. Leave **split_conds_to_windows** off for a single prompt.\n\n## Latent upscale · final detail\n\nOnce the motion looks right, enable **enable_latent_upscale**. Select the H3 latent upscaler in **upscale_model** and set **upscale_factor** to 1.5 for a first test. Each side scales by 1–2× and rounds to a multiple of 32. A 640 × 640 base becomes 960 × 960 at 1.5×.\n\nThe upscaler enlarges the video latent before decoding. A second pass refines it using the last half of the schedule (10 standard steps or 4 Turbo steps). Audio comes from the first pass. Reduce the scale or base resolution if VRAM runs low.\n\nIf ComfyUI flags the model even with upscaling off, download it from **Model Links** into `ComfyUI/models/latent_upscale_models/`, refresh the model list and select it again."
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -554,7 +554,7 @@
             -2660,
             4690,
             171.62109375,
-            428
+            764
           ]
         },
         "outputNode": {
@@ -576,8 +576,8 @@
               263
             ],
             "pos": [
-              -2488.2930880164827,
-              4720.011413142001
+              -2488,
+              4714
             ]
           },
           {
@@ -589,8 +589,8 @@
               264
             ],
             "pos": [
-              -2488.2930880164827,
-              4740.0190455753755
+              -2488,
+              4742
             ]
           },
           {
@@ -602,8 +602,8 @@
               265
             ],
             "pos": [
-              -2488.2930880164827,
-              4783.030181999186
+              -2488,
+              4770
             ]
           },
           {
@@ -615,8 +615,8 @@
               257
             ],
             "pos": [
-              -2488.2930880164827,
-              4826.041318422998
+              -2488,
+              4798
             ]
           },
           {
@@ -628,8 +628,8 @@
               259
             ],
             "pos": [
-              -2488.2930880164827,
-              4846.048953263698
+              -2488,
+              4826
             ]
           },
           {
@@ -641,8 +641,8 @@
             ],
             "label": "duration",
             "pos": [
-              -2488.2930880164827,
-              4870.051167770228
+              -2488,
+              4854
             ]
           },
           {
@@ -653,8 +653,8 @@
               207
             ],
             "pos": [
-              -2488.2930880164827,
-              4898.047869260534
+              -2488,
+              4882
             ]
           },
           {
@@ -665,8 +665,8 @@
               221
             ],
             "pos": [
-              -2488.2930880164827,
-              4926.044647785274
+              -2488,
+              4910
             ]
           },
           {
@@ -677,8 +677,8 @@
               227
             ],
             "pos": [
-              -2488.2930880164827,
-              4954.041446772287
+              -2488,
+              4938
             ]
           },
           {
@@ -689,8 +689,8 @@
               223
             ],
             "pos": [
-              -2488.2930880164827,
-              4982.03818316882
+              -2488,
+              4966
             ]
           },
           {
@@ -702,8 +702,8 @@
             ],
             "label": "audio_vae",
             "pos": [
-              -2488.2930880164827,
-              5010.03496169356
+              -2488,
+              4994
             ]
           },
           {
@@ -715,8 +715,8 @@
             ],
             "label": "turbo_mode",
             "pos": [
-              -2488.2930880164827,
-              5038.0317053120725
+              -2488,
+              5022
             ]
           },
           {
@@ -727,8 +727,8 @@
               243
             ],
             "pos": [
-              -2488.2930880164827,
-              5066.0284838368125
+              -2488,
+              5050
             ]
           },
           {
@@ -740,8 +740,8 @@
             ],
             "label": "turbo_model_strength",
             "pos": [
-              -2488.2930880164827,
-              5094.025262361552
+              -2488,
+              5078
             ]
           },
           {
@@ -753,8 +753,8 @@
             ],
             "label": "turbo_steps",
             "pos": [
-              -2488.2930880164827,
-              5122.022040886292
+              -2488,
+              5106
             ]
           },
           {
@@ -766,21 +766,8 @@
             ],
             "label": "enable_latent_upscale",
             "pos": [
-              -2488.2930880164827,
-              5150.018742376598
-            ]
-          },
-          {
-            "id": "18f389eb-f530-5ce0-90f1-131d5ff2a949",
-            "name": "value_5",
-            "type": "FLOAT",
-            "linkIds": [
-              256
-            ],
-            "label": "upscale_factor",
-            "pos": [
-              -2488.2930880164827,
-              5178.015478773133
+              -2488,
+              5134
             ]
           },
           {
@@ -792,20 +779,21 @@
             ],
             "label": "upscale_model",
             "pos": [
-              -2488.2930880164827,
-              5206.012376460513
+              -2488,
+              5162
             ]
           },
           {
-            "id": "21b2c157-bfe2-4187-81e4-e6efa6c21453",
-            "name": "split_conds_to_windows",
-            "type": "BOOLEAN",
+            "id": "18f389eb-f530-5ce0-90f1-131d5ff2a949",
+            "name": "value_5",
+            "type": "FLOAT",
             "linkIds": [
-              291
+              256
             ],
+            "label": "upscale_factor",
             "pos": [
-              -2488.2930880164827,
-              5234.009077950819
+              -2488,
+              5190
             ]
           },
           {
@@ -817,8 +805,8 @@
             ],
             "label": "enable_context_windows",
             "pos": [
-              -2488.2930880164827,
-              5262.0058143473525
+              -2488,
+              5218
             ]
           },
           {
@@ -829,8 +817,8 @@
               288
             ],
             "pos": [
-              -2488.2930880164827,
-              5290.0025928720925
+              -2488,
+              5246
             ]
           },
           {
@@ -841,20 +829,8 @@
               287
             ],
             "pos": [
-              -2488.2930880164827,
-              5317.999336490605
-            ]
-          },
-          {
-            "id": "f0243833-eadc-4893-98ac-4c57e2ec8918",
-            "name": "sequential_steps",
-            "type": "INT",
-            "linkIds": [
-              289
-            ],
-            "pos": [
-              -2488.2930880164827,
-              5345.996149921573
+              -2488,
+              5274
             ]
           },
           {
@@ -865,8 +841,8 @@
               290
             ],
             "pos": [
-              -2488.2930880164827,
-              5373.992928446313
+              -2488,
+              5302
             ]
           },
           {
@@ -877,8 +853,20 @@
               293
             ],
             "pos": [
-              -2488.2930880164827,
-              5401.989672064826
+              -2488,
+              5330
+            ]
+          },
+          {
+            "id": "f0243833-eadc-4893-98ac-4c57e2ec8918",
+            "name": "sequential_steps",
+            "type": "INT",
+            "linkIds": [
+              289
+            ],
+            "pos": [
+              -2488,
+              5358
             ]
           },
           {
@@ -889,8 +877,20 @@
               292
             ],
             "pos": [
-              -2488.2930880164827,
-              5429.986408461359
+              -2488,
+              5386
+            ]
+          },
+          {
+            "id": "21b2c157-bfe2-4187-81e4-e6efa6c21453",
+            "name": "split_conds_to_windows",
+            "type": "BOOLEAN",
+            "linkIds": [
+              291
+            ],
+            "pos": [
+              -2488,
+              5414
             ]
           }
         ],
@@ -2110,7 +2110,7 @@
                 ]
               }
             ],
-            "title": "Boolean (Enable Lightning LoRA)",
+            "title": "Boolean (Turbo mode)",
             "widgets_values": [
               false
             ],
@@ -3236,7 +3236,7 @@
           },
           {
             "id": 11,
-            "title": "Lantent Upscale",
+            "title": "Latent Upscale",
             "bounding": [
               -30,
               5560,
@@ -3281,7 +3281,7 @@
           },
           {
             "id": 12,
-            "title": "Lantent Swtich",
+            "title": "Latent Switch",
             "bounding": [
               2030,
               5180,
@@ -3916,7 +3916,7 @@
           {
             "id": 256,
             "origin_id": -10,
-            "origin_slot": 16,
+            "origin_slot": 17,
             "target_id": 153,
             "target_slot": 0,
             "type": "FLOAT"
@@ -3924,7 +3924,7 @@
           {
             "id": 286,
             "origin_id": -10,
-            "origin_slot": 17,
+            "origin_slot": 16,
             "target_id": 157,
             "target_slot": 0,
             "type": "COMBO"
@@ -3932,7 +3932,7 @@
           {
             "id": 291,
             "origin_id": -10,
-            "origin_slot": 18,
+            "origin_slot": 25,
             "target_id": 151,
             "target_slot": 5,
             "type": "BOOLEAN"
@@ -3940,7 +3940,7 @@
           {
             "id": 250,
             "origin_id": -10,
-            "origin_slot": 19,
+            "origin_slot": 18,
             "target_id": 150,
             "target_slot": 0,
             "type": "BOOLEAN"
@@ -3948,7 +3948,7 @@
           {
             "id": 288,
             "origin_id": -10,
-            "origin_slot": 20,
+            "origin_slot": 19,
             "target_id": 151,
             "target_slot": 1,
             "type": "INT"
@@ -3956,7 +3956,7 @@
           {
             "id": 287,
             "origin_id": -10,
-            "origin_slot": 21,
+            "origin_slot": 20,
             "target_id": 151,
             "target_slot": 2,
             "type": "INT"
@@ -3964,7 +3964,7 @@
           {
             "id": 289,
             "origin_id": -10,
-            "origin_slot": 22,
+            "origin_slot": 23,
             "target_id": 151,
             "target_slot": 6,
             "type": "INT"
@@ -3972,7 +3972,7 @@
           {
             "id": 290,
             "origin_id": -10,
-            "origin_slot": 23,
+            "origin_slot": 21,
             "target_id": 151,
             "target_slot": 3,
             "type": "COMBO"
@@ -3980,7 +3980,7 @@
           {
             "id": 293,
             "origin_id": -10,
-            "origin_slot": 24,
+            "origin_slot": 22,
             "target_id": 151,
             "target_slot": 4,
             "type": "BOOLEAN"
@@ -3988,7 +3988,7 @@
           {
             "id": 292,
             "origin_id": -10,
-            "origin_slot": 25,
+            "origin_slot": 24,
             "target_id": 151,
             "target_slot": 7,
             "type": "INT"
