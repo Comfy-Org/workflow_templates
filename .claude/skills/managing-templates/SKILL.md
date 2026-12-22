@@ -23,6 +23,9 @@ Related skills (do not replace this one):
 - Bump root `pyproject.toml` only for intentional PyPI releases (`release` label).
 - Use double-quotes `"` in all JSON files.
 - Model download URLs must produce filenames that **exactly** match `widgets_values` in the workflow JSON.
+- **Promote every model selector in a subgraph to the top-level canvas**, including optional
+  loaders and disabled branches. Apply this when adding or replacing a loader in an existing
+  template too. Follow the [model selector checklist](../editing-workflow-json/references/subgraphs.md#model-selectors).
 - Package copies under `packages/*/src/**/templates/` are gitignored; regenerate via `sync_bundles.py`, do not hand-edit.
 
 ### Black Forest Labs product names

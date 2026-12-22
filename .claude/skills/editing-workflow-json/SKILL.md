@@ -27,6 +27,9 @@ Maintaining, updating and repairing ComfyUI workflow JSON (the frontend's graph 
   At scale 1, verify the gap after rendering. Check containment and adjacent groups again.
 - **Check empty and populated previews.** Give expanding save nodes separate columns. Measure note
   content to its last rendered element and leave a small bottom margin.
+- **Promote every model selector through all subgraph levels.** Users must be able to see
+  and change each model on the main canvas, even for optional or disabled branches.
+  Verify the [model selectors](references/subgraphs.md#model-selectors) after every loader change.
 - **A mode switch is a switch on ONE graph, not another file.** Variants differing only by a widget value ship as
   one graph whose note carries the switches; separate files only when the family or wiring changes. **Ship only
   shipped files** — presets, reference export, test renders go to `<task>-work/`.
