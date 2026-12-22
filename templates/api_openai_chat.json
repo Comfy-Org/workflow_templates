@@ -1,19 +1,19 @@
 {
   "id": "083c898c-0a6e-4f9a-b9c1-7e8ce36506da",
   "revision": 0,
-  "last_node_id": 21,
+  "last_node_id": 50,
   "last_link_id": 19,
   "nodes": [
     {
-      "id": 5,
-      "type": "LoadImage",
+      "id": 21,
+      "type": "PrimitiveStringMultiline",
       "pos": [
-        -6230,
-        2080
+        0,
+        0
       ],
       "size": [
-        370,
-        370
+        330,
+        220
       ],
       "flags": {},
       "order": 0,
@@ -21,85 +21,37 @@
       "inputs": [],
       "outputs": [
         {
-          "name": "IMAGE",
-          "type": "IMAGE",
+          "name": "STRING",
+          "type": "STRING",
           "links": [
-            16
+            17
           ]
-        },
-        {
-          "name": "MASK",
-          "type": "MASK",
-          "links": null
         }
       ],
       "properties": {
-        "Node name for S&R": "LoadImage",
-        "cnr_id": "comfy-core",
-        "ver": "0.20.1"
+        "Node name for S&R": "PrimitiveStringMultiline"
       },
       "widgets_values": [
-        "example.png",
-        "image"
+        "A night train crossing a snowy mountain pass at blue hour."
       ],
       "widgets_values_named": {
-        "image": "example.png",
-        "upload": "image"
-      }
-    },
-    {
-      "id": 19,
-      "type": "SaveText",
-      "pos": [
-        -5384,
-        2080
-      ],
-      "size": [
-        580,
-        580
-      ],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "text",
-          "type": "STRING",
-          "link": 19
-        }
-      ],
-      "outputs": [
-        {
-          "name": "text",
-          "type": "STRING",
-          "links": null
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "SaveText"
+        "value": "A night train crossing a snowy mountain pass at blue hour."
       },
-      "widgets_values": [
-        "Text/GPT",
-        "txt"
-      ],
-      "widgets_values_named": {
-        "filename_prefix": "Text/GPT",
-        "format": "txt"
-      }
+      "title": "Your idea"
     },
     {
       "id": 20,
       "type": "OpenAIChatNodeV2",
       "pos": [
-        -5822,
-        2080
+        400,
+        0
       ],
       "size": [
-        400,
-        302
+        430,
+        425
       ],
       "flags": {},
-      "order": 2,
+      "order": 1,
       "mode": 0,
       "showAdvanced": true,
       "inputs": [
@@ -107,19 +59,13 @@
           "name": "model.images.image_1",
           "shape": 7,
           "type": "IMAGE",
-          "link": 16
-        },
-        {
-          "name": "model.images.image_2",
-          "shape": 7,
-          "type": "IMAGE",
           "link": null
         },
         {
-          "name": "model.system_prompt",
+          "name": "model.prompt",
           "type": "STRING",
           "widget": {
-            "name": "model.system_prompt"
+            "name": "model.prompt"
           },
           "link": 17
         },
@@ -143,76 +89,100 @@
         "Node name for S&R": "OpenAIChatNodeV2"
       },
       "widgets_values": [
-        "gpt-6.2-sol",
-        "Describe this image",
+        "gpt-6.3-astra",
+        "",
         "medium",
-        32768,
+        4096,
         42,
         "randomize",
-        ""
+        "Expand the user’s idea into one cinematic video prompt for a single six-second shot. Preserve the subject. Specify framing, one camera move, visible action, light, atmosphere and the final frame. Use concrete language and 55–85 words. Return only the prompt."
       ],
       "widgets_values_named": {
-        "model": "gpt-6.2-sol",
-        "model.prompt": "Describe this image",
+        "model": "gpt-6.3-astra",
+        "model.prompt": "",
         "model.reasoning_effort": "medium",
-        "model.max_output_tokens": 32768,
+        "model.max_output_tokens": 4096,
         "model.seed": 42,
         "control_after_generate": "randomize",
-        "model.system_prompt": ""
+        "model.system_prompt": "Expand the user’s idea into one cinematic video prompt for a single six-second shot. Preserve the subject. Specify framing, one camera move, visible action, light, atmosphere and the final frame. Use concrete language and 55–85 words. Return only the prompt."
       },
       "color": "#432",
       "bgcolor": "#653"
     },
     {
-      "id": 21,
-      "type": "PrimitiveStringMultiline",
+      "id": 19,
+      "type": "SaveText",
       "pos": [
-        -6240,
-        2510
+        900,
+        0
       ],
       "size": [
-        400,
-        200
+        430,
+        425
       ],
       "flags": {},
-      "order": 1,
+      "order": 2,
       "mode": 0,
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": 19
+        }
+      ],
       "outputs": [
         {
-          "name": "STRING",
+          "name": "text",
           "type": "STRING",
-          "links": [
-            17
-          ]
+          "links": null
         }
       ],
       "properties": {
-        "Node name for S&R": "PrimitiveStringMultiline"
+        "Node name for S&R": "SaveText"
       },
       "widgets_values": [
-        "You are an AI specialized in image-to-text prompt generation. Analyze the given image carefully and describe it in a detailed, structured, and prompt-friendly format. Include elements such as subject, clothing, style, environment, lighting, composition, color palette, mood, camera angle, and any other relevant visual details. Your output should resemble a high-quality text-to-image prompt that can help recreate the image. Use concise, descriptive language. Do not include explanations, just output the prompt."
+        "Text/GPT_video_prompt",
+        "txt"
       ],
       "widgets_values_named": {
-        "value": "You are an AI specialized in image-to-text prompt generation. Analyze the given image carefully and describe it in a detailed, structured, and prompt-friendly format. Include elements such as subject, clothing, style, environment, lighting, composition, color palette, mood, camera angle, and any other relevant visual details. Your output should resemble a high-quality text-to-image prompt that can help recreate the image. Use concise, descriptive language. Do not include explanations, just output the prompt."
+        "filename_prefix": "Text/GPT_video_prompt",
+        "format": "txt"
       }
+    },
+    {
+      "id": 50,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        300
+      ],
+      "size": [
+        330,
+        215
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## From idea to video prompt\nReplace the short idea above, then run the workflow. Copy the result into a text-to-video node. To change the duration or style, edit the system prompt in the advanced settings."
+      ],
+      "widgets_values_named": {
+        "text": "## From idea to video prompt\nReplace the short idea above, then run the workflow. Copy the result into a text-to-video node. To change the duration or style, edit the system prompt in the advanced settings."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
     }
   ],
   "links": [
-    [
-      16,
-      5,
-      0,
-      20,
-      0,
-      "IMAGE"
-    ],
     [
       17,
       21,
       0,
       20,
-      2,
+      1,
       "STRING"
     ],
     [
@@ -228,10 +198,10 @@
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.5131581182307069,
+      "scale": 0.83,
       "offset": [
-        7866.892691734433,
-        -1594.5647175853767
+        95,
+        110
       ]
     },
     "frontendVersion": "1.59.10",

@@ -83,6 +83,10 @@ MCP templates. The normal `npm run sync` and release CI run MCP sync before bund
 | `description`, `io` (polished) | `template_cache.json` | AI or manual; hash-gated |
 | `description` (AI only) | `enhance_descriptions.py` | English; references `models_registry.json` |
 
+### Reviewing English descriptions
+
+Apply [Writing catalog descriptions](../managing-templates/SKILL.md#writing-catalog-descriptions) to synced and enhanced copy. Include the model variant, the capability that distinguishes this workflow and a concrete use case. Keep detailed input lists in `io`. Check whether a matching cache entry still describes an old demo. Update the appropriate source and re-run sync, then read the resulting `description` in `templates/index.mcp.json`.
+
 ### `recommend` tiers (from `usage`)
 
 | Usage | Label |

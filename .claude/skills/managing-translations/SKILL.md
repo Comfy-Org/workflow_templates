@@ -7,7 +7,7 @@ description: "Manages internationalization and translations for ComfyUI workflow
 
 ## Overview
 
-The repo supports 14 languages. The English master file is `templates/index.json`. Locale files follow the pattern `templates/index.{locale}.json`:
+The repo supports 15 languages. The English master file is `templates/index.json`. Locale files follow the pattern `templates/index.{locale}.json`:
 
 | Code | Language | File |
 |---|---|---|
@@ -25,6 +25,13 @@ The repo supports 14 languages. The English master file is `templates/index.json
 | fa | Persian | `templates/index.fa.json` |
 | it | Italian | `templates/index.it.json` |
 | he | Hebrew | `templates/index.he.json` |
+| de | German | `templates/index.de.json` |
+
+## Translating catalog descriptions
+
+Follow [Writing catalog descriptions](../managing-templates/SKILL.md#writing-catalog-descriptions). Preserve the exact model and variant, the distinguishing capability and the practical uses. Use idiomatic local phrasing. Keep the distinction between optional and required inputs. Keep filenames and setup instructions in workflow notes. Mention the sample subject only if the title explicitly makes it part of the use case.
+
+After sync, check the affected descriptions against `scripts/data/i18n.json` in every locale. Review any language that still describes the old preview or repeats the title. Verify that a copy-only update preserves catalog order, usage and media paths.
 
 ## How Sync Works
 

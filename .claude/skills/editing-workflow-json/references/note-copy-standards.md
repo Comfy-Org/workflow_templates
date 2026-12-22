@@ -5,14 +5,14 @@ the repo's `managing-templates` skill.
 
 ## Length and structure
 
-- **~700–900 chars**, 2–3 sections; 2,000+ = defect unless the graph needs a decision table.
+- A simple graph can omit notes. For each note, check that it still helps after replacing the demo prompt and media. Remove story summaries, sample dialogue and shot lists. Preserve model links, file trees and input downloads.
 - Rich `MarkdownNote`: model intro, per-parameter explanation, subgraph entry, step-by-step usage; cap **~1,500
 chars**.
 - Skeleton: purpose → three wiring steps (`Load Video` -> **Node** -> `Save Video`) → parameters as **bullets**
 → run-stopping constraints only.
 - Delete: QA history ("measured on this graph", pixel/time outputs), tooltip restatement, already-bulleted
 limits.
-- Keep: frame/duration caps, size/aspect rules, billing triggers (30+ fps costs +double), run-failing limits.
+- Keep: frame/duration caps, size/aspect rules, run-failing limits.
 - Cut list + audit: `references/note-copy-brevity.md`.
 
 ## A mode-switchable graph: the note carries the switches
@@ -133,9 +133,8 @@ node (`ElevenLabs Voice Selector`), the active vs bypassed group (`Option 1: Use
 Create a Voice Clone`, Ctrl+B to un-bypass), the output node; sample count (`1 to 8 recordings`) from
 `define_schema`.
 - **Replace placeholder demo text**: for prompt techniques (audio tags, bbox/JSON builders, enhancer prompts)
-swap the placeholder (`This is a voice demo for workflow…`) for a short **original** script exercising them, and
-point the note at it ("run it once to hear how the tags land, then replace it"). Never paste vendor doc examples
-verbatim into a shipping template.
+put the original sample directly in the input widget. Explain only required syntax or connections in a note.
+Never paste vendor doc examples verbatim into a shipping template.
 - **Multi-entry nodes: every entry filled** — N text widgets (ElevenLabs Text to Dialogue, script/rows nodes)
 ship a demo per row: one line per entry, not a paragraph in the first box. Texts sit at entry indices in
 `widgets_values` and dotted keys (`inputs.text1`, `inputs.text2`); keep the entry count (`inputs: "2"`)

@@ -1,6 +1,6 @@
 ---
 name: managing-templates
-description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
+description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, single-video before/after wipes, multi-reference video covers, exploded PNG stacks, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
 ---
 
 # Managing Templates
@@ -23,6 +23,10 @@ Related skills (do not replace this one):
 - Bump root `pyproject.toml` only for intentional PyPI releases (`release` label).
 - Use double-quotes `"` in all JSON files.
 - Model download URLs must produce filenames that **exactly** match `widgets_values` in the workflow JSON.
+- **Promote every model selector in a subgraph to the top-level canvas**, including optional
+  loaders and disabled branches. Apply this when adding or replacing a loader in an existing
+  template too. Keep each selector next to its feature toggle and related settings.
+  Follow the [model selector checklist](../editing-workflow-json/references/subgraphs.md#model-selectors).
 - Package copies under `packages/*/src/**/templates/` are gitignored; regenerate via `sync_bundles.py`, do not hand-edit.
 
 ### Black Forest Labs product names
@@ -43,9 +47,13 @@ Do not invent `FLUX 2` (space), `FLUX.3` / `Flux.3` (dot), or mixed casing (`Flu
 | User intent | Go to |
 |-------------|--------|
 | Add / create / register a new template | [Adding a Workflow Template](#adding-a-workflow-template) |
+| Show multiple reference images feeding one generated video | [Reference cards and video](references/reference-video-cover.md) |
+| Show a synchronized before/after edit in one animated cover | [Split and wipe comparison](references/thumbnails.md#single-animated-comparison) |
 | Show an original clip and its continuation | [Video extension timeline](references/video-extend-cover.md) |
 | Rename / change template slug / `old_name` → `new_name` | [Renaming a Template](#renaming-a-template) |
 | Add, replace or audit covers only | [Thumbnails](references/thumbnails.md) |
+| Export video covers or fix blocky animation | [Full-frame WebP export](references/thumbnails.md#animated-covers-from-video) |
+| Animate a raster layer stack from a flat image | [Exploded PNG layers](references/thumbnails.md#exploded-png-layers) |
 | Animate layered SVG artwork | [Layered SVG cover](references/layered-svg-cover.md) |
 | Show motion transfer, rigging or mesh topology | [3D covers](references/3d-covers.md) |
 
@@ -64,13 +72,18 @@ Place `your_template_name.json` in `templates/`.
 ### Step 2 — Thumbnails
 
 Prepare `templates/{name}-1.webp` using the [thumbnail guide](references/thumbnails.md).
+For ordinary video clips, use [render_video_cover.py](scripts/render_video_cover.py)
+with the [video settings](references/thumbnails.md#animated-covers-from-video).
+For a single self-playing comparison of two matched clips, use
+[render_video_comparison.py](scripts/render_video_comparison.py) with the
+[split and wipe preset](references/thumbnails.md#single-animated-comparison).
 For `compareSlider` or `hoverDissolve`, also supply `{name}-2.webp`. Choose the variant
 before registering the template. For a cover-only request, follow the guide through
 validation and stop there.
 
 ### Step 3 — Entry in `templates/index.json`
 
-Add the object to the right category's `templates` array.
+Add the object to the right category's `templates` array. Follow [Writing catalog descriptions](#writing-catalog-descriptions) for new entries and copy reviews.
 
 **Required:** `name`, `description`, `mediaType` (`image` \| `video` \| `audio` \| `3d`), `mediaSubtype` (usually `webp`).
 
@@ -83,12 +96,28 @@ Add the object to the right category's `templates` array.
 ```json
 {
   "name": "text_to_video_wan",
-  "description": "Generate videos from text descriptions.",
+  "description": "Wan generates video from a written scene description, including the subject’s motion and camera movement. It suits storyboard previews and shot planning before a shoot.",
   "mediaType": "image",
   "mediaSubtype": "webp",
   "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/wan/"
 }
 ```
+
+### Writing catalog descriptions
+
+Help readers decide whether the workflow fits their project. In one or two natural sentences, cover three points.
+
+- **Model and capability.** Use the exact model name and variant when the workflow specifies one. Explain a verified feature that distinguishes this mode, such as control over a final frame or timing inherited from a source clip. For model-independent workflows, describe the technique without inventing a model.
+- **Result and control.** Explain what the model produces, what can change and what stays consistent. Check the actual graph and node definition. Distinguish model behavior from extra processing such as joining clips. Avoid unverified claims about speed, quality, cost or consistency.
+- **Practical use.** Name one or two concrete situations where that control matters. A title like “Video Extend” already states the operation. Explain why an editor would choose it.
+
+Write directly about the capability. Skip “This template…”, setup instructions, prompt recipes and retellings of the preview. Keep operating steps and sample filenames in workflow notes. Mention a specific subject or effect only when the title deliberately promises it and it defines the use case. Preserve that focus without narrating the sample.
+
+**Example for Seedance 2.6 Video Extend**
+
+> Seedance 2.6 continues a shot from its closing frames, carrying the motion and framing into a new clip. Editors can use the extra footage to finish an action or hold a shot through a musical cue.
+
+**Review before syncing.** Would the copy still be accurate with different demo assets? Can a reader tell how this mode differs from adjacent entries in the same series and when to choose it? Check the English entry, [localized descriptions](../managing-translations/SKILL.md) and [MCP copy](../managing-mcp-index/SKILL.md) together.
 
 ### `minComfyUIVersion` (required)
 

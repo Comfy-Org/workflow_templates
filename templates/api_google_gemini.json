@@ -1,19 +1,19 @@
 {
   "id": "abd9d397-d971-4580-956e-61ac81383e04",
   "revision": 0,
-  "last_node_id": 23,
-  "last_link_id": 21,
+  "last_node_id": 50,
+  "last_link_id": 23,
   "nodes": [
     {
       "id": 2,
-      "type": "LoadImage",
+      "type": "LoadVideo",
       "pos": [
-        -7210,
-        2300
+        0,
+        0
       ],
       "size": [
-        280,
-        370
+        340,
+        335
       ],
       "flags": {},
       "order": 0,
@@ -21,45 +21,35 @@
       "inputs": [],
       "outputs": [
         {
-          "name": "IMAGE",
-          "type": "IMAGE",
+          "name": "VIDEO",
+          "type": "VIDEO",
           "links": [
-            21
+            21,
+            22
           ]
-        },
-        {
-          "name": "MASK",
-          "type": "MASK",
-          "links": null
         }
       ],
       "properties": {
-        "Node name for S&R": "LoadImage",
-        "cnr_id": "comfy-core",
-        "ver": "0.5.1"
+        "Node name for S&R": "LoadVideo"
       },
       "widgets_values": [
-        "example.png",
+        "llm_pottery.mp4",
         "image"
-      ],
-      "widgets_values_named": {
-        "image": "example.png",
-        "upload": "image"
-      }
+      ]
     },
     {
       "id": 20,
       "type": "SaveText",
       "pos": [
-        -6440,
-        2300
+        935,
+        0
       ],
       "size": [
-        330,
-        390
+        440,
+        485
       ],
       "flags": {},
-      "order": 2,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -79,11 +69,11 @@
         "Node name for S&R": "SaveText"
       },
       "widgets_values": [
-        "Text/Gemini",
+        "Text/Gemini_shot_log",
         "txt"
       ],
       "widgets_values_named": {
-        "filename_prefix": "Text/Gemini",
+        "filename_prefix": "Text/Gemini_shot_log",
         "format": "txt"
       }
     },
@@ -91,25 +81,19 @@
       "id": 23,
       "type": "GeminiNodeV3",
       "pos": [
-        -6885.406401438728,
-        2301.7685076451207
+        405,
+        0
       ],
       "size": [
-        400,
-        366
+        460,
+        480
       ],
       "flags": {},
-      "order": 1,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
           "name": "model.images.image_1",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": 21
-        },
-        {
-          "name": "model.images.image_2",
           "shape": 7,
           "type": "IMAGE",
           "link": null
@@ -118,10 +102,22 @@
           "name": "model.audio.audio_1",
           "shape": 7,
           "type": "AUDIO",
+          "link": 23
+        },
+        {
+          "name": "model.audio.audio_2",
+          "shape": 7,
+          "type": "AUDIO",
           "link": null
         },
         {
           "name": "model.video.video_1",
+          "shape": 7,
+          "type": "VIDEO",
+          "link": 21
+        },
+        {
+          "name": "model.video.video_2",
           "shape": 7,
           "type": "VIDEO",
           "link": null
@@ -146,27 +142,108 @@
         "Node name for S&R": "GeminiNodeV3"
       },
       "widgets_values": [
-        "Gemini 3.8 Flash",
-        "Describe the image",
+        "Gemini Helium",
+        "The video and its separate audio track are synchronized. Write a concise shot log with timecodes, framing and visible action. Listen to the supplied audio and note when distinct sounds occur. Describe only what you see or hear.",
         "static",
         "MEDIUM",
-        32768,
+        4096,
         42,
         "randomize",
         ""
       ],
       "widgets_values_named": {
-        "model": "Gemini 3.8 Flash",
-        "model.prompt": "Describe the image",
+        "model": "Gemini Helium",
+        "model.prompt": "The video and its separate audio track are synchronized. Write a concise shot log with timecodes, framing and visible action. Listen to the supplied audio and note when distinct sounds occur. Describe only what you see or hear.",
         "model.video_processing": "static",
         "model.thinking_level": "MEDIUM",
-        "model.max_output_tokens": 32768,
+        "model.max_output_tokens": 4096,
         "model.seed": 42,
         "control_after_generate": "randomize",
         "model.system_prompt": ""
       },
       "color": "#432",
       "bgcolor": "#653"
+    },
+    {
+      "id": 50,
+      "type": "MarkdownNote",
+      "pos": [
+        405,
+        555
+      ],
+      "size": [
+        460,
+        210
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## Gemini video and audio\n\n**Input Assets**\n- [llm_pottery.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/llm_pottery.mp4) — source video\n\nGemini receives the video and its extracted audio.\n\nFor audio only, disconnect both inputs and connect **Load Audio** to the first audio socket."
+      ],
+      "widgets_values_named": {
+        "text": "## Gemini video and audio\n\n**Input Assets**\n- [llm_pottery.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/llm_pottery.mp4) — source video\n\nGemini receives the video and its extracted audio.\n\nFor audio only, disconnect both inputs and connect **Load Audio** to the first audio socket."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 24,
+      "type": "GetVideoComponents",
+      "pos": [
+        0,
+        411
+      ],
+      "size": [
+        340,
+        140
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            23
+          ]
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "name": "bit_depth",
+          "type": "COMBO",
+          "links": null
+        },
+        {
+          "name": "color_space",
+          "type": "COMBO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetVideoComponents"
+      },
+      "widgets_values": []
     }
   ],
   "links": [
@@ -183,18 +260,34 @@
       2,
       0,
       23,
+      3,
+      "VIDEO"
+    ],
+    [
+      22,
+      2,
       0,
-      "IMAGE"
+      24,
+      0,
+      "VIDEO"
+    ],
+    [
+      23,
+      24,
+      1,
+      23,
+      1,
+      "AUDIO"
     ]
   ],
   "groups": [],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.3996211975155744,
+      "scale": 0.83,
       "offset": [
-        9143.944333616133,
-        -1311.368367894956
+        95,
+        110
       ]
     },
     "frontendVersion": "1.52.7",
