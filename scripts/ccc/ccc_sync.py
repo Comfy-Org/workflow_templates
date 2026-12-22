@@ -595,6 +595,23 @@ def cmd_push(args: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+# ----------------------------------------------------------------------------- translations
+def cmd_translations(args: argparse.Namespace) -> int:
+    """Sync localized title/description from templates/index.<locale>.json into CCC."""
+    import sync_translations
+    argv = ["--repo", str(args.repo), "--jobs", str(args.jobs)]
+    if args.stems:
+        argv += ["--stems", *args.stems]
+    if args.locales:
+        argv += ["--locales", *args.locales]
+    if args.report:
+        argv += ["--report", str(args.report)]
+    if args.write:
+        change = args.change_id or _generated_change_id(args.kind, "translations")
+        argv += ["--write", "--change-id", change]
+    return sync_translations.main(argv)
+
+
 # ----------------------------------------------------------------------------- hashes
 def cmd_hashes(args: argparse.Namespace) -> int:
     """Snapshot/verify remote workflow JSON SHA-256 hashes (workflow_hashes.py)."""
@@ -683,6 +700,18 @@ def main(argv: list[str] | None = None) -> int:
                              "for compareSlider); repo file as-is for hero/thumbnail")
     _add_write_flags(p_push)
     p_push.set_defaults(func=cmd_push)
+
+    p_tr = sub.add_parser("translations", help="sync localized title/description from repo index into CCC")
+    p_tr.add_argument("--stems", nargs="*", default=[], help="limit to these ledger stems")
+    p_tr.add_argument("--locales", nargs="*", default=[],
+                      help="limit to CCC locale keys (e.g. zh-CN ja); default: all 10 served locales")
+    p_tr.add_argument("--jobs", type=int, default=6)
+    p_tr.add_argument("--change-id", default="",
+                      help="draft change id (default: [<kind>-]ccc-translations-YYYYMMDD)")
+    p_tr.add_argument("--kind", default="fix", choices=["", "fix", "sync", "feat"])
+    p_tr.add_argument("--report", default=None, type=Path)
+    _add_write_flags(p_tr)
+    p_tr.set_defaults(func=cmd_translations)
 
     p_hashes = sub.add_parser("hashes", help="verify or refresh the remote workflow JSON hash baseline")
     p_hashes.add_argument("--write", action="store_true",

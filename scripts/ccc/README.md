@@ -66,6 +66,18 @@ git diff --name-status \
 After syncing, update `last_synced_commit` to the template-tree commit you actually synced
 (not a CCC-only bookkeeping commit) and add the `change_ids` used.
 
+**Translations (`scripts/ccc/sync_translations.py`).** Sync localized `title` / `description` from
+`templates/index.<locale>.json` into the 10 served CCC locales (`zh -> zh-CN`, `zh-TW`, `ja`, `ko`,
+`fr`, `es`, `pt-BR`, `ru`, `ar`, `tr`); `it` / `he` / `fa` / `de` are skipped because the Hub has no
+route for them. Existing long fields are preserved; `review_state` is set to `reviewed`; a description
+byte-identical to the English source is omitted rather than stored as a translation. Dry-run unless
+`--write`; foreign drafts / `saved_by_uid` are skipped.
+
+```bash
+python3 scripts/ccc/ccc_sync.py translations
+python3 scripts/ccc/ccc_sync.py translations --write --change-id fix-ccc-translations-YYYYMMDD
+```
+
 **Remote workflow-JSON hash guard (`scripts/ccc/workflow-hashes.json`).** Before a graph push,
 `sync_to_ccc.py` hashes the live remote UI (`download`) and API graphs and compares them with the
 committed baseline:
