@@ -66,17 +66,20 @@ first. The script checks dimensions and sampled frame counts before publishing
 either file. Review the results, then copy the approved files into `templates/`.
 Use `--force` only to replace an existing export.
 
-- Keep source dimensions. Default to `--fps 12 --quality 95` for short clips.
-  The script samples RGB frames, encodes each with `cwebp -sharp_yuv -q 95 -m 5`
+- Start with `--max-side 720 --fps 12 --quality 80` for short clips. Preserve the
+  aspect ratio and avoid upscaling. Use `--max-side 0` for source dimensions.
+  The script samples RGB frames, encodes each with `cwebp -sharp_yuv -q 80 -m 5`
   and uses `webpmux` with blending disabled. Every frame replaces the full canvas.
   This avoids stale patches from transparent frame updates on moving gradients.
 - Quality is a 0–100 encoder setting. File size depends on the content.
   The reported percentage is WebP bytes divided by
-  `width × height × 3 × sampled frames`. The two H3 covers at 864×480 and
-  62 frames took 2.61 and 2.80 MiB (3.54% and 3.81% of raw RGB).
+  `width × height × 3 × sampled frames`. The two H3 covers at 720×400 and
+  62 frames took 665 and 703 kB (1.24% and 1.31% of raw RGB).
+  Check the combined size of both files before committing.
   Animated WebP may exceed the source MP4 size.
-- For a smaller file, first trim both clips to the same short action or try
-  `--fps 10`. For visible compression artifacts use `--lossless` in place of
+- For a smaller file, try `--max-side 576` or
+  `--fps 10`. For visible artifacts, try `--quality 85` and compare at card size.
+  For an unscaled reference, use `--lossless` in place of
   `--quality` to preserve sampled RGB pixels. Source defects can still show.
 - Inspect the decoded animation at card size and full resolution. Check moving
   skies, gradients, hair and fabric midway through playback and at the loop.

@@ -10,6 +10,13 @@ from tempfile import TemporaryDirectory
 
 def render(source, directory, args):
     directory.mkdir()
+    filters = [f"fps={args.fps}"]
+    if args.max_side:
+        filters.append(
+            f"scale='min(iw,{args.max_side})':'min(ih,{args.max_side})':"
+            "force_original_aspect_ratio=decrease:flags=lanczos"
+        )
+    filters.append("format=rgb24")
     subprocess.run(
         [
             "ffmpeg",
@@ -21,7 +28,7 @@ def render(source, directory, args):
             "-map",
             "0:v:0",
             "-vf",
-            f"fps={args.fps},format=rgb24",
+            ",".join(filters),
             str(directory / "%08d.png"),
         ],
         check=True,
@@ -73,13 +80,22 @@ def main():
     parser.add_argument("--after", type=Path, help="Matching after clip")
     parser.add_argument("--prefix", type=Path, required=True, help="Output path without -1.webp")
     parser.add_argument("--fps", type=int, default=12, help="Sample rate, default 12")
+    parser.add_argument(
+        "--max-side",
+        type=int,
+        help="Longest edge, default 720. Use 0 for original size (lossless default)",
+    )
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--quality", type=int, default=95, help="Lossy WebP quality, default 95")
+    mode.add_argument("--quality", type=int, default=80, help="Lossy WebP quality, default 80")
     mode.add_argument("--lossless", action="store_true", help="Preserve sampled RGB exactly")
     parser.add_argument("--force", action="store_true", help="Replace existing covers")
     args = parser.parse_args()
     if not 1 <= args.fps <= 60 or not 0 <= args.quality <= 100:
         parser.error("Expected fps 1–60 and quality 0–100")
+    if args.max_side is None:
+        args.max_side = 0 if args.lossless else 720
+    if args.max_side < 0:
+        parser.error("Expected a nonnegative maximum side")
     for tool in ("ffmpeg", "cwebp", "webpmux"):
         if not shutil.which(tool):
             parser.error(f"Missing executable: {tool}")
