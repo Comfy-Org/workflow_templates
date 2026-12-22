@@ -70,9 +70,11 @@ For every MarkdownNote, store the same nonempty Markdown in `widgets_values[0]` 
 when the positional text exists. Verify visible text after loading, then measure the last
 element. For stacked nodes, check actual rendered gaps including the title bars and players.
 
-Shipped-template notes carry `## Input Asset` (raw GitHub link to the example input), `## About this workflow`,
-capability notes, `## Report Issue`, in that order; the asset filename must equal the `Load Image` widget value
-**and** the file in `input/`.
+Only add a note when it helps users configure or run the graph. A simple text-to-video API graph
+can ship without a note. Keep model capabilities, required inputs, setup, mode switches and relevant
+parameter constraints. Keep sample prompts in their widgets and scene descriptions out of notes.
+For file inputs, retain raw GitHub download links matching the loader filenames and files in `input/`.
+When a preview embeds workflow metadata, check its notes too.
 
 For new motion examples, use a fresh source video unless the user approves reuse. Check existing
 workflow references and input files before submitting a paid run.
