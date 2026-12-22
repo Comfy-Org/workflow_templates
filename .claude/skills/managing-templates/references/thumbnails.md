@@ -17,8 +17,9 @@ with room for corner badges. Keep the input, generated output and cover distinct
 ## Add or replace a cover
 
 Find the entry in `templates/index.json`. Use its exact `name` for the filename.
-Place covers beside the workflow in `templates/`. Prefer WebP, starting around 65%
-quality. Existing PNG and JPEG files may use their original format. When changing
+Place covers beside the workflow in `templates/`. For stills, start around WebP quality 65.
+For video, use the animated cover settings below.
+Existing PNG and JPEG files may use their original format. When changing
 formats, check `mediaSubtype` and remove obsolete files for this entry.
 
 | `thumbnailVariant` | WebP files | Behavior |
@@ -43,6 +44,43 @@ template's media. For an intentional legacy wheel release, follow the
 
 The Astro site's `pnpm run generate:previews` command generates workflow graph images.
 Keep template covers out of `site/`.
+
+## Animated covers from video
+
+Use [render_video_cover.py](../scripts/render_video_cover.py) for short opaque clips.
+Start with the original video. Re-encoding an existing WebP preserves its defects.
+Run from the repository root with Python 3, FFmpeg and the WebP tools
+(`cwebp`, `webpmux`). On macOS, install them with `brew install ffmpeg webp`.
+
+```bash
+script=.claude/skills/managing-templates/scripts/render_video_cover.py
+python3 "$script" output/example.mp4 --prefix scripts/.output/covers/example
+python3 "$script" input/h3_dune_turn.mp4 \
+  --after output/video_minimax_h3_character_swap.mp4 \
+  --prefix scripts/.output/covers/video_minimax_h3_character_swap
+```
+
+The first command writes `example-1.webp`. The second writes a synchronized pair
+with the input on the left (`-1`) and output on the right (`-2`). Align the clips
+first. The script checks dimensions and sampled frame counts before publishing
+either file. Review the results, then copy the approved files into `templates/`.
+Use `--force` only to replace an existing export.
+
+- Keep source dimensions. Default to `--fps 12 --quality 95` for short clips.
+  The script samples RGB frames, encodes each with `cwebp -sharp_yuv -q 95 -m 5`
+  and uses `webpmux` with blending disabled. Every frame replaces the full canvas.
+  This avoids stale patches from transparent frame updates on moving gradients.
+- Quality is a 0–100 encoder setting. File size depends on the content.
+  The reported percentage is WebP bytes divided by
+  `width × height × 3 × sampled frames`. The two H3 covers at 864×480 and
+  62 frames took 2.61 and 2.80 MiB (3.54% and 3.81% of raw RGB).
+  Animated WebP may exceed the source MP4 size.
+- For a smaller file, first trim both clips to the same short action or try
+  `--fps 10`. For visible compression artifacts use `--lossless` in place of
+  `--quality` to preserve sampled RGB pixels. Source defects can still show.
+- Inspect the decoded animation at card size and full resolution. Check moving
+  skies, gradients, hair and fabric midway through playback and at the loop.
+  For pairs, confirm the motion stays aligned on both sides of the slider.
 
 ## Validate from the repository root
 

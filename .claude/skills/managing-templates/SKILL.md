@@ -46,6 +46,7 @@ Do not invent `FLUX 2` (space), `FLUX.3` / `Flux.3` (dot), or mixed casing (`Flu
 | Show an original clip and its continuation | [Video extension timeline](references/video-extend-cover.md) |
 | Rename / change template slug / `old_name` → `new_name` | [Renaming a Template](#renaming-a-template) |
 | Add, replace or audit covers only | [Thumbnails](references/thumbnails.md) |
+| Export video covers or fix blocky animation | [Full-frame WebP export](references/thumbnails.md#animated-covers-from-video) |
 | Animate layered SVG artwork | [Layered SVG cover](references/layered-svg-cover.md) |
 | Show motion transfer, rigging or mesh topology | [3D covers](references/3d-covers.md) |
 
@@ -64,6 +65,8 @@ Place `your_template_name.json` in `templates/`.
 ### Step 2 — Thumbnails
 
 Prepare `templates/{name}-1.webp` using the [thumbnail guide](references/thumbnails.md).
+For ordinary video clips, use [render_video_cover.py](scripts/render_video_cover.py)
+with the [video settings](references/thumbnails.md#animated-covers-from-video).
 For `compareSlider` or `hoverDissolve`, also supply `{name}-2.webp`. Choose the variant
 before registering the template. For a cover-only request, follow the guide through
 validation and stop there.
