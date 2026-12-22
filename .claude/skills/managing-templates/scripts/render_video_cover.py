@@ -37,7 +37,12 @@ def render(source, directory, args):
     if len(frames) < 2:
         raise SystemExit(f"{source}: need at least two frames at {args.fps} fps")
 
-    options = ["-lossless"] if args.lossless else ["-sharp_yuv", "-q", str(args.quality)]
+    return encode_frames(source, directory, frames, args.fps, args.quality, args.lossless)
+
+
+def encode_frames(source, directory, frames, fps, quality, lossless=False):
+    """Encode and consume temporary RGB PNGs, then verify the complete animation."""
+    options = ["-lossless"] if lossless else ["-sharp_yuv", "-q", str(quality)]
     output = directory / "cover.webp"
     command = ["webpmux"]
     elapsed = 0
@@ -49,7 +54,7 @@ def render(source, directory, args):
         )
         frame.unlink()
         # Round cumulative timestamps so 12 fps alternates 83 and 84 ms without drift.
-        end = (1000 * i + args.fps // 2) // args.fps
+        end = (1000 * i + fps // 2) // fps
         command.extend(["-frame", str(encoded), f"+{end - elapsed}+0+0+0-b"])
         elapsed = end
     subprocess.run([*command, "-loop", "0", "-o", str(output)], check=True)

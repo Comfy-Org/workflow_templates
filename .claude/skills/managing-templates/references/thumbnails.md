@@ -45,6 +45,52 @@ template's media. For an intentional legacy wheel release, follow the
 The Astro site's `pnpm run generate:previews` command generates workflow graph images.
 Keep template covers out of `site/`.
 
+## Single animated comparison
+
+Use [render_video_comparison.py](../scripts/render_video_comparison.py) when the
+edit follows the same shot and the change should be visible without dragging.
+Examples include character swaps, wardrobe edits, relighting and video restoration.
+For an interactive slider, use the two-file export below. For a continuation,
+use the [extension timeline](video-extend-cover.md).
+
+Start with aligned source and result videos. Use the same first frame in time,
+camera framing and playback speed. Trim both to the same 1–30 second interval.
+The script checks frame counts after resampling. Check motion alignment visually.
+It cannot correct a delayed start or different camera path.
+
+Run from the repository root with FFmpeg (libx264), cwebp, webpmux and Pillow.
+On macOS, `brew install ffmpeg webp` supplies the media tools. Use Python with
+Pillow installed or run the following with uv.
+
+```bash
+script=.claude/skills/managing-templates/scripts/render_video_comparison.py
+uv run --no-project --with pillow python "$script" \
+  input/h3_dune_turn.mp4 output/video_minimax_h3_character_swap.mp4 \
+  --prefix scripts/.output/covers/character_swap --focus-x 0.55 --end-x 0.51
+```
+
+The preset opens with synchronized panes (source left, result right), expands
+the source, wipes across the same frame to reveal the edit, then returns to
+both panes. Timing scales with clip length. The example writes a silent
+`character_swap.mp4` for review and one looping `character_swap-1.webp` for the card.
+Both use the same composite frames. The WebP encoder checks opaque full frames,
+disabled blending and playback timing.
+
+| Option | Default | Use |
+| --- | --- | --- |
+| `--size` | 480 | Square side in pixels, multiple of 4. Stay within the shorter source edge. |
+| `--focus-x`, `--end-x` | 0.5, same as start | Horizontal subject center from 0 (left) to 1 (right). Both clips follow the same pan. |
+| `--focus-y` | 0.5 | Vertical center for portrait footage, 0 (top) to 1 (bottom). |
+| `--fps` | 12 | WebP frame rate. MP4 uses twice this rate. |
+| `--quality` | 80 | WebP quality. Try a smaller square or 10 fps first if the file is large. |
+| `--force` | off | Replace an existing preview pair. |
+
+Review the opening, wipe, final split and loop at card size. Keep the subject
+inside the middle half of the square so both panes show it. Report file size
+with the preview. For trials, leave the catalog untouched. To publish an approved
+single cover, follow [Add or replace a cover](#add-or-replace-a-cover) with
+`thumbnailVariant` unset. Keep the workflow's original output video intact.
+
 ## Animated covers from video
 
 Use [render_video_cover.py](../scripts/render_video_cover.py) for short opaque clips.

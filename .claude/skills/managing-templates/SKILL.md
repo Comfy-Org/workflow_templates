@@ -1,6 +1,6 @@
 ---
 name: managing-templates
-description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
+description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, single-video before/after wipes, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
 ---
 
 # Managing Templates
@@ -47,6 +47,7 @@ Do not invent `FLUX 2` (space), `FLUX.3` / `Flux.3` (dot), or mixed casing (`Flu
 | User intent | Go to |
 |-------------|--------|
 | Add / create / register a new template | [Adding a Workflow Template](#adding-a-workflow-template) |
+| Show a synchronized before/after edit in one animated cover | [Split and wipe comparison](references/thumbnails.md#single-animated-comparison) |
 | Show an original clip and its continuation | [Video extension timeline](references/video-extend-cover.md) |
 | Rename / change template slug / `old_name` → `new_name` | [Renaming a Template](#renaming-a-template) |
 | Add, replace or audit covers only | [Thumbnails](references/thumbnails.md) |
@@ -71,6 +72,9 @@ Place `your_template_name.json` in `templates/`.
 Prepare `templates/{name}-1.webp` using the [thumbnail guide](references/thumbnails.md).
 For ordinary video clips, use [render_video_cover.py](scripts/render_video_cover.py)
 with the [video settings](references/thumbnails.md#animated-covers-from-video).
+For a single self-playing comparison of two matched clips, use
+[render_video_comparison.py](scripts/render_video_comparison.py) with the
+[split and wipe preset](references/thumbnails.md#single-animated-comparison).
 For `compareSlider` or `hoverDissolve`, also supply `{name}-2.webp`. Choose the variant
 before registering the template. For a cover-only request, follow the guide through
 validation and stop there.
