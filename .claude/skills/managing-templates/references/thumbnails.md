@@ -9,6 +9,9 @@ second images and orphaned files. Only change assets when asked to fix them.
 Prefer the workflow's actual output. Review the first frame and motion at card size
 with room for corner badges. Keep the input, generated output and cover distinct.
 
+- [Multi-reference video](reference-video-cover.md) shows 2–6 input images feeding
+  one result. Use it for character sheets, sets, props and storyboards, or any
+  image references that guide the same generated clip.
 - [Layered SVG](layered-svg-cover.md) includes the Nano Banana prompt, group checks,
   and a script for an exploded PNG and a looping WebP.
 - [Exploded PNG layers](#exploded-png-layers) animates actual raster layers from

@@ -1,6 +1,6 @@
 ---
 name: managing-templates
-description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, single-video before/after wipes, exploded PNG stacks, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
+description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, single-video before/after wipes, multi-reference video covers, exploded PNG stacks, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
 ---
 
 # Managing Templates
@@ -47,6 +47,7 @@ Do not invent `FLUX 2` (space), `FLUX.3` / `Flux.3` (dot), or mixed casing (`Flu
 | User intent | Go to |
 |-------------|--------|
 | Add / create / register a new template | [Adding a Workflow Template](#adding-a-workflow-template) |
+| Show multiple reference images feeding one generated video | [Reference cards and video](references/reference-video-cover.md) |
 | Show a synchronized before/after edit in one animated cover | [Split and wipe comparison](references/thumbnails.md#single-animated-comparison) |
 | Show an original clip and its continuation | [Video extension timeline](references/video-extend-cover.md) |
 | Rename / change template slug / `old_name` → `new_name` | [Renaming a Template](#renaming-a-template) |
