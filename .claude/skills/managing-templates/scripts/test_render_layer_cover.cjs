@@ -51,3 +51,29 @@ test("a loop starts and ends on the source, with each PNG isolated in the grid",
   assert.deepEqual(pixel(4, ...slots[0]), [255, 0, 0, 255]);
   assert.deepEqual(pixel(4, ...slots[1]), [0, 255, 0, 255]);
 });
+
+test("preview and full exports never overwrite source or layer files", (t) => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const { spawnSync } = require("node:child_process");
+  const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "layer-cover-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, "layers"));
+  for (const file of ["poster-source.png", "poster-1.webp", "layers/layer.png"])
+    fs.writeFileSync(path.join(dir, file), "original");
+  fs.writeFileSync(path.join(dir, "layout.json"), "[]");
+  fs.linkSync(path.join(dir, "layers/layer.png"), path.join(dir, "alias-grid.png"));
+  for (const [source, prefix, preview] of [
+    ["poster-source.png", "poster", true],
+    ["poster-1.webp", "poster", false],
+    ["poster-source.png", "alias", true],
+  ]) {
+    const result = spawnSync(process.execPath, [
+      require.resolve("./render_layer_cover.cjs"), "--source", source, "--prefix", prefix,
+      "--layers", "layers", "--layout", "layout.json", ...(preview ? ["--preview"] : []),
+    ], { cwd: dir, encoding: "utf8" });
+    assert.match(result.stderr, /overwrite an input/);
+    assert.equal(fs.readFileSync(path.join(dir, source), "utf8"), "original");
+  }
+  assert.ok(!fs.existsSync(path.join(dir, "alias-source.png")));
+});

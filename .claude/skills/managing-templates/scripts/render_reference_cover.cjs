@@ -223,7 +223,9 @@ function renderer(o, imgs, still) {
     // Keep the fan and pulse choreography on a two-second design timeline.
     const t = (time * 2) / o.intro,
       clip = Math.max(0, Math.min(o.duration, time - o.intro));
-    const tail = (time - o.intro - o.duration) / o.outro;
+    // The last sampled frame precedes the nominal end, even for an exact frame count.
+    const last = (Math.round((o.intro + o.duration + o.outro) * FPS) - 1) / FPS;
+    const tail = (time - o.intro - o.duration) / (last - o.intro - o.duration);
     const open = smooth(0.66 * o.intro, o.intro + 0.1, time) * (1 - smooth(-0.16, 0.95, tail));
     const fade = smooth(0.86 * o.intro, o.intro + 0.06, time) * (1 - smooth(0.08, 0.95, tail));
     const active = activeAt(o, clip);
@@ -456,6 +458,7 @@ async function encode(video, o, files, draw, dir, audio) {
       movie,
       "--prefix",
       path.join(dir, "cover"),
+      "--loop-poster",
       "--fps",
       String(o.webpFps),
       "--max-side",

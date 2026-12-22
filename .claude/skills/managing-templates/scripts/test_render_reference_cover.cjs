@@ -123,3 +123,44 @@ test("CLI resolves paths relative to the config and guards existing previews", (
   assert.deepEqual(fs.readdirSync(path.dirname(prefix)).sort(), ["trial-playing.png", "trial-poster.png"]);
   assert.throws(run, /exists/);
 });
+
+test("the last encoded frame returns to the poster even with a short outro", () => {
+  for (const duration of [8, 7.98]) {
+    const o = config({ duration, outro: 0.25 });
+    const still = solid("red"), clip = solid("blue");
+    const draw = renderer(o, [still, clip], still);
+    const first = Buffer.from(draw(0, clip).data());
+    const last = Math.round((o.intro + duration + o.outro) * 24) - 1;
+    assert.ok(first.equals(Buffer.from(draw(last / 24, clip).data())));
+  }
+});
+
+test("downsampling preserves the first poster as the final WebP frame", (t) => {
+  for (const tool of ["cwebp", "webpmux"]) {
+    if (require("node:child_process").spawnSync(tool, ["-version"]).error)
+      return t.skip("Missing " + tool);
+  }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "reference-loop-"));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const video = path.join(tmp, "sample.mp4");
+  execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=160x90:r=24:d=1", video]);
+  const prefix = path.join(tmp, "trial");
+  const cfg = path.join(tmp, "clip.json");
+  const refs = ["red", "green"].map((color) => {
+    const file = path.join(tmp, color + ".png");
+    fs.writeFileSync(file, solid(color).toBuffer("image/png"));
+    return file;
+  });
+  fs.writeFileSync(cfg, JSON.stringify({ video, refs, intro: 1, outro: 0.25, webpFps: 4, webpSize: 240 }));
+  execFileSync(process.execPath, [
+    require.resolve("./render_reference_cover.cjs"), "--config", cfg, "--prefix", prefix, "--mute",
+  ], { stdio: "pipe" });
+  const frame = (i) => {
+    const file = path.join(tmp, i + ".webp");
+    execFileSync("webpmux", ["-get", "frame", String(i), prefix + "-1.webp", "-o", file], { stdio: "pipe" });
+    return fs.readFileSync(file);
+  };
+  const first = frame(1);
+  assert.ok(!first.equals(frame(6)));
+  assert.ok(first.equals(frame(9)));
+});

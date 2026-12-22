@@ -227,6 +227,19 @@ async function main() {
     .readdirSync(o.layers)
     .filter((f) => /\.png$/i.test(f))
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  // Check the entire export before writing even the first preview. File identity
+  // also covers symlinks, hard links and case-insensitive filesystems.
+  const previews = { source: 0, stack: 2.18, grid: 4, return: 5.55 };
+  const suffixes = o.preview ? Object.keys(previews).map((key) => "-" + key + ".png") : [".mp4", "-1.webp"];
+  const inputs = [o.source, o.layout, o.grid, ...files.map((f) => path.join(o.layers, f))]
+    .filter(Boolean)
+    .map((f) => fs.statSync(f, { bigint: true }));
+  for (const suffix of suffixes) {
+    const output = o.prefix + suffix;
+    const stat = fs.statSync(output, { bigint: true, throwIfNoEntry: false });
+    if (stat && inputs.some((input) => input.dev === stat.dev && input.ino === stat.ino))
+      throw Error("Output would overwrite an input: " + output);
+  }
   const imgs = await Promise.all(
     files.map((f) => loadImage(fs.readFileSync(path.join(o.layers, f)))),
   );
@@ -252,7 +265,7 @@ async function main() {
   const parent = path.dirname(o.prefix);
   fs.mkdirSync(parent, { recursive: true });
   if (o.preview) {
-    for (const [name, t] of Object.entries({ source: 0, stack: 2.18, grid: 4, return: 5.55 }))
+    for (const [name, t] of Object.entries(previews))
       fs.writeFileSync(o.prefix + "-" + name + ".png", render(t).toBuffer("image/png"));
     return;
   }

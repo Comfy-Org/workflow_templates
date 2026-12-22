@@ -37,6 +37,11 @@ def render(source, directory, args):
     if len(frames) < 2:
         raise SystemExit(f"{source}: need at least two frames at {args.fps} fps")
 
+    if args.loop_poster:
+        # FPS conversion can skip the final frame of the higher-rate source.
+        if len(frames) < 3:
+            raise SystemExit(f"{source}: a poster loop needs at least three frames")
+        shutil.copyfile(frames[0], frames[-1])
     return encode_frames(source, directory, frames, args.fps, args.quality, args.lossless)
 
 
@@ -89,6 +94,9 @@ def main():
         "--max-side",
         type=int,
         help="Longest edge, default 720. Use 0 for original size (lossless default)",
+    )
+    parser.add_argument(
+        "--loop-poster", action="store_true", help="Use the opening poster as the final frame"
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--quality", type=int, default=80, help="Lossy WebP quality, default 80")
