@@ -69,6 +69,32 @@ After syncing, update `last_synced_commit` to the template-tree commit you actua
 Lower-level tools (`sync_to_ccc.py`, `pull_records.py`, `audit_map.py`) remain available; CI
 and one-off audits still call them directly.
 
+### Page-layer backfill (Run form + sample outputs)
+
+`scripts/ccc/backfill_page_layer.py` audits and fills the two layers a workflow page needs to be
+usable on comfy.org:
+
+```bash
+python3 scripts/ccc/backfill_page_layer.py audit --json /tmp/catalog-audit.json
+python3 scripts/ccc/backfill_page_layer.py forms   --uids-file /tmp/uids.json --change-id fix-ccc-page-layer-YYYYMMDD [--write]
+python3 scripts/ccc/backfill_page_layer.py examples --uids-file /tmp/uids.json --change-id fix-ccc-page-layer-YYYYMMDD [--write]
+```
+
+- `forms` converts the repo template UI to API (`ccc_common.ui_to_api` + `.ccc-work/object_info.json`),
+  using a legacy record's stored `workflow_versions[].api` when there is no repo template. It preserves
+  existing form parts, adds `inputs` / `inputSchema` / `inputBindings` (media from LoadImage/LoadVideo/LoadAudio,
+  prompt from prompt-like literals, including `PrimitiveStringMultiline.value`), `outputs` from Save*
+  nodes (fallback repo `io`), sets `runnable` + matching `output_type`/`generation_type`, and uploads a
+  missing `workflow-api-0` graph. Records already complete except `runnable` get the flag flip.
+- `examples` uploads the repo's existing output as `example-0-media` plus a compliant WebP still, fills
+  required `values` from repo input URLs/defaults, and writes a factual `Output:` / `Input:` / `Prompt:`
+  description. Outputs are resolved by basename under `output/` (index `io` may carry a virtual `3d/`
+  prefix); videos/audio/images above the ~8 MiB upload ceiling are re-encoded/resized, while missing
+  outputs, oversized GLBs and SVG/text outputs are reported skips rather than substituted.
+- Both append per-uid JSONL reports in `$HERMES_SCRATCH` and are dry-run unless `--write` is given;
+  drafts carry the supplied `--change-id`. Verify with the draft-vs-live read or publish probe, then
+  refresh `records.json` / `catalog-fields.json` after publishing.
+
 ### Field snapshot (`catalog-fields.json`)
 
 `records.json` only holds the long-form copy, so the rest of a record (taxonomy, `io`, model
