@@ -1,15 +1,15 @@
 {
   "id": "e3f2b845-8f2c-4b5a-9caf-eac1029d3e7e",
   "revision": 0,
-  "last_node_id": 146,
-  "last_link_id": 291,
+  "last_node_id": 166,
+  "last_link_id": 316,
   "nodes": [
     {
       "id": 92,
       "type": "SaveVideo",
       "pos": [
-        750,
-        4870
+        3340,
+        4940
       ],
       "size": [
         1380,
@@ -52,7 +52,7 @@
       "type": "ResolutionSelector",
       "pos": [
         -1490,
-        6060
+        6050
       ],
       "size": [
         270,
@@ -68,14 +68,16 @@
           "name": "width",
           "type": "INT",
           "links": [
-            276
+            276,
+            309
           ]
         },
         {
           "name": "height",
           "type": "INT",
           "links": [
-            277
+            277,
+            312
           ]
         }
       ],
@@ -107,7 +109,7 @@
       ],
       "size": [
         450,
-        890
+        1180
       ],
       "flags": {},
       "order": 1,
@@ -117,10 +119,10 @@
       "title": "Note: MiniMax H3",
       "properties": {},
       "widgets_values": [
-        "## MiniMax H3\n\n**Input Assets**\n- [red_superboy_on_city_roof.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/red_superboy_on_city_roof.png) — required workflow input (`input/red_superboy_on_city_roof.png`)\n- [mecha_dragon_lightning.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/mecha_dragon_lightning.png) — required workflow input (`input/mecha_dragon_lightning.png`)\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## ComfyUI links\n- [ComfyUI#15224](https://github.com/Comfy-Org/ComfyUI/pull/15224)\n- [🤗 Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n## About this workflow\n\nThis template runs the **reference-to-video (ref2va)** task using the `MiniMaxH3ReferenceToVideo` node. It takes any mix of reference images, videos, and standalone audio, and weaves them into the generation to lock in a character's identity, a style, a motion, a camera move, or a voice.\n\n**Key inputs**\n\n- **ref_images / ref_videos / ref_video_audios / ref_audios**: up to 9 reference images, 3 reference videos (each may carry its own paired soundtrack), and 3 standalone reference audio clips\n- **prompt**: reference the inputs by tag, in the exact order they were connected, for example `<Picture 1>`, `<Video 1>`, `<Audio 1>`, then describe the target scene, motion, and audio\n- **ref_image_size**: `match` scales references down to the generation's resolution (faster); `max` keeps up to a 2048px short edge for stronger identity fidelity, at the cost of speed since reference tokens ride along every sampling step\n- **width / height**: set via Resolution Selector.\n- **duration (seconds)**: converted to a valid frame `length` by the Math Expression node\n\n**Sampling and decode**\n\n- Sampler: `res_multistep`. `beta` or `normal` scheduler tends to outperform `simple` for reference-heavy prompts like this one\n- The sampler's joint audio+video `LATENT` output feeds directly into both `VAEDecode` (video, `minimax_h3_video_vae_int8_convrot`) and `VAEDecodeAudio` (audio, `minimax_h3_audio_vae_fp32`); each decode node automatically pulls its own half out of the packed latent. `CreateVideo` then muxes the two into a single MP4 with synced sound\n- The diffusion model here is `minimax_h3_ref2va_pruned_int8_convrot.safetensors`, a different set of weights from the `fl2va` model used by the t2v/i2v templates\n\nRef2va's output is very sensitive to prompt wording; matching the reference tags precisely and being explicit about which reference drives which part of the shot tends to work best.\n"
+        "## MiniMax H3\n\n**Input Assets**\n- [red_superboy_on_city_roof.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/red_superboy_on_city_roof.png) — required workflow input (`input/red_superboy_on_city_roof.png`)\n- [mecha_dragon_lightning.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/mecha_dragon_lightning.png) — required workflow input (`input/mecha_dragon_lightning.png`)\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## ComfyUI links\n- [ComfyUI#15224](https://github.com/Comfy-Org/ComfyUI/pull/15224)\n- [🤗 Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n## About this workflow\n\nConnect up to 9 images, 3 videos with optional paired soundtracks and 3 standalone audio clips to **MiniMax H3 Reference to Video**. Use the `ref2va` weights listed in Model Links.\n\n- In the prompt, identify each reference by connection order using `<Picture 1>`, `<Video 1>` or `<Audio 1>`. Describe which subject, movement or sound to take from each input.\n- **ref_image_size** defaults to `match` to limit reference pixels to the base canvas area. Use `max` for more detail at a higher memory cost.\n- Set the base resolution in **Resolution Selector** and duration in seconds. The workflow rounds up to a valid 17n + 5 frame count at 24 fps.\n- The default scheduler is `simple`. Try `beta` or `normal` for scenes with many references.\n\n## Optional controls in User Inputs\n\n- **Enable context windows** splits long shots into overlapping windows. Start with 124 frames and 39 frames of overlap. Use 17n + 5 for both settings.\n- **Enable latent upscale** requires the optional model in Model Links. Both passes share the same references. Refinement uses the last 10 of 20 steps or the last 2 of 4 Turbo steps. Audio comes from the first pass.\n- **Upscale factor** defaults to 1.5×. Each side rounds to a multiple of 32. The factor is limited to 1–2×. Disable upscaling to skip refinement."
       ],
       "widgets_values_named": {
-        "text": "## MiniMax H3\n\n**Input Assets**\n- [red_superboy_on_city_roof.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/red_superboy_on_city_roof.png) — required workflow input (`input/red_superboy_on_city_roof.png`)\n- [mecha_dragon_lightning.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/mecha_dragon_lightning.png) — required workflow input (`input/mecha_dragon_lightning.png`)\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## ComfyUI links\n- [ComfyUI#15224](https://github.com/Comfy-Org/ComfyUI/pull/15224)\n- [🤗 Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n## About this workflow\n\nThis template runs the **reference-to-video (ref2va)** task using the `MiniMaxH3ReferenceToVideo` node. It takes any mix of reference images, videos, and standalone audio, and weaves them into the generation to lock in a character's identity, a style, a motion, a camera move, or a voice.\n\n**Key inputs**\n\n- **ref_images / ref_videos / ref_video_audios / ref_audios**: up to 9 reference images, 3 reference videos (each may carry its own paired soundtrack), and 3 standalone reference audio clips\n- **prompt**: reference the inputs by tag, in the exact order they were connected, for example `<Picture 1>`, `<Video 1>`, `<Audio 1>`, then describe the target scene, motion, and audio\n- **ref_image_size**: `match` scales references down to the generation's resolution (faster); `max` keeps up to a 2048px short edge for stronger identity fidelity, at the cost of speed since reference tokens ride along every sampling step\n- **width / height**: set via Resolution Selector.\n- **duration (seconds)**: converted to a valid frame `length` by the Math Expression node\n\n**Sampling and decode**\n\n- Sampler: `res_multistep`. `beta` or `normal` scheduler tends to outperform `simple` for reference-heavy prompts like this one\n- The sampler's joint audio+video `LATENT` output feeds directly into both `VAEDecode` (video, `minimax_h3_video_vae_int8_convrot`) and `VAEDecodeAudio` (audio, `minimax_h3_audio_vae_fp32`); each decode node automatically pulls its own half out of the packed latent. `CreateVideo` then muxes the two into a single MP4 with synced sound\n- The diffusion model here is `minimax_h3_ref2va_pruned_int8_convrot.safetensors`, a different set of weights from the `fl2va` model used by the t2v/i2v templates\n\nRef2va's output is very sensitive to prompt wording; matching the reference tags precisely and being explicit about which reference drives which part of the shot tends to work best.\n"
+        "text": "## MiniMax H3\n\n**Input Assets**\n- [red_superboy_on_city_roof.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/red_superboy_on_city_roof.png) — required workflow input (`input/red_superboy_on_city_roof.png`)\n- [mecha_dragon_lightning.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/mecha_dragon_lightning.png) — required workflow input (`input/mecha_dragon_lightning.png`)\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## ComfyUI links\n- [ComfyUI#15224](https://github.com/Comfy-Org/ComfyUI/pull/15224)\n- [🤗 Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n## About this workflow\n\nConnect up to 9 images, 3 videos with optional paired soundtracks and 3 standalone audio clips to **MiniMax H3 Reference to Video**. Use the `ref2va` weights listed in Model Links.\n\n- In the prompt, identify each reference by connection order using `<Picture 1>`, `<Video 1>` or `<Audio 1>`. Describe which subject, movement or sound to take from each input.\n- **ref_image_size** defaults to `match` to limit reference pixels to the base canvas area. Use `max` for more detail at a higher memory cost.\n- Set the base resolution in **Resolution Selector** and duration in seconds. The workflow rounds up to a valid 17n + 5 frame count at 24 fps.\n- The default scheduler is `simple`. Try `beta` or `normal` for scenes with many references.\n\n## Optional controls in User Inputs\n\n- **Enable context windows** splits long shots into overlapping windows. Start with 124 frames and 39 frames of overlap. Use 17n + 5 for both settings.\n- **Enable latent upscale** requires the optional model in Model Links. Both passes share the same references. Refinement uses the last 10 of 20 steps or the last 2 of 4 Turbo steps. Audio comes from the first pass.\n- **Upscale factor** defaults to 1.5×. Each side rounds to a multiple of 32. The factor is limited to 1–2×. Disable upscaling to skip refinement."
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -134,7 +136,7 @@
       ],
       "size": [
         440,
-        740
+        1440
       ],
       "flags": {},
       "order": 2,
@@ -144,10 +146,10 @@
       "title": "Note: Model Links",
       "properties": {},
       "widgets_values": [
-        "## Model Links\n\n- [Hugging Face:Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n### Alternative Repos\n\n- [ModelScope:Comfy-Org/MiniMax-H3](https://modelscope.cn/models/Comfy-Org/MiniMax-H3)\n\n**vae**\n\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) (2.62 GB)\n- [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) (577.2 MB)\n\n**diffusion_models**\n\n- [minimax_h3_ref2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) (19.53 GB)\n\n**text_encoders**\n\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) (14.61 GB)\n\n**loras**\n\n- 4 steps: [minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors) (1.82 GB)\n\n**embeddings**\n\n- [10 style embeddings](https://huggingface.co/Comfy-Org/MiniMax-H3/tree/main/embeddings) (`minimaxh3_*.safetensors`), for example `minimaxh3_art_is_explosion`\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 vae/\n│   │   ├── minimax_h3_video_vae_int8_convrot.safetensors\n│   │   └── minimax_h3_audio_vae_fp32.safetensors\n│   ├── 📂 diffusion_models/\n│   │   └── minimax_h3_ref2va_pruned_int8_convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   └── qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n│   ├── 📂 loras/\n│   │   └── minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors\n│   └── 📂 embeddings/\n│       └── minimaxh3_art_is_explosion.safetensors\n```\n\n## Using Prompt Embeddings\n\nPrompt embeddings (supported since [ComfyUI#15697](https://github.com/Comfy-Org/ComfyUI/pull/15697)) add reusable style tokens to your prompt. Download one or more embeddings from the folder above into `ComfyUI/models/embeddings/`, then reference one in the prompt text with the `embedding:` prefix and the filename without its extension, for example:\n\n`embedding:minimaxh3_art_is_explosion`\n\nUsing an embedding is optional and the template runs fine without one.\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+        "## Model Links\n\n- [Hugging Face:Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n### Alternative Repos\n\n- [ModelScope:Comfy-Org/MiniMax-H3](https://modelscope.cn/models/Comfy-Org/MiniMax-H3)\n\n**vae**\n\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) (2.62 GB)\n- [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) (577.2 MB)\n\n**diffusion_models**\n\n- [minimax_h3_ref2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) (19.53 GB)\n\n**text_encoders**\n\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) (14.61 GB)\n\n**loras**\n\n- 4 steps: [minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors) (1.82 GB)\n\n**latent_upscale_models** (optional)\n\n- [minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors) (691 MB)\n\n**embeddings**\n\n- [10 style embeddings](https://huggingface.co/Comfy-Org/MiniMax-H3/tree/main/embeddings) (`minimaxh3_*.safetensors`), for example `minimaxh3_art_is_explosion`\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 vae/\n│   │   ├── minimax_h3_video_vae_int8_convrot.safetensors\n│   │   └── minimax_h3_audio_vae_fp32.safetensors\n│   ├── 📂 diffusion_models/\n│   │   └── minimax_h3_ref2va_pruned_int8_convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   └── qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n│   ├── 📂 loras/\n│   │   └── minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors\n│   ├── 📂 latent_upscale_models/\n│   │   └── minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors\n│   └── 📂 embeddings/\n│       └── minimaxh3_art_is_explosion.safetensors\n```\n\n## Using Prompt Embeddings\n\nPrompt embeddings (supported since [ComfyUI#15697](https://github.com/Comfy-Org/ComfyUI/pull/15697)) add reusable style tokens to your prompt. Download one or more embeddings from the folder above into `ComfyUI/models/embeddings/`, then reference one in the prompt text with the `embedding:` prefix and the filename without its extension, for example:\n\n`embedding:minimaxh3_art_is_explosion`\n\nUsing an embedding is optional and the template runs fine without one.\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
       ],
       "widgets_values_named": {
-        "text": "## Model Links\n\n- [Hugging Face:Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n### Alternative Repos\n\n- [ModelScope:Comfy-Org/MiniMax-H3](https://modelscope.cn/models/Comfy-Org/MiniMax-H3)\n\n**vae**\n\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) (2.62 GB)\n- [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) (577.2 MB)\n\n**diffusion_models**\n\n- [minimax_h3_ref2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) (19.53 GB)\n\n**text_encoders**\n\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) (14.61 GB)\n\n**loras**\n\n- 4 steps: [minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors) (1.82 GB)\n\n**embeddings**\n\n- [10 style embeddings](https://huggingface.co/Comfy-Org/MiniMax-H3/tree/main/embeddings) (`minimaxh3_*.safetensors`), for example `minimaxh3_art_is_explosion`\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 vae/\n│   │   ├── minimax_h3_video_vae_int8_convrot.safetensors\n│   │   └── minimax_h3_audio_vae_fp32.safetensors\n│   ├── 📂 diffusion_models/\n│   │   └── minimax_h3_ref2va_pruned_int8_convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   └── qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n│   ├── 📂 loras/\n│   │   └── minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors\n│   └── 📂 embeddings/\n│       └── minimaxh3_art_is_explosion.safetensors\n```\n\n## Using Prompt Embeddings\n\nPrompt embeddings (supported since [ComfyUI#15697](https://github.com/Comfy-Org/ComfyUI/pull/15697)) add reusable style tokens to your prompt. Download one or more embeddings from the folder above into `ComfyUI/models/embeddings/`, then reference one in the prompt text with the `embedding:` prefix and the filename without its extension, for example:\n\n`embedding:minimaxh3_art_is_explosion`\n\nUsing an embedding is optional and the template runs fine without one.\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
+        "text": "## Model Links\n\n- [Hugging Face:Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3)\n\n### Alternative Repos\n\n- [ModelScope:Comfy-Org/MiniMax-H3](https://modelscope.cn/models/Comfy-Org/MiniMax-H3)\n\n**vae**\n\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors) (2.62 GB)\n- [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors) (577.2 MB)\n\n**diffusion_models**\n\n- [minimax_h3_ref2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors) (19.53 GB)\n\n**text_encoders**\n\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors) (14.61 GB)\n\n**loras**\n\n- 4 steps: [minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors) (1.82 GB)\n\n**latent_upscale_models** (optional)\n\n- [minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors) (691 MB)\n\n**embeddings**\n\n- [10 style embeddings](https://huggingface.co/Comfy-Org/MiniMax-H3/tree/main/embeddings) (`minimaxh3_*.safetensors`), for example `minimaxh3_art_is_explosion`\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 vae/\n│   │   ├── minimax_h3_video_vae_int8_convrot.safetensors\n│   │   └── minimax_h3_audio_vae_fp32.safetensors\n│   ├── 📂 diffusion_models/\n│   │   └── minimax_h3_ref2va_pruned_int8_convrot.safetensors\n│   ├── 📂 text_encoders/\n│   │   └── qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors\n│   ├── 📂 loras/\n│   │   └── minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors\n│   ├── 📂 latent_upscale_models/\n│   │   └── minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors\n│   └── 📂 embeddings/\n│       └── minimaxh3_art_is_explosion.safetensors\n```\n\n## Using Prompt Embeddings\n\nPrompt embeddings (supported since [ComfyUI#15697](https://github.com/Comfy-Org/ComfyUI/pull/15697)) add reusable style tokens to your prompt. Download one or more embeddings from the folder above into `ComfyUI/models/embeddings/`, then reference one in the prompt text with the `embedding:` prefix and the filename without its extension, for example:\n\n`embedding:minimaxh3_art_is_explosion`\n\nUsing an embedding is optional and the template runs fine without one.\n\n## Report Issue\n\nNote: if this workflow does not run, first make sure ComfyUI is up to date and its models are prepared ([update guide](https://docs.comfy.org/installation/update_comfyui)).\n\n1. **Desktop**: on the build's Overview tab click **Update**; if a node or feature is still missing, switch the update channel there to **Latest on GitHub** and update again (Stable is the default).\n2. **Portable**: run `update/update_comfyui.bat`.\n3. **Manual install**: `git checkout master && git pull` in the ComfyUI folder.\n4. **Comfy Cloud**: follows stable releases only, so this template may not be available there yet.\n\n- Cannot run / runtime errors: [ComfyUI/issues](https://github.com/comfyanonymous/ComfyUI/issues)\n- UI / frontend issues: [ComfyUI_frontend/issues](https://github.com/Comfy-Org/ComfyUI_frontend/issues)\n- Workflow issues: [workflow_templates/issues](https://github.com/Comfy-Org/workflow_templates/issues)"
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -244,8 +246,8 @@
       "id": 121,
       "type": "VAEDecodeAudio",
       "pos": [
-        20,
-        5750
+        2620,
+        5060
       ],
       "size": [
         230,
@@ -287,8 +289,8 @@
       "id": 122,
       "type": "VAEDecode",
       "pos": [
-        20,
-        5650
+        2620,
+        4960
       ],
       "size": [
         230,
@@ -330,7 +332,7 @@
       "id": 123,
       "type": "KSamplerSelect",
       "pos": [
-        0,
+        490,
         5200
       ],
       "size": [
@@ -346,7 +348,8 @@
           "name": "SAMPLER",
           "type": "SAMPLER",
           "links": [
-            255
+            255,
+            304
           ]
         }
       ],
@@ -366,7 +369,7 @@
       "id": 124,
       "type": "BasicScheduler",
       "pos": [
-        0,
+        490,
         5320
       ],
       "size": [
@@ -396,7 +399,8 @@
           "name": "SIGMAS",
           "type": "SIGMAS",
           "links": [
-            256
+            256,
+            301
           ]
         }
       ],
@@ -420,7 +424,7 @@
       "id": 125,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        410,
+        900,
         5120
       ],
       "size": [
@@ -462,8 +466,9 @@
           "name": "output",
           "type": "LATENT",
           "links": [
-            280,
-            281
+            281,
+            299,
+            306
           ]
         },
         {
@@ -482,7 +487,7 @@
       "id": 126,
       "type": "BasicGuider",
       "pos": [
-        0,
+        490,
         5090
       ],
       "size": [
@@ -509,7 +514,8 @@
           "name": "GUIDER",
           "type": "GUIDER",
           "links": [
-            254
+            254,
+            303
           ]
         }
       ],
@@ -539,7 +545,6 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            252,
             285,
             287
           ]
@@ -617,7 +622,7 @@
       "id": 129,
       "type": "RandomNoise",
       "pos": [
-        0,
+        490,
         4950
       ],
       "size": [
@@ -633,7 +638,8 @@
           "name": "NOISE",
           "type": "NOISE",
           "links": [
-            253
+            253,
+            302
           ]
         }
       ],
@@ -655,8 +661,8 @@
       "id": 130,
       "type": "CreateVideo",
       "pos": [
-        330,
-        5650
+        2930,
+        4960
       ],
       "size": [
         270,
@@ -706,15 +712,13 @@
       "type": "ComfyMathExpression",
       "pos": [
         -1490,
-        6440
+        6430
       ],
       "size": [
-        225,
-        0
+        370,
+        180
       ],
-      "flags": {
-        "collapsed": true
-      },
+      "flags": {},
       "order": 18,
       "mode": 0,
       "inputs": [
@@ -768,11 +772,11 @@
       "type": "PrimitiveFloat",
       "pos": [
         -1490,
-        6300
+        6290
       ],
       "size": [
         270,
-        70
+        85
       ],
       "flags": {},
       "order": 9,
@@ -807,11 +811,11 @@
       "type": "MiniMaxH3ReferenceToVideo",
       "pos": [
         -620,
-        5420
+        5450
       ],
       "size": [
         400,
-        380
+        430
       ],
       "flags": {},
       "order": 21,
@@ -948,7 +952,7 @@
       "type": "LoadImage",
       "pos": [
         -1050,
-        5960
+        6050
       ],
       "size": [
         290,
@@ -990,12 +994,12 @@
       "id": 138,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        -1490,
-        6520
+        -1050,
+        6460
       ],
       "size": [
-        370,
-        390
+        645,
+        500
       ],
       "flags": {},
       "order": 11,
@@ -1030,7 +1034,7 @@
       "type": "LoadImage",
       "pos": [
         -700,
-        5960
+        6050
       ],
       "size": [
         290,
@@ -1073,7 +1077,7 @@
       "type": "MarkdownNote",
       "pos": [
         -1880,
-        6070
+        6180
       ],
       "size": [
         300,
@@ -1134,7 +1138,8 @@
           "name": "output",
           "type": "MODEL",
           "links": [
-            288
+            292,
+            293
           ]
         }
       ],
@@ -1190,7 +1195,8 @@
           "name": "output",
           "type": "INT",
           "links": [
-            289
+            289,
+            300
           ]
         }
       ],
@@ -1212,11 +1218,11 @@
       "type": "PrimitiveInt",
       "pos": [
         -730,
-        5090
+        5095
       ],
       "size": [
         270,
-        90
+        70
       ],
       "flags": {},
       "order": 14,
@@ -1251,11 +1257,11 @@
       "type": "PrimitiveInt",
       "pos": [
         -730,
-        5220
+        5235
       ],
       "size": [
         270,
-        90
+        70
       ],
       "flags": {},
       "order": 15,
@@ -1340,12 +1346,12 @@
       "id": 146,
       "type": "PrimitiveBoolean",
       "pos": [
-        -1490,
-        5940
+        -310,
+        6050
       ],
       "size": [
-        270,
-        70
+        370,
+        90
       ],
       "flags": {},
       "order": 16,
@@ -1361,7 +1367,7 @@
           ]
         }
       ],
-      "title": "Boolean (Enable Lightning LoRA)",
+      "title": "Boolean (Turbo mode)",
       "properties": {
         "cnr_id": "comfy-core",
         "ver": "0.33.0",
@@ -1375,6 +1381,881 @@
       },
       "color": "#322",
       "bgcolor": "#533"
+    },
+    {
+      "id": 150,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        -310,
+        6200
+      ],
+      "size": [
+        370,
+        90
+      ],
+      "flags": {},
+      "order": 29,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "BOOLEAN",
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            295
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "value": false
+      },
+      "color": "#322",
+      "bgcolor": "#533",
+      "title": "Boolean (enable context windows)"
+    },
+    {
+      "id": 162,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        -310,
+        6350
+      ],
+      "size": [
+        370,
+        90
+      ],
+      "flags": {},
+      "order": 30,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "BOOLEAN",
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            308
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "value": false
+      },
+      "color": "#322",
+      "bgcolor": "#533",
+      "title": "Boolean (enable latent upscale)"
+    },
+    {
+      "id": 153,
+      "type": "PrimitiveFloat",
+      "pos": [
+        -310,
+        6500
+      ],
+      "size": [
+        370,
+        90
+      ],
+      "flags": {},
+      "order": 31,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "localized_name": "FLOAT",
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": [
+            310,
+            313
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "PrimitiveFloat"
+      },
+      "widgets_values": [
+        1.5
+      ],
+      "widgets_values_named": {
+        "value": 1.5
+      },
+      "title": "Float (upscale factor)"
+    },
+    {
+      "id": 151,
+      "type": "MiniMaxH3ContextWindows",
+      "pos": [
+        0,
+        4940
+      ],
+      "size": [
+        395,
+        335
+      ],
+      "flags": {},
+      "order": 32,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "MODEL",
+          "link": 292
+        },
+        {
+          "localized_name": "context_length",
+          "name": "context_length",
+          "type": "INT",
+          "widget": {
+            "name": "context_length"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "context_overlap",
+          "name": "context_overlap",
+          "type": "INT",
+          "widget": {
+            "name": "context_overlap"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "fuse_method",
+          "name": "fuse_method",
+          "type": "COMBO",
+          "widget": {
+            "name": "fuse_method"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "freenoise",
+          "name": "freenoise",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "freenoise"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "split_conds_to_windows",
+          "name": "split_conds_to_windows",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "split_conds_to_windows"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MODEL",
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            294
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ContextWindows",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        124,
+        39,
+        "pyramid",
+        true,
+        false
+      ],
+      "widgets_values_named": {
+        "context_length": 124,
+        "context_overlap": 39,
+        "fuse_method": "pyramid",
+        "freenoise": true,
+        "split_conds_to_windows": false
+      }
+    },
+    {
+      "id": 152,
+      "type": "ComfySwitchNode",
+      "pos": [
+        0,
+        5350
+      ],
+      "size": [
+        280,
+        115
+      ],
+      "flags": {},
+      "order": 33,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "on_false",
+          "name": "on_false",
+          "type": "MODEL",
+          "link": 293
+        },
+        {
+          "localized_name": "on_true",
+          "name": "on_true",
+          "type": "MODEL",
+          "link": 294
+        },
+        {
+          "localized_name": "switch",
+          "name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 295
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "MODEL",
+          "links": [
+            252,
+            288
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "switch": false
+      }
+    },
+    {
+      "id": 154,
+      "type": "ComfyMathExpression",
+      "pos": [
+        1220,
+        4940
+      ],
+      "size": [
+        380,
+        165
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 34,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "a",
+          "localized_name": "values.a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 309
+        },
+        {
+          "label": "b",
+          "localized_name": "values.b",
+          "name": "values.b",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 310
+        },
+        {
+          "name": "values.c",
+          "label": "c",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "FLOAT",
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            311
+          ]
+        },
+        {
+          "localized_name": "BOOL",
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "widgets_values": [
+        "max(32, round(a * min(2, max(1, b)) / 32) * 32)"
+      ],
+      "widgets_values_named": {
+        "expression": "max(32, round(a * min(2, max(1, b)) / 32) * 32)"
+      }
+    },
+    {
+      "id": 155,
+      "type": "ComfyMathExpression",
+      "pos": [
+        1220,
+        5170
+      ],
+      "size": [
+        380,
+        165
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 35,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "a",
+          "localized_name": "values.a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 312
+        },
+        {
+          "label": "b",
+          "localized_name": "values.b",
+          "name": "values.b",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 313
+        },
+        {
+          "name": "values.c",
+          "label": "c",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "FLOAT",
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            314
+          ]
+        },
+        {
+          "localized_name": "BOOL",
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "widgets_values": [
+        "max(32, round(a * min(2, max(1, b)) / 32) * 32)"
+      ],
+      "widgets_values_named": {
+        "expression": "max(32, round(a * min(2, max(1, b)) / 32) * 32)"
+      }
+    },
+    {
+      "type": "PrimitiveStringMultiline",
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            296
+          ]
+        }
+      ],
+      "id": 165,
+      "pos": [
+        1220,
+        5410
+      ],
+      "size": [
+        500,
+        105
+      ],
+      "order": 36,
+      "widgets_values_named": {
+        "value": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
+      },
+      "widgets_values": [
+        "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
+      ]
+    },
+    {
+      "type": "GetItemFromList",
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "GetItemFromList",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "list",
+          "type": "*",
+          "link": 296
+        }
+      ],
+      "outputs": [
+        {
+          "name": "*",
+          "type": "*",
+          "links": [
+            297
+          ]
+        }
+      ],
+      "id": 166,
+      "pos": [
+        1220,
+        5590
+      ],
+      "size": [
+        330,
+        105
+      ],
+      "order": 37,
+      "widgets_values_named": {
+        "index": 0
+      },
+      "widgets_values": [
+        0
+      ]
+    },
+    {
+      "id": 157,
+      "type": "LatentUpscaleModelLoader",
+      "pos": [
+        1220,
+        5760
+      ],
+      "size": [
+        500,
+        100
+      ],
+      "flags": {},
+      "order": 38,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": 297
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "LATENT_UPSCALE_MODEL",
+          "name": "LATENT_UPSCALE_MODEL",
+          "type": "LATENT_UPSCALE_MODEL",
+          "links": [
+            298
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.0",
+        "Node name for S&R": "LatentUpscaleModelLoader",
+        "models": [
+          {
+            "name": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+            "url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+            "directory": "latent_upscale_models",
+            "hash": "4f57821f5837f32f7142b67d815606dbd7550f194e5c769f7d6c3f83b146a5e6",
+            "hash_type": "SHA256"
+          }
+        ]
+      },
+      "widgets_values": [
+        "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
+      ],
+      "widgets_values_named": {
+        "model_name": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
+      }
+    },
+    {
+      "id": 158,
+      "type": "MiniMaxH3LatentUpscaleWithModel",
+      "pos": [
+        1220,
+        5940
+      ],
+      "size": [
+        335,
+        170
+      ],
+      "flags": {},
+      "order": 39,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "model",
+          "name": "model",
+          "type": "LATENT_UPSCALE_MODEL",
+          "link": 298
+        },
+        {
+          "localized_name": "samples",
+          "name": "samples",
+          "type": "LATENT",
+          "link": 299
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 311
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 314
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "LATENT",
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            305
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.0",
+        "Node name for S&R": "MiniMaxH3LatentUpscaleWithModel"
+      },
+      "widgets_values": [
+        1536,
+        1536
+      ],
+      "widgets_values_named": {
+        "width": 1536,
+        "height": 1536
+      }
+    },
+    {
+      "id": 159,
+      "type": "ComfyMathExpression",
+      "pos": [
+        1840,
+        4940
+      ],
+      "size": [
+        380,
+        165
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 40,
+      "mode": 0,
+      "inputs": [
+        {
+          "label": "a",
+          "localized_name": "values.a",
+          "name": "values.a",
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": 300
+        },
+        {
+          "label": "b",
+          "localized_name": "values.b",
+          "name": "values.b",
+          "shape": 7,
+          "type": "FLOAT,INT,BOOLEAN",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "FLOAT",
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "links": null
+        },
+        {
+          "localized_name": "INT",
+          "name": "INT",
+          "type": "INT",
+          "links": [
+            315
+          ]
+        },
+        {
+          "localized_name": "BOOL",
+          "name": "BOOL",
+          "type": "BOOLEAN",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "ComfyMathExpression"
+      },
+      "widgets_values": [
+        "max(0, a // 2)"
+      ],
+      "widgets_values_named": {
+        "expression": "max(0, a // 2)"
+      }
+    },
+    {
+      "id": 160,
+      "type": "SplitSigmas",
+      "pos": [
+        1840,
+        5180
+      ],
+      "size": [
+        340,
+        115
+      ],
+      "flags": {},
+      "order": 41,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "sigmas",
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 301
+        },
+        {
+          "name": "step",
+          "type": "INT",
+          "widget": {
+            "name": "step"
+          },
+          "link": 315
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "high_sigmas",
+          "name": "high_sigmas",
+          "type": "SIGMAS",
+          "links": null
+        },
+        {
+          "localized_name": "low_sigmas",
+          "name": "low_sigmas",
+          "type": "SIGMAS",
+          "links": [
+            316
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.44.0",
+        "Node name for S&R": "SplitSigmas"
+      },
+      "widgets_values": [
+        4
+      ],
+      "widgets_values_named": {
+        "step": 4
+      }
+    },
+    {
+      "id": 163,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1840,
+        5370
+      ],
+      "size": [
+        300,
+        390
+      ],
+      "flags": {},
+      "order": 42,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "noise",
+          "name": "noise",
+          "type": "NOISE",
+          "link": 302
+        },
+        {
+          "localized_name": "guider",
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 303
+        },
+        {
+          "localized_name": "sampler",
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 304
+        },
+        {
+          "localized_name": "sigmas",
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 316
+        },
+        {
+          "localized_name": "latent_image",
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 305
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            307
+          ]
+        },
+        {
+          "localized_name": "denoised_output",
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "SamplerCustomAdvanced"
+      }
+    },
+    {
+      "id": 164,
+      "type": "ComfySwitchNode",
+      "pos": [
+        2180,
+        5840
+      ],
+      "size": [
+        280,
+        115
+      ],
+      "flags": {},
+      "order": 43,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "on_false",
+          "name": "on_false",
+          "type": "LATENT",
+          "link": 306
+        },
+        {
+          "localized_name": "on_true",
+          "name": "on_true",
+          "type": "LATENT",
+          "link": 307
+        },
+        {
+          "localized_name": "switch",
+          "name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 308
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output",
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            280
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "switch": false
+      }
     }
   ],
   "links": [
@@ -1396,7 +2277,7 @@
     ],
     [
       252,
-      127,
+      152,
       0,
       124,
       0,
@@ -1548,7 +2429,7 @@
     ],
     [
       280,
-      125,
+      164,
       0,
       122,
       0,
@@ -1612,7 +2493,7 @@
     ],
     [
       288,
-      141,
+      152,
       0,
       126,
       0,
@@ -1641,6 +2522,206 @@
       142,
       2,
       "BOOLEAN"
+    ],
+    [
+      292,
+      141,
+      0,
+      151,
+      0,
+      "MODEL"
+    ],
+    [
+      293,
+      141,
+      0,
+      152,
+      0,
+      "MODEL"
+    ],
+    [
+      294,
+      151,
+      0,
+      152,
+      1,
+      "MODEL"
+    ],
+    [
+      295,
+      150,
+      0,
+      152,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      296,
+      165,
+      0,
+      166,
+      0,
+      "STRING"
+    ],
+    [
+      297,
+      166,
+      0,
+      157,
+      0,
+      "COMBO"
+    ],
+    [
+      298,
+      157,
+      0,
+      158,
+      0,
+      "LATENT_UPSCALE_MODEL"
+    ],
+    [
+      299,
+      125,
+      0,
+      158,
+      1,
+      "LATENT"
+    ],
+    [
+      300,
+      142,
+      0,
+      159,
+      0,
+      "INT"
+    ],
+    [
+      301,
+      124,
+      0,
+      160,
+      0,
+      "SIGMAS"
+    ],
+    [
+      302,
+      129,
+      0,
+      163,
+      0,
+      "NOISE"
+    ],
+    [
+      303,
+      126,
+      0,
+      163,
+      1,
+      "GUIDER"
+    ],
+    [
+      304,
+      123,
+      0,
+      163,
+      2,
+      "SAMPLER"
+    ],
+    [
+      305,
+      158,
+      0,
+      163,
+      4,
+      "LATENT"
+    ],
+    [
+      306,
+      125,
+      0,
+      164,
+      0,
+      "LATENT"
+    ],
+    [
+      307,
+      163,
+      0,
+      164,
+      1,
+      "LATENT"
+    ],
+    [
+      308,
+      162,
+      0,
+      164,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      309,
+      115,
+      0,
+      154,
+      0,
+      "INT"
+    ],
+    [
+      310,
+      153,
+      0,
+      154,
+      1,
+      "FLOAT"
+    ],
+    [
+      311,
+      154,
+      1,
+      158,
+      2,
+      "INT"
+    ],
+    [
+      312,
+      115,
+      1,
+      155,
+      0,
+      "INT"
+    ],
+    [
+      313,
+      153,
+      0,
+      155,
+      1,
+      "FLOAT"
+    ],
+    [
+      314,
+      155,
+      1,
+      158,
+      3,
+      "INT"
+    ],
+    [
+      315,
+      159,
+      1,
+      160,
+      1,
+      "INT"
+    ],
+    [
+      316,
+      160,
+      1,
+      163,
+      3,
+      "SIGMAS"
     ]
   ],
   "groups": [
@@ -1660,7 +2741,7 @@
       "id": 2,
       "title": "Sampling",
       "bounding": [
-        -30,
+        460,
         4840,
         690,
         700
@@ -1684,10 +2765,10 @@
       "id": 4,
       "title": "Decoding and create video",
       "bounding": [
-        -30,
-        5570,
+        2590,
+        4840,
         690,
-        260
+        290
       ],
       "color": "#3f789e",
       "flags": {}
@@ -1697,8 +2778,8 @@
       "title": "User Inputs",
       "bounding": [
         -1520,
-        5860,
-        2190,
+        5950,
+        1610,
         1090
       ],
       "color": "#3f789e",
@@ -1711,19 +2792,52 @@
         -790,
         5350,
         730,
-        480
+        560
       ],
       "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 7,
+      "title": "Context windows",
+      "bounding": [
+        -30,
+        4840,
+        455,
+        655
+      ],
+      "flags": {}
+    },
+    {
+      "id": 8,
+      "title": "Optional latent upscale",
+      "bounding": [
+        1190,
+        4840,
+        560,
+        1300
+      ],
+      "flags": {}
+    },
+    {
+      "id": 9,
+      "title": "Refinement and video selection",
+      "bounding": [
+        1810,
+        4840,
+        680,
+        1145
+      ],
       "flags": {}
     }
   ],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.2755772017967752,
+      "scale": 0.24,
       "offset": [
-        3701.5850496349885,
-        -3450.8097799322713
+        2820,
+        -4330
       ]
     },
     "frontendVersion": "1.49.6",
