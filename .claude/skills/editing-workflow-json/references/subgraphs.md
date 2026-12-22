@@ -15,6 +15,37 @@ New-style UUID nodes (comfy-core 0.30+) are usually **subgraphs**: their definit
 - **Prompt-enhancer subgraphs**: a common recent pattern is an LLM rewrite step wired inside the subgraph: `CLIPLoader` (an LLM checkpoint, e.g. `qwen3.8_27b_w4a8.safetensors`) + `PrimitiveStringMultiline` holding the rewriter system prompt + `TextGenerate` + `ComfySwitchNode` (the `enable_PE` toggle) feeding `CLIPTextEncode`. Document the toggle, the enhancer checkpoint combo, and the fact that the shipped system prompt makes the LLM emit a structured caption rather than plain prose.
 - Node-instance `inputs[]` only lists parameters that are linkable or exposed; the rest (steps, seed, checkpoint names) stay plain `widgets_values`. Read `widgets_values_named` to map widget order to names before writing docs, and check for extra nodes outside the subgraph (`ResolutionSelector` feeding width/height, `ModelAttentionBackend`, `ModelSamplingFlux` for shift patches).
 
+### Model selectors
+
+When creating or editing a template, promote **every model filename dropdown** to the
+top-level canvas. Include nested subgraphs, repeated instances, optional loaders and
+bypassed branches. A switch for a feature does not expose its model selection.
+
+1. Inventory the model fields on every loader, including each checkpoint, diffusion
+   model, text encoder, VAE, LoRA, ControlNet and upscaler. Check every slot on
+   multi-model loaders. Keep existing top-level loader dropdowns directly accessible.
+2. Promote each native dropdown through every enclosing subgraph. Preserve its selected
+   filename, model metadata and widget bindings. Give similar fields distinct labels such
+   as `video_vae` and `audio_vae`. Avoid text or list nodes that hide the model picker.
+3. Keep each feature’s controls together on the outer card. Place its toggle first,
+   followed by the native model selector and its settings. Omit any controls the
+   feature does not have. Keep unrelated controls outside the group. For example,
+   expose H3’s `LatentUpscaleModelLoader.model_name` as `upscale_model` and use
+   these consecutive rows for each feature:
+
+   - `enable_latent_upscale` → `upscale_model` → `upscale_factor`
+   - `turbo_mode` → `lora_name` → `turbo_model_strength` → `turbo_steps`
+
+   When reordering, update the definition, boundary link slots, instance widgets
+   and any `proxyWidgets` mappings together. Preserve unrelated controls’ order.
+4. Load the saved template with all subgraphs closed. Check the visible row order
+   and confirm each feature occupies one contiguous group. Match the selectors to
+   the inventory and check their defaults. In a test copy, change a selection and use
+   `app.graphToPrompt()` to verify the intended loader receives that filename and
+   unrelated selections stay unchanged. Check each instance and test both states of
+   optional branches. Run `python3 scripts/validate/analyze_models.py` for download
+   metadata. This check alone cannot verify that the dropdowns are visible.
+
 ### Adding or removing a subgraph input (e.g. bolting on a ManualSigmas switch)
 
 Exposing a new control means touching **four** places that must stay consistent; the instance side is positional, so a
@@ -95,7 +126,8 @@ Serialization facts (mirror an existing subgraph in the same file):
 ### Instancing one subgraph N times (per-instance promoted widgets)
 
 One card plus a picker beats N copies of the same card: define the work once in `definitions.subgraphs[]`, drop the
-same subgraph id on the canvas several times, and promote only the widgets that must differ per instance.
+same subgraph id on the canvas several times, and promote every model selector even when
+the defaults match. For other widgets, promote those that must differ per instance.
 
 * Instance node = `{type: <subgraph uuid>, inputs: [{name, type, link}], outputs: [...], properties: {proxyWidgets: [...]}}`;
   each `proxyWidgets` entry is `[<inner node id as a string>, <widget name>]` (`["3", "seed"]`, `["1", "choice"]`).
@@ -106,7 +138,7 @@ same subgraph id on the canvas several times, and promote only the widgets that 
 * A subgraph whose terminal node is a save node needs no subgraph output, but exposing one IMAGE output (left
   unconnected) keeps the card inspectable and gives the flattened prompt a stable terminal node.
 * Verify by expansion, not by eye: load in the frontend, `graphToPrompt()`, then assert the expected count of the
-  inner node type and that the per-instance values are all distinct. Flattened ids look like `<instance>:<inner>`, and
+  inner node type and the expected values for each instance. Flattened ids look like `<instance>:<inner>`, and
   that prefix is what a per-instance assertion keys on.
 
 ### Offering N variants from one card (picker, not N cards)

@@ -27,6 +27,11 @@ Maintaining, updating and repairing ComfyUI workflow JSON (the frontend's graph 
   At scale 1, verify the gap after rendering. Check containment and adjacent groups again.
 - **Check empty and populated previews.** Give expanding save nodes separate columns. Measure note
   content to its last rendered element and leave a small bottom margin.
+- **Promote every model selector through all subgraph levels.** Users must be able to see
+  and change each model on the main canvas, even for optional or disabled branches.
+  Group promoted controls by feature on the closed subgraph card. Keep each toggle,
+  model dropdown and related settings together with no unrelated controls in between.
+  Verify the [model selectors](references/subgraphs.md#model-selectors) after every loader change.
 - **A mode switch is a switch on ONE graph, not another file.** Variants differing only by a widget value ship as
   one graph whose note carries the switches; separate files only when the family or wiring changes. **Ship only
   shipped files** — presets, reference export, test renders go to `<task>-work/`.
@@ -65,9 +70,11 @@ For every MarkdownNote, store the same nonempty Markdown in `widgets_values[0]` 
 when the positional text exists. Verify visible text after loading, then measure the last
 element. For stacked nodes, check actual rendered gaps including the title bars and players.
 
-Shipped-template notes carry `## Input Asset` (raw GitHub link to the example input), `## About this workflow`,
-capability notes, `## Report Issue`, in that order; the asset filename must equal the `Load Image` widget value
-**and** the file in `input/`.
+Only add a note when it helps users configure or run the graph. A simple text-to-video API graph
+can ship without a note. Keep model capabilities, required inputs, setup, mode switches and relevant
+parameter constraints. Keep sample prompts in their widgets and scene descriptions out of notes.
+For file inputs, retain raw GitHub download links matching the loader filenames and files in `input/`.
+When a preview embeds workflow metadata, check its notes too.
 
 For new motion examples, use a fresh source video unless the user approves reuse. Check existing
 workflow references and input files before submitting a paid run.
