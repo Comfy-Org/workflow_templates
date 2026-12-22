@@ -2,7 +2,7 @@
   "id": "e3f2b845-8f2c-4b5a-9caf-eac1029d3e7e",
   "revision": 0,
   "last_node_id": 164,
-  "last_link_id": 285,
+  "last_link_id": 286,
   "nodes": [
     {
       "id": 92,
@@ -147,7 +147,7 @@
       ],
       "size": [
         480,
-        762
+        798
       ],
       "flags": {},
       "order": 6,
@@ -252,6 +252,15 @@
           },
           "link": null,
           "label": "upscale_factor"
+        },
+        {
+          "label": "upscale_model",
+          "name": "model_name",
+          "type": "COMBO",
+          "widget": {
+            "name": "model_name"
+          },
+          "link": null
         }
       ],
       "outputs": [
@@ -284,7 +293,8 @@
         8,
         false,
         false,
-        1.5
+        1.5,
+        "minimax_h3_latent_upscaler_3d_v1_bf16.safetensors"
       ],
       "widgets_values_named": {
         "prompt": "Editorial tech product film. The transparent gaming mouse from <Picture 1> in its original scene: a pitch-black studio void with a dark, subtle reflective surface, lit by dramatic duotone vibrant blue and warm neon orange rim lighting, deep soft shadow falloff into pure black. Monochromatic dark palette with electric blue and amber accents. Material motif: glowing internal metallic micro-components and glossy acrylic refractions. The environment is constant throughout.\nSHOT 1: The scene opens exactly on image 1, the mouse resting confidently on the dark surface; the blue and orange lights slowly pulse brighter, refracting deeply through the transparent acrylic shell as the camera executes a slow, deliberate push-in to reveal the intricate circuitry.\nSHOT 2: Cut to an extreme macro profile of the ridged scroll wheel and layered internal micro-components; the camera glides slowly along the side as a sharp beam of warm orange light sweeps across the metallic textures, contrasting perfectly against the deep blue ambient glow.\nSHOT 3: Cut to a low-angle beauty shot: the mouse levitates weightlessly a few centimeters above the dark reflective surface, rotating in a slow, precise orbit; the duotone lighting flares gently along the glassy transparent edges before fading slowly into a sleek silhouette.\nAudio: deep pulsing sub-bass room tone, sharp tactile mechanical clicks, a sweeping glassy whoosh on cuts, and a rising electronic swell that resolves to near-silence on the final fade. ",
@@ -302,7 +312,8 @@
         "value_2": 8,
         "value_3": false,
         "value_4": false,
-        "value_5": 1.5
+        "value_5": 1.5,
+        "model_name": "minimax_h3_latent_upscaler_3d_v1_bf16.safetensors"
       }
     },
     {
@@ -324,10 +335,10 @@
       "title": "Note: MiniMax H3",
       "properties": {},
       "widgets_values": [
-        "## MiniMax H3\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## About this workflow\n\nThis template runs the **Image to Video** task (`MiniMaxH3ImageToVideo` node), which covers both:\n\n- **t2va** (text-to-video), when no images are connected\n- **fl2va** (first/last-frame image-to-video), when `first_frame` and/or `last_frame` are connected\n\n**Key inputs**\n\n- **first_frame / last_frame**: optional keyframes; the model generates the motion between them\n- **prompt**: describe the shots, motion, and the accompanying audio (dialogue, SFX, music) in one block\n- **width / height**: set via Resolution Selector. H3's native canvas is a 768px short edge, capped at 768x1344 pixels, rounded to a multiple of 32\n- **duration (seconds)**: converted to a valid frame `length` by the Math Expression node, snapping up to the model's 17-frame-per-block (17k+5) grid at 24fps\n\n## Optional controls\n\n- **enable_context_windows** divides longer shots into overlapping windows. Open the subgraph to adjust the 124-frame window and 39-frame overlap. Both use 17n + 5 frames. Short shots within one window need no split.\n- **enable_latent_upscale** runs the model selected in **Load Latent Upscale Model**. Install the model from Model Links before queuing, even when this switch is off. It adds a second pass using the last half of the sampling schedule and keeps the original audio.\n- **upscale_factor** defaults to 1.5×. Values are clamped to 1–2× and each side rounds to a multiple of 32. Turn off upscaling to skip refinement."
+        "## MiniMax H3\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## About this workflow\n\nThis template runs the **Image to Video** task (`MiniMaxH3ImageToVideo` node), which covers both:\n\n- **t2va** (text-to-video), when no images are connected\n- **fl2va** (first/last-frame image-to-video), when `first_frame` and/or `last_frame` are connected\n\n**Key inputs**\n\n- **first_frame / last_frame**: optional keyframes; the model generates the motion between them\n- **prompt**: describe the shots, motion, and the accompanying audio (dialogue, SFX, music) in one block\n- **width / height**: set via Resolution Selector. H3's native canvas is a 768px short edge, capped at 768x1344 pixels, rounded to a multiple of 32\n- **duration (seconds)**: converted to a valid frame `length` by the Math Expression node, snapping up to the model's 17-frame-per-block (17k+5) grid at 24fps\n\n## Optional controls\n\n- **enable_context_windows** divides longer shots into overlapping windows. Open the subgraph to adjust the 124-frame window and 39-frame overlap. Both use 17n + 5 frames. Short shots within one window need no split.\n- **enable_latent_upscale** uses the **upscale_model** dropdown on this subgraph. Install the model from Model Links before queuing, even when this switch is off. It adds a second pass using the last half of the sampling schedule and keeps the original audio.\n- **upscale_factor** defaults to 1.5×. Values are clamped to 1–2× and each side rounds to a multiple of 32. Turn off upscaling to skip refinement."
       ],
       "widgets_values_named": {
-        "text": "## MiniMax H3\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## About this workflow\n\nThis template runs the **Image to Video** task (`MiniMaxH3ImageToVideo` node), which covers both:\n\n- **t2va** (text-to-video), when no images are connected\n- **fl2va** (first/last-frame image-to-video), when `first_frame` and/or `last_frame` are connected\n\n**Key inputs**\n\n- **first_frame / last_frame**: optional keyframes; the model generates the motion between them\n- **prompt**: describe the shots, motion, and the accompanying audio (dialogue, SFX, music) in one block\n- **width / height**: set via Resolution Selector. H3's native canvas is a 768px short edge, capped at 768x1344 pixels, rounded to a multiple of 32\n- **duration (seconds)**: converted to a valid frame `length` by the Math Expression node, snapping up to the model's 17-frame-per-block (17k+5) grid at 24fps\n\n## Optional controls\n\n- **enable_context_windows** divides longer shots into overlapping windows. Open the subgraph to adjust the 124-frame window and 39-frame overlap. Both use 17n + 5 frames. Short shots within one window need no split.\n- **enable_latent_upscale** runs the model selected in **Load Latent Upscale Model**. Install the model from Model Links before queuing, even when this switch is off. It adds a second pass using the last half of the sampling schedule and keeps the original audio.\n- **upscale_factor** defaults to 1.5×. Values are clamped to 1–2× and each side rounds to a multiple of 32. Turn off upscaling to skip refinement."
+        "text": "## MiniMax H3\n\n[MiniMax H3](https://www.minimax.io/blog/minimax-h3) is MiniMax's general-purpose, omni-modal generation model. It jointly understands text, image, video, and audio, and generates video with **native stereo audio**: voice, sound effects, and music are modeled jointly in a single forward pass, not layered on afterward. Output is up to 2K resolution, 24fps, and up to about 15 seconds.\n\n## About this workflow\n\nThis template runs the **Image to Video** task (`MiniMaxH3ImageToVideo` node), which covers both:\n\n- **t2va** (text-to-video), when no images are connected\n- **fl2va** (first/last-frame image-to-video), when `first_frame` and/or `last_frame` are connected\n\n**Key inputs**\n\n- **first_frame / last_frame**: optional keyframes; the model generates the motion between them\n- **prompt**: describe the shots, motion, and the accompanying audio (dialogue, SFX, music) in one block\n- **width / height**: set via Resolution Selector. H3's native canvas is a 768px short edge, capped at 768x1344 pixels, rounded to a multiple of 32\n- **duration (seconds)**: converted to a valid frame `length` by the Math Expression node, snapping up to the model's 17-frame-per-block (17k+5) grid at 24fps\n\n## Optional controls\n\n- **enable_context_windows** divides longer shots into overlapping windows. Open the subgraph to adjust the 124-frame window and 39-frame overlap. Both use 17n + 5 frames. Short shots within one window need no split.\n- **enable_latent_upscale** uses the **upscale_model** dropdown on this subgraph. Install the model from Model Links before queuing, even when this switch is off. It adds a second pass using the last half of the sampling schedule and keeps the original audio.\n- **upscale_factor** defaults to 1.5×. Values are clamped to 1–2× and each side rounds to a multiple of 32. Turn off upscaling to skip refinement."
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -542,7 +553,7 @@
         "state": {
           "lastGroupId": 10,
           "lastNodeId": 164,
-          "lastLinkId": 285,
+          "lastLinkId": 286,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -554,7 +565,7 @@
             -2560,
             4790,
             171.62109375,
-            408
+            428
           ]
         },
         "outputNode": {
@@ -794,6 +805,19 @@
             "pos": [
               -2412.37890625,
               5154
+            ]
+          },
+          {
+            "id": "7b3a7a16-5908-5fcb-92a7-a41cb131849d",
+            "name": "model_name",
+            "type": "COMBO",
+            "linkIds": [
+              286
+            ],
+            "label": "upscale_model",
+            "pos": [
+              -2412.37890625,
+              5174
             ]
           }
         ],
@@ -2590,7 +2614,16 @@
             "flags": {},
             "order": 29,
             "mode": 0,
-            "inputs": [],
+            "inputs": [
+              {
+                "name": "model_name",
+                "type": "COMBO",
+                "widget": {
+                  "name": "model_name"
+                },
+                "link": 286
+              }
+            ],
             "outputs": [
               {
                 "localized_name": "LATENT_UPSCALE_MODEL",
@@ -3717,6 +3750,14 @@
             "target_id": 164,
             "target_slot": 2,
             "type": "BOOLEAN"
+          },
+          {
+            "id": 286,
+            "origin_id": -10,
+            "origin_slot": 18,
+            "target_id": 157,
+            "target_slot": 0,
+            "type": "COMBO"
           }
         ],
         "extra": {}
