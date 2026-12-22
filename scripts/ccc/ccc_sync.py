@@ -681,7 +681,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="label the change id: fix = correcting existing catalog data, "
                              "sync = routine, feat = new page")
     p_push.add_argument("--report", default=None, type=Path,
-                        help="write this run's per-record decisions as JSON (commit it as the trace)")
+                        help="write this run's per-record decisions to a local JSON file (not committed)")
     p_push.add_argument("--no-samples", action="store_true",
                         help="skip sample-input uploads (oversized ones are refused by the API)")
     p_push.add_argument("--no-media", action="store_true",

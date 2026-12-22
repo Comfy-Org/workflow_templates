@@ -36,11 +36,12 @@ so a page whose draft says `maanil-...` holds an unpublished edit a push would s
 `push` skips those and names the holder (`draft holds <id>`); `--allow-foreign` writes anyway.
 Ids this tool wrote (`ccc-`, `ci-ccc-`, `fix-ccc-`, `sync-ccc-`, `feat-ccc-`) are fair game.
 
-**Traces.** `--report scripts/ccc/runs/<change_id>.json` writes what a run decided, per record:
-status, the fields it changed, the fields the catalog owns, and why a record was skipped or
-failed. Bodies and media stay out, so the file is safe to commit as the reviewable record of a
-draft write. `scripts/ccc/runs/fix-ccc-push-20261211.json` is the first one: 272 records filled,
-451 skipped (three foreign batches), and the 24 whose sample inputs the media endpoint refused.
+**Traces.** `--report <path>` writes what a run decided, per record: status, fields it changed,
+fields the catalog owns, and why a record was skipped or failed. Keep run reports **local**
+(e.g. `~/.hermes/cache/scratch/`); they are logs, not state, and should not be committed. Durable
+state is only a few JSON files: `template-map.json` (identity ledger), `records.json`
+(long-form copy), `last-sync.json` (watermark), `workflow-hashes.json` (remote graph SHA-256
+baseline), and `catalog-fields.json` (field snapshot).
 
 | command | touches |
 |---|---|
