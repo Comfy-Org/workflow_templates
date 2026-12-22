@@ -81,7 +81,7 @@ validation and stop there.
 
 ### Step 3 — Entry in `templates/index.json`
 
-Add the object to the right category's `templates` array.
+Add the object to the right category's `templates` array. Follow [Writing catalog descriptions](#writing-catalog-descriptions) for new entries and copy reviews.
 
 **Required:** `name`, `description`, `mediaType` (`image` \| `video` \| `audio` \| `3d`), `mediaSubtype` (usually `webp`).
 
@@ -94,12 +94,28 @@ Add the object to the right category's `templates` array.
 ```json
 {
   "name": "text_to_video_wan",
-  "description": "Generate videos from text descriptions.",
+  "description": "Wan generates video from a written scene description, including the subject’s motion and camera movement. It suits storyboard previews and shot planning before a shoot.",
   "mediaType": "image",
   "mediaSubtype": "webp",
   "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/wan/"
 }
 ```
+
+### Writing catalog descriptions
+
+Help readers decide whether the workflow fits their project. In one or two natural sentences, cover three points.
+
+- **Model and capability.** Use the exact model name and variant when the workflow specifies one. Explain a verified feature that distinguishes this mode, such as control over a final frame or timing inherited from a source clip. For model-independent workflows, describe the technique without inventing a model.
+- **Result and control.** Explain what the model produces, what can change and what stays consistent. Check the actual graph and node definition. Distinguish model behavior from extra processing such as joining clips. Avoid unverified claims about speed, quality, cost or consistency.
+- **Practical use.** Name one or two concrete situations where that control matters. A title like “Video Extend” already states the operation. Explain why an editor would choose it.
+
+Write directly about the capability. Skip “This template…”, setup instructions, prompt recipes and retellings of the preview. Keep operating steps and sample filenames in workflow notes. Mention a specific subject or effect only when the title deliberately promises it and it defines the use case. Preserve that focus without narrating the sample.
+
+**Example for Seedance 2.6 Video Extend**
+
+> Seedance 2.6 continues a shot from its closing frames, carrying the motion and framing into a new clip. Editors can use the extra footage to finish an action or hold a shot through a musical cue.
+
+**Review before syncing.** Would the copy still be accurate with different demo assets? Can a reader tell how this mode differs from adjacent entries in the same series and when to choose it? Check the English entry, [localized descriptions](../managing-translations/SKILL.md) and [MCP copy](../managing-mcp-index/SKILL.md) together.
 
 ### `minComfyUIVersion` (required)
 
