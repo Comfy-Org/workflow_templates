@@ -11,6 +11,8 @@ with room for corner badges. Keep the input, generated output and cover distinct
 
 - [Layered SVG](layered-svg-cover.md) includes the Nano Banana prompt, group checks,
   and a script for an exploded PNG and a looping WebP.
+- [Exploded PNG layers](#exploded-png-layers) animates actual raster layers from
+  a separation workflow with their original placement.
 - [3D covers](3d-covers.md) covers synchronized motion transfer, skeleton overlays,
   and a texture-to-wireframe comparison using the exported GLB.
 
@@ -44,6 +46,53 @@ template's media. For an intentional legacy wheel release, follow the
 
 The Astro site's `pnpm run generate:previews` command generates workflow graph images.
 Keep template covers out of `site/`.
+
+## Exploded PNG layers
+
+Use [render_layer_cover.cjs](../scripts/render_layer_cover.cjs) for an image
+decomposition demo. The loop opens on the input, spreads the stack in depth,
+arranges the crops in a grid and returns to the input. It renders locally from
+one completed run. No API key or new generation is needed.
+
+1. Keep the original poster outside the layer directory. Put only the full
+   background and that run's transparent PNGs in the directory, in natural
+   filename order from back to front (`00-background.png`, `01-splash.png`, …).
+2. Save the **unedited** Create Layered Image output's `compositor_bboxes`
+   array as `layout.json`. For example, to extract it from a saved ComfyUI
+   history response, use
+   `jq -e --arg id "$prompt_id" --arg node "$node_id" '.[$id].outputs[$node].compositor_bboxes | arrays' history.json > layout.json`.
+   Keep history private. Each box gives the PNG's top-left x/y and width/height
+   in canvas pixels. If only offsets are available, the equivalent two-layer
+   format is `{"canvas":[1200,1500],"offsets":[[0,0],[240,300]]}`.
+3. Use Node 22, FFmpeg with libx264 and img2webp (macOS `brew install ffmpeg webp`).
+   Install the canvas dependency outside the workspace dependency tree.
+
+```bash
+skill=.claude/skills/managing-templates
+deps=scripts/.output/layer-cover-deps
+mkdir -p "$deps"
+npm install --prefix "$deps" --no-save @napi-rs/canvas@1.2.1
+export NODE_PATH="$PWD/$deps/node_modules"
+node "$skill/scripts/render_layer_cover.cjs" \
+  --source poster.png --layers layers --layout layout.json \
+  --title "Layer separation" --prefix scripts/.output/covers/poster --preview
+```
+
+Inspect the source, stack, grid and return PNGs. Check the order of similarly
+sized objects and verify that the headline stays readable. Remove `--preview`
+to export a silent 1080×1080 60 fps MP4 and a looping 480×480 `poster-1.webp`
+from the same 6.8-second sequence. Copy the approved WebP using the template ID.
+
+The default grid adapts to the number of PNGs, including the background.
+For art direction, pass `--grid path/to/grid.json`. Each optional `slots`
+entry is `[centerX, centerY, width, height]` on the 1080-square stage in PNG
+order. Supply one per PNG, keeping y bounds within 100–980. Use `{"dark":[1]}`
+to give light lettering at zero-based index 1 a dark backing in the automatic
+grid. The [18-layer example](../assets/layer-grid-18.json) puts the product
+at index 2 in the center and the headline at index 17 across the top.
+
+Run `node --test "$skill/scripts/test_render_layer_cover.cjs"` with the same
+`NODE_PATH` after renderer changes.
 
 ## Single animated comparison
 

@@ -1,6 +1,6 @@
 ---
 name: managing-templates
-description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, single-video before/after wipes, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
+description: "Create, register, submit or rename ComfyUI workflow templates. Add, replace, validate or audit template thumbnails and covers, including animated WebP, single-video before/after wipes, exploded PNG stacks, Nano Banana layered SVG, 3D rigging, low-poly and motion transfer previews. Handles template files, metadata, bundles, translations and package sync."
 ---
 
 # Managing Templates
@@ -52,6 +52,7 @@ Do not invent `FLUX 2` (space), `FLUX.3` / `Flux.3` (dot), or mixed casing (`Flu
 | Rename / change template slug / `old_name` → `new_name` | [Renaming a Template](#renaming-a-template) |
 | Add, replace or audit covers only | [Thumbnails](references/thumbnails.md) |
 | Export video covers or fix blocky animation | [Full-frame WebP export](references/thumbnails.md#animated-covers-from-video) |
+| Animate a raster layer stack from a flat image | [Exploded PNG layers](references/thumbnails.md#exploded-png-layers) |
 | Animate layered SVG artwork | [Layered SVG cover](references/layered-svg-cover.md) |
 | Show motion transfer, rigging or mesh topology | [3D covers](references/3d-covers.md) |
 
