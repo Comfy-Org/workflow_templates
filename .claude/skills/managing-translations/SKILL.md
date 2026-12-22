@@ -7,7 +7,7 @@ description: "Manages internationalization and translations for ComfyUI workflow
 
 ## Overview
 
-The repo supports 14 languages. The English master file is `templates/index.json`. Locale files follow the pattern `templates/index.{locale}.json`:
+The repo supports 15 languages. The English master file is `templates/index.json`. Locale files follow the pattern `templates/index.{locale}.json`:
 
 | Code | Language | File |
 |---|---|---|
@@ -25,6 +25,7 @@ The repo supports 14 languages. The English master file is `templates/index.json
 | fa | Persian | `templates/index.fa.json` |
 | it | Italian | `templates/index.it.json` |
 | he | Hebrew | `templates/index.he.json` |
+| de | German | `templates/index.de.json` |
 
 ## How Sync Works
 
