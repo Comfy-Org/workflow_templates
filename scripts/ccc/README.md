@@ -66,6 +66,24 @@ git diff --name-status \
 After syncing, update `last_synced_commit` to the template-tree commit you actually synced
 (not a CCC-only bookkeeping commit) and add the `change_ids` used.
 
+**Remote workflow-JSON hash guard (`scripts/ccc/workflow-hashes.json`).** Before a graph push,
+`sync_to_ccc.py` hashes the live remote UI (`download`) and API graphs and compares them with the
+committed baseline:
+
+```bash
+python3 scripts/ccc/ccc_sync.py hashes --write   # refresh baseline from live (admin/API key)
+python3 scripts/ccc/ccc_sync.py hashes           # check for drift; exit 1 when changed
+python3 scripts/ccc/ccc_sync.py push --stems …   # skips any drifted/missing-baseline stem
+```
+
+A stem is skipped with `remote workflow JSON changed since baseline …` (or `no workflow-hash
+baseline …`) and **no PUT is issued**; the report lists it under skipped. Pull/compare the live
+graph before overwriting, then rerun with `--accept-remote-graph-change` only after that decision.
+Cloud media records carry `content_hash`/`byte_size`/`file_version_uid`; the baseline file is the
+piece committed in the PR. A batch summary with skipped drift rows is an operator hand-off: decide
+per stem whether to pull the remote change into the repo, or explicitly overwrite it, then refresh
+`workflow-hashes.json`.
+
 Lower-level tools (`sync_to_ccc.py`, `pull_records.py`, `audit_map.py`) remain available; CI
 and one-off audits still call them directly.
 

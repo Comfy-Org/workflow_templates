@@ -25,6 +25,7 @@ import pull_records
 
 MAP_REL = Path("scripts/ccc/template-map.json")
 RECORDS_REL = Path("scripts/ccc/records.json")
+HASHES_REL = Path("scripts/ccc/workflow-hashes.json")
 DEFAULT_JOBS = 4
 
 
@@ -224,6 +225,8 @@ def run_sync_to_ccc(
     use_all: bool = False,
     refresh_covers: bool = False,
     allow_foreign: bool = False,
+    accept_remote_graph_change: bool = False,
+    hashes_path: Path | None = None,
     no_graph: bool = False,
     no_media: bool = False,
     no_samples: bool = False,
@@ -249,6 +252,10 @@ def run_sync_to_ccc(
         argv.append("--refresh-covers")
     if allow_foreign:
         argv.append("--allow-foreign")
+    if accept_remote_graph_change:
+        argv.append("--accept-remote-graph-change")
+    if hashes_path is not None:
+        argv += ["--hashes", str(hashes_path)]
     if no_graph:
         argv.append("--no-graph")
     if no_media:
@@ -543,6 +550,8 @@ def cmd_push(args: argparse.Namespace) -> int:
         use_all=use_all,
         refresh_covers=bool(getattr(args, "refresh_covers", False)),
         allow_foreign=bool(getattr(args, "allow_foreign", False)),
+        accept_remote_graph_change=bool(getattr(args, "accept_remote_graph_change", False)),
+        hashes_path=(resolve(repo, args.hashes) if getattr(args, "hashes", None) else None),
         no_graph=bool(getattr(args, "no_graph", False)),
         no_media=bool(getattr(args, "no_media", False)),
         no_samples=bool(getattr(args, "no_samples", False)),
@@ -584,6 +593,19 @@ def cmd_push(args: argparse.Namespace) -> int:
         })
         print(f"report: {args.report}")
     return 1 if failed else 0
+
+
+# ----------------------------------------------------------------------------- hashes
+def cmd_hashes(args: argparse.Namespace) -> int:
+    """Snapshot/verify remote workflow JSON SHA-256 hashes (workflow_hashes.py)."""
+    import workflow_hashes
+    out = resolve(args.repo, args.hashes if getattr(args, "hashes", None) else HASHES_REL)
+    argv = ["snapshot" if args.write else "check", "--out", str(out), "--jobs", str(args.jobs)]
+    if args.stems:
+        argv += ["--stems", *args.stems]
+    if args.write:
+        argv.append("--write")
+    return workflow_hashes.main(argv)
 
 
 # ----------------------------------------------------------------------------- CLI
@@ -651,11 +673,25 @@ def main(argv: list[str] | None = None) -> int:
                         help="field backfill only: skip the UI->API conversion and graph upload")
     p_push.add_argument("--allow-foreign", action="store_true",
                         help="write a page whose draft holds an unpublished edit we did not write")
+    p_push.add_argument("--accept-remote-graph-change", action="store_true",
+                        help="overwrite a workflow JSON whose remote SHA-256 differs from the "
+                             "baseline (only after inspecting/pulling the remote change)")
+    p_push.add_argument("--hashes", type=Path, default=None,
+                        help="workflow JSON hash baseline (default: scripts/ccc/workflow-hashes.json)")
     p_push.add_argument("--refresh-covers", action="store_true",
                         help="re-upload covers from templates/<stem>-1.webp (and -2.webp "
                              "for compareSlider); repo file as-is for hero/thumbnail")
     _add_write_flags(p_push)
     p_push.set_defaults(func=cmd_push)
+
+    p_hashes = sub.add_parser("hashes", help="verify or refresh the remote workflow JSON hash baseline")
+    p_hashes.add_argument("--write", action="store_true",
+                          help="snapshot live UI/API graph hashes into scripts/ccc/workflow-hashes.json")
+    p_hashes.add_argument("--stems", nargs="*", default=[],
+                          help="limit to these template stems")
+    p_hashes.add_argument("--jobs", type=int, default=8)
+    p_hashes.add_argument("--hashes", type=Path, default=None)
+    p_hashes.set_defaults(func=cmd_hashes)
 
     args = ap.parse_args(argv)
     return args.func(args)

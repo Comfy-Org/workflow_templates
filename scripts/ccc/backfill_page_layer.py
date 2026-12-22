@@ -599,9 +599,20 @@ def cmd_forms(args):
             d = draft_doc(uid)
             if form_complete(d):
                 stats["already"] += 1; log({"uid": uid, "status": "already"}); continue
+            # Cloud Run form is only valid for templates offered on Cloud (cloud_templates surface +
+            # works_on_cloud). Local-only / license-restricted templates may carry examples but no form.
+            if not ("cloud_templates" in (d.get("available_surfaces") or []) and d.get("works_on_cloud") is True):
+                stats["skip_not_cloud_runnable"] += 1
+                log({"uid": uid, "title": d.get("title"), "status": "skip", "reason": "not cloud-runnable (no cloud_templates surface or works_on_cloud != true)"})
+                continue
             # complete form except runnable flag: no graph work needed
             if (d.get("inputs") and d.get("inputBindings") and (d.get("inputSchema") or {}).get("properties")
                     and isinstance(d.get("outputs"), list) and d.get("outputs") and d.get("runnable") is not True):
+                wv0 = (d.get("workflow_versions") or [{}])[0] if d.get("workflow_versions") else {}
+                if not (isinstance(wv0, dict) and wv0.get("api")):
+                    stats["skip_download_only"] += 1
+                    log({"uid": uid, "title": d.get("title"), "status": "skip", "reason": "no API workflow file (download-only page cannot offer Run)"})
+                    continue
                 out = {k: v for k, v in d.items() if k not in SERVER}
                 out["runnable"] = True
                 out["change_id"] = change

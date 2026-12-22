@@ -328,6 +328,20 @@ class Catalog:
             files = {"file": (path.name, fh.read())}
         return self.call("PUT", f"/draft/media/{media_uid}/file", files=files, idem=idem, data=data)
 
+    def media(self, ref):
+        """Fetch a catalog media JSON (workflow graph) for hash verification."""
+        if not isinstance(ref, dict) or not ref.get("id") or not ref.get("file_version_uid"):
+            return None
+        status, text = self.abs_get(
+            f"{self.base}/media/{ref['id']}/{ref['file_version_uid']}"
+        )
+        if status != 200:
+            return None
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError:
+            return None
+
     def preview_ok(self, draft_rev, ref) -> bool:
         fv = ref.get("file_version_uid")
         if not fv:
@@ -375,6 +389,13 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def graph_sha(graph) -> str:
+    """Canonical SHA-256 of a parsed workflow JSON (same shape as workflow_hashes.py)."""
+    return hashlib.sha256(
+        json.dumps(graph, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
 
 
 # index.json → catalog field pairs. Fill-only: write the index value only when the catalog
@@ -623,7 +644,8 @@ class Syncer:
                  records: dict | None = None, force_media: bool = False,
                  refresh_covers: bool = False, allow_foreign: bool = False,
                  no_graph: bool = False, no_media: bool = False,
-                 no_samples: bool = False):
+                 no_samples: bool = False, hash_baseline: dict | None = None,
+                 accept_remote_graph_change: bool = False):
         self.repo = repo
         self.cat = cat
         self.change_id = change_id
@@ -664,6 +686,11 @@ class Syncer:
         # ("empty or oversized upload"), which would block the field write for that record.
         # `--no-samples` (implied by `--no-media`) records the fields and leaves attachments be.
         self.no_samples = no_samples or no_media
+        # Remote workflow-JSON hash guard (scripts/ccc/workflow-hashes.json from workflow_hashes.py).
+        # A remote UI/API graph that differs from the last baseline is skipped, never overwritten
+        # unless the operator explicitly passes --accept-remote-graph-change.
+        self.hash_baseline = hash_baseline or {}
+        self.accept_remote_graph_change = accept_remote_graph_change
         self._oi = None
         self._oi_loaded = False
         self._oi_lock = threading.Lock()
@@ -1122,6 +1149,50 @@ class Syncer:
                              "source": "draft"})
         return hits
 
+    def _remote_graph_drift(self, stem: str, uid: str) -> str | None:
+        base = (self.hash_baseline or {}).get(stem)
+        if not isinstance(base, dict) or not base:
+            return (f"no workflow-hash baseline for {stem}; run "
+                    "`python3 scripts/ccc/workflow_hashes.py snapshot --write` (or inspect live "
+                    "workflow JSON and pass --accept-remote-graph-change after a decision)")
+        try:
+            live = self.cat.live_record(uid)
+        except BaseException as exc:  # noqa: BLE001 - a read failure must stop this record
+            return f"cannot read live workflow JSON for hash check: {exc}"
+        if isinstance(live, dict) and isinstance(live.get("data"), dict):
+            live = live["data"]
+        versions = live.get("workflow_versions") or []
+        version = versions[0] if versions else {}
+        diffs = []
+        for key in ("api", "download"):
+            ref = version.get(key) if isinstance(version, dict) else None
+            b_sha = base.get(f"{key}_sha")
+            if not ref:
+                if b_sha:
+                    diffs.append(f"{key} graph removed since baseline")
+                continue
+            if not ref.get("id") or not ref.get("file_version_uid"):
+                diffs.append(f"{key} graph reference is incomplete")
+                continue
+            if b_sha is None:
+                diffs.append(f"{key} graph has no baseline hash")
+                continue
+            fv = ref.get("file_version_uid")
+            if fv and base.get(f"{key}_file_version_uid") == fv:
+                continue
+            graph = self.cat.media(ref)
+            if graph is None:
+                diffs.append(f"{key} graph unreadable")
+                continue
+            cur = graph_sha(graph)
+            if cur != b_sha:
+                diffs.append(f"{key} SHA-256 changed on CCC ({b_sha[:12]} -> {cur[:12]})")
+        if not diffs:
+            return None
+        return ("remote workflow JSON changed since baseline: " + "; ".join(diffs)
+                + " — pull/compare before overwriting; rerun with "
+                  "--accept-remote-graph-change only after an explicit decision")
+
     def _plan(self, stem: str) -> dict:
         entry = self.index.get(stem)
         if not entry:
@@ -1142,6 +1213,11 @@ class Syncer:
         if held_by and not self.allow_foreign and not is_our_change_id(held_by):
             return {"stem": stem, "status": "skipped", "uid": uid, "slug": slug,
                     "reason": f"draft holds {held_by} (an unpublished edit we did not write)"}
+        if uid and not self.no_graph and not self.accept_remote_graph_change:
+            drift = self._remote_graph_drift(stem, uid)
+            if drift:
+                return {"stem": stem, "status": "skipped", "uid": uid, "slug": slug,
+                        "reason": drift}
         if uid is None:
             clash = self.live_clash(slug_for_title(fields["title"], stem), fields["title"])
             if clash:
@@ -1572,6 +1648,11 @@ def main(argv: list[str] | None = None) -> int:
                     help="do not convert or upload the API graph (field backfill runs)")
     ap.add_argument("--allow-foreign", action="store_true",
                     help="write a record whose draft holds an unpublished edit we did not write")
+    ap.add_argument("--hashes", default="scripts/ccc/workflow-hashes.json", type=Path,
+                    help="committed workflow JSON SHA-256 baseline (workflow_hashes.py)")
+    ap.add_argument("--accept-remote-graph-change", action="store_true",
+                    help="overwrite a remote workflow JSON whose SHA-256 differs from the "
+                         "baseline (only after the operator inspected/pulled the remote change)")
     ap.add_argument("--refresh-covers", action="store_true",
                     help="re-upload covers from templates/<stem>-1.webp (and -2.webp as "
                          "thumbnail_comparison when the template is a compareSlider). Off by "
@@ -1627,6 +1708,17 @@ def main(argv: list[str] | None = None) -> int:
             print("WARNING catalog_owned names fields this tool never writes: "
                   + ", ".join(typos[:10]))
 
+    hash_path = args.hashes if args.hashes.is_absolute() else args.repo / args.hashes
+    hash_baseline = {}
+    if hash_path.exists():
+        raw = json.loads(hash_path.read_text())
+        hash_baseline = {k: v for k, v in raw.items()
+                         if not k.startswith("_") and isinstance(v, dict)}
+        print(f"workflow-hash baseline: {len(hash_baseline)} template(s) from {hash_path}")
+    else:
+        print(f"workflow-hash baseline: {hash_path} missing — existing workflow JSON pushes "
+              "will be skipped until `workflow_hashes.py snapshot --write` is run")
+
     records = {}
     records_path = args.records if args.records.is_absolute() else args.repo / args.records
     if records_path.exists():
@@ -1642,7 +1734,9 @@ def main(argv: list[str] | None = None) -> int:
                     force_media=args.force_media or bool(args.changed_files),
                     refresh_covers=args.refresh_covers,
                     allow_foreign=args.allow_foreign, no_graph=args.no_graph,
-                    no_media=args.no_media, no_samples=args.no_samples)
+                    no_media=args.no_media, no_samples=args.no_samples,
+                    hash_baseline=hash_baseline,
+                    accept_remote_graph_change=args.accept_remote_graph_change)
     syncer.bulk = len(stems) > 10          # one live sweep instead of a search per stem
     syncer.draft_bulk = len(stems) > 3     # one staging sweep instead of a search per stem
     print(f"object_info: {'loaded' if syncer.object_info() else 'UNAVAILABLE'}")
