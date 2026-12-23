@@ -46,10 +46,11 @@ unchanged for ordinary blueprint changes.
 ### Comfy Content Catalog (CCC)
 
 - Follow [ccc-sync](.claude/skills/ccc-sync/SKILL.md) and the [sync guide](scripts/ccc/README.md).
-  Preview changes first. Keep `CCC_API_KEY` out of prompts, diffs and logs.
+  Preview changes first. The Actions secret `LIN_COMFY_API_KEY` attributes automated
+  CCC saves to Lin. Local commands use `CCC_API_KEY`. Keep keys out of prompts, diffs and logs.
 - Offline checks do not write drafts. Request `sync-to-ccc` only for an authorized
   same-repository PR to `main`. Both author and labeler must be repository admins
-  or active Comfy-Org members. Normally a human with push access other than the
+  or public Comfy-Org members. Normally a human with push access other than the
   author must approve the current commit. See [eligibility and exceptions](scripts/ccc/README.md#sync-a-pull-request).
   Refer fork PRs to a maintainer for manual sync.
 - Only the top-level UID in `template-map.json` is writable. Keep

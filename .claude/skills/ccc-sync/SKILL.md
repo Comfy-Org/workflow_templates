@@ -21,8 +21,9 @@ for dependencies and the read-only `status` command. Graph conversion may need `
 
 Use a Comfy Account that already has CCC access. Create a key on the
 [Comfy API Keys page](https://platform.comfy.org/profile/api-keys) while signed in
-to that account. Set `CCC_API_KEY` privately as a local environment variable or
-a repository Actions secret for PR sync. See [Configuration](../../../scripts/ccc/README.md#configuration).
+to that account. Set `CCC_API_KEY` privately for local commands. PR automation
+uses the single Actions secret `LIN_COMFY_API_KEY`. CCC attributes automated
+draft updates to Lin (`comfyui-wiki`). See [Configuration](../../../scripts/ccc/README.md#configuration).
 
 Start with a preview. Apply `--write` only for the requested direction and scope.
 A pull writes local files. A create or push changes shared CCC drafts. Publishing
@@ -95,12 +96,12 @@ Keep reports local. Advance the manual watermark only after reconciling the full
   `ccc-drafts.yml` uses the **base branch** tools to write drafts before merge.
   A release label or Git tag does not request a sync.
 - Check for a same-repository, non-draft PR targeting `main` with `sync-to-ccc`.
-  Both author and latest labeler must each be a repository admin or active
+  Both author and latest labeler must each be a repository admin or public
   Comfy-Org member. Normally GitHub must report `APPROVED` and a human reviewer
   other than the author with push access must approve the current head SHA.
   Recheck approval after each push.
   See [PR eligibility](../../../scripts/ccc/README.md#sync-a-pull-request) for
-  private membership, reviewer requirements and the narrow self-sync exception.
+  public membership, reviewer requirements and the narrow self-sync exception.
 - Inspect the run and the bot commit on the PR branch for mappings and
   per-template results in `template-map.json`. A failed run
   can still have saved drafts. Avoid a manual push to bypass an eligibility failure.

@@ -24,16 +24,12 @@ def personal_review_exception(author, labeler):
     )
 
 
-def api(path, *, paginate=False, org_token=None):
-    """Use the organization credential only for a membership lookup."""
+def api(path, *, paginate=False):
+    """Use the built-in workflow token for all GitHub checks."""
     command = ["gh", "api", path]
     if paginate:
         command.extend(["--paginate", "--slurp"])
-    env = os.environ.copy()
-    env.pop("CCC_ORG_READ_TOKEN", None)
-    if org_token:
-        env["GH_TOKEN"] = org_token
-    result = subprocess.run(command, env=env, capture_output=True, text=True, check=True)
+    result = subprocess.run(command, capture_output=True, text=True, check=True)
     return json.loads(result.stdout) if result.stdout.strip() else None
 
 
@@ -48,14 +44,6 @@ def eligible(user):
     except subprocess.CalledProcessError:
         # A member without repository access can still qualify through the organization.
         pass
-    token = os.environ.get("CCC_ORG_READ_TOKEN")
-    if token:
-        try:
-            membership = api(f"orgs/{ORG}/memberships/{login}", org_token=token)
-            if membership.get("state") == "active" and membership["user"]["id"] == user["id"]:
-                return True
-        except subprocess.CalledProcessError:
-            pass
     try:
         # GitHub returns 204 for a public member and 404 otherwise.
         return api(f"orgs/{ORG}/public_members/{login}") is None
@@ -90,11 +78,8 @@ query($number: Int!) {
 
 def approved(number, sha, author, exception=False):
     """GitHub can retain an approval across pushes. Require one for the actual head."""
-    env = os.environ.copy()
-    env.pop("CCC_ORG_READ_TOKEN", None)
     raw = subprocess.check_output(
         ["gh", "api", "graphql", "-f", f"query={REVIEW_QUERY}", "-F", f"number={number}"],
-        env=env,
         text=True,
     )
     pr = json.loads(raw)["data"]["repository"]["pullRequest"]
@@ -137,8 +122,7 @@ def authorize(number, sha, branch):
     for role, user in (("PR author", pr["user"]), ("labeler", actor)):
         if not eligible(user):
             raise SystemExit(
-                f"CCC denied: cannot verify {role} as repository admin or active {ORG} member. "
-                "For private membership, configure CCC_ORG_READ_TOKEN with Members read access."
+                f"CCC denied: cannot verify {role} as a repository admin or public {ORG} member."
             )
     exception = personal_review_exception(pr["user"], actor)
     if not approved(number, sha, pr["user"]["login"], exception):

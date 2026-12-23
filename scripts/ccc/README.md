@@ -45,15 +45,14 @@ triggered the run. Pushes and re-runs by others require normal approval. An acti
 checks, graph protection, merge requirements and catalog publication unchanged.
 
 Both the PR author and the person who last applied `sync-to-ccc` must independently be
-repository admins or active Comfy-Org members. This is checked again on each run using the
+repository admins or public Comfy-Org members. This is checked again on each run using the
 PR timeline. Removing and re-adding the label replaces the previous authorization. A write,
 maintain or triage role alone does not qualify. Bots, forks and unverified users are denied.
 The workflow gates synchronization. GitHub still controls who can attach labels.
 
-Public membership and admin access can be verified with the workflow token. To recognize
-private members, set the Actions secret `CCC_ORG_READ_TOKEN` to a Comfy-Org token with
-**Members: read**. Only the authorization step receives it. The CCC key is passed separately
-to the sync step after authorization.
+GitHub's built-in workflow token checks repository permissions, public organization
+membership and reviews. A private membership alone cannot be verified. If either
+person is ineligible, ask a maintainer to review the changes and sync manually.
 
 The workflow runs the base branch version of the sync tools. It reads only data blobs
 from the PR. The change set includes new templates, workflow JSON edits, cover replacements
@@ -376,8 +375,14 @@ Sign in with a **Comfy Account that has CCC access** and create a key on the
 [Comfy API Keys page](https://platform.comfy.org/profile/api-keys). Creating a key
 does not grant the account access to CCC.
 
-For labeled PRs, store the key as a repository Actions secret named `CCC_API_KEY`.
-For local commands, set it as an environment variable with the same name.
+For labeled PRs, configure one [repository Actions secret](https://github.com/Comfy-Org/workflow_templates/settings/secrets/actions)
+named `LIN_COMFY_API_KEY`. Lin (`comfyui-wiki`) owns this key. CCC attributes every
+automated draft save to Lin, regardless of who authored, labeled or approved the PR.
+GitHub Actions commits the mapping changes to the PR as `github-actions[bot]`.
+
+Only the authorized sync step receives the key. It passes the same value as
+`CCC_API_KEY` and `COMFY_CLOUD_API_KEY` for the sync script and converter.
+For local commands, set `CCC_API_KEY` to your own authorized Comfy account key.
 Keep the key out of commits, logs and PR descriptions.
 
 | name | value |

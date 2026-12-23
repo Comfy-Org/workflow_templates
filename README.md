@@ -360,7 +360,7 @@ flowchart TD
    the author's preview. **CCC offline checks** validate files and scripts only.
 2. **Maintainer** — For automatic sync, the PR must be open and ready for review.
    Both the author and whoever last applied `sync-to-ccc` must be repository admins
-   or active Comfy-Org members. Normally a human with push access other than the
+   or public Comfy-Org members. Normally a human with push access other than the
    author must approve the latest commit. Labeling and approval work in either order.
    New pushes recheck eligibility. See [rules and exceptions](scripts/ccc/README.md#sync-a-pull-request).
 3. **Maintainer** — Check **Sync CCC drafts** and the bot's writeback on the PR
@@ -394,7 +394,12 @@ Template contributors can submit a PR without a key. If you need catalog access,
 contact a catalog maintainer. For a [first read-only check](scripts/ccc/README.md#first-local-check),
 sign in with a Comfy Account that already has CCC access,
 [create an API key](https://platform.comfy.org/profile/api-keys) and set `CCC_API_KEY`
-privately. PR automation uses the [repository Actions secret](scripts/ccc/README.md#configuration).
+privately for local commands.
+
+PR automation uses one [repository Actions secret](scripts/ccc/README.md#configuration),
+`LIN_COMFY_API_KEY`. It belongs to Lin (`comfyui-wiki`). **CCC records automated
+draft updates under Lin’s Comfy account**, whoever opened or approved the PR.
+GitHub Actions commits sync results to the PR as `github-actions[bot]`.
 Never paste a key into a PR or an agent prompt.
 
 ## Repository skills

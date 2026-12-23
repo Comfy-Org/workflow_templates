@@ -29,7 +29,6 @@ def test_latest_application_wins_across_pages():
 
 @pytest.mark.parametrize("permission", ["admin", "maintain", "write", "triage", "read", "none"])
 def test_only_admin_qualifies_without_membership(monkeypatch, permission):
-    monkeypatch.delenv("CCC_ORG_READ_TOKEN", raising=False)
     lookup = Mock(
         side_effect=[
             {"permission": permission, "user": AUTHOR},
@@ -40,26 +39,11 @@ def test_only_admin_qualifies_without_membership(monkeypatch, permission):
     assert auth.eligible(AUTHOR) is (permission == "admin")
 
 
-@pytest.mark.parametrize("state", ["active", "pending"])
-def test_private_membership(monkeypatch, state):
-    monkeypatch.setenv("CCC_ORG_READ_TOKEN", "org-read")
-    lookup = Mock(
-        side_effect=[
-            {"permission": "write"},
-            {"state": state, "user": AUTHOR},
-            subprocess.CalledProcessError(1, "gh"),
-        ]
-    )
-    monkeypatch.setattr(auth, "api", lookup)
-    assert auth.eligible(AUTHOR) is (state == "active")
-    assert lookup.call_args_list[1].kwargs == {"org_token": "org-read"}
-
-
 def test_public_member_and_bots(monkeypatch):
-    monkeypatch.delenv("CCC_ORG_READ_TOKEN", raising=False)
     lookup = Mock(side_effect=[{"permission": "write"}, None])
     monkeypatch.setattr(auth, "api", lookup)
     assert auth.eligible(AUTHOR)
+    lookup.assert_called_with("orgs/Comfy-Org/public_members/author")
     assert not auth.eligible(dict(AUTHOR, type="Bot"))
     assert not auth.eligible(None)
 
@@ -189,3 +173,13 @@ def test_personal_exception(
     response = auth.json.dumps({"data": {"repository": {"pullRequest": review}}})
     monkeypatch.setattr(subprocess, "check_output", Mock(return_value=response))
     assert auth.authorize(1, "head", "branch") is allowed
+
+
+def test_draft_workflow_uses_one_personal_secret_only_after_authorization():
+    workflow = Path(__file__).resolve().parents[2] / ".github/workflows/ccc-drafts.yml"
+    checks, sync = workflow.read_text().split("- name: Sync draft records")
+    assert "secrets." not in checks
+    assert "steps.final_guard.outputs.run == 'true'" in sync
+    assert sync.count("secrets.") == 2
+    for name in ("CCC_API_KEY", "COMFY_CLOUD_API_KEY"):
+        assert name + ": ${{ secrets.LIN_COMFY_API_KEY }}" in sync

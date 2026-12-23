@@ -66,7 +66,6 @@ jobs:
         id: guard
         env:
           GH_TOKEN: ${{ github.token }}
-          CCC_ORG_READ_TOKEN: ${{ secrets.CCC_ORG_READ_TOKEN }}
         run: python -I scripts/ccc/authorize_pr.py
       - name: Install conversion dependencies
         if: steps.guard.outputs.run == 'true'
@@ -81,14 +80,14 @@ jobs:
         id: final_guard
         env:
           GH_TOKEN: ${{ github.token }}
-          CCC_ORG_READ_TOKEN: ${{ secrets.CCC_ORG_READ_TOKEN }}
         run: python -I scripts/ccc/authorize_pr.py
       - name: Sync draft records
         id: sync
         if: steps.final_guard.outputs.run == 'true'
         env:
-          CCC_API_KEY: ${{ secrets.CCC_API_KEY }}
-          COMFY_CLOUD_API_KEY: ${{ secrets.CCC_API_KEY }}
+          # Lin owns this key. CCC attributes every automated draft save to Lin.
+          CCC_API_KEY: ${{ secrets.LIN_COMFY_API_KEY }}
+          COMFY_CLOUD_API_KEY: ${{ secrets.LIN_COMFY_API_KEY }}
         run: |
           python scripts/ccc/pr_sync.py --pr "$PR" --base "$BASE" --head "$HEAD_SHA" --write
       - name: Commit verified mappings and observations even on partial failure
