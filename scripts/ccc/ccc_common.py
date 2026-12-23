@@ -164,35 +164,27 @@ TEMPLATE_SURFACES = ("cloud_templates", "local_templates")
 
 # Pinned Comfy-Org/desktop-nodes package IDs (lowercased) and node classes allowed on
 # Desktop-only `local_templates` workflows (`includeOnDistributions == ["desktop"]`),
-# matching `allowsDesktopCustomNodes` in `services/catalog/ccc/template_graph.go`.
-DESKTOP_CUSTOM_NODE_PACKAGES = frozenset({
-    "desktop-nodes",
-    "comfyui-desktop-nodes",
-    "comfy-org/desktop-nodes",
-})
-DESKTOP_CUSTOM_NODE_CLASSES = frozenset({
-    "DesktopClipboardImage",
-    "DesktopLoadImage",
-    "DesktopLoadVideo",
-    "DesktopModelDownloader",
-    "DesktopNotification",
-    "DesktopOpenFolder",
-    "DesktopSaveImage",
-    "DesktopSaveVideo",
-    "DesktopScreenCapture",
-    "DesktopSystemInfo",
-})
+# mirroring `services/catalog/ccc/desktopnodes/nodes.json` in Comfy-Org/cloud.
+# Intentionally ships empty (fail-closed) until a real `Comfy-Org/desktop-nodes` release
+# is pinned in both repos.
+DESKTOP_CUSTOM_NODE_PACKAGES: frozenset[str] = frozenset()
+DESKTOP_CUSTOM_NODE_CLASSES: frozenset[str] = frozenset()
 
 
-def _is_desktop_custom_node_ref(item: object) -> bool:
+def _is_desktop_custom_node_ref(
+    item: object,
+    *,
+    desktop_node_packages: frozenset[str] = DESKTOP_CUSTOM_NODE_PACKAGES,
+    desktop_node_classes: frozenset[str] = DESKTOP_CUSTOM_NODE_CLASSES,
+) -> bool:
     if not isinstance(item, str):
         return False
     trimmed = item.strip()
     if not trimmed:
         return False
     return (
-        trimmed.lower() in DESKTOP_CUSTOM_NODE_PACKAGES
-        or trimmed in DESKTOP_CUSTOM_NODE_CLASSES
+        trimmed.lower() in desktop_node_packages
+        or trimmed in desktop_node_classes
     )
 
 
@@ -200,6 +192,9 @@ def _allows_desktop_custom_nodes(
     listed: list[str],
     requires: object,
     custom: object,
+    *,
+    desktop_node_packages: frozenset[str] = DESKTOP_CUSTOM_NODE_PACKAGES,
+    desktop_node_classes: frozenset[str] = DESKTOP_CUSTOM_NODE_CLASSES,
 ) -> bool:
     if not listed or any(d != "desktop" for d in listed):
         return False
@@ -210,10 +205,22 @@ def _allows_desktop_custom_nodes(
         declared.extend(requires)
     if isinstance(custom, (list, tuple)):
         declared.extend(custom)
-    return bool(declared) and all(_is_desktop_custom_node_ref(pkg) for pkg in declared)
+    return bool(declared) and all(
+        _is_desktop_custom_node_ref(
+            pkg,
+            desktop_node_packages=desktop_node_packages,
+            desktop_node_classes=desktop_node_classes,
+        )
+        for pkg in declared
+    )
 
 
-def available_surfaces_for(entry: dict | None) -> list[str]:
+def available_surfaces_for(
+    entry: dict | None,
+    *,
+    desktop_node_packages: frozenset[str] = DESKTOP_CUSTOM_NODE_PACKAGES,
+    desktop_node_classes: frozenset[str] = DESKTOP_CUSTOM_NODE_CLASSES,
+) -> list[str]:
     """Catalog surfaces a template should appear on (policy 2026-12-09).
 
     Base is `["hub"]`, plus up to two derived template surfaces:
@@ -232,8 +239,8 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     * otherwise `cloud_templates` needs `"cloud"`, and `local_templates` needs one of
       local/desktop/mac/windows;
     * `local_templates` excludes templates that require custom nodes, except Desktop-only
-      templates (`includeOnDistributions == ["desktop"]`) that only reference
-      `Comfy-Org/desktop-nodes` (`allowsDesktopCustomNodes`).
+      templates (`includeOnDistributions == ["desktop"]`) whose declared packages/classes are
+      in the pinned `Comfy-Org/desktop-nodes` allowlist (currently an empty stub until pinned).
 
     `desktop_starters` (the starter list on the Comfy Desktop Home screen) is checked by default
     per operator policy: every template gets it unless it needs custom nodes or is cloud-only.
@@ -258,7 +265,13 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     )
     allows_local = not listed or any(d in LOCAL_DISTRIBUTIONS for d in listed)
     allows_cloud = not listed or "cloud" in listed
-    allows_desktop_custom = _allows_desktop_custom_nodes(listed, requires, custom)
+    allows_desktop_custom = _allows_desktop_custom_nodes(
+        listed,
+        requires,
+        custom,
+        desktop_node_packages=desktop_node_packages,
+        desktop_node_classes=desktop_node_classes,
+    )
     surfaces = ["hub"]
     if allows_cloud:
         surfaces.append("cloud_templates")

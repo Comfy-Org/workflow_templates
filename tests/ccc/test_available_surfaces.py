@@ -88,6 +88,16 @@ class TestAvailableSurfacesFor:
             {"includeOnDistributions": ["local"], "requiresCustomNodes": ["pkg"]}
         ) == ["hub"]
 
+    def test_default_desktop_allowlist_is_empty_stub(self):
+        assert common.DESKTOP_CUSTOM_NODE_PACKAGES == frozenset()
+        assert common.DESKTOP_CUSTOM_NODE_CLASSES == frozenset()
+        assert common.available_surfaces_for(
+            {
+                "includeOnDistributions": ["desktop"],
+                "requiresCustomNodes": ["desktop-nodes"],
+            }
+        ) == ["hub"]
+
     @pytest.mark.parametrize(
         "desktop_pkg",
         [
@@ -95,15 +105,23 @@ class TestAvailableSurfacesFor:
             "comfyui-desktop-nodes",
             "comfy-org/desktop-nodes",
             "Comfy-Org/desktop-nodes",
-            "DesktopLoadImage",
+            "FixtureDesktopLoadImage",
         ],
     )
     def test_desktop_only_with_desktop_nodes_keeps_local_templates_eligible(self, desktop_pkg):
+        fixture_pkgs = frozenset({
+            "desktop-nodes",
+            "comfyui-desktop-nodes",
+            "comfy-org/desktop-nodes",
+        })
+        fixture_classes = frozenset({"FixtureDesktopLoadImage"})
         assert common.available_surfaces_for(
             {
                 "includeOnDistributions": ["desktop"],
                 "requiresCustomNodes": [desktop_pkg],
-            }
+            },
+            desktop_node_packages=fixture_pkgs,
+            desktop_node_classes=fixture_classes,
         ) == ["hub", "local_templates"]
 
     @pytest.mark.parametrize(
@@ -147,7 +165,10 @@ class TestAvailableSurfacesFor:
     def test_desktop_nodes_rejected_from_local_templates_when_not_exclusively_desktop(
         self, entry, expected
     ):
-        assert common.available_surfaces_for(entry) == expected
+        fixture_pkgs = frozenset({"desktop-nodes"})
+        assert common.available_surfaces_for(
+            entry, desktop_node_packages=fixture_pkgs
+        ) == expected
 
 
 class TestReconcileAvailableSurfaces:
@@ -249,7 +270,21 @@ class TestSyncerBuildFieldsSurfaces:
         assert "available_surfaces" not in fields
         assert syncer.held["image_flux2"] == ["available_surfaces"]
 
-    def test_update_preserves_local_templates_for_desktop_only_desktop_nodes_record(self):
+    def test_update_preserves_local_templates_for_desktop_only_desktop_nodes_record(
+        self, monkeypatch
+    ):
+        monkeypatch.setattr(
+            common,
+            "DESKTOP_CUSTOM_NODE_PACKAGES",
+            frozenset({"comfy-org/desktop-nodes"}),
+        )
+        # Rebind default parameter via wrapper or patch helper for Syncer call
+        orig = common.available_surfaces_for
+        monkeypatch.setattr(
+            common,
+            "available_surfaces_for",
+            lambda e: orig(e, desktop_node_packages=frozenset({"comfy-org/desktop-nodes"})),
+        )
         syncer = _make_syncer()
         entry = _base_entry(
             includeOnDistributions=["desktop"],

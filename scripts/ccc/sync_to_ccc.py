@@ -891,13 +891,13 @@ class Syncer:
         itself. Repo-authoritative fields (`min_comfyui_version`, `include_on_distributions`)
         always take the index value when present. `works_on_cloud` is derived
         (see `common.works_on_cloud_for`); a ledger `works_on_cloud` override wins.
-        `available_surfaces` is derived (see `common.available_surfaces_for`): on create the
-        full list is written; on update only a template surface the rule says belongs (and the
-        record lacks) is ever added — never removing hub or any surface a person set by hand.
-        `desktop_starters` is opt-in (ticked in comfy.org/admin): the rule never adds it, and a
-        record that already carries it keeps it untouched. `sort_order` is the template's
-        position inside its category in index.json, fill-only, because the Templates windows
-        order by it.
+        `available_surfaces` is derived (see `common.available_surfaces_for` and
+        `common.reconcile_available_surfaces`): on create the full list is written; on update the
+        derived template surfaces (`cloud_templates`, `local_templates`) are reconciled (adding
+        missing ones and stripping disallowed ones so `/draft/publish` never rejects the record),
+        while never removing `hub`, `desktop_starters`, or any human-curated surface. `sort_order`
+        is the template's position inside its category in index.json, fill-only, because the
+        Templates windows order by it.
 
         A map entry may additionally say `catalog_owned: [...]`: those fields are authored on
         comfy.org and are dropped here, so the sync can never replace them with older repo text.

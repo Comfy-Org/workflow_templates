@@ -170,8 +170,9 @@ earlier shape ran the sync on push to main behind `CCC_SYNC_ENABLED` + `secrets.
 which was never set, so every run only printed "CCC_API_KEY is not set — the sync was skipped".
 
 `.github/workflows/sync-to-ccc.yml` is therefore an offline check on pull requests: the scripts
-must compile, the ledger must load, every ledger stem must still exist in `templates/index.json`,
-and every entry must carry a uid. It never talks to the catalog.
+must compile, `pytest tests/ccc` (covering surface reconciliation and `taxonomy.toml`) must pass,
+the ledger must load, every ledger stem must still exist in `templates/index.json`, and every
+entry must carry a uid. It never talks to the catalog.
 
 ## Repository configuration
 
@@ -272,20 +273,19 @@ save is never refused with "include_on_distributions keeps this template off <su
 
 | entry | `cloud_templates` | `local_templates` | `desktop_starters` |
 |---|---|---|---|
-| absent / `null` / `[]` | yes | yes (unless custom nodes) | never (admin-only) |
-| `["cloud"]` | yes | no | never (admin-only) |
-| `["local"]` / `["mac"]` / `["windows"]` / `["desktop"]` | no | yes (unless custom nodes) | never (admin-only) |
-| needs custom nodes | yes | **no** (Local hides those, and the catalog rejects it) | never (admin-only) |
+| absent / `null` / `[]` | yes | yes (unless custom nodes) | default on create (unless custom nodes) |
+| `["cloud"]` | yes | no | no |
+| `["local"]` / `["mac"]` / `["windows"]` / `["desktop"]` | no | yes (unless custom nodes) | default on create (unless custom nodes) |
+| needs custom nodes | yes (unless local-only) | **no**, except Desktop-only (`["desktop"]`) templates referencing only pinned `Comfy-Org/desktop-nodes` (currently an empty allowlist stub until pinned) | no |
 
-`desktop_starters` is **opt-in**: a person ticks it in `comfy.org/admin`, and the sync never derives
-or adds it (`hub` is always written). A record that already carries `desktop_starters` keeps it —
-the update merge below never removes it. (The 2026-12-11 backfill derived it for every
-non-custom-node template and had to be reverted on 39 pages.)
-
-On update the sync only ever **adds** a surface the record lacks; it never removes one a person
-ticked in the admin — with one derived exception: `cloud_templates` follows `works_on_cloud`, so a
-template the ledger marks `works_on_cloud: false` (an OSS/local template that Cloud cannot run yet)
-loses that surface. Everything else stays.
+On update, `ccc_common.reconcile_available_surfaces` reconciles the two derived template surfaces
+(`cloud_templates` and `local_templates`) against `available_surfaces_for` and `works_on_cloud`:
+it adds missing derived surfaces AND removes a derived template surface when it is disallowed (for
+example, removing `cloud_templates` when `works_on_cloud: false` or `includeOnDistributions`
+excludes `"cloud"`, or removing `local_templates` when `includeOnDistributions` excludes local
+distributions or the template requires custom nodes) so `/draft/publish` never rejects the record.
+Non-template surfaces (`hub`, `desktop_starters`, and any other human-curated surface ticked in the
+admin) are never removed by an update.
 
 `sort_order` is the template's position inside its category in `templates/index.json` (the Windows
 order). It is fill-only: a curator's value stays, a missing one is filled.

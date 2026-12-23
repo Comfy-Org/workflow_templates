@@ -122,7 +122,9 @@ def test_taxonomy_has_no_disallowed_or_legacy_dead_keys():
     assert not ranking_dead, f"pruned legacy keys regressed in [ranking]: {sorted(ranking_dead)}"
 
     cluster_dead = set(data["cluster_ranking"].keys()) & DISALLOWED_CLUSTER_RANKING_KEYS
-    assert not cluster_dead, f"pruned legacy keys regressed in [cluster_ranking]: {sorted(cluster_dead)}"
+    assert not cluster_dead, (
+        f"pruned legacy keys regressed in [cluster_ranking]: {sorted(cluster_dead)}"
+    )
 
     region_dead = {
         (region.get("id", f"index:{idx}"), key)
@@ -219,4 +221,6 @@ def test_taxonomy_contains_no_private_paths_or_secrets():
     raw, _ = _load_taxonomy()
     for pattern in FORBIDDEN_PATTERNS:
         match = pattern.search(raw)
-        assert match is None, f"taxonomy.toml matched forbidden pattern {pattern.pattern}: {match.group(0)!r}"
+        assert match is None, (
+            f"taxonomy.toml matched forbidden pattern {pattern.pattern}: {match.group(0)!r}"
+        )
