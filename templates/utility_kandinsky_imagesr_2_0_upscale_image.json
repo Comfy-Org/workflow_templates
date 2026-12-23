@@ -140,10 +140,10 @@
       "outputs": [],
       "title": "Kandinsky ImageSR 2.0",
       "widgets_values": [
-        "## Input Asset\n\n[blue_gold_macaw.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/blue_gold_macaw.png)\n\n## About this workflow\n\nKandinsky ImageSR 2.0 enhances an image without a text prompt. This template uses the smaller INT8 ConvRot weights. It first resizes the image, then uses the FLUX.1 VAE to encode it. A single diffusion step predicts fine texture. After decoding, the workflow matches the colors to the original.\n\n## Settings and limits\n\n- **Upscale factor** — choose 1 to enhance at the original size, 2 or 4 to enlarge. At 4×, the output has 16 times as many pixels.\n- **Creativity** (0–8) — start at 4. Higher values can invent detail. Lower it for text, faces or logos and check them in **Compare Images**.\n- **Enable tiling** reduces peak memory use. Start with 1024 px tiles and 256 px overlap to soften seams.\n- Lower **Color match strength** to keep more of the model's colors.\n\nUse **Enter subgraph** to inspect each step."
+        "## Input Asset\n\n[blue_gold_macaw.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/blue_gold_macaw.png)\n\n## About this workflow\n\nKandinsky ImageSR 2.0 enhances an image without a text prompt. This template uses the smaller INT8 ConvRot weights. It first resizes the image, then uses the FLUX.1 VAE to encode it. A single diffusion step predicts fine texture. After decoding, the workflow matches the colors to the original.\n\n## Settings and limits\n\n- **Upscale factor** — choose 1 to enhance at the original size, 2 or 4 to enlarge. At 4×, the output has 16 times as many pixels.\n- **Creativity** (0–8) — start at 4. Higher values can invent detail. Lower it for text, faces or logos and check them in **Compare Images**.\n- **Enable tiling** is on for Original 4B. For large outputs, keep 1024 × 1024 px tiles with 256 px overlap so the sampler also runs per tile.\n- Lower **Color match strength** to keep more of the model's colors.\n\nUse **Enter subgraph** to inspect each step."
       ],
       "widgets_values_named": {
-        "text": "## Input Asset\n\n[blue_gold_macaw.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/blue_gold_macaw.png)\n\n## About this workflow\n\nKandinsky ImageSR 2.0 enhances an image without a text prompt. This template uses the smaller INT8 ConvRot weights. It first resizes the image, then uses the FLUX.1 VAE to encode it. A single diffusion step predicts fine texture. After decoding, the workflow matches the colors to the original.\n\n## Settings and limits\n\n- **Upscale factor** — choose 1 to enhance at the original size, 2 or 4 to enlarge. At 4×, the output has 16 times as many pixels.\n- **Creativity** (0–8) — start at 4. Higher values can invent detail. Lower it for text, faces or logos and check them in **Compare Images**.\n- **Enable tiling** reduces peak memory use. Start with 1024 px tiles and 256 px overlap to soften seams.\n- Lower **Color match strength** to keep more of the model's colors.\n\nUse **Enter subgraph** to inspect each step."
+        "text": "## Input Asset\n\n[blue_gold_macaw.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/blue_gold_macaw.png)\n\n## About this workflow\n\nKandinsky ImageSR 2.0 enhances an image without a text prompt. This template uses the smaller INT8 ConvRot weights. It first resizes the image, then uses the FLUX.1 VAE to encode it. A single diffusion step predicts fine texture. After decoding, the workflow matches the colors to the original.\n\n## Settings and limits\n\n- **Upscale factor** — choose 1 to enhance at the original size, 2 or 4 to enlarge. At 4×, the output has 16 times as many pixels.\n- **Creativity** (0–8) — start at 4. Higher values can invent detail. Lower it for text, faces or logos and check them in **Compare Images**.\n- **Enable tiling** is on for Original 4B. For large outputs, keep 1024 × 1024 px tiles with 256 px overlap so the sampler also runs per tile.\n- Lower **Color match strength** to keep more of the model's colors.\n\nUse **Enter subgraph** to inspect each step."
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -212,7 +212,7 @@
         4,
         4,
         "bicubic",
-        false,
+        true,
         1024,
         1024,
         256,
@@ -226,7 +226,7 @@
         "value": 4,
         "creativity": 4,
         "upscale_method": "bicubic",
-        "switch": false,
+        "switch": true,
         "tile_width": 1024,
         "tile_height": 1024,
         "value_1": 256,
@@ -948,10 +948,10 @@
             ],
             "title": "If/Else Switch (Tiling)",
             "widgets_values": [
-              false
+              true
             ],
             "widgets_values_named": {
-              "switch": false
+              "switch": true
             }
           },
           {
@@ -1298,7 +1298,7 @@
             ],
             "size": [
               300,
-              140
+              170
             ],
             "flags": {},
             "order": 15,
@@ -1339,6 +1339,15 @@
                   "name": "overlap"
                 },
                 "link": 10
+              },
+              {
+                "localized_name": "blend_mode",
+                "name": "blend_mode",
+                "type": "COMBO",
+                "widget": {
+                  "name": "blend_mode"
+                },
+                "link": null
               }
             ],
             "outputs": [
@@ -1354,12 +1363,14 @@
             "widgets_values": [
               1024,
               1024,
-              256
+              256,
+              "hann"
             ],
             "widgets_values_named": {
               "final_width": 1024,
               "final_height": 1024,
-              "overlap": 256
+              "overlap": 256,
+              "blend_mode": "hann"
             }
           },
           {
