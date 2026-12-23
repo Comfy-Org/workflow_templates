@@ -3,7 +3,10 @@ name: Sync CCC drafts
 on:
   pull_request_target:
     branches: [main]
-    types: [labeled, synchronize, reopened]
+    types: [labeled, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: ["CCC review signal"]
+    types: [completed]
 
 permissions: {}
 
@@ -11,9 +14,14 @@ jobs:
   drafts:
     if: >-
       github.repository == 'Comfy-Org/workflow_templates' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      contains(github.event.pull_request.labels.*.name, 'sync-to-ccc') &&
-      (github.event.action != 'labeled' || github.event.label.name == 'sync-to-ccc')
+      ((github.event_name == 'pull_request_target' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        contains(github.event.pull_request.labels.*.name, 'sync-to-ccc') &&
+        (github.event.action != 'labeled' || github.event.label.name == 'sync-to-ccc')) ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.event == 'pull_request_review' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -24,20 +32,37 @@ jobs:
       queue: max
     env:
       PR: ${{ github.event.pull_request.number }}
-      BASE: ${{ github.event.pull_request.base.sha }}
+      BASE: ${{ github.event.pull_request.base.sha || github.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       BRANCH: ${{ github.event.pull_request.head.ref }}
     steps:
       # This event holds a secret. Never check out or run PR code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           fetch-depth: 0
           sparse-checkout: scripts/ccc
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - name: Verify the PR author and current labeler
+      - name: Resolve the reviewed PR from GitHub
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          if test -z "$NUMBER"; then
+            NUMBER=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f base=main \
+              -f "head=$GITHUB_REPOSITORY_OWNER:$SOURCE_BRANCH" \
+              --jq 'if length == 1 then .[0].number else empty end')
+          fi
+          if test -n "$NUMBER"; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER" \
+              --jq '"PR=\(.number)\nHEAD_SHA=\(.head.sha)\nBRANCH=\(.head.ref)"' >> "$GITHUB_ENV"
+          fi
+      - name: Verify author, labeler and approval of this exact head
+        if: env.PR != ''
         id: guard
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,9 +76,16 @@ jobs:
         run: |
           git fetch --no-tags --filter=blob:none origin "refs/pull/$PR/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+      - name: Recheck authorization after dependency installation
+        if: steps.guard.outputs.run == 'true'
+        id: final_guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CCC_ORG_READ_TOKEN: ${{ secrets.CCC_ORG_READ_TOKEN }}
+        run: python -I scripts/ccc/authorize_pr.py
       - name: Sync draft records
         id: sync
-        if: steps.guard.outputs.run == 'true'
+        if: steps.final_guard.outputs.run == 'true'
         env:
           CCC_API_KEY: ${{ secrets.CCC_API_KEY }}
           COMFY_CLOUD_API_KEY: ${{ secrets.CCC_API_KEY }}

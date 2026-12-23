@@ -75,9 +75,63 @@ def test_requires_both_people_on_every_run(monkeypatch, denied):
     }
     pages = [[event(AUTHOR)], [event(AUTHOR, "unlabeled"), event(LABELER)]]
     monkeypatch.setattr(auth, "api", Mock(side_effect=[pr, pages]))
+    monkeypatch.setattr(auth, "approved", lambda *_: True)
     monkeypatch.setattr(auth, "eligible", lambda user: user["login"] != denied)
     if denied:
         with pytest.raises(SystemExit, match=denied):
             auth.authorize(1, "head", "branch")
     else:
         assert auth.authorize(1, "head", "branch")
+
+
+@pytest.mark.parametrize(
+    "pr_changes,review_changes,allowed",
+    [
+        ({}, {}, True),
+        ({"isDraft": True}, {}, False),
+        ({"headRefOid": "next"}, {}, False),
+        ({"reviewDecision": "REVIEW_REQUIRED"}, {}, False),
+        ({"reviewDecision": "CHANGES_REQUESTED"}, {}, False),
+        ({"reviewDecision": None}, {}, False),
+        ({"latestOpinionatedReviews": {"nodes": []}}, {}, False),
+        ({}, {"commit": {"oid": "old"}}, False),
+        ({}, {"state": "DISMISSED"}, False),
+        ({}, {"state": "COMMENTED"}, False),
+        ({}, {"author": {"__typename": "Bot", "login": "bot"}}, False),
+        ({}, {"author": {"__typename": "User", "login": "Author"}}, False),
+        ({}, {"authorCanPushToRepository": False}, False),
+        ({}, {"author": None}, False),
+    ],
+)
+def test_approval_gate(monkeypatch, pr_changes, review_changes, allowed):
+    review = {
+        "state": "APPROVED",
+        "author": {"__typename": "User", "login": "reviewer"},
+        "commit": {"oid": "head"},
+        "authorCanPushToRepository": True,
+        **review_changes,
+    }
+    pr = {
+        "headRefOid": "head",
+        "isDraft": False,
+        "reviewDecision": "APPROVED",
+        "latestOpinionatedReviews": {"nodes": [review]},
+        **pr_changes,
+    }
+    response = auth.json.dumps({"data": {"repository": {"pullRequest": pr}}})
+    monkeypatch.setattr(subprocess, "check_output", Mock(return_value=response))
+    assert auth.approved(42, "head", "author") is allowed
+
+
+def test_label_without_approval_cannot_authorize(monkeypatch):
+    pr = {
+        "state": "open",
+        "base": {"ref": "main"},
+        "user": AUTHOR,
+        "head": {"repo": {"full_name": auth.REPO}, "sha": "head", "ref": "branch"},
+        "labels": [{"name": auth.LABEL}],
+    }
+    monkeypatch.setattr(auth, "api", Mock(side_effect=[pr, [[event(LABELER)]]]))
+    monkeypatch.setattr(auth, "eligible", lambda _: True)
+    monkeypatch.setattr(auth, "approved", lambda *_: False)
+    assert not auth.authorize(1, "head", "branch")

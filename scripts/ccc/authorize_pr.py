@@ -60,6 +60,45 @@ def last_labeler(pages):
     return None
 
 
+REVIEW_QUERY = """
+query($number: Int!) {
+  repository(owner: "Comfy-Org", name: "workflow_templates") {
+    pullRequest(number: $number) {
+      headRefOid isDraft reviewDecision
+      latestOpinionatedReviews(first: 100) {
+        nodes { state author { __typename login } authorCanPushToRepository commit { oid } }
+      }
+    }
+  }
+}
+"""
+
+
+def approved(number, sha, author):
+    """GitHub can retain an approval across pushes. Require one for the actual head."""
+    env = os.environ.copy()
+    env.pop("CCC_ORG_READ_TOKEN", None)
+    raw = subprocess.check_output(
+        ["gh", "api", "graphql", "-f", f"query={REVIEW_QUERY}", "-F", f"number={number}"],
+        env=env,
+        text=True,
+    )
+    pr = json.loads(raw)["data"]["repository"]["pullRequest"]
+    if pr["isDraft"] or pr["headRefOid"] != sha or pr["reviewDecision"] != "APPROVED":
+        return False
+    for review in pr["latestOpinionatedReviews"]["nodes"]:
+        reviewer = review.get("author") or {}
+        if (
+            review["state"] == "APPROVED"
+            and (review.get("commit") or {}).get("oid") == sha
+            and review["authorCanPushToRepository"]
+            and reviewer.get("__typename") == "User"
+            and reviewer.get("login", "").casefold() not in ("", author.casefold())
+        ):
+            return True
+    return False
+
+
 def authorize(number, sha, branch):
     pr = api(f"repos/{REPO}/pulls/{number}")
     if not (
@@ -71,6 +110,10 @@ def authorize(number, sha, branch):
         and any(label["name"] == LABEL for label in pr["labels"])
     ):
         print("Queued PR is stale, closed, external or no longer labeled.")
+        return False
+
+    if not approved(number, sha, pr["user"]["login"]):
+        print("CCC waiting for a human approval of the current PR head.")
         return False
 
     # synchronize/reopened senders are not necessarily the person who applied the label.

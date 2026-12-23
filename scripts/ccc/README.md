@@ -5,10 +5,16 @@ Uploads template metadata + graphs to the Comfy Content Catalog (CCC) as **draft
 
 ## Sync a pull request
 
-Add `sync-to-ccc` to a same-repository PR targeting `main`. The workflow runs on labeling,
-reopening and subsequent pushes while the label is present. Removing the label prevents
-future runs. The PyPI `release` label and Git tags have no effect on CCC. Review and publish
-the shared draft separately in the catalog admin.
+Add `sync-to-ccc` to a same-repository PR targeting `main`. GitHub must report
+`APPROVED` for a non-draft PR. At least one human reviewer with push access other than
+the author must have approved the exact head commit. New commits require fresh approval
+before another sync, even when branch protection retains old approvals.
+
+Labeling and approval work in either order. Reopening, marking ready for review and
+pushing also trigger eligibility checks. The review signal workflow runs without secrets.
+The writer rechecks current GitHub reviews and both identities before accessing CCC.
+Removing the label prevents future runs. The PyPI `release` label and Git tags have no
+effect on CCC. Review and publish the shared draft separately in the catalog admin.
 
 Both the PR author and the person who last applied `sync-to-ccc` must independently be
 repository admins or active Comfy-Org members. This is checked again on each run using the
