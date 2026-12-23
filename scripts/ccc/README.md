@@ -10,6 +10,17 @@ reopening and subsequent pushes while the label is present. Removing the label p
 future runs. The PyPI `release` label and Git tags have no effect on CCC. Review and publish
 the shared draft separately in the catalog admin.
 
+Both the PR author and the person who last applied `sync-to-ccc` must independently be
+repository admins or active Comfy-Org members. This is checked again on each run using the
+PR timeline. Removing and re-adding the label replaces the previous authorization. A write,
+maintain or triage role alone does not qualify. Bots, forks and unverified users are denied.
+The workflow gates synchronization. GitHub still controls who can attach labels.
+
+Public membership and admin access can be verified with the workflow token. To recognize
+private members, set the Actions secret `CCC_ORG_READ_TOKEN` to a Comfy-Org token with
+**Members: read**. Only the authorization step receives it. The CCC key is passed separately
+to the sync step after authorization.
+
 The workflow runs the base branch version of the sync tools. It reads only data blobs
 from the PR. The change set includes new templates, workflow JSON edits, cover replacements
 and changes to the English index. Position, usage and search rank alone do not trigger writes.
