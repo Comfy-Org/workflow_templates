@@ -1,0 +1,94 @@
+---
+name: ccc-sync
+description: "Sync ComfyUI workflow templates with the Comfy Content Catalog (CCC). Use to check drift, import missing workflows and example assets, update CCC drafts, reconcile graph conflicts, or diagnose sync-to-ccc PR runs."
+---
+
+# Sync workflow templates with CCC
+
+Run commands from the repository root in the intended worktree. Check `git status -sb`
+before writing. Use an environment with `CCC_API_KEY` configured privately, requests
+and Pillow. Graph conversion may need the `comfy` CLI on PATH. See the
+[CCC guide](../../../scripts/ccc/README.md) for setup and advanced options.
+
+Start with a preview. Apply `--write` only for the requested direction and scope.
+A pull writes local files. A create or push changes shared CCC drafts. Publishing
+and merging are separate actions.
+
+## Choose the operation
+
+| Goal | Preview from the repository root |
+| --- | --- |
+| Check mappings, copy drift and cloud compatibility | `python3 scripts/ccc/ccc_sync.py status` |
+| Refresh exact-name mappings and long copy for an existing template | `python3 scripts/ccc/ccc_sync.py pull --stems "$STEM"` |
+| Find workflows missing locally | `python3 scripts/ccc/ccc_sync.py pull --missing` |
+| Create a new CCC draft for an unmapped local template | `python3 scripts/ccc/ccc_sync.py create --stems "$STEM"` |
+| Update an existing CCC draft | `python3 scripts/ccc/ccc_sync.py push --stems "$STEM"` |
+
+Use the template filename without `.json` for `STEM`. Verify identity before creating
+a draft. A missing mapping may mean the page already exists under another name.
+Plain `pull` refreshes metadata only. Check for local edits to `records.json` first.
+
+## Import a missing workflow
+
+1. Review candidates from `pull --missing`. Compare the UID, title, graph and local
+   filenames for duplicates. Set `UID_TO_IMPORT` to the selected catalog UID.
+2. Preview with `python3 scripts/ccc/ccc_sync.py pull --uid "$UID_TO_IMPORT"`.
+   Published content is the default. For an explicit draft request, add
+   `--include-drafts` to discovery, preview and import. Keep unpublished material
+   private unless cleared for sharing.
+3. Check loader inputs against actual attachments. For a verified rename, repeat
+   `--bind-input NODE_ID ASSET` per loader. Resolve missing inputs, sample outputs
+   reused as inputs and model metadata warnings before submission.
+4. On an import branch, repeat the selected preview with the same options and
+   `--write`. Inspect the UI graph, WebP covers, `input/`, `output/`, English index,
+   bundle, mappings, copy and hashes. The importer does not execute the graph.
+5. Run the following checks and inspect the diff including untracked assets.
+   Keep unrelated generated changes out of the submission. Leave the outbound
+   `sync-to-ccc` label off the import PR.
+
+```bash
+python3 scripts/sync/sync_data.py --templates-dir templates --index-only
+npm run sync
+npm run validate:templates
+git status --short
+```
+
+## Update drafts manually
+
+Prefer a single stem for a targeted edit. For a batch, preview
+`python3 scripts/ccc/ccc_sync.py push --since last` and check the selected files.
+This includes working-tree edits since the saved commit. Use `--no-graph --no-media`
+for metadata only or `--refresh-covers` to replace existing covers.
+
+Repeat the scoped command with `--write` when authorized. Verify the first saved
+draft before expanding a batch. Check the UID, graph pair, cover and intended fields.
+Keep reports local. Advance the manual watermark only after reconciling the full batch.
+
+## Diagnose a PR sync
+
+- `sync-to-ccc.yml` runs offline checks. `ccc-review.yml` signals review activity.
+  `ccc-drafts.yml` uses the **base branch** tools to write drafts before merge.
+  A release label or Git tag does not request a sync.
+- Check for a same-repository, non-draft PR targeting `main` with `sync-to-ccc`.
+  Both author and latest labeler must each be a repository admin or active
+  Comfy-Org member. Normally GitHub must report `APPROVED` and a human reviewer
+  other than the author with push access must approve the current head SHA.
+  Recheck approval after each push.
+  See [PR eligibility](../../../scripts/ccc/README.md#sync-a-pull-request) for
+  private membership, reviewer requirements and the narrow self-sync exception.
+- Inspect the run and the bot commit on the PR branch for new mappings in
+  `template-map.json` and per-template results in `sync-state.json`. A failed run
+  can still have saved drafts. Avoid a manual push to bypass an eligibility failure.
+
+## Handle conflicts and partial saves
+
+If another editor owns a draft or the graph hashes changed, stop writes for that
+UID. Compare the editable UI and API graphs, revision and change ID with the
+confirmed baseline and local edits. A skipped hash records an observation only.
+Preserve the other editor's work and agree on the intended version before using
+any override. Never promote skipped hashes to a confirmed baseline to clear a check.
+
+If a save, preview or Git writeback fails, inspect the remote draft and PR head
+before retrying. Recover an existing draft by its UID instead of creating a duplicate.
+Report saved, skipped, conflicting and failed items separately, with affected UIDs
+and any outstanding local or PR changes.
