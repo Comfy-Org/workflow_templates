@@ -129,3 +129,22 @@ def test_successful_creation_records_identity(branch, monkeypatch):
     assert pr.run(args, repo) == 0
     assert json.loads((pr.OUTPUT / pr.STATE).read_text())["new"]["synced"] == result["synced"]
     assert json.loads((pr.OUTPUT / pr.cli.MAP_REL).read_text())["new"]["uid"] == "two"
+
+
+@pytest.mark.parametrize("revision, expected", [("v1", "unchanged"), ("v2", "skipped")])
+def test_follow_up_requires_matching_draft_revision(monkeypatch, revision, expected):
+    hashes = {"download_sha": "ui", "api_sha": "api"}
+    saved = dict(hashes, uid="one", revision="v1", change_id="ci-ccc-pr-42-abc")
+    writer = Mock(template_map={"a": {"uid": "one"}}, hash_baseline={})
+    doc = {"expected_revision_uid": revision, "change_id": saved["change_id"]}
+    writer.resolve_mapped.return_value = ("draft", "one", doc)
+    writer.plan.return_value = {"doc": doc, "replace_graph": False}
+    writer.commit.return_value = {"status": "unchanged"}
+    monkeypatch.setattr(pr, "fingerprints", lambda *_: hashes)
+    result = pr.sync_one(writer, "a", {"synced": saved}, 42, False, None, True)
+    assert result["status"] == expected
+    if expected == "skipped":
+        writer.commit.assert_not_called()
+    else:
+        assert writer.no_graph
+        writer.commit.assert_called_once()
