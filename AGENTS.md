@@ -52,6 +52,9 @@ unchanged for ordinary blueprint changes.
   or active Comfy-Org members. Normally a human with push access other than the
   author must approve the current commit. See [eligibility and exceptions](scripts/ccc/README.md#sync-a-pull-request).
   Refer fork PRs to a maintainer for manual sync.
+- Only the top-level UID in `template-map.json` is writable. Keep
+  `same_name_records` for review only. Never import, update or automatically
+  delete those secondary records.
 - Inspect the draft and PR writeback after a run. Sync skips graph conflicts by default.
   Report the UID, reason and previous vs observed UI/API hashes from `synced`
   and `conflict` in `scripts/ccc/template-map.json`

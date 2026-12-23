@@ -317,20 +317,28 @@ def main() -> int:
     # because a slug/title equality proved by the live record itself is the better evidence
     # (and a mis-pairing silently overwrites a published page)
     prior = {}
+    pinned = {}
     ledger_path = args.out if args.out.is_absolute() else repo / args.out
     if ledger_path.exists():
         raw = common.parse_ledger(ledger_path.read_text())
         for stem, value in raw.items():
             if stem.startswith("_") or not isinstance(value, dict):
                 continue
+            if value.get("same_name_records"):
+                pinned[stem] = value
             if value.get("uid") in by_uid:
                 prior[stem] = value
 
+    reserved = common.reserved_uids(pinned)
+    reserved.update(common.uid_key(row["uid"]) for row in pinned.values())
     all_claims = []
     unclaimed = []
     for stem in stems:
         entry = entries.get(stem) or {}
+        if stem in pinned:
+            continue
         claims = propose(stem, entry, sigs.get(stem), live, by_tkey, by_family, by_wkey)
+        claims = [c for c in claims if common.uid_key(c["uid"]) not in reserved]
         if stem in prior:
             rec = by_uid[prior[stem]["uid"]]
             claims.insert(0, {"uid": rec["uid"], "slug": rec["slug"], "rule": "ledger",
@@ -368,6 +376,8 @@ def main() -> int:
         return claim.get("evidence") or claim["rule"]
 
     by_rule = collections.Counter(evidence(claim) for claim in confident.values())
+    if pinned:
+        by_rule["reviewed_primary"] = len(pinned)
     successors = sorted(stem for stem, claim in confident.items() if claim.get("version_successor"))
 
     # A carried-over pairing is only as good as its evidence. Flag the ones whose name and
@@ -393,7 +403,7 @@ def main() -> int:
                              "reason": "carried-over pairing: neither the title nor the graph "
                                        "supports it"}
 
-    ledger = {}
+    ledger = dict(pinned)
     for stem in sorted(confident):
         claim = confident[stem]
         ledger[stem] = {"uid": claim["uid"], "slug": claim["slug"], "rule": evidence(claim)}
@@ -402,7 +412,7 @@ def main() -> int:
 
     pending = {"ambiguous": {}, "none": {}, "blocked": {}, "suspect": suspect}
     for stem in stems:
-        if stem in confident:
+        if stem in confident or stem in pinned:
             continue
         claim = blocked.get(stem)
         if claim:

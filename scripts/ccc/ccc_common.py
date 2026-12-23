@@ -119,10 +119,36 @@ def parse_ledger(raw: str | bytes) -> dict:
     return ledger
 
 
+def uid_key(uid: str) -> str:
+    if not isinstance(uid, str) or not uid or uid.strip() != uid:
+        raise ValueError("invalid CCC uid")
+    try:
+        return str(UUID(uid))
+    except ValueError:
+        return uid.casefold()
+
+
+def reserved_uids(ledger: dict) -> set[str]:
+    """Secondary records are for review only, even if the primary is missing remotely."""
+    return {
+        uid_key(row["uid"])
+        for stem, entry in ledger.items()
+        if not stem.startswith("_") and isinstance(entry, dict)
+        for row in entry.get("same_name_records", [])
+    }
+
+
 def validate_ledger(ledger: dict) -> None:
-    """A CCC workflow has exactly one writable template_name."""
+    """Reserve both primary and secondary UIDs across the whole map."""
     owners = {}
     names = set()
+
+    def claim(uid, stem):
+        key = uid_key(uid)
+        if key in owners:
+            raise ValueError(f"duplicate CCC uid {uid}: {owners[key]} and {stem}")
+        owners[key] = stem
+
     for stem, entry in ledger.items():
         if stem.startswith("_"):
             continue
@@ -130,19 +156,18 @@ def validate_ledger(ledger: dict) -> None:
             raise ValueError(f"duplicate template name: {stem}")
         names.add(stem.casefold())
         uid = entry.get("uid") if isinstance(entry, dict) else entry
-        if not uid:
-            continue  # slug-only request during bootstrap
-        if isinstance(entry, dict) and "synced" in entry and entry["synced"].get("uid") != uid:
-            raise ValueError(f"baseline UID mismatch: {stem}")
-        if not isinstance(uid, str) or uid.strip() != uid:
-            raise ValueError(f"invalid CCC uid for {stem}")
-        try:
-            key = str(UUID(uid))
-        except ValueError:
-            key = uid.casefold()
-        if key in owners:
-            raise ValueError(f"duplicate CCC uid {uid}: {owners[key]} and {stem}")
-        owners[key] = stem
+        if isinstance(entry, dict):
+            if "synced" in entry and entry["synced"].get("uid") != uid:
+                raise ValueError(f"baseline UID mismatch: {stem}")
+            secondary = entry.get("same_name_records", [])
+            if not isinstance(secondary, list) or (secondary and not uid):
+                raise ValueError(f"invalid same_name_records: {stem}")
+            for row in secondary:
+                if not isinstance(row, dict) or not row.get("uid"):
+                    raise ValueError(f"missing secondary UID: {stem}")
+                claim(row["uid"], stem)
+        if uid:
+            claim(uid, stem)
 
 
 def kebab(text: str) -> str:

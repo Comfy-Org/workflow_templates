@@ -464,6 +464,7 @@ def cmd_pull(args: argparse.Namespace) -> int:
 
     index = load_index(repo)
     additions: dict[str, dict] = {}
+    reserved = common.reserved_uids(ledger)
     for tn, row in sorted(by_tn.items()):
         if tn in ledger or tn not in index or (args.stems and tn not in args.stems):
             continue
@@ -474,6 +475,9 @@ def cmd_pull(args: argparse.Namespace) -> int:
         uid = row.get("uid") or data.get("uid")
         slug = (row.get("slug") or data.get("slug") or "").split("/")[-1]
         if not uid:
+            continue
+        if common.uid_key(uid) in reserved:
+            print(f"  skipped {tn}: secondary UID reserved for review", file=sys.stderr)
             continue
         entry = {"uid": uid}
         if slug:

@@ -217,3 +217,13 @@ def test_legacy_route_points_to_existing_template(repo, capsys):
     repo.session.get.assert_not_called()
     assert path.read_text() == "{}"
     assert importer.read(cli.MAP_REL) == {}
+
+
+def test_secondary_uid_excluded_from_discovery_and_direct_import(repo, capsys):
+    ledger = {"a": {"uid": "primary", "same_name_records": [{"uid": UID}]}}
+    cli.MAP_REL.write_text(json.dumps(ledger))
+    assert cli.main(["pull", "--missing"]) == 0
+    assert UID not in capsys.readouterr().out
+    assert cli.main(["pull", "--uid", UID, "--name", "another", "--write"]) == 1
+    repo.session.get.assert_not_called()
+    assert importer.read(cli.MAP_REL) == ledger

@@ -105,6 +105,14 @@ Keep reports local. Advance the manual watermark only after reconciling the full
   per-template results in `template-map.json`. A failed run
   can still have saved drafts. Avoid a manual push to bypass an eligibility failure.
 
+## Multiple records with the same name
+
+Use only the top-level `uid`. Keep `same_name_records` read-only and out of
+imports. For newly discovered duplicates, compare `first_published_at` and
+prefer the earlier publication. Keep the existing primary on ties. Review
+both graphs and the UID-specific baseline before changing the map. Never
+delete a record based on a name or `graph_match_at_review`.
+
 ## Handle conflicts and partial saves
 
 **Sync skips conflicts by default. Report the skip first.** Show the stem, UID,

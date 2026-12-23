@@ -1,16 +1,33 @@
 {
  "3d_hunyuan3d-v2.1": {
-  "description": "Reconstruct a 3D model from a single photo using Hunyuan3D 2.1, converting one input image into a raw white-mesh geometry without textures or materials. Ideal\u2026",
-  "io": {
-   "inputs": [
-    {
-     "file": "3d_hunyuan3d-v2.1_input_image.png",
-     "mediaType": "image",
-     "nodeId": 2,
-     "nodeType": "LoadImage"
-    }
-   ]
+  "compatibility": {
+   "website": {
+    "categories": [
+     "3d-models-and-textures"
+    ]
+   }
   },
+  "description": "Reconstruct a 3D model from a single photo with Hunyuan3D 2.1 \u2014 raw white-mesh geometry with no textures or materials, ready for texturing or retopology.",
+  "faq": [
+   {
+    "answer": "High-resolution images with clear details and defined edges are ideal for generating accurate 3D models.",
+    "question": "What type of images work best with this workflow?"
+   },
+   {
+    "answer": "Yes, as long as you comply with the licensing terms of the Hunyuan3D model and any other resources used.",
+    "question": "Can I use this workflow for commercial projects?"
+   },
+   {
+    "answer": "The final 3D model is saved in the GLB format, which is widely supported for 3D applications.",
+    "question": "What file format is the final 3D model saved in?"
+   },
+   {
+    "answer": "No prior 3D modeling experience is required. The workflow is designed to be user-friendly and intuitive.",
+    "question": "Do I need any prior 3D modeling experience to use this workflow?"
+   }
+  ],
+  "generation_type": "3d",
+  "long_description": "The HY 3D 2.1 workflow turns one photograph into a 3D mesh with Tencent's Hunyuan3D 2.1. The geometry chain sits inside the 'Hunyuan 3D 2.1' subgraph: ImageOnlyCheckpointLoader loads hunyuan_3d_v2.1.safetensors, CLIPVisionEncode and Hunyuan3Dv2Conditioning turn the image into a conditioning pair, ModelSamplingAuraFlow sets the flow sampling, KSampler (30 steps, CFG 5, euler) samples an EmptyLatentHunyuan3Dv2 at 4096, VAEDecodeHunyuan3D decodes it to a voxel grid and VoxelToMesh (surface net, threshold 0.6) builds the surface. SaveGLB writes the mesh to 3d/ComfyUI.\n\nOnly the resolution is promoted out of the subgraph, so the graph is adjusted from one control instead of eleven. The output is untextured white geometry: no materials, no UVs, no albedo \u2014 the raw shape to take into a texturing, retopology or UV workflow.\n\nThis runs on a local ComfyUI install with the 6.9 GB checkpoint in models/checkpoints; there is no API version of Hunyuan3D 2.1.",
   "model_labels": [
    {
     "display_name": "Hunyuan3D",
@@ -21,21 +38,23 @@
     "name": "tencent"
    }
   ],
-  "slug": "hy-3d-2-1-single-view-to-model",
+  "output_type": "3d",
+  "runnable": false,
+  "slug": "hy-3d-2-1-bf82f1e42e83",
   "tags": [
    "Image to 3D",
    "3D"
   ],
-  "template_category": {
-   "category": "Foundation",
-   "icon": "icon-[lucide--box]",
-   "moduleName": "default",
-   "title": "3D & Textures",
-   "type": "3d"
-  },
   "template_name": "3d_hunyuan3d-v2.1",
-  "title": "HY 3D 2.1: Single View to Model",
-  "uid": "c537663c-1956-44ec-96b2-92d7413bdb86"
+  "title": "HY 3D 2.1",
+  "uid": "ca1baeea-8cd9-4b24-9fc2-268e22a164d6",
+  "use_cases": [
+   "Creating 3D assets for video games from concept art.",
+   "Generating 3D models for virtual reality environments.",
+   "Developing 3D printable objects from 2D designs.",
+   "Producing 3D visualizations for architectural projects.",
+   "Enhancing digital marketing materials with 3D imagery."
+  ]
  },
  "3d_hunyuan3d_image_to_model": {
   "compatibility": {
@@ -2372,12 +2391,163 @@
  "api_bria_eraser": {
   "compatibility": {
    "website": {
+    "author": "ComfyUI",
     "categories": [
      "edit-images"
-    ]
+    ],
+    "category": "cleanup",
+    "categoryHighlight": false,
+    "categoryLabel": {
+     "en": "Edit & clean up photos",
+     "zh-CN": "\u7f16\u8f91\u4e0e\u4fee\u6574\u7167\u7247"
+    },
+    "categoryOrder": 4,
+    "defaults": {},
+    "fields": [],
+    "href": "/hub/workflows/remove-object/",
+    "modality": "image",
+    "models": [
+     "BRIA"
+    ],
+    "recommendedRank": 6,
+    "slug": "workflows/remove-object",
+    "thumbnailKind": "image",
+    "type": "CLOUD",
+    "useCases": [
+     "edit-images"
+    ],
+    "workflow": {
+     "cloud": {
+      "workflow": {
+       "15": {
+        "_meta": {
+         "title": "Bria Eraser"
+        },
+        "class_type": "BriaEraser",
+        "inputs": {
+         "image": [
+          "2",
+          0
+         ],
+         "mask": [
+          "3",
+          1
+         ],
+         "mask_type": "manual",
+         "moderation": "false"
+        }
+       },
+       "2": {
+        "_meta": {
+         "title": "Load Image"
+        },
+        "class_type": "LoadImage",
+        "inputs": {
+         "image": "vintage_girl_yellow_apple.png"
+        }
+       },
+       "3": {
+        "_meta": {
+         "title": "Painter"
+        },
+        "class_type": "Painter",
+        "inputs": {
+         "bg_color": "#000000",
+         "height": 1024,
+         "image": [
+          "2",
+          0
+         ],
+         "mask": "painter-3-1787235837607.png [input]",
+         "width": 1024
+        }
+       },
+       "4": {
+        "_meta": {
+         "title": "Save Image (Advanced)"
+        },
+        "class_type": "SaveImageAdvanced",
+        "inputs": {
+         "filename_prefix": "Bria_Eraser",
+         "format": "png",
+         "format.bit_depth": "8-bit",
+         "format.input_color_space": "sRGB",
+         "images": [
+          "15",
+          0
+         ]
+        }
+       },
+       "5": {
+        "_meta": {
+         "title": "Compare Images"
+        },
+        "class_type": "ImageCompare",
+        "inputs": {
+         "compare_view": null,
+         "image_a": [
+          "2",
+          0
+         ],
+         "image_b": [
+          "4",
+          0
+         ]
+        }
+       }
+      }
+     },
+     "definitionVersion": "1",
+     "id": "workflows/remove-object",
+     "outputs": [
+      {
+       "id": "image",
+       "key": "images",
+       "kind": "image",
+       "nodeId": "4"
+      }
+     ],
+     "template": {
+      "author": "ComfyUI",
+      "downloadUrl": "/workflow-graphs/remove-object.json",
+      "id": "api_bria_eraser",
+      "models": [
+       "BRIA"
+      ],
+      "previewUrl": "/workflow-graphs/remove-object.svg"
+     }
+    },
+    "workflowCount": 1,
+    "workflowId": "workflows/remove-object"
    }
   },
-  "description": "Remove unwanted objects or regions from images with Bria's Eraser, which fills the masked area with surrounding context while leaving the rest of the image\u2026",
+  "description": "Remove unwanted objects or regions from images with Bria's Eraser, which fills the masked area with surrounding context while leaving the rest of the image...",
+  "faq": [
+   {
+    "answer": "It removes the region you mask out of a photo and fills that area with surrounding context, leaving everything outside the mask pixel-perfect. It is a no-prompt, one-image in, one-image out workflow.",
+    "question": "What does the Object Removal: Bria Eraser workflow do?"
+   },
+   {
+    "answer": "Bria Eraser, called through the BRIA partner API node (BriaEraser); there are no local weights or checkpoints in this graph.",
+    "question": "Which model does the removal?"
+   },
+   {
+    "answer": "Your image and an Edit mask that matches the image's aspect ratio. White areas are erased and black areas preserved, and the mask is binarized before it is sent.",
+    "question": "What inputs must I supply?"
+   },
+   {
+    "answer": "No. Bria Eraser is driven entirely by the mask; the graph has no text prompt field.",
+    "question": "Do I need a prompt?"
+   },
+   {
+    "answer": "Painter is only available under Nodes 2.0. Enable Nodes 2.0 via the menu, or remove Painter and draw the mask with the Mask Editor instead.",
+    "question": "Why can't I see the Painter node?"
+   },
+   {
+    "answer": "manual is for brush-drawn masks (the shipped setting); automatic is for masks made by segmentation models such as SAM. Switch the mask_type widget if you bring your own segmentation mask.",
+    "question": "Manual or automatic mask type, what is the difference?"
+   }
+  ],
   "generation_type": "edit-images",
   "io": {
    "inputs": [
@@ -2389,32 +2559,19 @@
     }
    ]
   },
-  "long_description": "Eraser deletes an object and reconstructs what was behind it: the mask says what goes, and the fill is drawn from the neighbouring texture, light and perspective so a removed prop leaves a clean plate instead of a blur. Nothing outside the mask is re-rendered, which is the point \u2014 a photobomb, a cable, a stray label or a watermark disappears while the subject, the grade and the grain stay exactly as shot. The template keeps the source beside the result in an ImageCompare, so the removal can be judged against the original at full size before it is exported.\n\nGraph: LoadImage + Painter (painted mask) -> BriaEraser (mask type, moderation) -> SaveImageAdvanced (png), plus an ImageCompare of source against result.",
-  "model_labels": [
-   {
-    "display_name": "BRIA",
-    "name": "bria"
-   }
-  ],
+  "long_description": "Object Removal: Bria Eraser is a ComfyUI workflow for deleting an unwanted object or region from a photo. You upload one image and mark the target with a mask; the Bria Eraser node erases that area and regenerates it from the surrounding background, while everything outside the mask stays pixel-perfect unchanged. It needs no text prompt.\n\nThe graph is deliberately short: LoadImage feeds a Painter node that provides a brush canvas for the mask, which goes into BriaEraser and then SaveImageAdvanced and ImageCompare. BriaEraser is the BRIA partner API node, so no weights are downloaded; the graph sets mask_type to manual for hand-drawn masks and moderation to false. The mask is binary (white marks what to erase, black keeps everything else) and must match the image's aspect ratio.\n\nThe shipped example uses vintage_girl_yellow_apple.png with a mask painted over the yellow apple and its leaf, then writes a cleaned PNG through SaveImageAdvanced (prefix Bria_Eraser, 8-bit sRGB). The Painter node requires Nodes 2.0; if you see a 'Node 2.0 only' message, enable Nodes 2.0 from the menu or replace Painter with the Mask Editor. For cleaner blends, paint slightly past the object's edge, including hair, glass, fabric and contact points, so the model has room to rebuild. If you already have segmentation masks, switch mask_type to automatic.\n\nTo run it, open the template in ComfyUI or use the Run form: supply Your image and an Edit mask (a black-and-white mask of matching dimensions), or brush directly in the Painter canvas, then queue the graph. ImageCompare shows before and after, and the single cleaned still is saved by SaveImageAdvanced. Typical jobs include photobombs, watermarks or text, and decluttering product or real-estate photos.",
   "output_type": "image",
-  "runnable": true,
-  "slug": "object-removal-bria-eraser",
-  "tags": [
-   "API",
-   "Inpainting"
-  ],
-  "template_category": {
-   "category": "Foundation",
-   "icon": "icon-[lucide--maximize-2]",
-   "moduleName": "default",
-   "title": "Image Tools",
-   "type": "image"
-  },
+  "slug": "remove-object",
+  "tags": [],
   "template_name": "api_bria_eraser",
   "title": "Object Removal: Bria Eraser",
-  "uid": "c342a9a0-9124-4a61-8e3c-65ab1c86fde9",
+  "uid": "719bd6b6-17b8-4dc1-a03d-98d28bba1154",
   "use_cases": [
-   "Edit images"
+   "Erase a photobomb or stray passer-by from a portrait or street photo.",
+   "Remove the yellow apple from the shipped example or a similar foreground prop.",
+   "Clean watermarks, text or logos off product, real-estate or listing photos.",
+   "Declutter a desk or tabletop shot before it goes into an ad layout.",
+   "Regenerate a masked area from surrounding context while the rest of the image stays untouched."
   ]
  },
  "api_bria_expand_image": {
@@ -11130,38 +11287,57 @@
   ]
  },
  "api_hunyuan3d_retopo_uv": {
-  "description": "Input a dense mesh (from AI generation or photogrammetry scans) and create a lightweight model with good topology and unwrapped UV. Great for 3D game asset\u2026",
-  "io": {
-   "inputs": [
-    {
-     "file": "toy.glb",
-     "mediaType": "3d",
-     "nodeId": 265,
-     "nodeType": "Load3D"
-    }
-   ]
+  "compatibility": {
+   "website": {
+    "categories": [
+     "3d-models-and-textures"
+    ]
+   }
   },
+  "description": "Input a dense mesh (from AI generation or photogrammetry scans) and create a light weight model with good topology and unwrapped UV. Great for 3D game assets optimization.",
+  "faq": [
+   {
+    "answer": "You can use dense meshes generated from AI or photogrammetry scans. Ensure the model is compatible with the Load3D node for best results.",
+    "question": "What types of models can I use with this workflow?"
+   },
+   {
+    "answer": "The TencentSmartTopologyNode reduces the complexity of your model's mesh, optimizing it for performance while preserving essential details.",
+    "question": "How does the TencentSmartTopologyNode improve my model?"
+   },
+   {
+    "answer": "While this workflow is optimized for creating lightweight models, you can adjust the nodes' settings to maintain higher detail levels for high-resolution rendering.",
+    "question": "Can I use this workflow for models intended for high-resolution rendering?"
+   },
+   {
+    "answer": "The final model is saved in the GLB format, which is widely compatible with many 3D applications and platforms.",
+    "question": "What format will my optimized model be saved in?"
+   }
+  ],
+  "generation_type": "3d",
+  "long_description": "The Huyuan3D workflow is designed to streamline the process of optimizing 3D models, making it particularly beneficial for game developers and 3D artists. This workflow focuses on retopology and UV unwrapping, two critical steps in preparing models for efficient rendering in real-time environments.\n\nBy utilizing the Hunyuan3D model, this workflow takes a dense mesh\u2014often generated through AI or photogrammetry\u2014and transforms it into a lightweight model with optimized topology and unwrapped UVs. This is achieved through a series of specialized nodes including the TencentModelTo3DUVNode and TencentSmartTopologyNode. The TencentModelTo3DUVNode is responsible for converting complex models into a format suitable for UV processing, while the TencentSmartTopologyNode ensures the model's topology is optimized for performance without sacrificing detail.\n\nFinally, the SaveGLB node allows users to export the processed model in a widely compatible format, and the Load3D node facilitates the initial import of the dense mesh.",
   "model_labels": [
    {
     "display_name": "Hunyuan3D",
     "name": "hunyuan3d"
    }
   ],
-  "slug": "hy3d-model-retopology-and-uv-unwrapping",
+  "output_type": "3d",
+  "runnable": false,
+  "slug": "huyuan3d-model-retopology-and-uv-unwrapping-2318d5c3d250",
   "tags": [
    "API",
-   "3D"
+   "3D Model"
   ],
-  "template_category": {
-   "category": "Foundation",
-   "icon": "icon-[lucide--box]",
-   "moduleName": "default",
-   "title": "3D & Textures",
-   "type": "3d"
-  },
   "template_name": "api_hunyuan3d_retopo_uv",
-  "title": "Hy3D: Model Retopology and UV Unwrapping",
-  "uid": "bdc5729b-ce6e-4a6b-b844-3163fff61f92"
+  "title": "Huyuan3D: Model Retopology and UV Unwrapping",
+  "uid": "5d817e71-554d-4fa6-ab9e-1ab5a5d2df8d",
+  "use_cases": [
+   "Optimizing 3D game assets for better performance in real-time rendering engines.",
+   "Preparing AI-generated or photogrammetry-scanned models for use in virtual reality applications.",
+   "Streamlining the workflow for 3D artists looking to reduce model complexity while maintaining visual fidelity.",
+   "Creating low-poly models for mobile gaming platforms where performance is critical.",
+   "Enhancing 3D models for use in augmented reality experiences, ensuring quick load times and smooth interactions."
+  ]
  },
  "api_hunyuan3d_smart_topology": {
   "compatibility": {
@@ -18145,38 +18321,57 @@
   "uid": "93de139b-10ad-40c6-a297-98ab99f1f759"
  },
  "api_openai_chat": {
-  "description": "Engage with OpenAI's advanced language models for intelligent conversations.",
-  "io": {
-   "inputs": [
-    {
-     "file": "example.png",
-     "mediaType": "image",
-     "nodeId": 5,
-     "nodeType": "LoadImage"
-    }
-   ]
+  "compatibility": {
+   "website": {
+    "categories": [
+     "controlnet-and-tools"
+    ]
+   }
   },
-  "model_labels": [
+  "description": "Engage with OpenAI's advanced language models for intelligent conversations.",
+  "faq": [
    {
-    "display_name": "ChatGPT",
-    "name": "chatgpt"
+    "answer": "One image plus the prompt you type. LoadImage feeds the picture to OpenAIChatNode together with the prompt, and the model answers in text.",
+    "question": "What input does this workflow take?"
+   },
+   {
+    "answer": "OpenAIChatConfig holds the model id, the fixed instruction and the output budget; Cloud supplies the credentials, so no key is pasted into the graph there.",
+    "question": "How do I configure the OpenAI API in this workflow?"
+   },
+   {
+    "answer": "SaveText writes it to a .txt file under Text/GPT \u2014 the workflow has no image output, the text is the result.",
+    "question": "Where does the answer go?"
+   },
+   {
+    "answer": "Yes, edit the instructions field on OpenAIChatConfig. The form's prompt field is the message that goes with the image.",
+    "question": "Can I change the instruction the model follows?"
    }
   ],
-  "slug": "openai-chatgpt",
-  "tags": [
-   "API",
-   "Text Generation"
+  "generation_type": "text",
+  "long_description": "OpenAI: Chat runs one image through OpenAI's chat model and returns the answer as text. OpenAIChatConfig holds the request settings \u2014 the fixed instruction that tells the model how to answer, the model id and the output budget \u2014 while OpenAIChatNode takes the prompt you type plus the image and produces the reply.\n\nThe graph loads a single picture with LoadImage, sends it to OpenAIChatNode and writes the returned text to a .txt file with SaveText (prefix Text/GPT). There is no image output: the answer is the text itself.\n\nIt is the reference graph for calling OpenAI's chat models from ComfyUI \u2014 captioning an image, describing it for a prompt library, or prototyping a text step that other workflows consume.",
+  "model_labels": [
+   {
+    "display_name": "OpenAI",
+    "name": "openai"
+   }
   ],
-  "template_category": {
-   "category": "Foundation",
-   "icon": "icon-[lucide--message-square-text]",
-   "moduleName": "default",
-   "title": "LLM",
-   "type": "llm"
-  },
+  "output_type": "text",
+  "runnable": false,
+  "slug": "openai-chat-0801185d2115",
+  "tags": [
+   "Text Generation",
+   "API"
+  ],
   "template_name": "api_openai_chat",
-  "title": "OpenAI: ChatGPT",
-  "uid": "4ffa6964-ddc4-41ce-b3ea-7c4628917866"
+  "title": "OpenAI: Chat",
+  "uid": "a6101e48-beff-40c1-8014-46522f7d68b3",
+  "use_cases": [
+   "Developing chatbots that require natural language understanding and generation.",
+   "Creating interactive educational tools that respond to user queries.",
+   "Enhancing customer support systems with AI-driven text responses.",
+   "Conducting research on AI language models and their conversational capabilities.",
+   "Integrating AI text generation into creative writing applications."
+  ]
  },
  "api_openai_fashion_billboard_generator": {
   "compatibility": {

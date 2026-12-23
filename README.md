@@ -305,7 +305,10 @@ cover changes. After review and authorization, repeat the scoped preview with
 
 **Sync skips the affected workflow by default.** Other workflows can still sync.
 Both local and PR sync use [template-map.json](scripts/ccc/template-map.json).
-Find the workflow by filename without `.json`, then check its CCC `uid`.
+Find the workflow by filename without `.json`. Only its top-level `uid` receives
+updates. [Other records with the same name](scripts/ccc/README.md#multiple-ccc-records-with-the-same-template-name)
+stay in `same_name_records` for review. Check both graphs and page links before
+considering removal.
 
 | In the mapping | What it means |
 | --- | --- |

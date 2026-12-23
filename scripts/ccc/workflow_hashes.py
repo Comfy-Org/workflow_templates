@@ -14,6 +14,8 @@ def _remote_hashes(client: common.Client, stem: str, uid: str) -> dict:
     doc = response.get("data") or response
     if doc.get("uid") != uid or doc.get("is_deleted") or not doc.get("expected_draft_rev"):
         raise ValueError("invalid draft record")
+    if doc.get("type", "workflow") != "workflow":
+        raise ValueError("mapped UID is not a workflow")
     if doc.get("template_name") not in (None, "", stem):
         raise ValueError("workflow belongs to another template")
     pair = common.draft_fingerprints(client, doc)

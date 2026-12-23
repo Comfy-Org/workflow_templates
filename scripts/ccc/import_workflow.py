@@ -344,6 +344,7 @@ def run(args, client):
     names.update(p.stem.casefold() for p in (repo / "templates").glob("*.json"))
     names.update(n.casefold() for items in bundles.values() for n in items)
     uids = {v["uid"] for k, v in ledger.items() if not k.startswith("_")}
+    uids.update(common.reserved_uids(ledger))
     slugs = {
         common.slug_core(v["slug"])
         for v in ledger.values()

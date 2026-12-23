@@ -545,6 +545,20 @@ template is*:
 Optional per-entry keys beyond `uid`/`slug`: `catalog_owned` (fields the sync must not write)
 and `works_on_cloud` (bool override of the 2026-12-03 platform derivation).
 
+### Multiple CCC records with the same template name
+
+Only the top-level `uid` is writable. For reviewed duplicates, keep the earlier
+CCC `first_published_at` record. On an exact tie, keep the existing primary UID.
+Store the other UIDs, slugs and publication times in `same_name_records` for
+manual review. These UIDs are reserved across the map and excluded from import.
+Rebuilding the map preserves the decision. A legacy Hub link alone does not
+establish a duplicate.
+
+`graph_match_at_review` compares the two CCC records at review time. Values
+are `both`, `ui_only`, `api_only` and `neither`. Before considering deletion,
+recheck the current graphs, assets, metadata and inbound links. Matching graph
+hashes alone do not authorize deletion.
+
 Each UID can belong to only one stem. Duplicate JSON keys, case variants of the
 same stem and repeated UIDs fail validation before sync. When multiple live UIDs
 claim an unmapped name, `pull` leaves it unbound for human review.

@@ -179,7 +179,8 @@ def main(argv: list[str] | None = None) -> int:
                     return {"stem": stem, "uid": uid, "status": "error", "reason": f"draft GET {r.status_code}"}
                 draft = r.json()
                 draft = draft.get("data") or draft
-                if draft.get("uid") != uid or draft.get("template_name") not in (None, "", stem):
+                if (draft.get("uid") != uid or draft.get("type", "workflow") != "workflow"
+                        or draft.get("template_name") not in (None, "", stem)):
                     return {"stem": stem, "uid": uid, "status": "error",
                             "reason": "draft belongs to another template"}
                 cid = (draft.get("change_id") or "").strip()

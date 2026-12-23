@@ -655,6 +655,7 @@ class Syncer:
         self._live_lock = threading.Lock()
         self.template_map = template_map or {}
         common.validate_ledger(self.template_map)
+        self.reserved = common.reserved_uids(self.template_map)
         self.mode = mode
         self.changed_graphs = changed_graphs or set()
         self.adopt_unmapped = adopt_unmapped
@@ -761,6 +762,8 @@ class Syncer:
         doc = draft.get("data") or draft
         if not doc or doc.get("is_deleted") or doc.get("uid") != uid:
             raise ValueError(f"missing or deleted mapped record {uid}")
+        if doc.get("type", "workflow") != "workflow":
+            raise ValueError(f"mapped UID is not a workflow: {uid}")
         return "draft", uid, doc
 
     def find_by_template_name(self, stem: str, entry: dict):
@@ -1118,6 +1121,9 @@ class Syncer:
         if self.mode == "push" and stem not in self.template_map:
             return {"stem": stem, "status": "conflict", "reason": "not mapped; use create"}
         kind, uid, doc, via = self.find_record(stem, entry)
+        if uid and common.uid_key(uid) in self.reserved:
+            return {"stem": stem, "status": "conflict", "uid": uid,
+                    "reason": "secondary CCC record reserved for review"}
         if self.mode == "push" and (not uid or via != "map"):
             return {"stem": stem, "status": "conflict", "reason": "no mapped record"}
         if self.mode == "create" and uid:

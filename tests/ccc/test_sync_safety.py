@@ -295,3 +295,47 @@ def test_mapped_identity_required_before_writing(writer, uid):
     assert writer.commit(writer.plan("a"))["status"] == "failed"
     writer.cat.put.assert_not_called()
     writer.cat.upload.assert_not_called()
+
+
+def test_secondary_uid_never_becomes_a_write_target(writer):
+    mapping = {"uid": "one", "same_name_records": [{"uid": "two"}]}
+    for other in ({"uid": "TWO"}, {"uid": "three", "same_name_records": [{"uid": "two"}]}):
+        with pytest.raises(ValueError, match="duplicate CCC uid"):
+            common.validate_ledger({"a": mapping, "b": other})
+    with pytest.raises(ValueError, match="duplicate CCC uid"):
+        common.validate_ledger({"a": dict(mapping, uid="two")})
+    writer.template_map = {"a": mapping}
+    writer.reserved = common.reserved_uids(writer.template_map)
+    writer.plan("a")
+    writer.cat.draft_record.assert_called_once_with("one")
+    writer.find_record = Mock(return_value=("draft", "two", {}, "adopted-legacy"))
+    assert writer.commit(writer.plan("a"))["status"] == "conflict"
+    writer.cat.put.assert_not_called()
+    writer.cat.upload.assert_not_called()
+
+
+def test_secondary_survives_graph_update():
+    row = {"uid": "one", "same_name_records": [{"uid": "two", "slug": "old"}]}
+    result = common.record(row, {"status": "updated", "synced": {"uid": "one"}})
+    assert result["same_name_records"] == [{"uid": "two", "slug": "old"}]
+
+
+def test_wrong_record_type_cannot_be_updated(writer):
+    writer.cat.draft_record.return_value["type"] = "model"
+    result = writer.commit(writer.plan("a"))
+    assert result["status"] == "failed"
+    assert "not a workflow" in result["reason"]
+    writer.cat.put.assert_not_called()
+
+
+def test_reviewed_primary_has_the_earliest_publication():
+    from datetime import datetime
+
+    ledger = cli.load_ledger(ROOT / cli.MAP_REL)
+    for row in ledger.values():
+        for secondary in row.get("same_name_records", []):
+            assert datetime.fromisoformat(row["first_published_at"]) <= datetime.fromisoformat(
+                secondary["first_published_at"]
+            )
+            assert secondary["graph_match_at_review"] in {"both", "ui_only", "api_only", "neither"}
+            assert row["synced"]["uid"] == row["uid"]
