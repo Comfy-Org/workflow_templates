@@ -3,7 +3,8 @@
 This repo hosts the official ComfyUI **workflow templates** and **subgraph blueprints**.
 
 New to the process? Start with [docs/PROCESS.md](docs/PROCESS.md) — the end-to-end map, who can own
-which stage, and the definition of done. The step-by-step instructions are further down.
+which stage, and the definition of done. To update an existing workflow or coordinate a
+release, see [Maintaining templates with CCC](#maintaining-templates-with-ccc).
 
 ## Overview
 
@@ -118,9 +119,66 @@ have to stay consistent.
   - [Overview](#overview)
   - [File naming is a public contract](#file-naming-is-a-public-contract)
   - [Quick Start](#quick-start)
+  - [Maintaining templates with CCC](#maintaining-templates-with-ccc)
   - [Adding New Templates](#adding-new-templates)
   - [Adding New Blueprints](#adding-new-blueprints)
   - [Validation](#validation)
+
+## Maintaining templates with CCC
+
+For public templates, start with a Git branch based on `main`. Use GitHub to review the
+workflow, assets and index changes together. The Comfy Content Catalog (CCC) holds the
+editable draft and the published catalog entry. Before editing, check for an open PR
+or an active CCC draft for the same workflow. Coordinate with its owner so only one
+person edits the graph at a time.
+
+### Update an existing workflow
+
+1. **Author** — Find the template by its `name` in [the English index](templates/index.json).
+   For example, to improve [MiniMax H3 text to video](templates/video_minimax_h3_t2v.json),
+   load that JSON in ComfyUI and run it before and after the change with the same inputs.
+   Record the settings, runtime and output quality in the PR so a reviewer can reproduce
+   the comparison. Keep the filename stable.
+2. **Author** — Save the updated graph. Update any affected covers, inputs, examples,
+   index fields and translations. Run `npm run validate:templates` and inspect the diff.
+   Open a PR targeting `main`. Community contributors can use a fork without CCC access.
+3. **Reviewer and maintainer** — Check the graph, example output and CI results. For a
+   same-repository PR, once the sync workflow is on `main`, request a CCC draft with `sync-to-ccc`. Both the author and
+   labeler must be repository admins or active Comfy-Org members. Normally, a human
+   with push access other than the author must approve the latest commit on a non-draft
+   PR. Labeling and approval can happen in either order. New pushes recheck eligibility.
+   See [PR sync rules and exceptions](scripts/ccc/README.md#sync-a-pull-request).
+4. **Maintainer** — Before merging, check the **Sync CCC drafts** run and the bot's
+   commit on the PR branch. **CCC offline checks** alone only validate the data and
+   scripts. Fork PRs need a maintainer to [sync the reviewed changes manually](scripts/ccc/README.md#manual-commands).
+5. **Catalog publisher** — Check the saved draft, cover, Run form and sample outputs
+   against the reviewed workflow. Publish in CCC when cleared for release and verify
+   the live entry. Merging, adding the PyPI `release` label or creating a Git tag
+   does not publish a CCC draft.
+
+For a new workflow, follow [Adding New Templates](#adding-new-templates) first,
+then use steps 3–5 above for catalog review and publication.
+
+### When the usual path changes
+
+| Situation | What to do |
+|---|---|
+| Someone edited the CCC draft | Compare the UID, revision and both UI and API graphs with the PR. Reconcile edits with the draft owner, update the PR and request fresh review. A skipped hash in `sync-state.json` records what the bot saw. It does not authorize an overwrite. Check for partial saves before retrying. |
+| A workflow exists only in CCC | [List candidates and preview by UID](scripts/ccc/README.md#import-a-workflow-from-ccc). Import the graph, covers and available examples on a branch. Review the assets and open a PR without `sync-to-ccc`. Published entries are the default. To include unpublished work, use `--include-drafts` for both discovery and import. Keep it private until cleared. |
+| A launch is confidential | Keep the branch local. Share a [Git bundle and handoff notes](.claude/skills/handing-off-private-releases/SKILL.md) privately with the reviewer. Identify the commit under review and who will release it. If needed, sync an unpublished draft locally. Wait for clearance before pushing to GitHub, opening a public PR or publishing in CCC. |
+
+### Tools and access
+
+For local CCC operations, sign in with a Comfy Account that already has CCC access,
+[create an API key](https://platform.comfy.org/profile/api-keys) and set `CCC_API_KEY`
+privately. PR automation uses the [repository Actions secret](scripts/ccc/README.md#configuration).
+Never paste a key into a PR or an agent prompt.
+
+For agent-assisted work, use [editing-workflow-json](.claude/skills/editing-workflow-json/SKILL.md)
+for graph changes, [managing-templates](.claude/skills/managing-templates/SKILL.md) for
+registration and assets, and [ccc-sync](.claude/skills/ccc-sync/SKILL.md) for sync previews,
+imports and conflict recovery. See [managing-releases](.claude/skills/managing-releases/SKILL.md)
+for PyPI releases.
 
 ## Adding New Templates
 
