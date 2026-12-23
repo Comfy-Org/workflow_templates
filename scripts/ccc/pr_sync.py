@@ -94,22 +94,7 @@ def prepare(repo, base, head):
     return stems, graphs, covers, set(old)
 
 
-def fingerprints(cat, doc):
-    """Hash the editable draft, which can be newer than the published graph."""
-    version = (doc.get("workflow_versions") or [{}])[0]
-    result = {}
-    rev = doc.get("expected_draft_rev")
-    for key in ("api", "download"):
-        ref = version.get(key)
-        if not ref:
-            result[key + "_sha"] = None
-            continue
-        url = f"{cat.base}/preview-media/{rev}/{ref['id']}/{ref['file_version_uid']}"
-        status, text = cat.abs_get(url)
-        if status != 200:
-            raise ValueError(f"unreadable draft {key} graph")
-        result[key + "_sha"] = sync.graph_sha(json.loads(text))
-    return result
+fingerprints = sync.draft_fingerprints
 
 
 def matches(expected, uid, observed):
@@ -123,16 +108,16 @@ def matches(expected, uid, observed):
 class PRSync(sync.Syncer):
     """Use the current editable graph pair, including unpublished changes."""
 
-    def _remote_graph_drift(self, stem, uid, doc):
-        observed = fingerprints(self.cat, doc)
-        self.observed = observed
+    graph_view = "draft"
+
+    def _remote_graph_drift(self, stem, uid, doc, observed):
+        observed.update(fingerprints(self.cat, doc))
         if matches(self.hash_baseline.get(stem, {}), uid, observed):
             return None
         return "missing baseline or changed CCC graphs"
 
 
 def sync_one(writer, stem, previous, pr, graph, cover, created_here):
-    writer.observed = {}
     writer.mode = "push" if stem in writer.template_map else "create"
     writer.refresh_covers = bool(cover)
     writer.changed_graphs = {stem} if graph else set()
@@ -187,13 +172,14 @@ def sync_one(writer, stem, previous, pr, graph, cover, created_here):
         writer.no_media = not cover and not graph
     plan = writer.plan(stem)
     if plan.get("status"):
-        if writer.observed:
-            plan["observed"] = writer.observed
         return plan
     if writer.mode == "push" and plan["doc"].get("expected_revision_uid") != doc.get(
         "expected_revision_uid"
     ):
-        return {"status": "conflict", "reason": "draft changed during planning"}
+        return {
+            "status": "conflict", "reason": "draft changed during planning",
+            "uid": uid, "observed": fingerprints(writer.cat, plan["doc"]),
+        }
     if (writer.mode == "create" or plan["replace_graph"]) and not plan.get("api_path"):
         return {"status": "failed", "reason": "conversion failed"}
     result = writer.commit(plan)
@@ -222,7 +208,7 @@ def sync_one(writer, stem, previous, pr, graph, cover, created_here):
     return result
 
 
-def record(previous, result):
+def record(previous, result, baseline=None):
     """Keep observations separate from the last verified save, even on repeated skips."""
     entry = dict(previous)
     status = result["status"]
@@ -231,7 +217,12 @@ def record(previous, result):
     elif status in ("created", "updated"):
         entry = {"synced": result["synced"]}
     elif status in ("skipped", "conflict"):
-        entry["skipped"] = {"uid": result.get("uid"), **result.get("observed", {})}
+        skipped = {"uid": result.get("uid"), **result.get("observed", {})}
+        if "observed" in result:
+            skipped["before"] = sync.baseline_pair(baseline, result["uid"])
+        if result.get("reason"):
+            skipped["reason"] = result["reason"]
+        entry["skipped"] = skipped
     return entry
 
 
@@ -301,7 +292,7 @@ def run(args, repo):
             if result["status"] == "created":
                 head_map[stem] = {"uid": result["uid"], "slug": result["slug"]}
                 mapped = True
-            entry = record(state.get(stem, {}), result)
+            entry = record(state.get(stem, {}), result, writer.hash_baseline.get(stem))
             if entry:
                 state[stem] = entry
             else:
@@ -311,6 +302,9 @@ def run(args, repo):
         status = result["status"]
         failed |= status in ("failed", "conflict", "skipped")
         summary.append(f"- `{stem}` — {status}")
+        if status in ("skipped", "conflict") and "observed" in result:
+            summary.append("  - Review the hash comparison in `scripts/ccc/sync-state.json`. "
+                           "Download separately and verify both graphs before replacing either.")
         print(stem, status, result.get("reason", ""))
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:

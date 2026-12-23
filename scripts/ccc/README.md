@@ -65,7 +65,20 @@ The bot commits verified new mappings to `template-map.json` and per-template re
 `sync-state.json` on the PR branch. It compares the editable CCC graph pair with the
 confirmed hashes. The `synced` entry records a verified save, including its revision and
 change ID. An unmerged receipt can authorize a follow-up only for the same PR and revision.
-A `skipped` entry records observed hashes separately and never authorizes replacement.
+On graph drift or an unconfirmed draft owner, the bot skips that UID and records
+`skipped.reason` and the comparison below. It leaves `synced` and the baseline intact.
+
+| Graph | Last trusted hash | Current CCC draft hash |
+| --- | --- | --- |
+| UI workflow | `skipped.before.download_sha` | `skipped.download_sha` |
+| API workflow | `skipped.before.api_sha` | `skipped.api_sha` |
+
+These hashes compare two CCC versions. Check the local JSON separately.
+A null `before` means no matching trusted baseline. An absent graph has a null hash.
+Missing evidence or identical hashes never grant permission to replace another editor's draft.
+Local `push --report .ccc-work/push.json` stores this comparison in each affected
+record's `before` and `observed` objects. Check `view` for `live` or `draft`.
+
 Review both graphs and the UID before reconciling a mismatch. A partial run fails the check
 and still commits completed results. A concurrent push can reject the bot commit. Inspect
 the CCC draft before retrying a failed save or writeback.
@@ -113,7 +126,9 @@ Plain `pull` keeps its existing metadata-only behavior.
 
 ## Review a graph conflict
 
-For a mapped workflow, preserve the local branch and the remote record. Use a
+Start with the skip record. Ask a human to download and compare the affected
+version. Keep it skipped until the reviewer verifies the final JSON and confirms
+which copy may be replaced. Preserve the local branch and the remote record. Use a
 trusted checkout and the [local environment](#first-local-check). The example
 below reads one UID with the existing GET-only client. It writes only to a new
 private temporary directory outside the repository. Change `STEM` and choose

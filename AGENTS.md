@@ -52,7 +52,9 @@ unchanged for ordinary blueprint changes.
   or active Comfy-Org members. Normally a human with push access other than the
   author must approve the current commit. See [eligibility and exceptions](scripts/ccc/README.md#sync-a-pull-request).
   Refer fork PRs to a maintainer for manual sync.
-- Inspect the draft and PR writeback after a run. On conflict, download the
+- Inspect the draft and PR writeback after a run. Sync skips graph conflicts by default.
+  Report the UID, reason and previous vs observed UI/API hashes from `sync-state.json`
+  or the local `--report`. Ask a human to download the
   [remote JSON outside the worktree](scripts/ccc/README.md#review-a-graph-conflict).
   Preserve local edits and the remote draft. Show the differences and wait for
   human review before applying any changes. Skipped hashes record observations only.

@@ -167,3 +167,37 @@ def test_index_only_change_does_not_replace_graph(repo):
     index.write_text(index.read_text().replace("New title", "Updated"))
     assert cli.changed_scope(repo, [], "HEAD") == ([], ["a"])
     assert cli.changed_scope(repo, ["templates/index.json"], "HEAD") == ([], ["a"])
+
+
+@pytest.mark.parametrize("foreign", [True, False])
+def test_graph_skip_report(writer, tmp_path, foreign):
+    writer.no_graph = False
+    old = {"download_sha": "a" * 64, "api_sha": "b" * 64}
+    writer.hash_baseline = {"a": dict(old, uid="one")}
+    doc = writer.cat.draft_record.return_value
+    version = doc["workflow_versions"][0]
+    for key in ("api", "download"):
+        version[key]["file_version_uid"] = key
+    if foreign:
+        doc["change_id"] = "another-editor"
+        writer.cat.abs_get.return_value = (200, '{"nodes":[]}')
+    else:
+        writer.cat.live_record.return_value = doc
+        writer.cat.media.return_value = {"nodes": []}
+    result = writer.commit(writer.plan("a"))
+    report = tmp_path / "report.json"
+    cli.write_report(report, "test", [result], {})
+    row = json.loads(report.read_text())["records"][0]
+    assert row["status"] == "skipped"
+    assert row["view"] == ("draft" if foreign else "live")
+    assert row["before"] == old
+    sha = sync.graph_sha({"nodes": []})
+    assert row["observed"] == {"download_sha": sha, "api_sha": sha}
+    assert writer.hash_baseline["a"] == dict(old, uid="one")
+    writer.cat.put.assert_not_called()
+    writer.cat.create.assert_not_called()
+
+
+def test_baseline_requires_same_uid():
+    assert sync.baseline_pair({"uid": "other", "api_sha": "abc"}, "one") is None
+    assert sync.baseline_pair(None, "one") is None

@@ -288,7 +288,7 @@ edits the graph at a time.
 For a public workflow, check `git status -sb` and run
 [`ccc_sync.py status`](scripts/ccc/README.md#first-local-check) from the intended
 worktree. Set `STEM` to the workflow filename without `.json`. For an existing
-mapping, preview with `python3 scripts/ccc/ccc_sync.py push --stems "$STEM"`.
+mapping, preview with `python3 scripts/ccc/ccc_sync.py push --stems "$STEM" --report .ccc-work/push.json`.
 Use [the manual guide](scripts/ccc/README.md#manual-commands) for new records or
 cover changes. After review and authorization, repeat the scoped preview with
 `--write` and verify the saved draft. This writes to CCC independently of
@@ -296,10 +296,15 @@ cover changes. After review and authorization, repeat the scoped preview with
 
 ### Review conflicts outside the worktree
 
-**Keep both versions intact.** If CCC has a different graph or another editor's
-draft, stop writes for that workflow. Follow the [external comparison steps](scripts/ccc/README.md#review-a-graph-conflict)
-to save a separate copy outside the repository. Never download over
-`templates/<name>.json`, even on a clean branch.
+**Sync skips the affected workflow by default.** Other workflows can still sync.
+The bot records the UID, reason and SHA-256 comparison in
+`scripts/ccc/sync-state.json` under the workflow name. Compare `skipped.before`
+with `skipped.download_sha` (UI) and `skipped.api_sha` (API). The old hashes
+remain the baseline. For local pushes, compare `before` and `observed` in the
+`--report` file.
+
+**Ask a reviewer to download the CCC copy** using the [external comparison steps](scripts/ccc/README.md#review-a-graph-conflict).
+Sync does not replace your local JSON. Keep the review copy outside the repository.
 
 1. Compare the current local file, including uncommitted edits, with the correct
    CCC revision. Open the two UI graphs in separate ComfyUI tabs. Inspect nodes,
@@ -308,7 +313,8 @@ to save a separate copy outside the repository. Never download over
    Wait for a human to choose which edits to keep or combine. Leave unresolved
    workflows skipped.
 3. Recheck the local file and remote revision before applying approved edits.
-   If either changed, compare again. Validate the result and preview sync again.
+   If either changed, compare again. Have a human verify the final JSON and
+   explicitly confirm the target before any overwrite. Preview sync again.
 
 ### How a change reaches CCC
 

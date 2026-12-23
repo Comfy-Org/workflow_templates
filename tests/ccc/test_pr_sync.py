@@ -96,7 +96,15 @@ def test_skipped_hash_round_trip(branch, monkeypatch):
     assert pr.run(args, repo) == 1
     output = pr.OUTPUT / pr.STATE
     state = json.loads(output.read_text())
-    assert state["a"] == {"skipped": {"uid": "one", "download_sha": "new", "api_sha": None}}
+    assert state["a"] == {
+        "skipped": {
+            "uid": "one",
+            "reason": "CCC graph drift",
+            "before": {"download_sha": "base", "api_sha": None},
+            "download_sha": "new",
+            "api_sha": None,
+        }
+    }
     output.rename(pr.STATE)
     git("add", str(pr.STATE))
     git("commit", "-qm", "bot")

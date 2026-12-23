@@ -310,7 +310,8 @@ def write_report(path: Path, change_id: str, results: list[dict], totals: dict) 
     Only decisions belong in git: per record the status, the fields it changed, the fields the
     catalog owns, and why a record was skipped or failed. Bodies and media stay out.
     """
-    keep = ("stem", "status", "slug", "uid", "changed", "held", "reason", "available_surfaces")
+    keep = ("stem", "status", "slug", "uid", "changed", "held", "reason", "available_surfaces",
+            "before", "observed", "view")
     rows = [{k: r.get(k) for k in keep if k in r} for r in sorted(results, key=lambda r: r["stem"])]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({

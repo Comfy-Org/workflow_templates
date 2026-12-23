@@ -74,7 +74,7 @@ git status --short
 ## Update drafts manually
 
 Prefer a single stem for a targeted edit. For a batch, preview
-`python3 scripts/ccc/ccc_sync.py push --since last` and check the selected files.
+`python3 scripts/ccc/ccc_sync.py push --since last --report .ccc-work/push.json` and check the selected files.
 This includes working-tree edits since the saved commit. Use `--no-graph --no-media`
 for metadata only or `--refresh-covers` to replace existing covers.
 
@@ -100,7 +100,14 @@ Keep reports local. Advance the manual watermark only after reconciling the full
 
 ## Handle conflicts and partial saves
 
-**Stop writes for the affected UID.** Preserve the working tree, including uncommitted
+**Sync skips conflicts by default. Report the skip first.** Show the stem, UID,
+reason and both SHA-256 pairs. In `scripts/ccc/sync-state.json`, compare
+`skipped.before` with `skipped.download_sha` and `skipped.api_sha`. For a local
+push, check `before`, `observed` and `view` in the run report. Flag missing
+hashes. Do not treat the local working copy as the previous CCC baseline.
+
+Ask a human to download the affected version for review. Wait for their request
+before fetching review files on their behalf. Leave the UID skipped. Preserve the working tree, including uncommitted
 edits, the remote draft and all hash baselines. Never download a conflicting graph
 into the current checkout, including ignored directories. Do not use `pull --write`,
 `hashes --write` or an override to inspect or clear a conflict.
@@ -117,6 +124,8 @@ into the current checkout, including ignored directories. Do not use `pull --wri
    observation. Never promote it to a confirmed baseline.
 4. Recheck both snapshots before applying the decision. If either side changed,
    restart review. Apply only agreed edits, validate and preview the scoped sync.
+   Have the reviewer verify the final JSON and explicitly confirm the overwrite
+   target, even if someone manually replaced the file.
    Permission to edit locally does not authorize overwriting another editor's draft.
 
 If a save, preview or Git writeback fails, inspect the remote draft and PR head
