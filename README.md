@@ -139,10 +139,9 @@ edits the graph at a time.
 ### Update an existing workflow
 
 1. **Author** — Find the template by its `name` in [the English index](templates/index.json).
-   For example, to improve [MiniMax H3 text to video](templates/video_minimax_h3_t2v.json),
-   load that JSON in ComfyUI and run it before and after the change with the same inputs.
-   Record the settings, runtime and output quality in the PR so a reviewer can reproduce
-   the comparison. Keep the filename stable.
+   Open `templates/<name>.json` in ComfyUI and keep the filename stable. Run the
+   workflow before and after the change with the same inputs. Include the settings
+   and results in the PR so the reviewer can reproduce the comparison.
 2. **Author** — Save the updated graph. Update any affected covers, inputs, examples,
    index fields and translations. Run `npm run validate:templates` and inspect the diff.
    Open a PR targeting `main`. Community contributors can use a fork without CCC access.
