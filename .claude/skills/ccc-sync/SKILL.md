@@ -51,7 +51,8 @@ Use the import path only for a verified missing workflow.
    filenames for duplicates. Report `review alias` messages separately. A legacy
    Hub path can refer to an existing file via `compatibility.website.workflow.template.id`.
    Compare both UIDs and graphs with the owner before changing a mapping.
-   Never copy hashes between UIDs. Set `UID_TO_IMPORT` to the selected catalog UID.
+   Keep one writable UID per stem and one stem per UID. Leave ambiguous names
+   unmapped until the owner confirms the target. Never copy hashes between UIDs. Set `UID_TO_IMPORT` to the selected catalog UID.
 2. Preview with `python3 scripts/ccc/ccc_sync.py pull --uid "$UID_TO_IMPORT"`.
    Published content is the default. For an explicit draft request, add
    `--include-drafts` to discovery, preview and import. Keep unpublished material

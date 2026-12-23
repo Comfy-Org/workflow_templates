@@ -335,8 +335,8 @@ def run(args, client):
         if path.is_absolute() or ".." in path.parts or (repo / path).resolve() != repo / path:
             raise ValueError(f"expected an in-repo path: {path}")
     old = {p: (repo / p).read_bytes() for p in paths}
-    index, bundles, ledger, records = (json.loads(old[p]) for p in paths)
-    common.validate_ledger(ledger)
+    index, bundles, records = (json.loads(old[p]) for p in (INDEX, BUNDLES, args.records))
+    ledger = common.parse_ledger(old[args.map])
     archive = repo / "archived/index.json"
     sections = index + (read(archive) if archive.exists() else [])
     names = {t["name"].casefold() for s in sections for t in s["templates"]}

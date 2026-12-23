@@ -36,7 +36,7 @@ def pick(data: dict) -> dict:
 def load_map(path: Path) -> dict:
     if not path.exists():
         raise SystemExit(f"no ledger at {path} — run scripts/ccc/audit_map.py first")
-    raw = json.loads(path.read_text())
+    raw = common.parse_ledger(path.read_text())
     return {k: v for k, v in raw.items() if not k.startswith("_")}
 
 

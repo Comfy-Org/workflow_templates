@@ -319,7 +319,7 @@ def main() -> int:
     prior = {}
     ledger_path = args.out if args.out.is_absolute() else repo / args.out
     if ledger_path.exists():
-        raw = json.loads(ledger_path.read_text())
+        raw = common.parse_ledger(ledger_path.read_text())
         for stem, value in raw.items():
             if stem.startswith("_") or not isinstance(value, dict):
                 continue
@@ -454,6 +454,7 @@ def main() -> int:
             entry["catalog_owned"] = keep
     if carried_comment:
         doc["_catalog_owned_comment"] = carried_comment
+    common.validate_ledger(doc)
     out_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     pending_path = args.pending if args.pending.is_absolute() else repo / args.pending
     pending_path.parent.mkdir(parents=True, exist_ok=True)

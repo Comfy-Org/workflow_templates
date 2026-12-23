@@ -21,6 +21,7 @@ import re
 import threading
 import time
 from pathlib import Path
+from uuid import UUID
 
 import requests
 
@@ -103,20 +104,45 @@ def record(previous, result):
     return row
 
 
+def parse_ledger(raw: str | bytes) -> dict:
+    """Reject repeated JSON keys before the decoder silently keeps the last value."""
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate template-map key: {key}")
+            result[key] = value
+        return result
+
+    ledger = json.loads(raw, object_pairs_hook=unique)
+    validate_ledger(ledger)
+    return ledger
+
+
 def validate_ledger(ledger: dict) -> None:
     """A CCC workflow has exactly one writable template_name."""
     owners = {}
+    names = set()
     for stem, entry in ledger.items():
         if stem.startswith("_"):
             continue
+        if stem.casefold() in names:
+            raise ValueError(f"duplicate template name: {stem}")
+        names.add(stem.casefold())
         uid = entry.get("uid") if isinstance(entry, dict) else entry
         if not uid:
             continue  # slug-only request during bootstrap
         if isinstance(entry, dict) and "synced" in entry and entry["synced"].get("uid") != uid:
             raise ValueError(f"baseline UID mismatch: {stem}")
-        if uid in owners:
-            raise ValueError(f"duplicate CCC uid {uid}: {owners[uid]} and {stem}")
-        owners[uid] = stem
+        if not isinstance(uid, str) or uid.strip() != uid:
+            raise ValueError(f"invalid CCC uid for {stem}")
+        try:
+            key = str(UUID(uid))
+        except ValueError:
+            key = uid.casefold()
+        if key in owners:
+            raise ValueError(f"duplicate CCC uid {uid}: {owners[key]} and {stem}")
+        owners[key] = stem
 
 
 def kebab(text: str) -> str:

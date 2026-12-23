@@ -545,7 +545,10 @@ template is*:
 Optional per-entry keys beyond `uid`/`slug`: `catalog_owned` (fields the sync must not write)
 and `works_on_cloud` (bool override of the 2026-12-03 platform derivation).
 
-Each UID can belong to only one stem. Push reads the draft by UID and rejects a conflicting
+Each UID can belong to only one stem. Duplicate JSON keys, case variants of the
+same stem and repeated UIDs fail validation before sync. When multiple live UIDs
+claim an unmapped name, `pull` leaves it unbound for human review.
+Push reads the draft by UID and rejects a conflicting
 `template_name`, a deleted record or an unavailable record. A slug cannot redirect an update.
 An existing mapped draft is excluded from create candidates even before publication.
 A remote workflow hash for another UID cannot authorize a graph replacement.

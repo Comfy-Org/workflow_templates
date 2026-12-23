@@ -759,7 +759,7 @@ class Syncer:
             return None
         draft = self.cat.draft_record(uid)
         doc = draft.get("data") or draft
-        if not doc or doc.get("is_deleted") or doc.get("uid", uid) != uid:
+        if not doc or doc.get("is_deleted") or doc.get("uid") != uid:
             raise ValueError(f"missing or deleted mapped record {uid}")
         return "draft", uid, doc
 
@@ -1228,6 +1228,8 @@ class Syncer:
                     "saved_by_uid", "is_deleted"):
             if current.get(key) != planned.get(key):
                 raise ValueError(f"draft {uid} changed since planning ({key}); re-plan")
+        if current.get("uid") != uid:
+            raise ValueError("draft UID changed since planning")
         if not current.get("expected_revision_uid"):
             raise ValueError(f"draft {uid} lacks a revision token")
         return current
@@ -1526,6 +1528,8 @@ class Syncer:
         # verify: every pinned ref must serve bytes
         after = self.cat.draft_record(uid)
         after = after.get("data") or after
+        if after.get("uid") != uid:
+            raise ValueError("saved draft UID mismatch")
         draft_rev = self.cat.state()["draft_rev"]
         bad = []
         for path, ref in iter_refs(after):
@@ -1660,7 +1664,7 @@ def main(argv: list[str] | None = None) -> int:
     template_map = {}
     map_path = args.repo / args.map if not args.map.is_absolute() else args.map
     if map_path.exists():
-        raw = json.loads(map_path.read_text())
+        raw = common.parse_ledger(map_path.read_text())
         template_map = {k: v for k, v in raw.items()
                         if not k.startswith("_") and isinstance(v, (str, dict))}
         print(f"template map: {len(template_map)} entry/entries from {map_path}")

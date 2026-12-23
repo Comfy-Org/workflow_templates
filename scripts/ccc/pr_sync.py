@@ -26,7 +26,8 @@ def git(*args):
 def read_json(ref, path, default=None):
     if default is not None and not git("ls-tree", ref, "--", path):
         return default
-    return json.loads(git("show", f"{ref}:{path}"))
+    raw = git("show", f"{ref}:{path}")
+    return sync.common.parse_ledger(raw) if path == cli.MAP_REL else json.loads(raw)
 
 
 def save(path, value):
@@ -184,8 +185,6 @@ def run(args, repo):
     ledger = read_json(args.base, cli.MAP_REL)
     head_map = read_json(args.head, cli.MAP_REL)
     original = json.dumps(head_map, sort_keys=True)
-    sync.common.validate_ledger(ledger)
-    sync.common.validate_ledger(head_map)
     # New mappings in the PR are candidates only. Require server confirmation before use.
     added = set()
     for stem in stems:

@@ -37,8 +37,7 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("select reviewed templates with snapshot --stems NAME --write")
     client = common.Client()
     original = args.map.read_bytes()
-    ledger = json.loads(original)
-    common.validate_ledger(ledger)
+    ledger = common.parse_ledger(original)
     wanted = set(args.stems or [])
     targets = [(stem, entry["uid"]) for stem, entry in ledger.items()
                if not stem.startswith("_") and (not wanted or stem in wanted)]

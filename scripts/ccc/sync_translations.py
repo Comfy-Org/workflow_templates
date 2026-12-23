@@ -140,9 +140,8 @@ def main(argv: list[str] | None = None) -> int:
 
     repo_tr = load_repo_translations(args.repo, wanted_locales or None)
     en_entries = index_entries(args.repo / "templates" / "index.json")
-    ledger = json.loads((args.repo / "scripts/ccc/template-map.json").read_text())
+    ledger = common.parse_ledger((args.repo / "scripts/ccc/template-map.json").read_text())
     ledger = {k: v for k, v in ledger.items() if not k.startswith("_") and isinstance(v, dict)}
-    common.validate_ledger(ledger)
     stems = list(dict.fromkeys(args.stems or sorted(ledger)))
     stems = [s for s in stems if s in ledger and ledger[s].get("uid")]
 
@@ -179,7 +178,8 @@ def main(argv: list[str] | None = None) -> int:
                 if r.status_code != 200:
                     return {"stem": stem, "uid": uid, "status": "error", "reason": f"draft GET {r.status_code}"}
                 draft = r.json()
-                if draft.get("template_name") not in (None, "", stem):
+                draft = draft.get("data") or draft
+                if draft.get("uid") != uid or draft.get("template_name") not in (None, "", stem):
                     return {"stem": stem, "uid": uid, "status": "error",
                             "reason": "draft belongs to another template"}
                 cid = (draft.get("change_id") or "").strip()

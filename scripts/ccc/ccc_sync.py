@@ -41,7 +41,7 @@ def dry_run_banner() -> None:
 def load_ledger(path: Path) -> dict:
     if not path.exists():
         raise SystemExit(f"no ledger at {path}")
-    raw = json.loads(path.read_text())
+    raw = common.parse_ledger(path.read_text())
     return {k: v for k, v in raw.items() if not k.startswith("_")}
 
 
@@ -83,7 +83,7 @@ def load_index(repo: Path) -> dict[str, dict]:
 
 def write_ledger(path: Path, additions: dict[str, dict]) -> None:
     """Merge `additions` into the ledger file; preserve meta keys, rewrite sorted."""
-    raw = json.loads(path.read_text()) if path.exists() else {}
+    raw = common.parse_ledger(path.read_text()) if path.exists() else {}
     for stem, entry in additions.items():
         existing = raw.get(stem)
         if isinstance(existing, dict):
@@ -102,12 +102,18 @@ def live_index(client: common.Client) -> tuple[list[dict], dict[str, dict], dict
     by_uid: dict[str, dict] = {}
     by_tn: dict[str, dict] = {}
     for row in rows:
-        uid = row.get("uid")
+        uid = row.get("uid") or (row.get("data") or {}).get("uid")
         if uid:
             by_uid[uid] = row
         tn = (row.get("data") or {}).get("template_name")
         if tn:
-            by_tn[tn] = row
+            previous = by_tn.get(tn, {})
+            previous_uid = previous.get("uid") or (previous.get("data") or {}).get("uid")
+            if tn in by_tn and (not uid or previous_uid != uid):
+                # Keep the name reserved for create, but never auto-bind an ambiguous UID.
+                by_tn[tn] = {}
+            else:
+                by_tn[tn] = row
     return rows, by_uid, by_tn
 
 
@@ -461,6 +467,9 @@ def cmd_pull(args: argparse.Namespace) -> int:
     for tn, row in sorted(by_tn.items()):
         if tn in ledger or tn not in index or (args.stems and tn not in args.stems):
             continue
+        if not row:
+            print(f"  skipped {tn}: multiple CCC records claim this name", file=sys.stderr)
+            continue
         data = record_doc(row)
         uid = row.get("uid") or data.get("uid")
         slug = (row.get("slug") or data.get("slug") or "").split("/")[-1]
@@ -605,7 +614,7 @@ def cmd_push(args: argparse.Namespace) -> int:
                 if row != ledger[stem]:
                     updates[stem] = row
         if updates:
-            current = json.loads(map_path.read_text())
+            current = common.parse_ledger(map_path.read_text())
             if any(current.get(k) != ledger[k] for k in updates):
                 raise ValueError("template map changed during sync, review saved drafts")
             current.update(updates)

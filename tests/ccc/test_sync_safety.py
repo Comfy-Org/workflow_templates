@@ -261,3 +261,37 @@ def test_metadata_receipt_requires_verified_draft_readback(writer, monkeypatch, 
         assert result["synced"] == dict(
             pair, uid="one", revision="v2", change_id=writer.change_id, view="draft"
         )
+
+
+@pytest.mark.parametrize("raw", [
+    '{"a":{"uid":"one"},"a":{"uid":"two"}}',
+    '{"a":{"uid":"one","uid":"two"}}',
+    '{"a":{"uid":"one"},"A":{"uid":"two"}}',
+    '{"a":{"uid":"one"},"b":{"uid":"ONE"}}',
+    '{"a":{"uid":"one","synced":{"uid":"two"}}}',
+    '{"a":{"uid":"00000000-0000-0000-0000-000000000001"},'
+    '"b":{"uid":"00000000000000000000000000000001"}}',
+])
+def test_ambiguous_map_rejected_before_sync(repo, raw):
+    path = repo / cli.MAP_REL
+    path.write_text(raw)
+    with pytest.raises(ValueError):
+        cli.load_ledger(path)
+
+
+def test_ambiguous_remote_name_blocks_auto_binding_and_creation():
+    cat = Mock()
+    cat.live.return_value = [
+        {"uid": uid, "data": {"template_name": "a"}} for uid in ("one", "two", "three")
+    ]
+    _, by_uid, by_name = cli.live_index(cat)
+    assert by_name == {"a": {}}
+    assert cli.stems_without_record({"a": {}}, {}, by_uid, by_name) == []
+
+
+@pytest.mark.parametrize("uid", [None, "different"])
+def test_mapped_identity_required_before_writing(writer, uid):
+    writer.cat.draft_record.return_value["uid"] = uid
+    assert writer.commit(writer.plan("a"))["status"] == "failed"
+    writer.cat.put.assert_not_called()
+    writer.cat.upload.assert_not_called()
