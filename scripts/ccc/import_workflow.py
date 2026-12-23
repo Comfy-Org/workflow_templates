@@ -55,6 +55,18 @@ def proposed_name(doc):
     return doc.get("template_name") or common.kebab(common.slug_core(doc["slug"])).replace("-", "_")
 
 
+def existing_website_template(doc, names):
+    """A legacy Hub route can reference a repo workflow with a different name and UID."""
+    value = doc
+    for key in ("compatibility", "website", "workflow", "template", "id"):
+        if not isinstance(value, dict):
+            return None
+        value = value.get(key)
+    if isinstance(value, str) and value.casefold() in names:
+        return value
+    return None
+
+
 def catalog_rows(client, drafts):
     rows = {
         row["uid"]: ("live", row.get("data") or row)
@@ -341,6 +353,10 @@ def run(args, client):
         for uid, (source, item) in catalog_rows(client, args.include_drafts).items():
             if uid in uids or not item.get("slug") or common.slug_core(item["slug"]) in slugs:
                 continue
+            linked = existing_website_template(item, names)
+            if linked:
+                print(f"review alias: {uid} ({item['slug']}) references {linked}", file=sys.stderr)
+                continue
             name = proposed_name(item)
             if name.casefold() not in names:
                 print(f"{source}\t{uid}\t{name}\t{item.get('title', '')}")
@@ -348,6 +364,9 @@ def run(args, client):
 
     doc, revision = document(client, args.uid, args.include_drafts)
     uid = doc["uid"]
+    linked = existing_website_template(doc, names)
+    if linked:
+        raise ValueError(f"review alias: {uid} references existing template {linked}")
     stem = args.name or proposed_name(doc)
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", stem) or stem.startswith("index."):
         raise ValueError("invalid template name; provide --name")

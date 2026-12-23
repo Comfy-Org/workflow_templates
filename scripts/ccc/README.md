@@ -107,6 +107,12 @@ python3 scripts/validate/validate_thumbnails.py
 - The list shows candidate UIDs, proposed file names and titles. The selected import also
   checks graph hashes, existing files and the identity ledger. A renamed workflow with
   modified content may still need human deduplication.
+- Check `review alias` messages on stderr. A legacy Hub route such as
+  `/hub/workflows/change-material/` can reference `image_qwen_image_edit_2511`
+  through `compatibility.website.workflow.template.id`. When the ID already
+  exists locally, discovery excludes the candidate and direct import stops
+  before downloading. Verify both UIDs and compare the graphs manually.
+  A reference alone cannot authorize remapping or transferring hashes.
 - Published data is the default. Add `--include-drafts` to discovery and again to the selected
   import to use the editable catalog view. Review unpublished content before sharing.
 - Use `--name` for an unnamed legacy workflow, `--section "Image Tools"` to choose the index

@@ -200,3 +200,20 @@ def test_warn_about_stale_subgraph_metadata(capsys):
     importer.warn_model_mismatches(graph)
     assert "old.safetensors" in capsys.readouterr().out
     assert node["widgets_values"] == ["new.safetensors"]
+
+
+def test_legacy_route_points_to_existing_template(repo, capsys):
+    doc = repo.record.return_value
+    doc["slug"] = "change-material"
+    stem = "image_qwen_image_edit_2511"
+    doc["compatibility"] = {"website": {"workflow": {"template": {"id": stem}}}}
+    path = Path(f"templates/{stem}.json")
+    path.write_text("{}")
+    assert cli.main(["pull", "--missing"]) == 0
+    captured = capsys.readouterr()
+    assert UID not in captured.out
+    assert UID in captured.err and stem in captured.err
+    assert cli.main(["pull", "--uid", UID, "--name", "other", "--write"]) == 1
+    repo.session.get.assert_not_called()
+    assert path.read_text() == "{}"
+    assert importer.read(cli.MAP_REL) == {}
