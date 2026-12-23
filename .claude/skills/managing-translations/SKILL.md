@@ -38,8 +38,12 @@ After sync, check the affected descriptions against `scripts/data/i18n.json` in 
 Run the sync script to propagate changes from English master to all locale files:
 
 ```bash
-python3 scripts/sync/sync_data.py --templates-dir templates
+python3 scripts/sync/sync_data.py --templates-dir templates --index-only
 ```
+
+Use the full command without `--index-only` when you need new-template tracking
+or I/O generation. It can regenerate package files. Inspect the resulting diff
+and exclude release-only manifest changes from ordinary PRs.
 
 ### What sync does
 
@@ -67,7 +71,7 @@ python3 scripts/sync/sync_data.py --templates-dir templates
 2. Run the sync script:
 
    ```bash
-   python3 scripts/sync/sync_data.py --templates-dir templates
+   python3 scripts/sync/sync_data.py --templates-dir templates --index-only
    ```
 
 3. Verify the locale files were updated correctly.
@@ -89,7 +93,7 @@ The template site (`site/`) has its own i18n system for UI strings — this is s
 ## After Changes, Always Run
 
 ```bash
-python3 scripts/sync/sync_data.py --templates-dir templates
+python3 scripts/sync/sync_data.py --templates-dir templates --index-only
 python scripts/validate/validate_templates.py
 ```
 
@@ -97,6 +101,6 @@ python scripts/validate/validate_templates.py
 
 - English `index.json` is the master — always edit it first for structural changes.
 - Never manually edit locale files for technical fields — use the sync script.
-- Translatable fields (`title`, `description`) CAN be manually edited in locale files.
+- Maintain `title` and `description` translations in `scripts/data/i18n.json` before applying them to locale files.
 - After adding a new template to `index.json`, always run sync to propagate to all locales.
 - Tag translations go in `scripts/data/i18n.json`, not in the locale files directly.

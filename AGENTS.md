@@ -31,13 +31,17 @@ local until clearance. Do not push, transfer a bundle or upload a draft.
    include a playable sample. When documenting the picker, capture the current
    frontend with an active template and verify that the illustrated output matches.
 4. Run `npm run validate:templates` and `python scripts/validate/validate_thumbnails.py`.
+   Check bundle assignments with `python scripts/sync/sync_bundles.py --check-only`.
    Show the diff, preview, test results and unverified steps for [human review](README.md#human-review-before-pushing).
    Have the contributor verify changed graphs in ComfyUI before submitting.
 5. After confirmation, open the PR against `main` with reproduction steps and a
    sample output. The maintainer reviews the submitted commit separately on GitHub.
 
 For blueprints, [check the target](README.md#adding-new-blueprints). Local built-ins
-belong in ComfyUI core. This repository packages the Cloud set.
+belong in ComfyUI core. This repository packages the Cloud set. Follow
+[importing-subgraphs](.claude/skills/importing-subgraphs/SKILL.md) for generated
+blueprint files. Cloud loads the JSON without a cover. Leave the root version
+unchanged for ordinary blueprint changes.
 
 ### Comfy Content Catalog (CCC)
 
@@ -54,7 +58,8 @@ belong in ComfyUI core. This repository packages the Cloud set.
   Publishing in CCC and releasing a package require separate authorization.
 
 ## Build & Run Commands
-- `npm run sync` — Sync template bundles (run after editing templates/ or bundles.json)
+- `python scripts/sync/sync_bundles.py --check-only` — Check ordinary template and bundle changes without writing package files
+- `npm run sync` — Regenerate template bundles for release preparation or explicit package tests
 - `npm run sync:templates` / `npm run i18n` — Hub i18n: `index.json` → `index.{locale}.json` (NOT MCP)
 - `npm run sync:bundles` — Regenerate manifest and copy assets to packages (release/version-bump; not required on template-only contributor PRs)
 - `npm run mcp` — Sync `index.json` → `index.mcp.json` (MCP tool index)

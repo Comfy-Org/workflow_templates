@@ -2,20 +2,24 @@
 
 Subgraph Blueprints are pre-built workflow components that appear as single nodes in ComfyUI. They abstract complex node configurations (like "CLIPTextEncode" + "KSampler" + "VAEDecode") into user-friendly creative primitives (like "Text to Image" or "Style Transfer").
 
+This guide covers the Cloud package. For local built-ins, see
+[the core repository](https://github.com/Comfy-Org/ComfyUI/tree/master/blueprints).
+Cloud reads the index and individual JSON files. The generated `mediaSubtype`
+value is not a request for a preview image.
+
 ## Directory Structure
 
 ```
 ├── blueprints/                           # Blueprint source files
 │   ├── index.json                        # Blueprint metadata index
 │   ├── index.schema.json                 # JSON schema for index validation
-│   ├── text_to_image_flux_1_dev.json     # Blueprint definition (native ComfyUI format)
-│   └── text_to_image_flux_1_dev-1.webp   # Preview thumbnail (optional)
+│   └── text_to_image_flux_1_dev.json     # Blueprint definition (native ComfyUI format)
 │
 ├── blueprints_bundles.json               # Maps blueprints to package
 │
 ├── scripts/
-│   ├── import_blueprints.py              # Import and normalize external blueprints
-│   └── sync_blueprints.py                # Generate manifest + sync assets
+│   ├── blueprints/import_blueprints.py  # Import and normalize external blueprints
+│   └── sync/sync_blueprints.py          # Generate manifest + sync assets
 │
 └── packages/
     ├── core/
@@ -182,7 +186,6 @@ The `blueprints/index.json` file contains extracted metadata for UI display and 
 
 - **Filename**: `snake_case.json` (e.g., `text_to_image_flux_1_dev.json`)
 - **Display name**: Stored in `definitions.subgraphs[0].name`
-- **Thumbnails**: `blueprint_name-1.webp`, `blueprint_name-2.webp`
 
 ## Python API
 
@@ -237,5 +240,9 @@ with open(path) as f:
 
 
 ## Validation
+
+Run `python scripts/validate/validate_blueprints.py` and inspect the generated
+package and blueprint manifest diff before submitting. Ordinary blueprint PRs
+leave the root package version unchanged.
 
 The `index.json` is validated against `blueprints/index.schema.json`. Blueprint JSON files use the native ComfyUI format and should be validated by loading in ComfyUI.

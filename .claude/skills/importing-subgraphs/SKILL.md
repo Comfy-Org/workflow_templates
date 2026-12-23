@@ -1,11 +1,14 @@
 ---
 name: importing-subgraphs
-description: "Imports and registers subgraph blueprints into the ComfyUI workflow_templates repository. Handles placing blueprint JSON files, adding thumbnails, running the import/sync pipeline, and validating results. Use when asked to: import a subgraph, add a blueprint, register a blueprint, add a subgraph blueprint, import a subgraph blueprint, contribute a subgraph, add a new node component, publish a blueprint, upload a subgraph, create a blueprint, onboard a subgraph, add a reusable node. Triggers on: import subgraph, add blueprint, subgraph blueprint, new blueprint, register blueprint, blueprint import."
+description: "Import, update, validate or package Comfy Cloud subgraph blueprints in workflow_templates. For built-in local blueprints, use the ComfyUI core repository."
 ---
 
 # Importing Subgraph Blueprints
 
-Subgraph blueprints are pre-built ComfyUI node components stored in `blueprints/` and shipped via the `comfyui-subgraph-blueprints` package.
+[Choose the target](../../../README.md#adding-new-blueprints) first. This repository
+ships the Cloud blueprint package. Local built-ins live in ComfyUI core.
+Cloud loads the index and subgraph JSON only. The generated `mediaSubtype` field
+does not require a cover file.
 
 ## Rules
 
@@ -19,7 +22,8 @@ Subgraph blueprints are pre-built ComfyUI node components stored in `blueprints/
 
 ## Step 1 — Obtain the Blueprint JSON
 
-Two sources:
+Check for existing filenames and collisions after normalization. Importing can
+overwrite a matching file. Include only the intended files in the source folder.
 
 **Option A — Import from an external directory:**
 ```bash
@@ -48,21 +52,7 @@ The file must contain `definitions.subgraphs[0]` with these fields:
 
 ---
 
-## Step 2 — Add a Thumbnail (Optional)
-
-Thumbnail files live in `blueprints/` and follow the naming pattern:
-
-```
-{blueprint_name}-1.webp     # primary (required for thumbnail display)
-{blueprint_name}-2.webp     # secondary (optional, for compare/hover effects)
-```
-
-- Convert to **webp** format (lossy ~65% quality).
-- The import script sets `"mediaSubtype": "webp"` in `index.json` automatically.
-
----
-
-## Step 3 — Embed Model Metadata (Recommended)
+## Step 2 — Embed Model Metadata (Recommended)
 
 For every model-loading node inside `definitions.subgraphs[0].nodes` (e.g. `UNETLoader`, `VAELoader`, `CLIPLoader`), add a `"models"` array to the node's `"properties"`:
 
@@ -83,15 +73,16 @@ For every model-loading node inside `definitions.subgraphs[0].nodes` (e.g. `UNET
 }
 ```
 
-The `name` field **must exactly match** the corresponding `widgets_values` entry. The import script surfaces model names automatically in `index.json` (limited to first 5).
+The `name` field **must exactly match** the corresponding `widgets_values` entry. Keep this metadata on the loader in the subgraph JSON.
 
 ---
 
-## Step 4 — Sync to Packages
+## Step 3 — Sync to Packages
 
-After `import_blueprints.py` succeeds, push assets into the package directory and regenerate the manifest:
+After editing the source JSON, regenerate the index, bundle, package files and manifest in order.
 
 ```bash
+python scripts/blueprints/import_blueprints.py
 python scripts/sync/sync_blueprints.py
 ```
 
@@ -99,10 +90,11 @@ This writes `packages/core/src/comfyui_workflow_templates_core/blueprints_manife
 
 ---
 
-## Step 5 — Validate
+## Step 4 — Validate
 
 ```bash
 python scripts/validate/validate_blueprints.py
+(cd scripts/validate && python -m unittest test_validate_blueprints)
 ```
 
 Checks:
@@ -115,37 +107,24 @@ Fix all errors before continuing. CI will fail if bundles or manifests are out o
 
 ---
 
-## Step 6 — Bump Version
+## Submit for review
 
-Increment the `version` field in the root `pyproject.toml`. CI uses this to detect changes and publishes affected packages to PyPI.
-
----
-
-## Common Requests
-
-| User says | Agent action |
-|-----------|--------------|
-| "Import blueprints from this folder" | Step 1 Option A, then Steps 4–6 |
-| "Add this subgraph JSON as a blueprint" | Step 1 Option B, then Steps 4–6 |
-| "Add a thumbnail for blueprint X" | Step 2 only, then re-run Step 4 |
-| "Embed model info into this blueprint" | Step 3 only, then re-run Steps 1, 4, 5 |
-| "Validate blueprints" | Step 5 only |
-| "Sync blueprints to packages" | Step 4 only |
-| "Why does the index not have my blueprint?" | Check filename is snake_case, re-run `import_blueprints.py` |
-
----
+Load the blueprint in ComfyUI and check its exposed inputs and outputs. Review
+the source and generated diffs together. Include the index, bundle, package and
+blueprint manifest changes required by [blueprint CI](../../../.github/workflows/validate-blueprints.yml).
+Leave the root version and `release` label unchanged for a normal blueprint PR.
+Use [managing-releases](../managing-releases/SKILL.md) only for an intentional release.
 
 ## File Quick-Reference
 
 | File / Dir | Purpose |
 |------------|---------|
-| `blueprints/` | Blueprint JSON files and thumbnail images |
+| `blueprints/` | Blueprint JSON files |
 | `blueprints/index.json` | Generated metadata index (do not edit manually) |
 | `blueprints/index.schema.json` | JSON schema for index validation |
 | `blueprints_bundles.json` | Generated list of all blueprint IDs |
 | `scripts/blueprints/import_blueprints.py` | Normalize filenames, generate index.json and bundles |
 | `scripts/sync/sync_blueprints.py` | Generate manifest, copy assets to package directories |
 | `scripts/validate/validate_blueprints.py` | Validate all blueprints and consistency checks |
-| `pyproject.toml` | Root package version (bump before PR) |
 | `packages/blueprints/` | `comfyui-subgraph-blueprints` package (generated assets) |
 | `packages/core/.../blueprints_manifest.json` | Generated manifest consumed by the Python API |

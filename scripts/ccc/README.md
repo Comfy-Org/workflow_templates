@@ -8,6 +8,23 @@ local until release clearance. A draft upload writes to the shared catalog even
 when run locally. Do not push, upload drafts or use the PyPI handoff for this path.
 See [confidential releases](../../README.md#confidential-releases).
 
+## First local check
+
+Use the [template validation environment](../../README.md#check-your-changes)
+at the repository root. With the virtual environment active, install the local
+dependencies and check that the CLI loads without contacting CCC.
+
+```bash
+python -m pip install requests Pillow jsonschema
+python scripts/ccc/ccc_sync.py status --help
+```
+
+After [configuring the key](#configuration), run `python scripts/ccc/ccc_sync.py status`
+for a read-only comparison. Inspect missing mappings and drift before choosing a
+command. If access fails, verify the account's CCC access and the environment
+variable in this shell without printing the key. Contact a catalog maintainer
+if needed. Graph conversion may also require `comfy` on PATH.
+
 ## Sync a pull request
 
 Add `sync-to-ccc` to a same-repository PR targeting `main`. GitHub must report
@@ -67,8 +84,9 @@ python3 scripts/ccc/ccc_sync.py pull --missing
 python3 scripts/ccc/ccc_sync.py pull --uid "$UID_TO_IMPORT"
 python3 scripts/ccc/ccc_sync.py pull --uid "$UID_TO_IMPORT" --write
 python3 scripts/sync/sync_data.py --templates-dir templates --index-only
-npm run sync
-npm run validate:templates
+python3 scripts/sync/sync_bundles.py --check-only
+python3 scripts/validate/validate_templates.py
+python3 scripts/validate/validate_thumbnails.py
 ```
 
 - The list shows candidate UIDs, proposed file names and titles. The selected import also

@@ -16,7 +16,8 @@ when run locally. Do not push, upload drafts or use the PyPI handoff for this pa
 See [confidential releases](../../../README.md#confidential-releases).
 
 Run commands from the repository root in the intended worktree. Check `git status -sb`
-before writing. Install requests and Pillow. Graph conversion may need the `comfy` CLI on PATH.
+before writing. Follow [first local check](../../../scripts/ccc/README.md#first-local-check)
+for dependencies and the read-only `status` command. Graph conversion may need `comfy` on PATH.
 
 Use a Comfy Account that already has CCC access. Create a key on the
 [Comfy API Keys page](https://platform.comfy.org/profile/api-keys) while signed in
@@ -61,8 +62,9 @@ Plain `pull` refreshes metadata only. Check for local edits to `records.json` fi
 
 ```bash
 python3 scripts/sync/sync_data.py --templates-dir templates --index-only
-npm run sync
-npm run validate:templates
+python3 scripts/sync/sync_bundles.py --check-only
+python3 scripts/validate/validate_templates.py
+python3 scripts/validate/validate_thumbnails.py
 git status --short
 ```
 

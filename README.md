@@ -43,6 +43,31 @@ flowchart TD
 - [ ] Read the agent's test results. Resolve failures and check any steps the agent
       could not run. Repeat this review after revisions.
 
+### Choose a task
+
+Pick a prompt below and replace the bracketed details. Start locally and review
+the result before asking for a PR. See [all template skills](#repository-skills).
+
+| Task | Prompt for your agent | Review first |
+|---|---|---|
+| Add a template | Use [managing-templates](.claude/skills/managing-templates/SKILL.md) to register [workflow] locally. Check for duplicates and list missing assets. | Inputs, default output and model links |
+| Edit a graph | Use [editing-workflow-json](.claude/skills/editing-workflow-json/SKILL.md) to change [setting] in [name]. Show a before-and-after diff. | Wiring and reproducible output |
+| Replace a cover | Use [managing-templates](.claude/skills/managing-templates/SKILL.md) to make a cover from [output]. Show the card at picker size. | Crop, legibility and matching output |
+| Translate | Use [managing-translations](.claude/skills/managing-translations/SKILL.md) to update [locale] for [name]. Preserve other translations. | Localized title and description |
+| Fix a check | Read the first failing check on [PR]. Reproduce it locally, propose a minimal fix and show the rerun result. | Check name, error and changed files |
+| Check CCC | Use [ccc-sync](.claude/skills/ccc-sync/SKILL.md) to compare [name] with CCC. Report differences without writing. | UID, draft owner and graph hashes |
+
+For a new workflow, provide the exported JSON, model links, sample inputs, actual
+outputs and a short description of what the default run should do. A typical set
+of files for review looks like this. Omit inputs the workflow does not need.
+
+```text
+templates/example.json
+templates/example-1.webp
+input/example_source.png
+output/example.png
+```
+
 ### Practice without publishing
 
 Open a local checkout of [workflow_templates](https://github.com/Comfy-Org/workflow_templates)
@@ -62,7 +87,11 @@ ends here. Return to your original checkout and leave the practice branch out of
 
 ### Check your changes
 
-Ask the agent to run both checks from the repository root. For a manual run with
+For a first contribution, use Git, a coding agent and Python 3. Install ComfyUI
+to test the graph. Node.js and pnpm are needed for the optional local Template
+Manager. To submit a PR, sign in to GitHub with access to a branch or fork.
+
+Ask the agent to run the three checks from the repository root. For a manual run with
 Python 3 on macOS or Linux, create a virtual environment once and activate it in
 each new terminal. On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
@@ -72,6 +101,7 @@ source .venv/bin/activate
 python -m pip install jsonschema
 python scripts/validate/validate_templates.py
 python scripts/validate/validate_thumbnails.py
+python scripts/sync/sync_bundles.py --check-only
 git status --short
 git diff --stat
 ```
@@ -79,7 +109,7 @@ git diff --stat
 | If you see… | Next step |
 |---|---|
 | Missing Python or `jsonschema` | Check that Python 3 is installed and the environment is active in the terminal running the checks. |
-| A validation failure | Give the agent the failing command, filename and first error. Fix the affected entry or asset and rerun both checks. |
+| A validation failure | Give the agent the failing command, filename and first error. Fix the affected entry or asset and rerun the checks. |
 | A missing model, node or input in ComfyUI | Record its exact name and your ComfyUI version. Verify the model link, required version and sample input before retrying. |
 | Unexpected files in the diff | Ask the agent to explain each change. Keep unrelated work out of the PR. |
 
@@ -166,6 +196,7 @@ have to stay consistent.
 
 - [workflow\_templates](#workflow_templates)
   - [Your first contribution](#your-first-contribution)
+    - [Choose a task](#choose-a-task)
   - [Overview](#overview)
   - [File naming is a public contract](#file-naming-is-a-public-contract)
   - [Quick Start](#quick-start)
@@ -303,7 +334,9 @@ For local commands, omit `--write` to preview changes. See the [CCC command guid
 
 ### CCC access
 
-For local CCC operations, sign in with a Comfy Account that already has CCC access,
+Template contributors can submit a PR without a key. If you need catalog access,
+contact a catalog maintainer. For a [first read-only check](scripts/ccc/README.md#first-local-check),
+sign in with a Comfy Account that already has CCC access,
 [create an API key](https://platform.comfy.org/profile/api-keys) and set `CCC_API_KEY`
 privately. PR automation uses the [repository Actions secret](scripts/ccc/README.md#configuration).
 Never paste a key into a PR or an agent prompt.
@@ -321,7 +354,7 @@ steps yourself. The last column shows what can change when you apply the instruc
 | [managing-templates](.claude/skills/managing-templates/SKILL.md) | Add or rename a template, or replace its cover. | Workflow files, WebP thumbnails, index entries and bundle registration. |
 | [managing-bundles](.claude/skills/managing-bundles/SKILL.md) | Change packaging, picker categories or display order. | Package membership in `bundles.json` or category and order in `templates/index.json`. |
 | [managing-translations](.claude/skills/managing-translations/SKILL.md) | Translate titles and descriptions or check language coverage. | Localized `templates/index.<locale>.json` files and coverage results. |
-| [importing-subgraphs](.claude/skills/importing-subgraphs/SKILL.md) | Register a node group in the Cloud blueprint package. | Blueprint JSON, thumbnails, `blueprints/index.json` and `blueprints_bundles.json`. |
+| [importing-subgraphs](.claude/skills/importing-subgraphs/SKILL.md) | Register a node group in the Cloud blueprint package. | Blueprint JSON, generated index, bundle, package files and blueprint manifest. |
 | [managing-mcp-index](.claude/skills/managing-mcp-index/SKILL.md) | Refresh template recommendations and model information for Comfy Cloud MCP tools. | `templates/index.mcp.json`, model profiles and generated descriptions. |
 
 ### Catalog and releases
@@ -432,7 +465,8 @@ Manifest regeneration runs on **version-bump / release** PRs (when the root
   validating, so a stale release manifest still fails — same #1091 guard)
 - `publish.yml` syncs again immediately before PyPI upload as a final safety net
 
-Locally, maintainers can still regenerate anytime:
+For a regular PR, run `python scripts/sync/sync_bundles.py --check-only`.
+For a release or an explicit packaging test, regenerate the manifest and package files with either command.
 
 ```bash
 python scripts/sync/sync_bundles.py
@@ -724,40 +758,35 @@ Raw markdown used:
 
 ### 12 — Sync Translations
 
-Before creating your PR, sync your template to all language versions using the translation management script.
+For an index-only update, first edit the relevant title or description translations
+in `scripts/data/i18n.json`. Preserve existing translations for unrelated entries.
 
-1. Run the translation sync script:
+```json
+{
+  "templates": {
+    "your_template_name": {
+      "title": {
+        "en": "Your Template Title",
+        "zh": "您的模板标题"
+      },
+      "description": {
+        "en": "Your template description",
+        "zh": "您的模板描述"
+      }
+    }
+  }
+}
+```
 
-   ```bash
-   python3 scripts/sync/sync_data.py --templates-dir templates
-   ```
+Apply the translations and technical fields to each locale, then inspect the diff.
 
-2. The script will:
-   - Auto-sync technical fields (models, date, size, etc.) to all language files
-   - Detect untranslated title/description fields
-   - Add your template to `scripts/data/i18n.json` for translation tracking
-   - Generate language-specific template files (index.zh.json, index.ja.json, etc.)
+```bash
+python3 scripts/sync/sync_data.py --templates-dir templates --index-only
+```
 
-3. (Optional) Add translations in `scripts/data/i18n.json`:
-
-   ```json
-   {
-     "templates": {
-       "your_template_name": {
-         "title": {
-           "en": "Your Template Title",
-           "zh": "您的模板标题"
-         },
-         "description": {
-           "en": "Your template description",
-           "zh": "您的模板描述"
-         }
-       }
-     }
-   }
-   ```
-
-4. Run sync again to apply your translations
+For new templates that need I/O generation or translation tracking, omit
+`--index-only` to run the full pipeline. Review all generated changes and keep
+release-only manifests out of ordinary template PRs.
 
 For detailed instructions, see [translation guide](docs/I18N_GUIDE.md).
 
@@ -770,11 +799,10 @@ For detailed instructions, see [translation guide](docs/I18N_GUIDE.md).
    branch or fork. Include a sample output and reproduction steps. Follow the
    [catalog review process](#maintaining-templates-with-ccc) for CCC changes.
 
-Do **not** bump the root `pyproject.toml` version for a template-only PR. CI regenerates the derived
-index files and commits them back to your PR, and merging publishes a GitHub Release only. A version
-bump is a deliberate release: change the root `pyproject.toml` version and add the `release` label to
-the PR, which regenerates the manifests, bumps the affected subpackages and publishes the wheels to
-PyPI. See [docs/PUBLISHING.md](docs/PUBLISHING.md).
+For a regular template PR, keep the root version unchanged and omit `release`.
+CI can update derived indexes on the PR. Merging an ordinary template change
+creates neither a GitHub Release nor a PyPI upload. For planned releases,
+[check the version and label together](docs/PUBLISHING.md).
 
 See [the original Wan template PR](https://github.com/Comfy-Org/workflow_templates/pull/16).
 
@@ -825,7 +853,6 @@ blueprints/
 ├── index.json                        # Generated metadata for UI
 ├── index.schema.json                 # Validation schema
 ├── text_to_image_flux_1_dev.json     # Blueprint (native ComfyUI subgraph format)
-├── text_to_image_flux_1_dev-1.webp   # Thumbnail (optional)
 └── ...
 ```
 
@@ -868,7 +895,9 @@ python scripts/sync/sync_blueprints.py
 ### Create PR
 
 1. Test the blueprint in ComfyUI
-2. Ensure `python scripts/sync/sync_blueprints.py` produces no changes
+2. Run `python scripts/validate/validate_blueprints.py`. Include the generated index,
+   bundle, package copies and blueprint manifest in the reviewed diff. Repeating
+   the import and sync commands should produce no further changes.
 3. Open a PR for the Cloud package and link any related core PR. Reserve version bumps for a planned release.
 
 ---
@@ -882,15 +911,15 @@ CI automatically validates:
 | JSON syntax | ✅ | ✅ |
 | Schema validation | ✅ | ✅ |
 | Bundle consistency | ✅ | ✅ |
-| Manifest sync | ✅ | ✅ |
-| Thumbnails | ✅ | ❌ (optional) |
+| Manifest sync | Version-bump PRs | Blueprint PRs |
+| Thumbnails | ✅ | Unused by the Cloud blueprint loader |
 | ComfyUI node compatibility | ✅ (informational PR comment) | ❌ |
 
-Run locally before committing:
+Run the checks relevant to your change before committing.
 
 ```bash
-python scripts/sync/sync_bundles.py      # Templates
-python scripts/sync/sync_blueprints.py   # Blueprints
+python scripts/sync/sync_bundles.py --check-only   # Template assignments
+python scripts/validate/validate_blueprints.py     # Blueprint changes
 npm run validate:comfyui-nodes           # Optional: node baseline vs templates (needs running ComfyUI)
 ```
 

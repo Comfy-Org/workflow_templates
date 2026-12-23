@@ -24,7 +24,9 @@ Related skills (do not replace this one):
 - **Never** modify scripts, build tooling, or CI configuration.
 - Template names **must** be `snake_case` — no spaces, dots, or special characters.
 - `name` must match the workflow JSON filename (without `.json`).
-- **Always** run `python3 scripts/sync/sync_bundles.py` after editing `bundles.json` or renaming template assets.
+- Check assignments with `python3 scripts/sync/sync_bundles.py --check-only`.
+  Leave the core manifest out of ordinary template PRs. Full bundle sync writes
+  generated packages and is for release preparation or explicit package testing.
 - **Always** validate after structural changes (see Validation below).
 - For **new** templates, assign media to `media-assets-04` — see [`scripts/docs/frozen_bundles.md`](../../../scripts/docs/frozen_bundles.md).
 - Bump root `pyproject.toml` only for intentional PyPI releases (`release` label).
@@ -78,6 +80,7 @@ Place `your_template_name.json` in `templates/`.
 
 ### Step 2 — Thumbnails
 
+For music and speech, prefer a visual cover and provide a playable audio example.
 Prepare `templates/{name}-1.webp` using the [thumbnail guide](references/thumbnails.md).
 For ordinary video clips, use [render_video_cover.py](scripts/render_video_cover.py)
 with the [video settings](references/thumbnails.md#animated-covers-from-video).
@@ -145,7 +148,7 @@ gh api "repos/Comfy-Org/ComfyUI/tags?per_page=15" --jq '.[].name'
 Add the name to the correct array in `bundles.json`. New media → `media-assets-04`.
 
 ```bash
-python3 scripts/sync/sync_bundles.py
+python3 scripts/sync/sync_bundles.py --check-only
 ```
 
 ### Step 5 — Embed Model Metadata
@@ -173,7 +176,7 @@ For every model-loading node (`UNETLoader`, `VAELoader`, `CLIPLoader`, etc.), ad
 ### Step 7 — Sync and Validation
 
 ```bash
-python3 scripts/sync/sync_bundles.py
+python3 scripts/sync/sync_bundles.py --check-only
 python3 scripts/validate/validate_templates.py
 python3 scripts/validate/validate_thumbnails.py
 ```
@@ -206,8 +209,11 @@ python3 scripts/validate/validate_thumbnails.py
 2. **Then** run sync so locale index files pick up the new/updated strings:
 
 ```bash
-python3 scripts/sync/sync_data.py --templates-dir templates
+python3 scripts/sync/sync_data.py --templates-dir templates --index-only
 ```
+
+This narrow sync skips I/O generation and translation bookkeeping. Use the full
+sync when those are required and review generated files separately.
 
 Order matters: edit `i18n.json` first, then sync. Re-run sync after any later translation edits. For coverage checks and broader i18n work, use `/managing-translations`.
 
@@ -276,20 +282,20 @@ Replace `OLD_NAME` → `NEW_NAME` in every text/JSON file from Step 1, especiall
 
 Use a targeted replace on the known file list (not a whole-repo scan that touches binaries).
 
-### Step 4 — Sync packages
+### Step 4 — Check package assignments
 
 ```bash
-python3 scripts/sync/sync_bundles.py
+python3 scripts/sync/sync_bundles.py --check-only
 ```
 
-Confirms `manifest.json` ids/filenames point at `NEW_NAME`, and regenerates gitignored package template copies.
+This checks assignments without writing the manifest. Verify external links and renamed assets separately.
 
 ### Step 5 — i18n / MCP if needed
 
 - Rename the template key inside `scripts/data/i18n.json` (`templates.OLD_NAME` → `templates.NEW_NAME`, and any pending-tracking entries). Sync will not move those keys for you.
 - After the i18n key rename (and any translation string updates), run:
   ```bash
-  python3 scripts/sync/sync_data.py --templates-dir templates
+  python3 scripts/sync/sync_data.py --templates-dir templates --index-only
   ```
 - If locale files still contain `OLD_NAME` in `name` / media paths, finish those replaces before or after sync as needed.
 - If the template exists in `templates/index.mcp.json`, update it (or follow `/managing-mcp-index`).
@@ -316,7 +322,7 @@ No remaining `OLD_NAME` refs should remain (except unrelated historical docs). B
 ## Validation (shared)
 
 ```bash
-python3 scripts/sync/sync_bundles.py
+python3 scripts/sync/sync_bundles.py --check-only
 python3 scripts/validate/validate_templates.py
 python3 scripts/validate/validate_thumbnails.py
 ```
