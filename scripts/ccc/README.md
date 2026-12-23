@@ -16,6 +16,12 @@ The writer rechecks current GitHub reviews and both identities before accessing 
 Removing the label prevents future runs. The PyPI `release` label and Git tags have no
 effect on CCC. Review and publish the shared draft separately in the catalog admin.
 
+**Personal exception for `comfyui-wiki` (GitHub ID `192523189`).** This account may sync
+its own non-draft PR without an approval when it also applied the current label and
+triggered the run. Pushes and re-runs by others require normal approval. An active
+`CHANGES_REQUESTED` decision still blocks synchronization. The exception leaves membership
+checks, graph protection, merge requirements and catalog publication unchanged.
+
 Both the PR author and the person who last applied `sync-to-ccc` must independently be
 repository admins or active Comfy-Org members. This is checked again on each run using the
 PR timeline. Removing and re-adding the label replaces the previous authorization. A write,

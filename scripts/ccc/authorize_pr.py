@@ -9,6 +9,20 @@ REPO = "Comfy-Org/workflow_templates"
 ORG = REPO.split("/")[0]
 LABEL = "sync-to-ccc"
 
+# Only waives the CCC draft review requirement. Never read this identity from PR data.
+REVIEW_EXCEPTION_ID = 192523189  # comfyui-wiki
+
+
+def personal_review_exception(author, labeler):
+    """The same account must own, label and trigger the PR, including re-runs."""
+    return (
+        author.get("id") == REVIEW_EXCEPTION_ID
+        and labeler.get("id") == REVIEW_EXCEPTION_ID
+        and os.environ.get("GITHUB_EVENT_NAME") == "pull_request_target"
+        and os.environ.get("GITHUB_ACTOR_ID") == str(REVIEW_EXCEPTION_ID)
+        and os.environ.get("GITHUB_TRIGGERING_ACTOR", "").casefold() == "comfyui-wiki"
+    )
+
 
 def api(path, *, paginate=False, org_token=None):
     """Use the organization credential only for a membership lookup."""
@@ -74,7 +88,7 @@ query($number: Int!) {
 """
 
 
-def approved(number, sha, author):
+def approved(number, sha, author, exception=False):
     """GitHub can retain an approval across pushes. Require one for the actual head."""
     env = os.environ.copy()
     env.pop("CCC_ORG_READ_TOKEN", None)
@@ -84,7 +98,12 @@ def approved(number, sha, author):
         text=True,
     )
     pr = json.loads(raw)["data"]["repository"]["pullRequest"]
-    if pr["isDraft"] or pr["headRefOid"] != sha or pr["reviewDecision"] != "APPROVED":
+    if pr["isDraft"] or pr["headRefOid"] != sha:
+        return False
+    if exception and pr["reviewDecision"] in ("REVIEW_REQUIRED", "APPROVED"):
+        print("Using comfyui-wiki's personal CCC draft review exception.")
+        return True
+    if pr["reviewDecision"] != "APPROVED":
         return False
     for review in pr["latestOpinionatedReviews"]["nodes"]:
         reviewer = review.get("author") or {}
@@ -112,10 +131,6 @@ def authorize(number, sha, branch):
         print("Queued PR is stale, closed, external or no longer labeled.")
         return False
 
-    if not approved(number, sha, pr["user"]["login"]):
-        print("CCC waiting for a human approval of the current PR head.")
-        return False
-
     # synchronize/reopened senders are not necessarily the person who applied the label.
     pages = api(f"repos/{REPO}/issues/{number}/timeline?per_page=100", paginate=True)
     actor = last_labeler(pages)
@@ -125,6 +140,10 @@ def authorize(number, sha, branch):
                 f"CCC denied: cannot verify {role} as repository admin or active {ORG} member. "
                 "For private membership, configure CCC_ORG_READ_TOKEN with Members read access."
             )
+    exception = personal_review_exception(pr["user"], actor)
+    if not approved(number, sha, pr["user"]["login"], exception):
+        print("CCC waiting for a human approval of the current PR head.")
+        return False
     return True
 
 

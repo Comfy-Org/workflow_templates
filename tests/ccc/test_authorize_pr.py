@@ -135,3 +135,57 @@ def test_label_without_approval_cannot_authorize(monkeypatch):
     monkeypatch.setattr(auth, "eligible", lambda _: True)
     monkeypatch.setattr(auth, "approved", lambda *_: False)
     assert not auth.authorize(1, "head", "branch")
+
+
+@pytest.mark.parametrize(
+    "author_id,labeler_id,actor_id,trigger,decision,draft,head,allowed",
+    [
+        (192523189, 192523189, "192523189", "comfyui-wiki", "REVIEW_REQUIRED", False, "head", True),
+        (1, 192523189, "192523189", "comfyui-wiki", "REVIEW_REQUIRED", False, "head", False),
+        (192523189, 2, "192523189", "comfyui-wiki", "REVIEW_REQUIRED", False, "head", False),
+        (192523189, 192523189, "3", "comfyui-wiki", "REVIEW_REQUIRED", False, "head", False),
+        (192523189, 192523189, "192523189", "other", "REVIEW_REQUIRED", False, "head", False),
+        (
+            192523189,
+            192523189,
+            "192523189",
+            "comfyui-wiki",
+            "CHANGES_REQUESTED",
+            False,
+            "head",
+            False,
+        ),
+        (192523189, 192523189, "192523189", "comfyui-wiki", "REVIEW_REQUIRED", True, "head", False),
+        (
+            192523189,
+            192523189,
+            "192523189",
+            "comfyui-wiki",
+            "REVIEW_REQUIRED",
+            False,
+            "next",
+            False,
+        ),
+    ],
+)
+def test_personal_exception(
+    monkeypatch, author_id, labeler_id, actor_id, trigger, decision, draft, head, allowed
+):
+    owner = {"login": "comfyui-wiki", "type": "User", "id": author_id}
+    pr = {
+        "state": "open",
+        "base": {"ref": "main"},
+        "user": owner,
+        "head": {"repo": {"full_name": auth.REPO}, "sha": "head", "ref": "branch"},
+        "labels": [{"name": auth.LABEL}],
+    }
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request_target")
+    monkeypatch.setenv("GITHUB_ACTOR_ID", actor_id)
+    monkeypatch.setenv("GITHUB_TRIGGERING_ACTOR", trigger)
+    pages = [[event(dict(owner, id=labeler_id))]]
+    monkeypatch.setattr(auth, "api", Mock(side_effect=[pr, pages]))
+    monkeypatch.setattr(auth, "eligible", lambda _: True)
+    review = {"headRefOid": head, "isDraft": draft, "reviewDecision": decision}
+    response = auth.json.dumps({"data": {"repository": {"pullRequest": review}}})
+    monkeypatch.setattr(subprocess, "check_output", Mock(return_value=response))
+    assert auth.authorize(1, "head", "branch") is allowed
