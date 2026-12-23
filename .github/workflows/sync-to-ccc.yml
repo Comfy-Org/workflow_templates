@@ -8,8 +8,9 @@ name: CCC ledger check (no catalog writes)
 # printed "CCC_API_KEY is not set — the sync was skipped" and the green check said nothing
 # about the catalog. Removed instead of left looking like a sync.
 #
-# What runs here is offline only: the scripts must import, and the ledger must load and still
-# agree with templates/index.json. A real sync is a deliberate local run:
+# What runs here is offline only: the scripts must import, the CCC unit & taxonomy tests must
+# pass, and the ledger must load and still agree with templates/index.json. A real sync is a
+# deliberate local run:
 #
 #   export CCC_API_KEY=…            # your own key, from the machine that runs the sync
 #   python scripts/ccc/ccc_sync.py status
@@ -22,10 +23,12 @@ name: CCC ledger check (no catalog writes)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: [main]
+    branches: [main, ci/ccc-draft-sync]
     paths:
       - 'templates/*.json'
       - 'scripts/ccc/**'
+      - 'tests/ccc/**'
+      - 'taxonomy.toml'
       - '.github/workflows/sync-to-ccc.yml'
   workflow_dispatch:
 
@@ -48,6 +51,8 @@ jobs:
           sparse-checkout: |
             templates/
             scripts/ccc/
+            tests/ccc/
+            taxonomy.toml
           sparse-checkout-cone-mode: false
 
       - name: Set up Python
@@ -55,8 +60,14 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install test dependencies
+        run: python -m pip install --disable-pip-version-check -q pytest requests
+
       - name: Compile the sync scripts
         run: python -m compileall -q scripts/ccc
+
+      - name: Run CCC unit and taxonomy tests
+        run: pytest -q tests/ccc
 
       - name: Check the ledger against the template index
         run: |

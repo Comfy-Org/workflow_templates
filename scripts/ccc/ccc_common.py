@@ -159,7 +159,68 @@ def works_on_cloud_for(entry: dict | None, ledger=None) -> bool:
     return True
 
 
-def available_surfaces_for(entry: dict | None) -> list[str]:
+LOCAL_DISTRIBUTIONS = ("local", "desktop", "mac", "windows")
+TEMPLATE_SURFACES = ("cloud_templates", "local_templates")
+
+# Pinned Comfy-Org/desktop-nodes package IDs (lowercased) and node classes allowed on
+# Desktop-only `local_templates` workflows (`includeOnDistributions == ["desktop"]`),
+# mirroring `services/catalog/ccc/desktopnodes/nodes.json` in Comfy-Org/cloud.
+# Intentionally ships empty (fail-closed) until a real `Comfy-Org/desktop-nodes` release
+# is pinned in both repos.
+DESKTOP_CUSTOM_NODE_PACKAGES: frozenset[str] = frozenset()
+DESKTOP_CUSTOM_NODE_CLASSES: frozenset[str] = frozenset()
+
+
+def _is_desktop_custom_node_ref(
+    item: object,
+    *,
+    desktop_node_packages: frozenset[str] = DESKTOP_CUSTOM_NODE_PACKAGES,
+    desktop_node_classes: frozenset[str] = DESKTOP_CUSTOM_NODE_CLASSES,
+) -> bool:
+    if not isinstance(item, str):
+        return False
+    trimmed = item.strip()
+    if not trimmed:
+        return False
+    return (
+        trimmed.lower() in desktop_node_packages
+        or trimmed in desktop_node_classes
+    )
+
+
+def _allows_desktop_custom_nodes(
+    listed: list[str],
+    requires: object,
+    custom: object,
+    *,
+    desktop_node_packages: frozenset[str] = DESKTOP_CUSTOM_NODE_PACKAGES,
+    desktop_node_classes: frozenset[str] = DESKTOP_CUSTOM_NODE_CLASSES,
+) -> bool:
+    if not listed or any(d != "desktop" for d in listed):
+        return False
+    if requires is True:
+        return False
+    declared: list[object] = []
+    if isinstance(requires, (list, tuple)):
+        declared.extend(requires)
+    if isinstance(custom, (list, tuple)):
+        declared.extend(custom)
+    return bool(declared) and all(
+        _is_desktop_custom_node_ref(
+            pkg,
+            desktop_node_packages=desktop_node_packages,
+            desktop_node_classes=desktop_node_classes,
+        )
+        for pkg in declared
+    )
+
+
+def available_surfaces_for(
+    entry: dict | None,
+    *,
+    desktop_node_packages: frozenset[str] = DESKTOP_CUSTOM_NODE_PACKAGES,
+    desktop_node_classes: frozenset[str] = DESKTOP_CUSTOM_NODE_CLASSES,
+) -> list[str]:
     """Catalog surfaces a template should appear on (policy 2026-12-09).
 
     Base is `["hub"]`, plus up to two derived template surfaces:
@@ -177,8 +238,9 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
     * a missing / null / empty `includeOnDistributions` puts a template on both lists;
     * otherwise `cloud_templates` needs `"cloud"`, and `local_templates` needs one of
       local/desktop/mac/windows;
-    * `local_templates` never carries a template that requires custom nodes — Local hides those,
-      and the catalog rejects the combination outright.
+    * `local_templates` excludes templates that require custom nodes, except Desktop-only
+      templates (`includeOnDistributions == ["desktop"]`) whose declared packages/classes are
+      in the pinned `Comfy-Org/desktop-nodes` allowlist (currently an empty stub until pinned).
 
     `desktop_starters` (the starter list on the Comfy Desktop Home screen) is checked by default
     per operator policy: every template gets it unless it needs custom nodes or is cloud-only.
@@ -196,15 +258,67 @@ def available_surfaces_for(entry: dict | None) -> list[str]:
         or (isinstance(custom, (list, tuple)) and len(custom) > 0)
     )
     distributions = entry.get("includeOnDistributions")
-    listed = [d for d in distributions if isinstance(d, str)] if isinstance(distributions, (list, tuple)) else []
+    listed = (
+        [d.strip().lower() for d in distributions if isinstance(d, str) and d.strip()]
+        if isinstance(distributions, (list, tuple))
+        else []
+    )
+    allows_local = not listed or any(d in LOCAL_DISTRIBUTIONS for d in listed)
+    allows_cloud = not listed or "cloud" in listed
+    allows_desktop_custom = _allows_desktop_custom_nodes(
+        listed,
+        requires,
+        custom,
+        desktop_node_packages=desktop_node_packages,
+        desktop_node_classes=desktop_node_classes,
+    )
     surfaces = ["hub"]
-    if not listed or "cloud" in listed:
+    if allows_cloud:
         surfaces.append("cloud_templates")
-    if (not listed or any(d in ("local", "desktop", "mac", "windows") for d in listed)) and not needs_custom:
+    if allows_local and (not needs_custom or allows_desktop_custom):
         surfaces.append("local_templates")
     if not needs_custom and listed != ["cloud"]:
         surfaces.append("desktop_starters")
     return surfaces
+
+
+def reconcile_available_surfaces(
+    existing: list[str] | None,
+    want: list[str],
+    *,
+    works_on_cloud: bool = True,
+) -> list[str]:
+    """Merge derived template surfaces onto an existing record's `available_surfaces`.
+
+    * Always restores missing wanted surfaces (`hub`, `cloud_templates`, `local_templates`) so
+      legacy records that only carry `["hub", "desktop_starters"]` gain `local_templates` and
+      `cloud_templates` on sync.
+    * Removes a template surface (`cloud_templates`, `local_templates`) when it is disallowed by
+      `works_on_cloud` or `want` (e.g. `include_on_distributions` or custom-node restrictions), so
+      CCC `/draft/publish` never rejects the record.
+    * Preserves `desktop_starters` (defaulted for non-cloud-only, non-custom-node templates per
+      operator policy; never stripped once present) and any other human-curated surfaces already
+      on the record.
+    """
+    effective_want = [
+        s for s in want
+        if not (s == "cloud_templates" and works_on_cloud is False)
+    ]
+    if not existing:
+        return list(effective_want)
+
+    deduped: list[str] = []
+    for surface in existing:
+        if not isinstance(surface, str) or surface in deduped:
+            continue
+        if surface in TEMPLATE_SURFACES and surface not in effective_want:
+            continue
+        deduped.append(surface)
+
+    for surface in effective_want:
+        if surface not in deduped:
+            deduped.append(surface)
+    return deduped
 
 
 def sha8(path: Path) -> str:
