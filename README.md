@@ -126,9 +126,23 @@ identifiers and can be renamed freely.
   `LoadImage` stores the input asset file name verbatim. Renaming one side without the other makes
   the template fail on first load.
 
+### Example: one workflow, two external references
+
+The Z-Image-Turbo workflow shows why a rename can pass local validation and
+still break a download or preview elsewhere.
+
+| Where to check | What depends on the filename |
+|---|---|
+| [Comfy-Org/docs · Z-Image-Turbo tutorial](https://github.com/Comfy-Org/docs/blob/main/tutorials/image/z-image/z-image-turbo.mdx#L36-L49) | The **Download Workflow** button links to [`templates/image_z_image_turbo.json`](templates/image_z_image_turbo.json). The page embeds [the WebP cover](templates/image_z_image_turbo-1.webp) and [the sample output](output/image_z_image_turbo.png) directly from `main`. |
+| [Hugging Face · Comfy-Org/z_image_turbo](https://huggingface.co/Comfy-Org/z_image_turbo#workflows) | In **Workflows**, the first row links both the title and preview to the same JSON and loads `templates/image_z_image_turbo-1.webp` from this repository. |
+
+To change the wording on the card, edit `title` and its translations. Keep
+`image_z_image_turbo` as the ID and leave the filenames unchanged.
+
 ### Before renaming anything
 
-Open the related PRs in the consuming repos and keep the HF links in sync first, then land the rename
+Search the docs repository and related Hugging Face model cards for the old template ID
+and each asset filename. Coordinate updates with their owners before landing the rename
 in one PR across everything that spells the name: the file itself, `templates/index.json`, the locale
 `index.<locale>.json` files (generated from `scripts/data/i18n.json`), `bundles.json` and any note
 URLs — then run `pnpm sync:templates` and the validators. For an open-weight model file, the loader
