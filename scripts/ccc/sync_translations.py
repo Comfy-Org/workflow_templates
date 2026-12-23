@@ -23,6 +23,8 @@ from pathlib import Path
 
 import requests
 
+import ccc_common as common
+
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://cloud.comfy.org/api/v1/catalog"
 KEY = os.environ.get("CCC_API_KEY", "")
@@ -140,6 +142,7 @@ def main(argv: list[str] | None = None) -> int:
     en_entries = index_entries(args.repo / "templates" / "index.json")
     ledger = json.loads((args.repo / "scripts/ccc/template-map.json").read_text())
     ledger = {k: v for k, v in ledger.items() if not k.startswith("_") and isinstance(v, dict)}
+    common.validate_ledger(ledger)
     stems = list(dict.fromkeys(args.stems or sorted(ledger)))
     stems = [s for s in stems if s in ledger and ledger[s].get("uid")]
 
@@ -176,6 +179,9 @@ def main(argv: list[str] | None = None) -> int:
                 if r.status_code != 200:
                     return {"stem": stem, "uid": uid, "status": "error", "reason": f"draft GET {r.status_code}"}
                 draft = r.json()
+                if draft.get("template_name") not in (None, "", stem):
+                    return {"stem": stem, "uid": uid, "status": "error",
+                            "reason": "draft belongs to another template"}
                 cid = (draft.get("change_id") or "").strip()
                 if cid and not cid.startswith(OUR_PREFIXES):
                     return {"stem": stem, "uid": uid, "status": "skip-foreign",

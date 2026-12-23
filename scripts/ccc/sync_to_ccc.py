@@ -10,7 +10,7 @@ Design notes (read before changing anything)
   older import carry `template_name: null`; this tool never touches those, and never creates a
   second record for a stem it already finds.
 * `expected_draft_rev` is ONE global CAS token for the whole draft, so two syncs running at the
-  same time 409 each other. The workflow is serialised with a concurrency group and this tool
+  same time 409 each other. Run one local writer at a time. This tool
   retries 409/503 with backoff.
 * The catalog does not dedupe slugs. The slug is derived deterministically from the stem and is
   only used on create; an existing record keeps its slug.
@@ -431,9 +431,10 @@ def _field_absent(value) -> bool:
     return value in (None, "", [], {})
 
 
-def load_index(repo: Path):
+def load_index(repo: Path, *, index=None):
     """Walk templates/index.json; return {stem: entry fields + section}."""
-    index = json.loads((repo / "templates" / "index.json").read_text())
+    if index is None:
+        index = json.loads((repo / "templates" / "index.json").read_text())
     found: dict[str, dict] = {}
 
     def walk(node, section=None, position=None):
@@ -641,6 +642,7 @@ def is_our_change_id(cid: str) -> bool:
 class Syncer:
     def __init__(self, repo: Path, cat: Catalog, change_id: str, dry_run: bool,
                  template_map: dict | None = None, adopt_unmapped: bool = False,
+                 mode: str = "upsert", changed_graphs: set[str] | None = None,
                  records: dict | None = None, force_media: bool = False,
                  refresh_covers: bool = False, allow_foreign: bool = False,
                  no_graph: bool = False, no_media: bool = False,
@@ -656,6 +658,9 @@ class Syncer:
         self._live = None
         self._live_lock = threading.Lock()
         self.template_map = template_map or {}
+        common.validate_ledger(self.template_map)
+        self.mode = mode
+        self.changed_graphs = changed_graphs or set()
         self.adopt_unmapped = adopt_unmapped
         self.bulk = False  # one live sweep instead of per-stem searches
         self.new_mappings: dict[str, str] = {}
@@ -754,48 +759,17 @@ class Syncer:
                 rows.append(row)
         return rows
 
-    def _current_doc(self, uid):
-        """('draft'|'live', document) for a uid — the Draft copy when it exists."""
-        try:
-            draft = self.cat.draft_record(uid)
-        except SystemExit:
-            draft = None
-        if draft:
-            doc = draft.get("data") or draft
-            if doc and not doc.get("is_deleted"):
-                return "draft", doc
-        live = self.cat.live_record(uid)
-        return "live", (live.get("data") or live)
-
     def resolve_mapped(self, stem: str):
-        """map[stem] -> (kind, uid, doc) using the committed ledger. None when not mapped."""
+        """The draft endpoint returns the editable view, including published records."""
         mapped = self.template_map.get(stem)
-        if not mapped:
+        uid = mapped.get("uid") if isinstance(mapped, dict) else mapped
+        if not uid:
             return None
-        uid = mapped.get("uid") if isinstance(mapped, dict) else str(mapped)
-        slug = mapped.get("slug") if isinstance(mapped, dict) else None
-        if not uid and not slug:
-            return None
-        rows = self._live_rows()
-        for row in rows:
-            row_slug = (row.get("slug") or "").split("/")[-1]
-            if uid == row.get("uid") or (slug and slug == row_slug):
-                # A write merges into the Draft copy, so plan against it when there is one: the
-                # live document is missing every pending edit (a cover the draft already has,
-                # for instance), which made every re-run look like a full change and re-upload
-                # media the draft already carried.
-                kind, doc = self._current_doc(row.get("uid"))
-                return kind, row.get("uid"), doc
-        for row in self._draft_candidates(common.slug_core(slug or "")):
-            content = row.get("content") or {}
-            document = content.get("document") or {}
-            row_slug = (document.get("slug") or "").split("/")[-1]
-            if uid == content.get("uid") or (slug and slug == row_slug):
-                doc = self.cat.draft_record(content.get("uid"))
-                doc = doc.get("data") or doc
-                if not doc.get("is_deleted"):
-                    return "draft", content.get("uid"), doc
-        return None
+        draft = self.cat.draft_record(uid)
+        doc = draft.get("data") or draft
+        if not doc or doc.get("is_deleted") or doc.get("uid", uid) != uid:
+            raise ValueError(f"missing or deleted mapped record {uid}")
+        return "draft", uid, doc
 
     def find_by_template_name(self, stem: str, entry: dict):
         """Records this tool already wrote carry template_name == stem: exact, no guessing.
@@ -1141,12 +1115,14 @@ class Syncer:
                              "source": "draft"})
         return hits
 
-    def _remote_graph_drift(self, stem: str, uid: str) -> str | None:
+    def _remote_graph_drift(self, stem: str, uid: str, doc: dict) -> str | None:
         base = (self.hash_baseline or {}).get(stem)
         if not isinstance(base, dict) or not base:
             return (f"no workflow-hash baseline for {stem}; run "
                     "`python3 scripts/ccc/workflow_hashes.py snapshot --write` (or inspect live "
                     "workflow JSON and pass --accept-remote-graph-change after a decision)")
+        if base.get("uid") != uid:
+            return f"workflow-hash baseline belongs to a different uid for {stem}"
         try:
             live = self.cat.live_record(uid)
         except BaseException as exc:  # noqa: BLE001 - a read failure must stop this record
@@ -1193,11 +1169,19 @@ class Syncer:
         if not ui.exists():
             return {"stem": stem, "status": "skipped", "reason": "template json missing"}
 
-        started = time.time()
-        api_path = None if self.no_graph else convert_to_api(
-            self.repo, stem, self.work, self.object_info())
-        converted = time.time() - started
+        if self.mode == "push" and stem not in self.template_map:
+            return {"stem": stem, "status": "conflict", "reason": "not mapped; use create"}
         kind, uid, doc, via = self.find_record(stem, entry)
+        if self.mode == "push" and (not uid or via != "map"):
+            return {"stem": stem, "status": "conflict", "reason": "no mapped record"}
+        if self.mode == "create" and uid:
+            return {"stem": stem, "status": "conflict", "uid": uid,
+                    "reason": "record already exists; reconcile the ledger before pushing"}
+        if uid and (doc or {}).get("template_name") not in (None, "", stem):
+            return {"stem": stem, "status": "conflict", "uid": uid,
+                    "reason": f"record belongs to {doc['template_name']}"}
+        graph_owned = self.no_graph or "graph" in self.owned.get(stem, ())
+        replace_graph = not graph_owned and (self.force_media or stem in self.changed_graphs)
         fields = self.build_fields(stem, entry, doc)
         doc = doc or {}
         slug = doc.get("slug") or slug_for_title(fields["title"], stem)
@@ -1205,8 +1189,8 @@ class Syncer:
         if held_by and not self.allow_foreign and not is_our_change_id(held_by):
             return {"stem": stem, "status": "skipped", "uid": uid, "slug": slug,
                     "reason": f"draft holds {held_by} (an unpublished edit we did not write)"}
-        if uid and not self.no_graph and not self.accept_remote_graph_change:
-            drift = self._remote_graph_drift(stem, uid)
+        if uid and not graph_owned and not self.accept_remote_graph_change:
+            drift = self._remote_graph_drift(stem, uid, doc)
             if drift:
                 return {"stem": stem, "status": "skipped", "uid": uid, "slug": slug,
                         "reason": drift}
@@ -1245,7 +1229,15 @@ class Syncer:
                    and self.sample_input_file(stem, p.get("file")) is not None]
         if lacking:
             changed = sorted(set(changed) | {"attachments"})
-        graph_owned = "graph" in (self.owned.get(stem) or ())
+        started = time.time()
+        api_path = None if graph_owned else convert_to_api(
+            self.repo, stem, self.work, self.object_info())
+        converted = time.time() - started
+        version = (doc.get("workflow_versions") or [{}])[0]
+        if not graph_owned and not api_path and version.get("api") and (
+                replace_graph or not version.get("download")):
+            return {"stem": stem, "status": "failed", "uid": uid,
+                    "reason": "conversion failed; refusing to pair new UI with stale API"}
         held = self.held.get(stem) or []
         # an unchanged document is left alone; media is only re-uploaded on a real change, on
         # create, when the record has no pins yet, when covers are being refreshed, or when the
@@ -1256,7 +1248,7 @@ class Syncer:
             pinned = bool(doc.get("static_thumb") and doc.get("thumbnail"))
         write = (uid is None or bool(changed) or not pinned
                  or self.refresh_covers
-                 or (self.force_media and not graph_owned))
+                 or replace_graph)
         note = f" · held {','.join(held)}" if held else ""
         if graph_owned:
             note += " · graph=catalog"
@@ -1275,8 +1267,20 @@ class Syncer:
         return {"stem": stem, "api_path": api_path, "kind": kind, "uid": uid, "doc": doc,
                 "via": via, "fields": fields, "slug": slug, "changed": changed,
                 "held": held, "graph_owned": graph_owned,
-                "write": write, "ui": ui,
+                "write": write, "ui": ui, "replace_graph": replace_graph,
                 "wants_comparison": wants_comparison}
+
+    def checked_draft(self, uid, planned):
+        """Media uploads change the global draft token, never the workflow revision."""
+        response = self.cat.draft_record(uid)
+        current = response.get("data") or response
+        for key in ("revision_uid", "expected_revision_uid", "change_id", "template_name",
+                    "saved_by_uid", "is_deleted"):
+            if current.get(key) != planned.get(key):
+                raise ValueError(f"draft {uid} changed since planning ({key}); re-plan")
+        if not current.get("expected_revision_uid"):
+            raise ValueError(f"draft {uid} lacks a revision token")
+        return current
 
     def commit(self, plan: dict) -> dict:
         """Phase 2 — the only phase that writes, and only ever one record at a time.
@@ -1294,43 +1298,6 @@ class Syncer:
         if not plan["write"]:
             return {"stem": stem, "status": "unchanged", "uid": uid, "slug": slug,
                     "api": bool(api_path), "via": plan["via"], "source": plan["kind"]}
-
-        if created:
-            ledger_entry = self.template_map.get(stem)
-            wanted_slug = ""
-            if isinstance(ledger_entry, dict) and not ledger_entry.get("uid"):
-                # A ledger entry with a slug but no uid is an explicit route request: the page
-                # this stem gets should live at that slug (the template file name, kebab-cased),
-                # not at the slug its title happens to produce.
-                wanted_slug = (ledger_entry.get("slug") or "").strip()
-            body = {
-                "type": "workflow",
-                "slug": wanted_slug or slug_for_title(fields["title"], stem),
-                "schema_version": 2,
-                "visibility": "public",
-                "enabled": True,
-                "source_locale": "en",
-                "available_surfaces": fields.get("available_surfaces")
-                or common.available_surfaces_for(self.index.get(stem)),
-                "change_id": self.change_id,
-                "expected_draft_rev": self.cat.state()["draft_rev"],
-                **fields,  # full authored document (same fields the update path PUTs)
-            }
-            if self.dry_run:
-                return {"stem": stem, "status": "dry-run-create", "slug": body["slug"],
-                        "api": bool(api_path), "changed": plan["changed"],
-                        "held": plan.get("held") or [],
-                        "available_surfaces": body.get("available_surfaces")}
-            idem = "ccc-create-" + hashlib.sha256(
-                (stem + sha256_file(ui) + self.change_id).encode()).hexdigest()[:32]
-            resp = self.cat.create(body, idem)
-            uid = resp.get("uid") or (resp.get("data") or {}).get("uid")
-            if not uid:
-                return {"stem": stem, "status": "failed", "reason": "create returned no uid"}
-            self.new_mappings[stem] = uid
-            doc = self.cat.draft_record(uid)
-            doc = doc.get("data") or doc
-            slug = doc.get("slug") or body["slug"]
 
         # Covers are prepared even on dry-run so invalid WebP fails loudly and the
         # "cover as-is" line shows what would be uploaded. Uploads / PUT stay below.
@@ -1390,6 +1357,43 @@ class Syncer:
                 continue
             sample_uploads.append((index, f"template-input-{index}", f"input/{file_name}", src))
 
+        if created:
+            ledger_entry = self.template_map.get(stem)
+            wanted_slug = ""
+            if isinstance(ledger_entry, dict) and not ledger_entry.get("uid"):
+                # A ledger entry with a slug but no uid is an explicit route request: the page
+                # this stem gets should live at that slug (the template file name, kebab-cased),
+                # not at the slug its title happens to produce.
+                wanted_slug = (ledger_entry.get("slug") or "").strip()
+            body = {
+                "type": "workflow",
+                "slug": wanted_slug or slug_for_title(fields["title"], stem),
+                "schema_version": 2,
+                "visibility": "public",
+                "enabled": True,
+                "source_locale": "en",
+                "available_surfaces": fields.get("available_surfaces")
+                or common.available_surfaces_for(self.index.get(stem)),
+                "change_id": self.change_id,
+                "expected_draft_rev": self.cat.state()["draft_rev"],
+                **fields,  # full authored document (same fields the update path PUTs)
+            }
+            if self.dry_run:
+                return {"stem": stem, "status": "dry-run-create", "slug": body["slug"],
+                        "api": bool(api_path), "changed": plan["changed"],
+                        "held": plan.get("held") or [],
+                        "available_surfaces": body.get("available_surfaces")}
+            idem = "ccc-create-" + hashlib.sha256(
+                (stem + sha256_file(ui) + self.change_id).encode()).hexdigest()[:32]
+            resp = self.cat.create(body, idem)
+            uid = resp.get("uid") or (resp.get("data") or {}).get("uid")
+            if not uid:
+                return {"stem": stem, "status": "failed", "reason": "create returned no uid"}
+            self.new_mappings[stem] = uid
+            doc = self.cat.draft_record(uid)
+            doc = doc.get("data") or doc
+            slug = doc.get("slug") or body["slug"]
+
         if self.dry_run:
             dry = {"stem": stem, "status": "dry-run-update", "uid": uid, "slug": slug,
                    "api": bool(api_path), "changed": plan["changed"],
@@ -1400,6 +1404,8 @@ class Syncer:
                 dry["available_surfaces"] = fields["available_surfaces"]
             return dry
 
+        if not created:
+            self.checked_draft(uid, doc)
         # media: graph pair (r2) + covers (media), one uid and one name per field.
         # A record whose entry says `catalog_owned: [graph]` keeps its published pair: the repo
         # has no authority over that file, and a media ref cannot be merged field by field.
@@ -1414,13 +1420,13 @@ class Syncer:
             existing_refs["workflow_graph"] = current_version["download"]
         if current_version.get("api"):
             existing_refs["api_workflow"] = current_version["api"]
-        if not plan.get("graph_owned"):
-            if current_version.get("download") and not self.force_media:
+        if not self.no_graph and not plan.get("graph_owned"):
+            if current_version.get("download") and not plan["replace_graph"]:
                 refs["workflow_graph"] = current_version["download"]
             else:
                 uploads.append(("workflow_graph", "r2", f"{slug}/workflow-ui-v1.json", ui))
             if api_path:
-                if current_version.get("api") and not self.force_media:
+                if current_version.get("api") and not plan["replace_graph"]:
                     refs["api_workflow"] = current_version["api"]
                 else:
                     uploads.append(("api_workflow", "r2", f"{slug}/workflow-api-v1.json", api_path))
@@ -1481,8 +1487,7 @@ class Syncer:
             fields["attachments"] = [by_name[k] for k in by_name if k]
 
         # Uploads advance the draft CAS token; re-read before PUT so expected_* match.
-        fresh = self.cat.draft_record(uid)
-        fresh = fresh.get("data") or fresh
+        fresh = self.checked_draft(uid, doc)
         if not fresh.get("expected_draft_rev"):
             raise SystemExit(
                 f"draft {uid} ({stem}) has no expected_draft_rev after media upload; "
@@ -1511,7 +1516,9 @@ class Syncer:
         top = existing[0] if existing else {}
         want_dl = refs.get("workflow_graph")
         want_api = refs.get("api_workflow")
-        if top and top.get("download") == want_dl and top.get("api") == want_api:
+        if self.no_graph or plan.get("graph_owned"):
+            pass
+        elif top and top.get("download") == want_dl and top.get("api") == want_api:
             # refs identical (metadata-only / --no-graph): keep the existing version list
             # untouched (newer drafts can carry V2 at the top; re-wrapping it as a second
             # V1 duplicates media reference names and the API rejects the PUT)
@@ -1553,10 +1560,8 @@ class Syncer:
                     continue
                 retry = dict(out)
                 retry["output_type"] = candidate
-                current = self.cat.draft_record(uid)
-                current = current.get("data") or current
-                retry["expected_revision_uid"] = current.get("revision_uid")
-                retry["expected_draft_rev"] = self.cat.state()["draft_rev"]
+                current = self.checked_draft(uid, doc)
+                retry["expected_draft_rev"] = current["expected_draft_rev"]
                 try:
                     self.cat.put(uid, retry, idem + "-ot-" + candidate)
                 except SystemExit as exc2:
@@ -1576,6 +1581,9 @@ class Syncer:
         for path, ref in iter_refs(after):
             if not self.cat.preview_ok(draft_rev, ref):
                 bad.append(path)
+        if bad:
+            return {"stem": stem, "uid": uid, "slug": slug, "status": "failed",
+                    "bad_refs": bad, "reason": "draft saved but preview failed: " + ", ".join(bad)}
         return {
             "stem": stem, "status": "created" if created else "updated", "uid": uid, "slug": slug,
             "api": bool(api_path), "covers": bool("static_thumb" in refs or after.get("static_thumb")), "bad_refs": bad,
@@ -1615,6 +1623,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stems", nargs="*", default=[])
     ap.add_argument("--changed-files", nargs="*", default=[],
                     help="paths from a push/PR; stems are derived from templates/<stem>.json")
+    ap.add_argument("--mode", choices=("create", "push", "upsert"), default="upsert")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--change-id", default="ci-ccc-sync")
@@ -1637,7 +1646,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-media", action="store_true",
                     help="field backfill only: leave attachments and covers untouched")
     ap.add_argument("--no-graph", action="store_true",
-                    help="do not convert or upload the API graph (field backfill runs)")
+                    help="preserve both UI and API graphs")
     ap.add_argument("--allow-foreign", action="store_true",
                     help="write a record whose draft holds an unpublished edit we did not write")
     ap.add_argument("--hashes", default="scripts/ccc/workflow-hashes.json", type=Path,
@@ -1650,11 +1659,13 @@ def main(argv: list[str] | None = None) -> int:
                          "thumbnail_comparison when the template is a compareSlider). Off by "
                          "default: an existing cover may be one a person set in the admin.")
     args = ap.parse_args(argv)
-
+    LAST_RUN.clear()
+    changed_graphs = set()
     stems = list(args.stems)
     for path in args.changed_files:
         m = re.match(r"templates/([^/]+)\.json$", path)
         if m and not m.group(1).startswith("index"):
+            changed_graphs.add(m.group(1))
             stems.append(m.group(1))
     if args.all:
         stems = [s for s in load_index(args.repo) if (args.repo / "templates" / f"{s}.json").exists()]
@@ -1668,21 +1679,18 @@ def main(argv: list[str] | None = None) -> int:
 
     key = os.environ.get("CCC_API_KEY")
     if not key:
-        # A read-only run still needs the key to read the catalog. A repository without the
-        # secret (a fork, or a repo where writes are not configured yet) must not fail the
-        # build over it: say so in the job summary and carry on. A write run still fails loudly.
         print("CCC_API_KEY is not set — the sync was skipped")
         if args.summary:
             with open(args.summary, "a") as fh:
                 fh.write("\n## CCC draft sync\n\n")
                 fh.write("Skipped: `CCC_API_KEY` is not configured for this repository, so the "
                          "catalog could not be read. Nothing was written.\n")
-        return 0 if args.dry_run else 2
+        return 2
     base = os.environ.get("CCC_API_BASE_URL", "https://cloud.comfy.org")
     cat = Catalog(base, key, dry_run=args.dry_run)
     ctx = cat.authoring()
     if not ctx.get("can_edit"):
-        print(f"key cannot edit ({ctx}) — aborting")
+        print("key cannot edit — aborting")
         return 2
 
     template_map = {}
@@ -1723,7 +1731,7 @@ def main(argv: list[str] | None = None) -> int:
 
     syncer = Syncer(args.repo, cat, args.change_id, args.dry_run, template_map,
                     adopt_unmapped=args.adopt_unmapped, records=records,
-                    force_media=args.force_media or bool(args.changed_files),
+                    force_media=args.force_media, changed_graphs=changed_graphs, mode=args.mode,
                     refresh_covers=args.refresh_covers,
                     allow_foreign=args.allow_foreign, no_graph=args.no_graph,
                     no_media=args.no_media, no_samples=args.no_samples,
@@ -1731,7 +1739,8 @@ def main(argv: list[str] | None = None) -> int:
                     accept_remote_graph_change=args.accept_remote_graph_change)
     syncer.bulk = len(stems) > 10          # one live sweep instead of a search per stem
     syncer.draft_bulk = len(stems) > 3     # one staging sweep instead of a search per stem
-    print(f"object_info: {'loaded' if syncer.object_info() else 'UNAVAILABLE'}")
+    if not args.no_graph:
+        print(f"object_info: {'loaded' if syncer.object_info() else 'UNAVAILABLE'}")
 
     # phase 1 reads in parallel, phase 2 writes one record at a time (one draft CAS token)
     started = time.time()
@@ -1756,13 +1765,13 @@ def main(argv: list[str] | None = None) -> int:
     if syncer.new_mappings:
         ledger = syncer.work / "new-mappings.json"
         ledger.write_text(json.dumps(syncer.new_mappings, indent=1, sort_keys=True))
-        print(f"new records created — add these to scripts/ccc/template-map.json:\n"
+        print("new records created — add these to scripts/ccc/template-map.json:\n"
               + json.dumps(syncer.new_mappings, indent=1, sort_keys=True))
 
     written = [r for r in results if r["status"] in ("created", "updated")]
     unchanged = [r for r in results if r["status"] == "unchanged"]
     dry = [r for r in results if r["status"].startswith("dry-run")]
-    bad = [r for r in results if r["status"] in ("failed", "skipped")]
+    bad = [r for r in results if r["status"] in ("failed", "skipped", "conflict")]
     print(json.dumps({"written": len(written), "unchanged": len(unchanged),
                       "dry_run": len(dry), "failed_or_skipped": len(bad),
                       "results": results}, indent=1))

@@ -6,8 +6,8 @@ Why this exists: `records.json` only carries the long-form copy (`long_descripti
 `use_cases`, `runnable`, `compatibility`), because those fields have no home in the repo. The
 rest of a record (taxonomy, `io`, model labels, surfaces, size, usage, publication metadata)
 is derived at push time and therefore never visible in a diff. This snapshot keeps the catalog
-side of every template in the repo so a later sync can answer "what does CCC hold for this
-stem?" without a live read, and so drift shows up as a normal reviewable diff.
+side of every template in a local, gitignored file so a later sync can answer "what does CCC hold for this
+stem?" without a live read, and compare consecutive runs.
 
 Only GETs are issued. The file is a mirror: nothing here is pushed back. Volatile state
 (`revision_uid`, `digest`, `change_id`, publication timestamps, media file references) is

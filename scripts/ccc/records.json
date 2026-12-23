@@ -948,7 +948,7 @@
  "_source": {
   "pulled_at": "2026-12-20T14:47:30+00:00",
   "pulled_from": "https://cloud.comfy.org",
-  "records": 864
+  "records": 860
  },
  "api_anthropic_claude": {
   "compatibility": {
@@ -7352,23 +7352,31 @@
     ]
    }
   },
-  "description": "Write the shot and get a 5-second 16:9 clip with synchronized audio: ambience, footsteps and UI clicks come out of the same pass. Gemini Omni 1.2 Flash keeps\u2026",
+  "description": "Write the shot and get a 5-second clip with synchronized audio: ambience, UI ticks and footsteps come out of the same pass, on a fixed cast and layout.",
   "faq": [
    {
-    "answer": "Yes. Gemini Omni Video expects duration and aspect ratio to be specified in the text. The Prompt Constructor subgraph ensures these fields are included so the request is well-formed.",
-    "question": "Do I have to include duration and aspect ratio in the prompt?"
+    "answer": "It is a single-pass Google video model that turns one written shot into a short clip with synchronized audio. This ComfyUI workflow wires the GeminiVideoOmniV2 node to the Omni Flash 1.2 model with the task set to text_to_video, so ambience, UI ticks and footsteps come out of the same render as the picture.",
+    "question": "What is Gemini Omni 1.2 Flash text to video?"
    },
    {
-    "answer": "SaveVideo writes a single video file to your ComfyUI output folder. This workflow focuses on the visual output; it does not handle audio tracks. If the API returns or suggests audio, it is not processed here.",
-    "question": "Where is the video saved and does it include audio?"
+    "answer": "Say the length in the prompt, because Omni Flash 1.2 reads 3 to 15 seconds from the text. Resolution is a dropdown over 360p, 720p, 1080p and 4k (720p by default) and aspect ratio is 16:9 or 9:16, with the render following that setting.",
+    "question": "How do I control clip length, resolution and aspect ratio?"
    },
    {
-    "answer": "Be concrete and structured: define subject, setting, camera move (e.g., slow dolly-in), lighting (e.g., warm golden-hour rim light), and temporal beats (what happens first/next). Keep duration realistic and aligned with the action to avoid rushed or stretched motion.",
-    "question": "What settings improve video quality or coherence?"
+    "answer": "Yes. The audio is generated with the picture rather than added afterwards; the shipped example produces a menu hum, hover ticks, one click on CONTINUE and two READY chimes, with no gunshots, dialogue or music.",
+    "question": "Does the workflow generate audio as well as video?"
    },
    {
-    "answer": "First, confirm your API credentials in GeminiVideoOmni. Then verify the prompt explicitly states duration (with units like seconds) and a standard aspect ratio (e.g., 16:9, 9:16, 1:1). Mismatched or missing values are common causes of errors or unexpected framing.",
-    "question": "What if the request fails or the video is the wrong shape?"
+    "answer": "Describe them explicitly in the prompt: the shipped prompt names both characters, their armour, their idle pose, the PLAYER 1 / LIN / READY and PLAYER 2 / MAX / READY cards and the CONTINUE button, then lists five camera beats. The model is built to hold a fixed cast, layout and on-screen type across the clip.",
+    "question": "How do I keep the cast, layout and on-screen text stable?"
+   },
+   {
+    "answer": "The workflow ends in a Save Video node that writes an mp4 with the video/Omni_Flash_1.2 prefix; the record's own render is a 5.0-second 1280 x 720 16:9 clip.",
+    "question": "What output does the template write?"
+   },
+   {
+    "answer": "Set a number in the Seed field to reproduce a render, or leave it empty so a new take is generated on every run; the sample run used 422869570 with the seed randomised per run.",
+    "question": "Can I repeat a result?"
    }
   ],
   "generation_type": "generate-videos",
@@ -7382,36 +7390,39 @@
     }
    ]
   },
-  "long_description": "Generate cinematic video from natural language prompts using Gemini Omni Flash, transforming text descriptions into a single video output with world-aware motion, lighting, and sound. Ideal for social media content creation, rapid video prototyping, and iterative visual storytelling with conversational editing.",
+  "long_description": "Gemini Omni 1.2 Flash turns one prompt into a short clip with synchronized audio in a single pass: ambience, UI clicks and footsteps are generated with the picture, not laid on afterwards. Name the length in the prompt (1.2 Flash reads 3 to 15 seconds); resolution runs 360p to 4k, aspect ratio is 16:9 or 9:16, and the model keeps a fixed cast, layout and on-screen text steady across the clip. That makes it useful for game-lobby key art, menu shots and product beats where type has to stay readable.\n\nGraph: GeminiVideoOmniV2 (model Omni Flash 1.2, task_type text_to_video, resolution 720p, aspect_ratio 16:9, seed) -> SaveVideo writing mp4. The shipped prompt is a five-beat console main menu: two armored heroes in a standing combat idle, readable PLAYER 1 / PLAYER 2 / CONTINUE cards, and a mouse cursor as the only thing that moves the UI. Audio is a menu hum, hover ticks, one click and two ready chimes. The render in this record is that graph's own output.\n\nRuns through the Gemini partner API node; no local weights are involved.",
   "model_labels": [
+   {
+    "display_name": "Gemini Omni",
+    "name": "gemini-omni"
+   },
    {
     "display_name": "Gemini Omni 1.2 Flash",
     "name": "gemini-omni-1-2-flash"
    }
   ],
   "output_type": "video",
-  "runnable": false,
-  "slug": "gemini-omni-flash-text-to-video-91a17d5206d2",
+  "runnable": true,
+  "slug": "gemini-omni-1-2-flash-text-to-video-9992ebb6c6d3",
   "tags": [
    "API",
    "Text to Video"
   ],
   "template_category": {
    "category": "Foundation",
-   "icon": "icon-[lucide--film]",
    "moduleName": "default",
    "title": "Video",
    "type": "video"
   },
-  "template_name": "api_google_gemini_omni_flash_t2v",
+  "template_name": "api_google_gemini_omni_flash_1_2_t2v",
   "title": "Gemini Omni 1.2 Flash: Text to Video",
-  "uid": "66eacdb6-4f2c-45f7-9429-e04d10c98f35",
+  "uid": "9992ebb6-c6d3-43dd-9a0d-1f14d1a69343",
   "use_cases": [
-   "Social media teasers and reels that need specific aspect ratios (9:16, 1:1, 16:9).",
-   "Rapid product or UI motion mockups without setting up a 3D scene.",
-   "Storyboard previsualization with clear camera moves and lighting beats.",
-   "Mood reels and look-dev explorations for narrative concepts.",
-   "Educational shorts illustrating processes with guided camera motion."
+   "Generate a five-second co-op console main menu shot with two armored heroes in idle and PLAYER 1 / READY cards.",
+   "Produce a vertical 9:16 product beat whose UI clicks and hover ticks are generated with the picture.",
+   "Mock up game-lobby key art with a locked cast, layout and on-screen type before a real capture.",
+   "Test whether an on-screen headline survives motion by prompting the five-beat camera move around it.",
+   "Pitch a menu or product-screen shot with matched sound effects straight from text, without a timeline edit."
   ]
  },
  "api_google_gemini_omni_flash_i2v": {
@@ -34861,44 +34872,6 @@
   "title": "MiniMax-H3-Image: Image Edit",
   "uid": "88bd5e3c-34c9-48e3-83ad-49f3cecf2978"
  },
- "image_minimax_h3_image_t2i": {
-  "description": "Generate a single still image from a text prompt with MiniMax H3, an omni-modal video model used here for its first-frame decode. No file inputs required: the\u2026",
-  "generation_type": "generate-images",
-  "io": {
-   "outputs": [
-    {
-     "file": "image_minimax_h3_t2i.png",
-     "mediaType": "image",
-     "nodeId": 48,
-     "nodeType": "SaveImage"
-    }
-   ]
-  },
-  "long_description": "Generate a photoreal or graphic image from a text prompt with MiniMax-H3-Image, an open-weights model whose single checkpoint handles both text-to-image and image editing. Generation is distilled to 6 steps with no CFG and outputs about 16 MP natively, and an optional prompt expander turns a short request into the detailed caption the model reads best.\n\nGraph: a subgraph holds UNETLoader (`minimax_h3_image_pruned_int8_convrot.safetensors`), CLIPLoader (`qwen3vl_32b_minimax_h3_int8_convrot.safetensors`), VAELoader (`minimax_h3_image_vae_fp16.safetensors`), MiniMaxH3ImageConditioning, VAEDecode and a 6-step KSampler at CFG 1 with the euler sampler. The prompt expander is a second CLIPLoader (`qwen3.5_9b_w4a8_gptq.safetensors`) driving TextGenerateV2, which rewrites the request into a caption that JsonExtractString pulls back out; the Enable PE toggle bypasses it. ResolutionSelector sets aspect ratio and megapixels, sides rounded to a multiple of 32 \u2014 the shipped demo is 1:1 at 4 MP \u2014 and SaveImage writes the result.",
-  "model_labels": [
-   {
-    "display_name": "MiniMax H3",
-    "name": "minimax-h3"
-   }
-  ],
-  "output_type": "image",
-  "runnable": true,
-  "slug": "minimax-h3-image-text-to-image-73f7d9c137e4",
-  "tags": [
-   "Text to Image",
-   "Int8"
-  ],
-  "template_category": {
-   "category": "Foundation",
-   "icon": "icon-[lucide--image]",
-   "moduleName": "default",
-   "title": "Image",
-   "type": "image"
-  },
-  "template_name": "image_minimax_h3_t2i",
-  "title": "MiniMax H3: Text to Image",
-  "uid": "23c600fd-e6f5-4c26-814f-489cf229ba2a"
- },
  "image_minimax_h3_t2i": {
   "description": "Generate a single still image from a text prompt with MiniMax H3, an omni-modal video model used here for its first-frame decode. No file inputs required: the\u2026",
   "generation_type": "generate-images",
@@ -43529,83 +43502,6 @@
    "Developing creative product displays for online catalogs."
   ]
  },
- "templates-all_in_one-image_edit_models": {
-  "compatibility": {
-   "website": {
-    "categories": [
-     "controlnet-and-tools"
-    ]
-   }
-  },
-  "description": "One click generations to test all the leading image editing models.",
-  "faq": [
-   {
-    "answer": "Nano Banana 2 focuses on vibrant color transformations, while Grok excels in maintaining fine details and textures.",
-    "question": "What are the main differences between Nano Banana 2 and Grok models?"
-   },
-   {
-    "answer": "Qwen-Image-Edit offers a balanced approach, combining elements of both color enhancement and detail preservation.",
-    "question": "How does Qwen-Image-Edit handle style transfer differently?"
-   },
-   {
-    "answer": "Yes, by modifying the LoadImage node to handle multiple inputs, you can process several images in one go.",
-    "question": "Can I use this workflow for batch processing multiple images?"
-   },
-   {
-    "answer": "Consider the project's requirements for color accuracy, detail retention, and stylistic preferences to select the most suitable model.",
-    "question": "What should I consider when choosing a model for a specific project?"
-   }
-  ],
-  "io": {
-   "inputs": [
-    {
-     "file": "input-illustration_to_real-1.png",
-     "mediaType": "image",
-     "nodeId": 183,
-     "nodeType": "LoadImage"
-    }
-   ]
-  },
-  "long_description": "This ComfyUI workflow is designed to compare the capabilities of leading image editing models: Nano Banana 2, Grok, and Qwen-Image-Edit. By providing a single input image, users can generate outputs using each model to observe differences in style transfer and image editing techniques. The workflow leverages nodes such as GeminiImage2Node and GrokImageEditNode to apply distinct editing styles, while ByteDanceSeedreamNode and OpenAIGPTImage1 nodes facilitate additional creative transformations. Key differences include the models' handling of color, texture, and detail, which can significantly affect the final output's aesthetic and fidelity to the original image.",
-  "model_labels": [
-   {
-    "display_name": "Nano Banana 2",
-    "name": "nano-banana-2"
-   },
-   {
-    "display_name": "Grok",
-    "name": "grok"
-   },
-   {
-    "display_name": "Qwen-Image-Edit",
-    "name": "qwen-image-edit"
-   }
-  ],
-  "runnable": false,
-  "slug": "1-input-and-multiple-editing-model-comparison-7b25a77c44de",
-  "tags": [
-   "API",
-   "Style Transfer",
-   "Image Edit"
-  ],
-  "template_category": {
-   "category": "Foundation",
-   "icon": "icon-[lucide--image]",
-   "moduleName": "default",
-   "title": "Image",
-   "type": "image"
-  },
-  "template_name": "templates_all_in_one_image_edit_models.app",
-  "title": "1 input and multiple editing model comparison",
-  "uid": "f5bc649b-c198-4340-b111-86d8ee49f76f",
-  "use_cases": [
-   "Artists comparing style transfer capabilities for digital artwork.",
-   "Photographers looking to enhance images with different editing techniques.",
-   "Designers testing various image editing models for commercial projects.",
-   "Researchers studying AI model performance in image manipulation tasks.",
-   "Educators demonstrating AI image editing capabilities to students."
-  ]
- },
  "templates-assemble_dieline": {
   "compatibility": {
    "website": {
@@ -44741,95 +44637,6 @@
   "title": "Character + Clothing (OOTD) Flat Lay to Studio Photoshoot",
   "uid": "34470275-e2f4-466d-9422-ebe9203f8fa2",
   "use_cases": []
- },
- "templates-image_to_real": {
-  "compatibility": {
-   "website": {
-    "categories": [
-     "edit-images"
-    ],
-    "workflow": {
-     "outputs": [
-      {
-       "id": "image",
-       "key": "images",
-       "kind": "image",
-       "nodeId": "18"
-      }
-     ]
-    }
-   }
-  },
-  "description": "Input an illustration and generate a realistic version using Qwen Image Edit 2509 with Anything2Real LoRA.",
-  "faq": [
-   {
-    "answer": "High-resolution illustrations with clear details yield the best results, allowing the model to accurately apply realistic textures and lighting.",
-    "question": "What type of illustrations work best with this workflow?"
-   },
-   {
-    "answer": "Yes, by tweaking the parameters in the 5d31be54-7e20-4abe-81d7-f9e278fe0801 node, users can control the intensity of the realism effect.",
-    "question": "Can I adjust the level of realism applied to the illustration?"
-   },
-   {
-    "answer": "Currently, this workflow is optimized for single-image processing. For batch processing, consider setting up a loop or automation script in ComfyUI.",
-    "question": "Is this workflow suitable for batch processing multiple images?"
-   },
-   {
-    "answer": "While standard hardware can run this workflow, a GPU with sufficient VRAM will significantly speed up the processing time and improve performance.",
-    "question": "Do I need any special hardware to run this workflow?"
-   }
-  ],
-  "generation_type": "generate-images",
-  "io": {
-   "inputs": [
-    {
-     "file": "templates_rob_image_to_real-input.png",
-     "mediaType": "image",
-     "nodeId": 14,
-     "nodeType": "LoadImage"
-    }
-   ],
-   "outputs": [
-    {
-     "file": "templates_rob_image_to_real.png",
-     "mediaType": "image",
-     "nodeId": 18,
-     "nodeType": "SaveImage"
-    }
-   ]
-  },
-  "long_description": "The 'Illustration to Realism' workflow in ComfyUI is designed to transform illustrations into realistic images using advanced AI models. This workflow leverages the Qwen Image Edit 2509 model in conjunction with the Anything2Real LoRA to achieve high-quality realism from illustrative inputs. The process begins with the LoadImage node, which allows users to input their illustration. The core transformation is handled by the 5d31be54-7e20-4abe-81d7-f9e278fe0801 node, which applies the Qwen Image Edit model to convert the illustration into a realistic image.\n\nThe final output is saved using the SaveImage node, ensuring that the transformed image is easily accessible for further use or sharing.\n\nThis workflow is particularly useful for artists and designers who want to explore realistic renditions of their conceptual illustrations. By integrating the Qwen Image Edit model, the workflow ensures that the realism is not only visually accurate but also maintains the essence of the original illustration. The MarkdownNote node is included for users to add annotations or notes about the transformation process, making it easier to document changes or iterations. Overall, this workflow provides a seamless and efficient method for bridging the gap between illustration and realism, making it a valuable tool for creative professionals.",
-  "model_labels": [
-   {
-    "display_name": "Qwen-Image-Edit",
-    "name": "qwen-image-edit"
-   }
-  ],
-  "output_type": "image",
-  "runnable": true,
-  "slug": "illustration-to-realism-15b9a8d461e5",
-  "tags": [
-   "Image",
-   "Image Edit",
-   "LoRA"
-  ],
-  "template_category": {
-   "category": "Foundation",
-   "icon": "icon-[lucide--image]",
-   "moduleName": "default",
-   "title": "Image",
-   "type": "image"
-  },
-  "template_name": "templates_rob_image_to_real.app",
-  "title": "Illustration to Realism",
-  "uid": "1182c832-0202-4532-8e94-d2ab399ed811",
-  "use_cases": [
-   "Artists converting concept art into realistic visuals for presentations.",
-   "Designers creating realistic mockups from illustrative sketches.",
-   "Game developers visualizing characters in a realistic style from concept art.",
-   "Marketing teams generating realistic images from illustrative assets for campaigns.",
-   "Educators demonstrating the transformation of art styles in digital art courses."
-  ]
  },
  "templates-led_billboard": {
   "compatibility": {
@@ -56664,99 +56471,6 @@
    "Social media edits: craft short vertical or horizontal clips with precise framing changes synced to audio moments.",
    "Product demos: anchor front/side hero angles at known times while letting the model animate transitions.",
    "Music-driven visuals: time anchors to chorus or drop points to stabilize subjects during critical sections."
-  ]
- },
- "video_minimax_h3_r2v": {
-  "compatibility": {
-   "website": {
-    "categories": [
-     "generate-video"
-    ],
-    "workflow": {
-     "outputs": [
-      {
-       "id": "video",
-       "key": "images",
-       "kind": "video",
-       "nodeId": "92"
-      }
-     ]
-    }
-   }
-  },
-  "description": "Generate video from a reference image or set of multimodal inputs using MiniMax H3, which interprets text, images, video, and audio together to produce\u2026",
-  "faq": [
-   {
-    "answer": "Download MiniMax H3 from Comfy-Org/MiniMax-H3. Place minimax_h3_video_vae_fp16.safetensors and minimax_h3_audio_vae_fp32.safetensors in models/vae. Ensure the H3 UNet and CLIP/text encoder weights are in the correct ComfyUI model folders (e.g., models/unet, models/clip). Restart ComfyUI so UNETLoader, CLIPLoader, and VAELoader can find them.",
-    "question": "What models and files do I need, and where do they go?"
-   },
-   {
-    "answer": "This workflow targets about 15 seconds at up to 24fps and up to 2K resolution. Use ResolutionSelector\u2019s 16:9 presets (multiples of 32) like 1152x640 or 1280x736. Higher resolutions, frame rates, or longer durations increase VRAM and time costs and may be unstable.",
-    "question": "How long and how big can the output be?"
-   },
-   {
-    "answer": "Use a small set of high-quality references (start with 1\u20133). Make your primary identity image the first input. Keep reference videos short and representative of the motion/camera you want. Tight, explicit prompts plus moderate guidance (CFG ~4\u20137) often preserve references better.",
-    "question": "How do I improve identity/style matching from references?"
-   },
-   {
-    "answer": "Yes. If the workflow exposes a ComfySwitchNode on the audio path, set it to bypass VAEDecodeAudio. Alternatively, leave the audio inputs empty to generate minimal audio, then replace or mute in the CreateVideo stage or in post.",
-    "question": "Can I disable or replace audio?"
-   },
-   {
-    "answer": "Set a fixed seed in RandomNoise to reproduce the same sampling trajectory with the same inputs and settings. Changing seed, references, resolution, or sampler parameters will change the output.",
-    "question": "Is the result deterministic?"
-   }
-  ],
-  "generation_type": "generate-videos",
-  "io": {
-   "inputs": [
-    {
-     "file": "9panel_storyboard_golden_hour_clay_court.png",
-     "mediaType": "image",
-     "nodeId": 2,
-     "nodeType": "LoadImage"
-    }
-   ],
-   "outputs": [
-    {
-     "file": "api_minimax_h3_r2v.mp4",
-     "mediaType": "video",
-     "nodeId": 3,
-     "nodeType": "SaveVideo"
-    }
-   ]
-  },
-  "long_description": "This workflow demonstrates MiniMax H3\u2019s reference-to-video generation in ComfyUI: you provide a text prompt plus up to nine reference images, three short reference videos, and three audio clips, and the model produces a single MP4 with native stereo audio in one pass. The MiniMaxH3ReferenceToVideo node is the core, fusing multi-modal context (identity, motion, camera, style, and voice) with your prompt to synthesize a ~15s clip at up to 2K resolution and 24fps.\n\nUnder the hood, the Switch Model and Settings group loads the MiniMax H3 model stack via UNETLoader and CLIPLoader, while KSamplerSelect, BasicScheduler, SamplerCustomAdvanced, and BasicGuider manage sampling behavior (seeded by RandomNoise for reproducibility). ResolutionSelector sets a 16:9 size aligned to multiples of 32, and ComfyMathExpression with PrimitiveFloat handles derived values like frame count from duration and fps.\n\nAfter generation, VAELoader provides both video and audio VAEs; VAEDecode reconstructs frames from video latents and VAEDecodeAudio reconstructs stereo waveforms. CreateVideo multiplexes frames and audio, and SaveVideo writes the final MP4. This makes the workflow practical for character-consistent animation, style-guided motion, and audio-synced content without separate TTS or sound design steps.",
-  "model_labels": [
-   {
-    "display_name": "MiniMax H3",
-    "name": "minimax-h3"
-   }
-  ],
-  "output_type": "video",
-  "runnable": true,
-  "slug": "minimax-h3-reference-to-video-46a303cbccf9",
-  "tags": [
-   "API",
-   "Reference to Video",
-   "Image to Video"
-  ],
-  "template_category": {
-   "category": "Foundation",
-   "icon": "icon-[lucide--film]",
-   "moduleName": "default",
-   "title": "Video",
-   "type": "video"
-  },
-  "template_name": "api_minimax_h3_r2v",
-  "title": "MiniMax H3: Reference to Video",
-  "uid": "3fbbd116-3948-4ca0-bbeb-ab28a0cb777e",
-  "use_cases": [
-   "Character-consistent animation: feed a face or full-body photo and guide motion/camera with a short reference video.",
-   "Style-transfer video: provide style frames (illustrations, film stills) to steer look and grading while following your prompt.",
-   "Voice- or music-synced content: condition with a voice clip or beat and let H3 co-generate visuals and stereo audio.",
-   "Product teasers: combine product photos with a motion reference for smooth hero shots and matching sound design.",
-   "Social clips and memes: rapidly iterate prompt+reference combos for 10\u201315s edits with coherent audio."
   ]
  },
  "video_minimax_h3_t2v": {

@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
@@ -50,8 +49,9 @@ def _remote_hashes(client: common.Client, uid: str) -> dict:
         if not ref.get("id"):
             continue
         graph = client.media(ref)
-        if graph is not None:
-            out[f"{key}_sha"] = graph_sha(graph)
+        if graph is None:
+            raise ValueError(f"unreadable {key} graph for {uid}")
+        out[f"{key}_sha"] = graph_sha(graph)
     return out
 
 
@@ -60,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("command", choices=("snapshot", "check"))
     ap.add_argument("--stems", nargs="*", default=[],
                     help="limit to these template stems (default: every mapped template)")
+    ap.add_argument("--map", type=Path, default=Path("scripts/ccc/template-map.json"))
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--write", action="store_true",
                     help="snapshot: write the baseline file (otherwise print only)")
@@ -67,16 +68,15 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     client = common.Client()
-    rows = client.live()
+    ledger = json.loads(args.map.read_text())
+    common.validate_ledger(ledger)
     wanted = set(args.stems or [])
-    targets = []
-    for row in rows:
-        data = row.get("data") or row
-        stem = data.get("template_name")
-        uid = row.get("uid") or data.get("uid")
-        if not stem or not uid or (wanted and stem not in wanted):
-            continue
-        targets.append((stem, uid))
+    targets = [(stem, entry["uid"]) for stem, entry in ledger.items()
+               if not stem.startswith("_") and (not wanted or stem in wanted)]
+    missing = wanted - ledger.keys()
+    if missing:
+        print(f"not mapped: {sorted(missing)}")
+        return 1
     targets.sort()
     print(f"workflow JSON targets: {len(targets)}", flush=True)
 
@@ -98,8 +98,8 @@ def main(argv: list[str] | None = None) -> int:
             if entry.get("error"):
                 print(f"  ! {stem}: {entry['error']}")
         if args.write:
-            merged = dict(baseline) if wanted else {}
-            merged.update(results)
+            merged = dict(baseline)
+            merged.update({k: v for k, v in results.items() if not v.get("error")})
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps(dict(sorted(merged.items())), indent=1, sort_keys=True) + "\n")
             print(f"wrote {len(results)} hashes -> {args.out} (total {len(merged)})")
@@ -111,7 +111,11 @@ def main(argv: list[str] | None = None) -> int:
     for stem, entry in sorted(results.items()):
         base = baseline.get(stem) or {}
         diffs = []
-        if not base:
+        if entry.get("error"):
+            diffs.append(entry["error"])
+        elif base and base.get("uid") != entry["uid"]:
+            diffs.append("uid changed")
+        elif not base:
             diffs.append("no baseline")
         else:
             for key in ("api", "download"):

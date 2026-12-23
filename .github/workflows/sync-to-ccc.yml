@@ -1,24 +1,4 @@
-name: CCC ledger check (no catalog writes)
-
-# The Content Catalog sync is NOT run by CI.
-#
-# Rule: drafts are written from a person's machine, with the key that already lives beside the
-# checkout, and never automatically. This workflow used to run the sync on push to main behind
-# `CCC_SYNC_ENABLED` + `secrets.CCC_API_KEY`; that secret was never set, so every run only
-# printed "CCC_API_KEY is not set — the sync was skipped" and the green check said nothing
-# about the catalog. Removed instead of left looking like a sync.
-#
-# What runs here is offline only: the scripts must import, the CCC unit & taxonomy tests must
-# pass, and the ledger must load and still agree with templates/index.json. A real sync is a
-# deliberate local run:
-#
-#   export CCC_API_KEY=…            # your own key, from the machine that runs the sync
-#   python scripts/ccc/ccc_sync.py status
-#   python scripts/ccc/ccc_sync.py push --stems <stem> [--write]
-#
-# Publishing stays manual: the catalog refuses the key on /draft/publish by design. `/draft/publish`
-# also refuses two records that share a template_name (case-insensitive), a template surface its
-# include_on_distributions excludes, and local_templates on a template that needs custom nodes.
+name: CCC offline checks
 
 on:
   pull_request:
@@ -30,6 +10,7 @@ on:
       - 'tests/ccc/**'
       - 'taxonomy.toml'
       - '.github/workflows/sync-to-ccc.yml'
+      - '.github/workflows/ccc-drafts.yml'
   workflow_dispatch:
 
 concurrency:

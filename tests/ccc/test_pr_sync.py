@@ -1,0 +1,131 @@
+"""PR input, drift and writeback tests. No external API calls."""
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/ccc"))
+import pr_sync as pr  # noqa: E402
+
+
+def test_only_content_edits_select_templates():
+    before = {"a": {"usage": 10, "title": "A"}, "b": {"title": "B"}}
+    after = {"a": {"usage": 11, "title": "A"}, "b": {"title": "New"}}
+    assert list(pr.cli.index_changes(before, after)) == ["b"]
+
+
+def test_observations_never_approve_drift():
+    verified = {"uid": "one", "download_sha": "old", "api_sha": "api"}
+    changed = {"download_sha": "new", "api_sha": "api"}
+    skipped = {"status": "skipped", "uid": "one", "observed": changed}
+    state = pr.record({"synced": verified}, skipped)
+    assert state["skipped"]["download_sha"] == "new"
+    assert not pr.matches(state["synced"], "one", changed)
+    assert pr.record(state, skipped) == state
+    assert pr.record(state, {"status": "failed"}) == state
+    assert "synced" not in pr.record({}, skipped)
+    assert "skipped" not in pr.record(state, {"status": "updated", "synced": verified})
+
+
+def test_read_draft_graphs():
+    cat = Mock(base="https://example.invalid")
+    cat.abs_get.return_value = 200, '{"nodes": []}'
+    doc = {
+        "expected_draft_rev": "r",
+        "workflow_versions": [{"download": {"id": "ui", "file_version_uid": "v"}}],
+    }
+    hashed = pr.fingerprints(cat, doc)
+    cat.abs_get.assert_called_once_with("https://example.invalid/preview-media/r/ui/v")
+    assert hashed == {"api_sha": None, "download_sha": pr.sync.graph_sha({"nodes": []})}
+    cat.abs_get.return_value = 404, ""
+    with pytest.raises(ValueError):
+        pr.fingerprints(cat, doc)
+
+
+@pytest.fixture
+def branch(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], text=True).strip()
+
+    git("init", "-q")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.org")
+    git("config", "commit.gpgsign", "false")
+    pr.save(pr.cli.MAP_REL, {"a": {"uid": "one"}})
+    pr.save(pr.cli.HASHES_REL, {"a": {"uid": "one", "download_sha": "base", "api_sha": None}})
+    pr.save(Path("templates/index.json"), [{"templates": [{"name": "a", "title": "One"}]}])
+    pr.save(Path("templates/a.json"), {"nodes": []})
+    git("add", ".")
+    git("commit", "-qm", "base")
+    base = git("rev-parse", "HEAD")
+    pr.save(Path("templates/a.json"), {"nodes": [1]})
+    Path("scripts/ccc/untrusted.py").write_text("raise Exception()")
+    git("add", ".")
+    git("commit", "-qm", "head")
+    head = git("rev-parse", "HEAD")
+    (tmp_path / "data").mkdir()
+    return git, base, head, tmp_path / "data"
+
+
+def test_data_only(branch):
+    git, base, head, repo = branch
+    assert pr.prepare(repo, base, head) == ({"a"}, {"a"}, set(), {"a"})
+    assert not (repo / "scripts").exists()
+    Path("templates/a.json").unlink()
+    Path("templates/a.json").symlink_to("../scripts/ccc/untrusted.py")
+    git("commit", "-qam", "symlink")
+    with pytest.raises(ValueError, match="regular"):
+        pr.prepare(repo, base, "HEAD")
+
+
+def test_skipped_hash_round_trip(branch, monkeypatch):
+    git, base, head, repo = branch
+    args = pr.argparse.Namespace(base=base, head=head, pr=12, dry_run=False)
+    monkeypatch.setenv("CCC_API_KEY", "mock")
+    cat = Mock()
+    cat.authoring.return_value = {"can_edit": True}
+    cat.draft_record.return_value = {"uid": "one", "template_name": "a"}
+    monkeypatch.setattr(pr.sync, "Catalog", lambda *a, **kw: cat)
+    monkeypatch.setattr(pr, "fingerprints", lambda *_: {"download_sha": "new", "api_sha": None})
+    assert pr.run(args, repo) == 1
+    output = pr.OUTPUT / pr.STATE
+    state = json.loads(output.read_text())
+    assert state["a"] == {"skipped": {"uid": "one", "download_sha": "new", "api_sha": None}}
+    output.rename(pr.STATE)
+    git("add", str(pr.STATE))
+    git("commit", "-qm", "bot")
+    args.head = git("rev-parse", "HEAD")
+    assert pr.run(args, repo) == 1
+    assert not output.exists()
+    cat.put.assert_not_called()
+    cat.create.assert_not_called()
+    cat.replace_media.assert_not_called()
+
+
+def test_successful_creation_records_identity(branch, monkeypatch):
+    git, base, head, repo = branch
+    pr.save(Path("templates/index.json"), [{"templates": [{"name": "new", "title": "New"}]}])
+    pr.save(Path("templates/new.json"), {})
+    git("add", "templates")
+    git("commit", "-qm", "new")
+    args = pr.argparse.Namespace(base=base, head=git("rev-parse", "HEAD"), pr=12, dry_run=False)
+    monkeypatch.setenv("CCC_API_KEY", "mock")
+    cat = Mock()
+    cat.authoring.return_value = {"can_edit": True}
+    monkeypatch.setattr(pr.sync, "Catalog", lambda *a, **kw: cat)
+    result = {
+        "status": "created",
+        "uid": "two",
+        "slug": "new",
+        "synced": {"uid": "two", "download_sha": "ok"},
+    }
+    monkeypatch.setattr(pr, "sync_one", lambda *_: result)
+    assert pr.run(args, repo) == 0
+    assert json.loads((pr.OUTPUT / pr.STATE).read_text())["new"]["synced"] == result["synced"]
+    assert json.loads((pr.OUTPUT / pr.cli.MAP_REL).read_text())["new"]["uid"] == "two"

@@ -3,11 +3,54 @@
 Uploads template metadata + graphs to the Comfy Content Catalog (CCC) as **drafts**, from
 `templates/index.json` + `templates/<stem>.json`.
 
+## Sync a pull request
+
+Add `sync-to-ccc` to a same-repository PR targeting `main`. The workflow runs on labeling,
+reopening and subsequent pushes while the label is present. Removing the label prevents
+future runs. The PyPI `release` label and Git tags have no effect on CCC. Review and publish
+the shared draft separately in the catalog admin.
+
+The workflow runs the base branch version of the sync tools. It reads only data blobs
+from the PR. The change set includes new templates, workflow JSON edits, cover replacements
+and changes to the English index. Position, usage and search rank alone do not trigger writes.
+Existing templates without a mapping need manual reconciliation. CI leaves catalog long-form
+copy, translations, archives and the local `last-sync.json` watermark alone.
+
+The bot commits verified new mappings to `template-map.json` and per-template results to
+`sync-state.json` on the PR branch. It compares the editable CCC graph pair with the
+confirmed hashes. The `synced` entry records a verified save, including its revision and
+change ID. An unmerged receipt can authorize a follow-up only for the same PR and revision.
+A `skipped` entry records observed hashes separately and never authorizes replacement.
+Review both graphs and the UID before reconciling a mismatch. A partial run fails the check
+and still commits completed results. A concurrent push can reject the bot commit. Inspect
+the CCC draft before retrying a failed save or writeback.
+
+`.github/workflows/sync-to-ccc.yml` runs offline tests and validates the ledger.
+`.github/workflows/ccc-drafts.yml` is the privileged, label-gated writer.
+
 ## Manual commands
 
-Everyday work is three explicit commands via `ccc_sync.py` (dry-run unless `--write`; never
-publishes, stages, or deletes). They own two committed files: `scripts/ccc/template-map.json`
-(stem → `{uid, slug, …}` ledger) and `scripts/ccc/records.json` (catalog long-form copy).
+Use `ccc_sync.py` from the repository root. It previews changes by default and writes drafts
+only with `--write`. It never stages, publishes or deletes records. Unlabeled PRs run offline checks only.
+
+```bash
+# Compare tracked files with the last confirmed sync, including index-only edits
+python3 scripts/ccc/ccc_sync.py push --since last
+# Review the scope before writing. Use a specific Git commit in place of last if needed.
+python3 scripts/ccc/ccc_sync.py push --since last --write --report .ccc-work/push.json
+```
+
+`--since last` reads `last_synced_commit` from `last-sync.json`. It compares that commit with
+the working tree, so check for unrelated local edits first. Changed workflow JSON files
+request graph replacement. Changes to `templates/index.json` select individual templates,
+ignoring changes limited to position, usage or search rank. Use `--no-graph` to preserve both graphs and `--no-media`
+to skip covers and attachments. Refresh existing covers separately with `--refresh-covers`.
+Translations use the separate `translations` command.
+
+Run `create` for new templates and `pull` for existing records missing from the ledger.
+A nonzero exit indicates incomplete work, including conflicts, skipped pushes and failed
+preview checks. A failed preview can follow a successful draft save. Inspect the reported
+UID before retrying. Update the watermark manually only after reconciling the full batch.
 
 ```bash
 python3 scripts/ccc/ccc_sync.py status
@@ -39,9 +82,9 @@ Ids this tool wrote (`ccc-`, `ci-ccc-`, `fix-ccc-`, `sync-ccc-`, `feat-ccc-`) ar
 **Traces.** `--report <path>` writes what a run decided, per record: status, fields it changed,
 fields the catalog owns, and why a record was skipped or failed. Keep run reports **local**
 (e.g. `~/.hermes/cache/scratch/`); they are logs, not state, and should not be committed. Durable
-state is only a few JSON files: `template-map.json` (identity ledger), `records.json`
-(long-form copy), `last-sync.json` (watermark), `workflow-hashes.json` (remote graph SHA-256
-baseline), and `catalog-fields.json` (field snapshot).
+state lives in `template-map.json` (identity ledger), `records.json`
+(long-form copy), `last-sync.json` (watermark) and `workflow-hashes.json` (remote graph SHA-256
+baseline). The optional `catalog-fields.json` audit snapshot stays local.
 
 | command | touches |
 |---|---|
@@ -97,8 +140,8 @@ piece committed in the PR. A batch summary with skipped drift rows is an operato
 per stem whether to pull the remote change into the repo, or explicitly overwrite it, then refresh
 `workflow-hashes.json`.
 
-Lower-level tools (`sync_to_ccc.py`, `pull_records.py`, `audit_map.py`) remain available; CI
-and one-off audits still call them directly.
+Prefer the wrapper. The lower-level `sync_to_ccc.py` can create and update in one run and
+writes by default unless given `--dry-run`.
 
 ### Page-layer backfill (Run form + sample outputs)
 
@@ -161,23 +204,10 @@ python scripts/ccc/sync_to_ccc.py --all --jobs 8 --change-id full-sync
 python scripts/ccc/sync_to_ccc.py --all --shard 1/4 --jobs 8
 ```
 
-## Where the key comes from, and what CI does
+## Configuration
 
-The sync runs **from a person's machine**, with the catalog key in the environment
-(`CCC_API_KEY`, the `comfyui-…` key; also passed to `comfy` as `COMFY_CLOUD_API_KEY` for the
-UI→API conversion). It is never a GitHub repository secret and nothing syncs automatically: an
-earlier shape ran the sync on push to main behind `CCC_SYNC_ENABLED` + `secrets.CCC_API_KEY`,
-which was never set, so every run only printed "CCC_API_KEY is not set — the sync was skipped".
-
-`.github/workflows/sync-to-ccc.yml` is therefore an offline check on pull requests: the scripts
-must compile, `pytest tests/ccc` (covering surface reconciliation and `taxonomy.toml`) must pass,
-the ledger must load, every ledger stem must still exist in `templates/index.json`, and every
-entry must carry a uid. It never talks to the catalog.
-
-## Repository configuration
-
-Nothing is required in GitHub: no secret, no variable. The key lives in the environment of the
-machine that runs the sync. Optional overrides, set in that environment only:
+Set `CCC_API_KEY` as a repository Actions secret for labeled PRs. Local commands use the
+following environment variables.
 
 | name | value |
 |---|---|
@@ -188,19 +218,11 @@ machine that runs the sync. Optional overrides, set in that environment only:
 
 ## What it does per template
 
-1. Converts `templates/<stem>.json` to an API graph with `comfy --json run --print-prompt`
-   (prints only — no job, no credits). An empty/failed conversion ships `api: null` and is
-   reported, never faked.
-2. Finds the record that owns this template (see *Identity* below), creating a draft if there is
-   none: `schema_version 2`, `visibility: public`, `enabled`, `source_locale: en`,
-   `available_surfaces: ["hub"]`, `template_name = <stem>`. New slugs are derived from the
-   template **title** (`ideogram-4-5-text-to-image`), matching how the existing public URLs are
-   built; existing records keep whatever slug they have.
-3. Uploads the graph pair as `src: r2` (`<slug>/workflow-ui-v1.json`, `<slug>/workflow-api-v1.json`).
-   Three WebP covers from `templates/<stem>-1.webp` (downscaled to ≤960 px and ≤160 KiB, the
-   ceilings the publication rules enforce) are written **only when the record has none**, or with
-   `--refresh-covers`. A cover is content a person can replace in the admin, so a graph change
-   never costs the published hero/thumbnail.
+1. Resolve the exact UID and check the draft owner and remote graph baseline.
+2. Convert the UI graph in process or with `comfy --json run --print-prompt`. A failed
+   conversion blocks replacement when it would leave a stale API graph paired with new UI.
+3. Validate covers before creating a draft. Hero and thumbnail use the original WebP.
+   Animated covers also get a static frame. Existing covers require `--refresh-covers`.
 4. Writes one full document from `templates/index.json`: `title`, `description` (≤160 chars),
    `tags`, `model_labels` (from `models`), `template_category` (the index section), `io`, and
    `output_type`/`generation_type` when the `io.outputs` media type makes them unambiguous;
@@ -342,7 +364,7 @@ template is*:
 ```json
 {
   "api_ideogram_v4_5_t2i": { "uid": "46a8ce16-…", "slug": "ideogram-4-5-text-to-image" },
-  "utility_topaz_illustration_upscale": "08b94833-…",
+  "utility_topaz_illustration_upscale": {"uid": "…"},
   "audio_license_restricted": {
     "uid": "…", "slug": "…", "works_on_cloud": false
   }
@@ -352,51 +374,10 @@ template is*:
 Optional per-entry keys beyond `uid`/`slug`: `catalog_owned` (fields the sync must not write)
 and `works_on_cloud` (bool override of the 2026-12-03 platform derivation).
 
-Lookup is deterministic, in this order:
-
-1. **map entry** for the stem → write to that record, whatever its slug or title is;
-2. **`template_name == stem`** — records this tool already wrote are found by exact field match,
-   through the catalog's search filters (`search` on staging, `q` on items; a full live sweep
-   only on bulk runs);
-3. **create** a new draft, with `template_name` stamped on it, and print the new entry for the
-   ledger (`new-mappings.json`, also in the job summary). No human gate: a stem the ledger does
-   not name is a template the catalog does not have.
-
-The sync itself adopts nothing by similarity — that heuristic can silently pair the wrong
-record, which is how duplicates got created before. `audit_map.py` is the one place where
-evidence (including exact titles) is allowed to pick a record, and it writes the answer into the
-ledger; `--adopt-unmapped` remains for a one-time bootstrap only.
-
-Why a ledger and not a heuristic: of 775 template files and 704 live records, **4** records carry
-`template_name`, and most public slugs still end in a legacy 12-hex share id that the repo does
-not store anywhere. The slugs are the public URLs (`/hub/workflows/<slug>`), so this file is
-also what a future migration must consume to keep those URLs alive — preserve the slug, or emit
-a redirect from it.
-
-### Current ledger state
-
-`scripts/ccc/template-map.json` holds **494 entries** (494 distinct records) against 775 template
-files and 704 live records:
-
-| evidence | entries |
-|---|---|
-| `template_name` — the record was written for this stem | 2 |
-| carried over from the committed ledger (record still live) | 461 |
-| exact slug after stripping the legacy 12-hex share id | 17 |
-| exact normalized title, unique across the live set | 11 |
-| graph fingerprint only (slug renamed, graph identical) | 1 |
-| version successor (`"version_successor": true`) | 2 |
-
-The two version successors are `api_ideogram_v4_5_t2i` and
-`api_google_gemini_omni_flash_1_2_t2v`: the catalog's newest record of their title family is an
-older version, so the sync updates that record instead of creating a duplicate. A successor only
-fires when that older record is not already owned by another template file — when both versions
-exist in the repo, the older one keeps its record and the newer one becomes a new record.
-
-Left for a human in `.ccc-work/pending.json` (gitignored, gates nothing — an unmapped stem is
-created as a new record): 95 `ambiguous` (best candidate not clearly ahead of the runner-up, or
-the graph disagrees) and 186 `none` (no live record matched: new models, or records with no API
-graph).
+Each UID can belong to only one stem. Push reads the draft by UID and rejects a conflicting
+`template_name`, a deleted record or an unavailable record. A slug cannot redirect an update.
+An existing mapped draft is excluded from create candidates even before publication.
+A remote workflow hash for another UID cannot authorize a graph replacement.
 
 `audit_map.py` rebuilds the ledger in place:
 
@@ -436,25 +417,18 @@ inside the 60-minute job.
 
 ## Concurrency and limits
 
-- `expected_draft_rev` is one global CAS token for the whole draft, so the workflow uses a single
-  concurrency group (`ccc-catalog-draft`, `cancel-in-progress: false`) and the tool retries
-  409/503 with backoff. Two syncs running at once would 409 each other; do not remove the group.
+- Run one writer at a time. Media uploads advance the shared draft token. The writer checks
+  the individual workflow revision before uploads, before saving and before retrying a save.
+  If the workflow changed, review the current draft and re-run the preview.
 - Media: one uid and one `name` per field (`thumbnail` and `hero` cannot share an upload), ~8 MiB
   per upload, `.svg`/`.wav`/`.flac` are refused by the catalog.
-- A batch never aborts on one record: failures are collected and reported, and the summary is
-  written to the job's step summary (and a PR comment on dry runs).
+- Use `--report` to inspect per-record failures after the batch.
 - `--jobs N` (default 4) parallelises only the read/convert phase — graph conversion, record
   lookup, document composition. Every catalog write stays in one sequential loop, because
   `expected_draft_rev` is a single token for the whole draft.
 - `--shard 2/4` processes a deterministic slice of the sorted stems, so a long run can be split
   across invocations. Shards cannot write at the same time (same CAS token): run one at a time,
   or run them dry and write once.
-- An unchanged record costs one `GET` and no write, so re-running `--all` is safe: the second
-  run reports `unchanged` for every record the first one wrote. A template edit that only changes
-  the graph leaves every field identical, so CI passes `--force-media` for the files a push or PR
-  touched; `--all` does not, because re-uploading 775 graph pairs is not something to do by
-  accident.
-
 ## Mirroring the catalog and diffing it against the library
 
 `mirror.py` is the read side of the sync: it pulls every live record plus its stored graphs into

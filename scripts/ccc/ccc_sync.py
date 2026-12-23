@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -92,6 +93,7 @@ def write_ledger(path: Path, additions: dict[str, dict]) -> None:
             raw[stem] = merged
         else:
             raw[stem] = entry
+    common.validate_ledger(raw)
     path.write_text(json.dumps(raw, indent=1, sort_keys=True) + "\n")
 
 
@@ -120,7 +122,7 @@ def stems_without_record(
     out = []
     for stem in sorted(index):
         uid = ledger_uid(ledger.get(stem))
-        if uid and uid in by_uid:
+        if uid:  # includes unpublished drafts
             continue
         if stem in by_tn:
             continue
@@ -222,7 +224,7 @@ def run_sync_to_ccc(
     jobs: int,
     change_id: str,
     changed_files: list[str] | None = None,
-    use_all: bool = False,
+    mode: str,
     refresh_covers: bool = False,
     allow_foreign: bool = False,
     accept_remote_graph_change: bool = False,
@@ -246,8 +248,7 @@ def run_sync_to_ccc(
     ]
     if not write:
         argv.append("--dry-run")
-    if use_all:
-        argv.append("--all")
+    argv += ["--mode", mode]
     if refresh_covers:
         argv.append("--refresh-covers")
     if allow_foreign:
@@ -373,16 +374,20 @@ def cmd_create(args: argparse.Namespace) -> int:
         )
         print(f"summary: {created_label} 0 / {updated_label} 0 / conflict 0 / skipped "
               f"{len(skipped)} / failed 0; {ledger_bit}")
-        return 0
+        return int(bool(skipped))
 
     print(f"create scope: {len(stems)} template(s)", flush=True)
     change_id = args.change_id or _generated_change_id(args.kind, "create")
-    _code, results, new_mappings = run_sync_to_ccc(
+    code, results, new_mappings = run_sync_to_ccc(
+        mode="create",
         stems=stems, write=write, jobs=args.jobs, change_id=change_id,
         no_samples=bool(getattr(args, "no_samples", False)),
         repo=repo, map_path=map_path, records_path=records_path,
     )
 
+    if code and not results:
+        print(f"sync aborted before processing templates (exit {code})", file=sys.stderr)
+        return code
     created = [r for r in results if r.get("status") in ("created", "dry-run-create")]
     updated = [r for r in results if r.get("status") in ("updated", "dry-run-update")]
     conflict = [r for r in results if r.get("status") == "conflict"]
@@ -432,7 +437,7 @@ def cmd_create(args: argparse.Namespace) -> int:
         f"conflict {len(conflict)} / skipped {len(skipped)} / failed {len(failed)}; "
         f"{ledger_bit}"
     )
-    return 1 if failed else 0
+    return code or int(bool(failed or conflict or skipped))
 
 
 # ----------------------------------------------------------------------------- pull
@@ -449,9 +454,10 @@ def cmd_pull(args: argparse.Namespace) -> int:
     print("1/2 ledger top-up: fetching live WORKFLOW records…", flush=True)
     _rows, _by_uid, by_tn = live_index(client)
 
+    index = load_index(repo)
     additions: dict[str, dict] = {}
     for tn, row in sorted(by_tn.items()):
-        if tn in ledger:
+        if tn in ledger or tn not in index or (args.stems and tn not in args.stems):
             continue
         data = record_doc(row)
         uid = row.get("uid") or data.get("uid")
@@ -504,6 +510,48 @@ def cmd_pull(args: argparse.Namespace) -> int:
 
 
 # ----------------------------------------------------------------------------- push
+def index_changes(before, after):
+    """Ranking updates alone should not trigger mass draft edits."""
+    for stem, entry in after.items():
+        previous = before.get(stem, {})
+        keys = (previous.keys() | entry.keys()) - {"position", "usage", "searchRank"}
+        if any(previous.get(key) != entry.get(key) for key in keys):
+            yield stem
+
+
+def changed_scope(repo: Path, paths: list[str], since: str | None):
+    """Separate workflow replacements from index-only edits."""
+    import sync_to_ccc
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=repo, text=True)
+
+    paths = [str(Path(name)) for name in paths]
+    if since == "last" or (not since and "templates/index.json" in paths):
+        watermark = repo / "scripts/ccc/last-sync.json"
+        since = json.loads(watermark.read_text())["last_synced_commit"]
+        if not since:
+            raise ValueError("missing last_synced_commit")
+    if since:
+        base = git("rev-parse", "--verify", "--end-of-options", since + "^{commit}").strip()
+        if not paths:
+            paths = git("diff", "--name-only", "--diff-filter=ACMR", base, "--",
+                        "templates/").splitlines()
+    graphs = []
+    metadata = []
+    for name in paths:
+        path = Path(name)
+        if path.parent != Path("templates") or path.suffix != ".json":
+            continue
+        if path.stem == "index":
+            old = json.loads(git("show", base + ":templates/index.json"))
+            before = sync_to_ccc.load_index(repo, index=old)
+            metadata.extend(index_changes(before, sync_to_ccc.load_index(repo)))
+        elif not path.stem.startswith("index."):
+            graphs.append(path.stem)
+    return graphs, metadata
+
+
 def cmd_push(args: argparse.Namespace) -> int:
     repo = args.repo
     map_path = resolve(repo, args.map)
@@ -515,39 +563,25 @@ def cmd_push(args: argparse.Namespace) -> int:
     ledger = load_ledger(map_path)
     change_id = args.change_id or _generated_change_id(args.kind, "push")
 
-    stems: list[str] = []
-    use_all = False
-    if args.stems or args.changed_files:
-        stems = list(dict.fromkeys(args.stems or []))
-        # Restrict explicit stems to ones the ledger already knows (push = update, not create)
-        if stems:
-            known, unknown = [], []
-            for stem in stems:
-                if stem in ledger:
-                    known.append(stem)
-                else:
-                    unknown.append(stem)
-            for stem in unknown:
-                print(f"  skipped {stem}: not in the ledger (use `create` for new records)")
-            stems = known
-        # changed-files may introduce stems; sync_to_ccc derives them — still fine to pass through
-    else:
-        # default: every ledger stem (records that already exist), not every index template
-        stems = sorted(ledger)
-        if not stems:
-            print("nothing to push: the ledger is empty")
-            return 0
-
-    if not stems and not args.changed_files:
+    try:
+        graphs, metadata = changed_scope(repo, args.changed_files, args.since)
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+        print(f"cannot determine changed templates: {exc}", file=sys.stderr)
+        return 2
+    scoped = args.stems or args.changed_files or args.since
+    requested = list(dict.fromkeys([*args.stems, *graphs, *metadata])) if scoped else sorted(ledger)
+    missing = [stem for stem in requested if not ledger_uid(ledger.get(stem))]
+    stems = [stem for stem in requested if ledger_uid(ledger.get(stem))]
+    if not stems:
+        for stem in missing:
+            print(f"  skipped {stem}: not mapped; use create or pull")
         print("nothing to push")
-        return 0
+        return int(bool(missing))
 
-    print(f"push scope: {len(stems) or 'changed-files'} template(s); change_id={change_id}",
-          flush=True)
-    _code, results, _new = run_sync_to_ccc(
-        stems=stems, write=write, jobs=args.jobs, change_id=change_id,
-        changed_files=list(args.changed_files or []),
-        use_all=use_all,
+    print(f"push scope: {len(stems)} template(s); change_id={change_id}", flush=True)
+    code, results, _new = run_sync_to_ccc(
+        mode="push", stems=stems, write=write, jobs=args.jobs, change_id=change_id,
+        changed_files=[f"templates/{stem}.json" for stem in graphs if stem in stems],
         refresh_covers=bool(getattr(args, "refresh_covers", False)),
         allow_foreign=bool(getattr(args, "allow_foreign", False)),
         accept_remote_graph_change=bool(getattr(args, "accept_remote_graph_change", False)),
@@ -558,6 +592,11 @@ def cmd_push(args: argparse.Namespace) -> int:
         repo=repo, map_path=map_path, records_path=records_path,
     )
 
+    if code and not results:
+        print(f"sync aborted before processing templates (exit {code})", file=sys.stderr)
+        return code
+    results.extend({"stem": stem, "status": "skipped", "reason": "not mapped"}
+                   for stem in missing)
     updated = [r for r in results if r.get("status") in ("updated", "dry-run-update")]
     unchanged = [r for r in results if r.get("status") == "unchanged"]
     conflict = [r for r in results if r.get("status") == "conflict"]
@@ -577,10 +616,7 @@ def cmd_push(args: argparse.Namespace) -> int:
         print(f"  failed {row.get('stem')}: {row.get('reason') or ''}")
 
     updated_label = "would update" if not write else "updated"
-    # Include ledger-miss skips printed above the sync call (unknown stems)
-    ledger_skips = max(0, len(args.stems or []) - len(stems)) if args.stems else 0
-    skipped_n = len(skipped_push) + ledger_skips
-    # created stays 0 on a healthy push; list it so create/push tallies share the same buckets
+    skipped_n = len(skipped_push)
     print(
         f"summary: created {len(created)} / {updated_label} {len(updated)} / "
         f"unchanged {len(unchanged)} / conflict {len(conflict)} / "
@@ -592,7 +628,7 @@ def cmd_push(args: argparse.Namespace) -> int:
             "conflict": len(conflict), "skipped": skipped_n, "failed": len(failed),
         })
         print(f"report: {args.report}")
-    return 1 if failed else 0
+    return code or int(bool(failed or conflict or skipped_push or created))
 
 
 # ----------------------------------------------------------------------------- translations
@@ -617,7 +653,8 @@ def cmd_hashes(args: argparse.Namespace) -> int:
     """Snapshot/verify remote workflow JSON SHA-256 hashes (workflow_hashes.py)."""
     import workflow_hashes
     out = resolve(args.repo, args.hashes if getattr(args, "hashes", None) else HASHES_REL)
-    argv = ["snapshot" if args.write else "check", "--out", str(out), "--jobs", str(args.jobs)]
+    argv = ["snapshot" if args.write else "check", "--map", str(resolve(args.repo, args.map)),
+            "--out", str(out), "--jobs", str(args.jobs)]
     if args.stems:
         argv += ["--stems", *args.stems]
     if args.write:
@@ -648,7 +685,7 @@ def main(argv: list[str] | None = None) -> int:
     p_status.set_defaults(func=cmd_status)
 
     p_create = sub.add_parser("create", help="draft CCC records for unmapped repo templates")
-    p_create.add_argument("--stems", nargs="*", default=[],
+    p_create.add_argument("--stems", nargs="+", default=[],
                           help="limit to these stems (default: every create candidate)")
     p_create.add_argument("--jobs", type=int, default=DEFAULT_JOBS,
                           help="parallel readers; writes stay sequential")
@@ -663,16 +700,17 @@ def main(argv: list[str] | None = None) -> int:
     p_create.set_defaults(func=cmd_create)
 
     p_pull = sub.add_parser("pull", help="top up ledger from template_name, then refresh records.json")
-    p_pull.add_argument("--stems", nargs="*", default=[],
-                        help="limit the copy pull to these stems (ledger top-up is always full)")
+    p_pull.add_argument("--stems", nargs="+", default=[],
+                        help="limit ledger top-up and copy pull to these stems")
     p_pull.add_argument("--jobs", type=int, default=DEFAULT_JOBS)
     _add_write_flags(p_pull)
     p_pull.set_defaults(func=cmd_pull)
 
     p_push = sub.add_parser("push", help="write local copy onto existing CCC draft records")
-    p_push.add_argument("--stems", nargs="*", default=[],
+    p_push.add_argument("--stems", nargs="+", default=[],
                         help="limit to these ledger stems (default: every ledger stem)")
-    p_push.add_argument("--changed-files", nargs="*", default=[],
+    p_push.add_argument("--since", help="compare templates with a Git commit or 'last' watermark")
+    p_push.add_argument("--changed-files", nargs="+", default=[],
                         help="paths from a push/PR; stems derived like sync_to_ccc.py")
     p_push.add_argument("--jobs", type=int, default=DEFAULT_JOBS)
     p_push.add_argument("--change-id", default="",
@@ -702,8 +740,8 @@ def main(argv: list[str] | None = None) -> int:
     p_push.set_defaults(func=cmd_push)
 
     p_tr = sub.add_parser("translations", help="sync localized title/description from repo index into CCC")
-    p_tr.add_argument("--stems", nargs="*", default=[], help="limit to these ledger stems")
-    p_tr.add_argument("--locales", nargs="*", default=[],
+    p_tr.add_argument("--stems", nargs="+", default=[], help="limit to these ledger stems")
+    p_tr.add_argument("--locales", nargs="+", default=[],
                       help="limit to CCC locale keys (e.g. zh-CN ja); default: all 10 served locales")
     p_tr.add_argument("--jobs", type=int, default=6)
     p_tr.add_argument("--change-id", default="",
@@ -716,7 +754,7 @@ def main(argv: list[str] | None = None) -> int:
     p_hashes = sub.add_parser("hashes", help="verify or refresh the remote workflow JSON hash baseline")
     p_hashes.add_argument("--write", action="store_true",
                           help="snapshot live UI/API graph hashes into scripts/ccc/workflow-hashes.json")
-    p_hashes.add_argument("--stems", nargs="*", default=[],
+    p_hashes.add_argument("--stems", nargs="+", default=[],
                           help="limit to these template stems")
     p_hashes.add_argument("--jobs", type=int, default=8)
     p_hashes.add_argument("--hashes", type=Path, default=None)

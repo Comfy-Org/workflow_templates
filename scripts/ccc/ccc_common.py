@@ -53,6 +53,20 @@ _OUTPUT_CLASSES = (
 
 
 # ----------------------------------------------------------------------------- names
+def validate_ledger(ledger: dict) -> None:
+    """A CCC workflow has exactly one writable template_name."""
+    owners = {}
+    for stem, entry in ledger.items():
+        if stem.startswith("_"):
+            continue
+        uid = entry.get("uid") if isinstance(entry, dict) else entry
+        if not uid:
+            continue  # slug-only request during bootstrap
+        if uid in owners:
+            raise ValueError(f"duplicate CCC uid {uid}: {owners[uid]} and {stem}")
+        owners[uid] = stem
+
+
 def kebab(text: str) -> str:
     s = (text or "").lower().replace("&", " and ")
     s = re.sub(r"[^a-z0-9]+", "-", s)
@@ -472,7 +486,7 @@ def object_info(source, work: Path) -> dict | None:
             return json.loads(cached.read_text())
         except json.JSONDecodeError:
             pass
-    status, text = source.abs_get(source.base + "/api/object_info")
+    status, text = source.abs_get(getattr(source, "root", source.base) + "/api/object_info")
     if status != 200:
         # A local ComfyUI answers the same question for the templates the catalog refuses to
         # serve definitions for; without it every graph falls back to one `comfy` CLI spawn.
