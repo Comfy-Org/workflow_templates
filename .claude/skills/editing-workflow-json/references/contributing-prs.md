@@ -36,10 +36,10 @@ Run them on `origin/main` first and keep that output: only **new** errors are yo
 
 ### Copy and translations
 
-Title and description are user-facing product copy, not a changelog. English is authoritative; all 13 non-English
+Title and description are user-facing product copy, not a changelog. English is authoritative; all 14 non-English
 locales are required before merge:
 
-`zh`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `ru`, `tr`, `ar`, `fa`, `pt-BR`, `it`, `he`
+`zh`, `zh-TW`, `ja`, `ko`, `es`, `fr`, `ru`, `tr`, `ar`, `fa`, `pt-BR`, `it`, `he`, `de`
 
 1. Add the entry to `templates/index.json` (English).
 2. Run `python3 scripts/sync/sync_data.py --templates-dir ./templates`.
@@ -49,7 +49,7 @@ locales are required before merge:
 Never leave a locale holding the English string: it reads as a broken product in that market, and machine translation
 gets product verbs wrong (`Video Translate` → "move the video"). Review the verb, not just the brand prefix, and scan
 **every** locale of the entry (`scripts/data/i18n.json` → `templates[<name>]`), not just `zh`: one bad seed
-machine-translates a feature name the same wrong way into all 13 at once, and the gallery shows that title.
+machine-translates a feature name the same wrong way into all 14 at once, and the gallery shows that title.
 See `docs/I18N_GUIDE.md`.
 
 ### Assets
@@ -127,6 +127,6 @@ ran and their real output). Screenshots for anything visual. No marketing summar
 - [ ] Every new file is referenced by something (index, routing table, docs link) — no orphans.
 - [ ] Names match the graph: template name, title, `filename_prefix` tokens, output file name.
 - [ ] Validators run on `origin/main` and on the branch; only new errors are treated as failures.
-- [ ] Translations cover all 13 non-English locales, and the verbs are right.
+- [ ] Translations cover all 14 non-English locales, and the verbs are right.
 - [ ] Thumbnail is 400×400 webp and shows the actual result.
 - [ ] The PR body carries the evidence a reviewer needs without opening the JSON.

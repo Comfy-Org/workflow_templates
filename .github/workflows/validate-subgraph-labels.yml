@@ -1,0 +1,45 @@
+name: Validate Subgraph Labels
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-subgraph-labels-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-subgraph-labels:
+    name: Validate Subgraph Labels
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout merge commit and its parents
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 2
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /templates/*.json
+          /scripts/lib/
+          /scripts/validate/*validate_subgraph_labels.py
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Run validator unit tests
+      working-directory: scripts/validate
+      run: python -m unittest test_validate_subgraph_labels -v
+
+    - name: Validate subgraph labels
+      # Compare against the base actually merged by GitHub, even if main advanced.
+      env:
+        BASE_SHA: HEAD^1
+      run: |
+        python3 scripts/validate/validate_subgraph_labels.py --compare-base "$BASE_SHA" --changed-only

@@ -4,8 +4,8 @@ The note is read on a canvas beside a 400 px node. Past ~1,800 characters it is 
 
 ## Budget
 
-- Target **1,300–1,600 characters** for a simple 3-node api template. Hard ceiling ~1,800.
-- Sections, in this order, nothing else: one-line intro (what it does + the one thing that is non-obvious) → numbered graph steps → input asset link → controls table → how to write the `prompt`, with the demo prompt quoted so the user has a working example.
+- No minimum length. Omit the note if the nodes already explain everything and there are no assets or setup requirements.
+- Keep only useful model features, required inputs and download links, settings and constraints. Explain reference ordering or required syntax when needed. Leave the demo prompt, story beats and sample-specific directions out.
 - Multi-node graphs (switches, subgraphs, 6+ parameters) earn the extra length; a loader → node → save chain does not.
 
 ## Cut on sight

@@ -16,8 +16,8 @@ Controls which Python distribution package ships each template. Located at the r
 **Structure:** A JSON object whose keys are distribution bundles:
 
 - `media-api`, `media-image`, `media-video`, `media-other` (legacy, frozen)
-- `media-assets-01`, `media-assets-02` (frozen asset shards)
-- `media-assets-03` (active: assign **new** templates here)
+- `media-assets-01`, `media-assets-02`, `media-assets-03` (frozen asset shards)
+- `media-assets-04` (active: assign **new** templates here)
 
 Each key maps to an array of template name strings. Every template must appear in exactly one bundle. This determines which Python media package includes the template — it does **not** affect display order or categorization in the UI. See [`scripts/docs/frozen_bundles.md`](../../../scripts/docs/frozen_bundles.md).
 
@@ -62,11 +62,11 @@ Separate file at the repo root for subgraph blueprints. Same concept as `bundles
 
 ### Where a new template goes (order is a ranking)
 
-Display order inside a category is a ranking, and it is earned, not requested:
+Default order follows the category array. Give new templates a chance to be discovered.
 
-- A template from a brand-new or lesser-known provider starts **next to its closest peers** — never at the top of the category.
-- Leave `usage` and `searchRank` at `0` for new entries; do not hand-pick a prominent slot.
-- Only a template that performs very well earns a prominent default position, and that call is made later from real usage data (the maintainer reorders the array, e.g. through the ComfyUI Template Manager).
+- Check recorded usage for earlier templates in the same series against similar workflows in the category. For a well-used series, place new entries near its stronger peers. Give moderately used series a modest move forward. Keep a consistently low-use series with its existing neighbors.
+- If there is no history, use nearby workflows with the same task as a starting point. A new entry’s zero usage is not evidence of low demand.
+- Preserve the relative order of existing templates. Keep new entries at zero for `usage` and `searchRank`. Verify the resulting positions in default order across locales. Popular and recommended sorts have separate rules.
 
 ### Reorder templates within a category
 

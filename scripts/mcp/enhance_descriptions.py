@@ -55,7 +55,7 @@ USE_CASES_CATEGORY = "Use Cases"
 APPLIED_CATEGORIES = frozenset({
     "Use Cases",
     "Product & Ads",
-    "Character & Fashion",
+    "Characters & Avatars",
     "Brand & Design",
 })
 
