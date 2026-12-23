@@ -42,6 +42,9 @@ Use the template filename without `.json` for `STEM`. Verify identity before cre
 a draft. A missing mapping may mean the page already exists under another name.
 Plain `pull` refreshes metadata only. Check for local edits to `records.json` first.
 
+For a changed **existing** workflow, go to [conflict review](#handle-conflicts-and-partial-saves).
+Use the import path only for a verified missing workflow.
+
 ## Import a missing workflow
 
 1. Review candidates from `pull --missing`. Compare the UID, title, graph and local
@@ -97,11 +100,24 @@ Keep reports local. Advance the manual watermark only after reconciling the full
 
 ## Handle conflicts and partial saves
 
-If another editor owns a draft or the graph hashes changed, stop writes for that
-UID. Compare the editable UI and API graphs, revision and change ID with the
-confirmed baseline and local edits. A skipped hash records an observation only.
-Preserve the other editor's work and agree on the intended version before using
-any override. Never promote skipped hashes to a confirmed baseline to clear a check.
+**Stop writes for the affected UID.** Preserve the working tree, including uncommitted
+edits, the remote draft and all hash baselines. Never download a conflicting graph
+into the current checkout, including ignored directories. Do not use `pull --write`,
+`hashes --write` or an override to inspect or clear a conflict.
+
+1. Confirm the stem, UID and which version changed. Follow [external comparison](../../../scripts/ccc/README.md#review-a-graph-conflict)
+   to save the remote UI and API JSON in a new private directory outside the repo.
+   Use the editable revision for draft conflicts. A live download can miss those edits.
+2. Compare like with like. Show the human reviewer both paths, UID, revision or
+   file versions, and node-level changes to connections, widgets, models, inputs
+   and outputs. Distinguish layout changes from execution changes. Have the reviewer
+   inspect both UI graphs in separate tabs. Flag missing or invalid JSON.
+3. **Wait for a human decision** to keep local edits, accept specific CCC edits
+   or merge both. If unclear, leave the item skipped. A skipped hash is only an
+   observation. Never promote it to a confirmed baseline.
+4. Recheck both snapshots before applying the decision. If either side changed,
+   restart review. Apply only agreed edits, validate and preview the scoped sync.
+   Permission to edit locally does not authorize overwriting another editor's draft.
 
 If a save, preview or Git writeback fails, inspect the remote draft and PR head
 before retrying. Recover an existing draft by its UID instead of creating a duplicate.

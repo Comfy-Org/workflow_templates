@@ -52,8 +52,10 @@ unchanged for ordinary blueprint changes.
   or active Comfy-Org members. Normally a human with push access other than the
   author must approve the current commit. See [eligibility and exceptions](scripts/ccc/README.md#sync-a-pull-request).
   Refer fork PRs to a maintainer for manual sync.
-- Inspect the draft and PR writeback after a run. Reconcile changed graphs or
-  another editor's draft before retrying. Skipped hashes record observations only.
+- Inspect the draft and PR writeback after a run. On conflict, download the
+  [remote JSON outside the worktree](scripts/ccc/README.md#review-a-graph-conflict).
+  Preserve local edits and the remote draft. Show the differences and wait for
+  human review before applying any changes. Skipped hashes record observations only.
   Import missing workflows by UID on a separate branch without the outbound label.
   Publishing in CCC and releasing a package require separate authorization.
 

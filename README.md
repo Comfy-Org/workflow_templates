@@ -203,6 +203,8 @@ have to stay consistent.
   - [Contributing with an agent](#contributing-with-an-agent)
     - [Confidential releases](#confidential-releases)
   - [Maintaining templates with CCC](#maintaining-templates-with-ccc)
+    - [Sync from a local branch](#sync-from-a-local-branch)
+    - [Review conflicts](#review-conflicts-outside-the-worktree)
   - [Repository skills](#repository-skills)
   - [Adding New Templates](#adding-new-templates)
   - [Adding New Blueprints](#adding-new-blueprints)
@@ -281,6 +283,33 @@ workflow, assets and index changes together. Before editing, check for an open P
 active CCC draft for the same workflow. Coordinate with its owner so only one person
 edits the graph at a time.
 
+### Sync from a local branch
+
+For a public workflow, check `git status -sb` and run
+[`ccc_sync.py status`](scripts/ccc/README.md#first-local-check) from the intended
+worktree. Set `STEM` to the workflow filename without `.json`. For an existing
+mapping, preview with `python3 scripts/ccc/ccc_sync.py push --stems "$STEM"`.
+Use [the manual guide](scripts/ccc/README.md#manual-commands) for new records or
+cover changes. After review and authorization, repeat the scoped preview with
+`--write` and verify the saved draft. This writes to CCC independently of
+`git push`. Review any local sync records before committing or pushing to GitHub.
+
+### Review conflicts outside the worktree
+
+**Keep both versions intact.** If CCC has a different graph or another editor's
+draft, stop writes for that workflow. Follow the [external comparison steps](scripts/ccc/README.md#review-a-graph-conflict)
+to save a separate copy outside the repository. Never download over
+`templates/<name>.json`, even on a clean branch.
+
+1. Compare the current local file, including uncommitted edits, with the correct
+   CCC revision. Open the two UI graphs in separate ComfyUI tabs. Inspect nodes,
+   links, settings, model names and inputs. Check the API graph separately.
+2. Show the reviewer the file paths and a summary of changes on each side.
+   Wait for a human to choose which edits to keep or combine. Leave unresolved
+   workflows skipped.
+3. Recheck the local file and remote revision before applying approved edits.
+   If either changed, compare again. Validate the result and preview sync again.
+
 ### How a change reaches CCC
 
 For maintainers, the first decision is whether the PR qualifies for automation.
@@ -319,7 +348,7 @@ flowchart TD
 
 | Situation | What to do |
 |---|---|
-| Someone edited the CCC draft | Compare the UID, revision and both UI and API graphs with the PR. Reconcile edits with the draft owner, update the PR and request fresh review. A skipped hash in `sync-state.json` records what the bot saw. It does not authorize an overwrite. Check for partial saves before retrying. |
+| Someone edited the CCC draft | [Compare both copies outside the worktree](#review-conflicts-outside-the-worktree) with the draft owner before updating the PR. A skipped hash in `sync-state.json` records what the bot saw. It does not authorize an overwrite. Check for partial saves before retrying. |
 | A workflow exists only in CCC | [List candidates and preview by UID](scripts/ccc/README.md#import-a-workflow-from-ccc). Import the graph, covers and available examples on a branch. Review the assets and open a PR without `sync-to-ccc`. Published entries are the default. To include unpublished work, use `--include-drafts` for both discovery and import. Keep it private until cleared. |
 
 ### What a sync updates

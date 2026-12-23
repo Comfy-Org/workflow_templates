@@ -111,6 +111,65 @@ python3 scripts/validate/validate_thumbnails.py
 
 Plain `pull` keeps its existing metadata-only behavior.
 
+## Review a graph conflict
+
+For a mapped workflow, preserve the local branch and the remote record. Use a
+trusted checkout and the [local environment](#first-local-check). The example
+below reads one UID with the existing GET-only client. It writes only to a new
+private temporary directory outside the repository. Change `STEM` and choose
+`draft` for an editable conflict or `live` for a published hash mismatch.
+The bulk `graphs.py` command reads published records only.
+
+```bash
+STEM=image_z_image_turbo VIEW=draft python3 -B - <<'PY'
+import json, os, sys, tempfile
+from pathlib import Path
+
+sys.path.insert(0, "scripts/ccc")
+from import_workflow import Media, common, document
+
+root = Path.cwd().resolve()
+stem, view = os.environ["STEM"], os.environ["VIEW"]
+if view not in ("live", "draft") or not stem or Path(stem).name != stem:
+    raise SystemExit("Check STEM and VIEW")
+uid = json.loads(Path("scripts/ccc/template-map.json").read_text())[stem]["uid"]
+local = root / "templates" / (stem + ".json")
+tmp = Path(tempfile.gettempdir()).resolve()
+if tmp == root or root in tmp.parents:
+    raise SystemExit("Set TMPDIR outside the worktree")
+client = common.Client()
+doc, rev = document(client, uid, view == "draft")
+if doc.get("template_name") != stem:
+    raise SystemExit("Check the UID mapping with the editor")
+media = Media(client, doc, rev)
+version = doc["workflow_versions"][0]
+out = Path(tempfile.mkdtemp(prefix="ccc-review-", dir=tmp))
+print("Review folder", out, "UID", uid, "view", view, "revision", rev)
+print("Local UI", local)
+for key, suffix in (("download", "ui"), ("api", "api")):
+    ref = version.get(key)
+    if not ref:
+        print("Missing graph, review incomplete", key)
+        continue
+    graph = media.graph("$.workflow_versions[0]." + key, ref)
+    path = out / (view + "." + suffix + ".json")
+    path.write_text(json.dumps(graph, ensure_ascii=False, indent=2) + "\n")
+    print(path, ref.get("file_version_uid"))
+PY
+```
+
+- Compare the current local UI JSON with the printed `draft.ui.json` or
+  `live.ui.json` path using `git diff --no-index -- "$LOCAL_UI" "$REMOTE_UI"`
+  after setting those variables. Exit code 1 means the files differ. Compare API
+  JSON against the corresponding API graph, never against the UI format.
+- Open both UI graphs in separate tabs without saving over the original. Verify
+  node types, links, widget values, models, inputs and outputs. If a graph is
+  missing, invalid or unreadable, stop and verify the record with its editor.
+- Keep the review folder private. Give the reviewer the paths and differences.
+  Wait for a decision before applying edits. Recheck the local file and the remote
+  revision or file versions first. If they moved, review again. Do not commit the
+  comparison files. Validate the agreed changes and preview before any write.
+
 ## Manual commands
 
 Use `ccc_sync.py` from the repository root. It previews changes by default and writes drafts
@@ -210,18 +269,15 @@ python3 scripts/ccc/ccc_sync.py translations --write --change-id fix-ccc-transla
 committed baseline:
 
 ```bash
-python3 scripts/ccc/ccc_sync.py hashes --write   # refresh baseline from live (admin/API key)
 python3 scripts/ccc/ccc_sync.py hashes           # check for drift; exit 1 when changed
 python3 scripts/ccc/ccc_sync.py push --stems …   # skips any drifted/missing-baseline stem
 ```
 
-A stem is skipped with `remote workflow JSON changed since baseline …` (or `no workflow-hash
-baseline …`) and **no PUT is issued**; the report lists it under skipped. Pull/compare the live
-graph before overwriting, then rerun with `--accept-remote-graph-change` only after that decision.
-Cloud media records carry `content_hash`/`byte_size`/`file_version_uid`; the baseline file is the
-piece committed in the PR. A batch summary with skipped drift rows is an operator hand-off: decide
-per stem whether to pull the remote change into the repo, or explicitly overwrite it, then refresh
-`workflow-hashes.json`.
+A drifted or missing baseline skips the workflow without issuing a PUT.
+[Compare outside the worktree](#review-a-graph-conflict) before deciding what
+to keep. Never refresh hashes just to clear a conflict. An intentional remote
+replacement requires explicit approval for that UID and version. Only after
+reconciliation and verification should the confirmed baseline be updated.
 
 Prefer the wrapper. The lower-level `sync_to_ccc.py` can create and update in one run and
 writes by default unless given `--dry-run`.
