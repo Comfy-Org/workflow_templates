@@ -16,7 +16,6 @@ import ccc_sync as cli
 import sync_to_ccc as sync
 
 OUTPUT = Path(".ccc-work/output")
-STATE = Path("scripts/ccc/sync-state.json")
 STEM = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*")
 
 
@@ -94,27 +93,9 @@ def prepare(repo, base, head):
     return stems, graphs, covers, set(old)
 
 
-fingerprints = sync.draft_fingerprints
-
-
-def matches(expected, uid, observed):
-    return bool(
-        expected.get("uid") == uid
-        and observed.get("download_sha")
-        and all(expected.get(k) == v for k, v in observed.items())
-    )
-
-
-class PRSync(sync.Syncer):
-    """Use the current editable graph pair, including unpublished changes."""
-
-    graph_view = "draft"
-
-    def _remote_graph_drift(self, stem, uid, doc, observed):
-        observed.update(fingerprints(self.cat, doc))
-        if matches(self.hash_baseline.get(stem, {}), uid, observed):
-            return None
-        return "missing baseline or changed CCC graphs"
+fingerprints = sync.common.draft_fingerprints
+matches = sync.common.matches
+record = sync.common.record
 
 
 def sync_one(writer, stem, previous, pr, graph, cover, created_here):
@@ -131,19 +112,20 @@ def sync_one(writer, stem, previous, pr, graph, cover, created_here):
         observed = fingerprints(writer.cat, doc)
         # Only a receipt for this exact server revision may authorize a follow-up.
         if (
-            saved.get("revision") == doc.get("expected_revision_uid")
+            saved.get("revision")
+            and saved["revision"] == doc.get("expected_revision_uid")
             and saved.get("change_id") == owner
             and owner.startswith(f"ci-ccc-pr-{pr}-")
             and matches(saved, uid, observed)
         ):
-            writer.hash_baseline[stem] = saved
+            writer.template_map[stem] = dict(writer.template_map[stem], synced=saved)
         elif (
             created_here
             or (owner and not sync.is_our_change_id(owner))
             or (
                 owner.startswith("ci-ccc-pr-")
                 and not owner.startswith(f"ci-ccc-pr-{pr}-")
-                and saved.get("change_id") != owner
+                and writer.template_map[stem].get("synced", {}).get("change_id") != owner
             )
         ):
             return {
@@ -152,14 +134,15 @@ def sync_one(writer, stem, previous, pr, graph, cover, created_here):
                 "reason": "unconfirmed draft owner",
                 "observed": observed,
             }
-        if not matches(writer.hash_baseline.get(stem, {}), uid, observed):
+        baseline = writer.template_map[stem].get("synced")
+        if not matches(baseline, uid, observed):
             return {
                 "status": "skipped",
                 "uid": uid,
-                "reason": "CCC graph drift",
+                "reason": "CCC graph drift" if baseline else "missing baseline",
                 "observed": observed,
             }
-        if cover and matches(saved, uid, observed) and saved.get("covers") == cover:
+        if cover and baseline.get("covers") == cover:
             writer.refresh_covers = False
         if (
             graph
@@ -180,50 +163,16 @@ def sync_one(writer, stem, previous, pr, graph, cover, created_here):
             "status": "conflict", "reason": "draft changed during planning",
             "uid": uid, "observed": fingerprints(writer.cat, plan["doc"]),
         }
-    if (writer.mode == "create" or plan["replace_graph"]) and not plan.get("api_path"):
-        return {"status": "failed", "reason": "conversion failed"}
+    if writer.mode == "push":
+        plan["checked_graphs"] = observed
     result = writer.commit(plan)
-    if result["status"] in ("created", "updated"):
-        uid = result["uid"]
-        response = writer.cat.draft_record(uid)
-        after = response.get("data") or response
-        if after.get("change_id") != writer.change_id or after.get("template_name") != stem:
-            raise ValueError("draft changed after save")
-        hashes = fingerprints(writer.cat, after)
-        if not hashes.get("download_sha"):
-            raise ValueError("saved workflow has no downloadable graph")
-        if writer.mode == "push" and not plan["replace_graph"] and hashes != observed:
-            raise ValueError("graph changed during metadata save")
-        if writer.mode == "create" or plan["replace_graph"]:
-            for field, path in (("api_sha", plan["api_path"]), ("download_sha", plan["ui"])):
-                if hashes[field] != sync.graph_sha(json.loads(path.read_text())):
-                    raise ValueError("saved graph does not match uploaded content")
-        result["synced"] = dict(
-            hashes,
-            uid=uid,
-            change_id=writer.change_id,
-            revision=after["expected_revision_uid"],
-            covers=cover,
-        )
+    if "synced" in result:
+        result["synced"]["covers"] = cover
     return result
 
 
-def record(previous, result, baseline=None):
-    """Keep observations separate from the last verified save, even on repeated skips."""
-    entry = dict(previous)
-    status = result["status"]
-    if status == "unchanged":
-        entry.pop("skipped", None)
-    elif status in ("created", "updated"):
-        entry = {"synced": result["synced"]}
-    elif status in ("skipped", "conflict"):
-        skipped = {"uid": result.get("uid"), **result.get("observed", {})}
-        if "observed" in result:
-            skipped["before"] = sync.baseline_pair(baseline, result["uid"])
-        if result.get("reason"):
-            skipped["reason"] = result["reason"]
-        entry["skipped"] = skipped
-    return entry
+def identity(row):
+    return {k: v for k, v in row.items() if k not in ("synced", "conflict")}
 
 
 def run(args, repo):
@@ -234,17 +183,15 @@ def run(args, repo):
         return 0
     ledger = read_json(args.base, cli.MAP_REL)
     head_map = read_json(args.head, cli.MAP_REL)
-    baseline = read_json(args.base, cli.HASHES_REL)
-    trusted = read_json(args.base, STATE, {})
-    state = read_json(args.head, STATE, {})
-    original = json.dumps(state, sort_keys=True)
+    original = json.dumps(head_map, sort_keys=True)
+    sync.common.validate_ledger(ledger)
     sync.common.validate_ledger(head_map)
     # New mappings in the PR are candidates only. Require server confirmation before use.
     added = set()
     for stem in stems:
         if not STEM.fullmatch(stem):
             raise ValueError("invalid template name")
-        if stem in ledger and ledger[stem] != head_map.get(stem):
+        if stem in ledger and identity(ledger[stem]) != identity(head_map.get(stem, {})):
             raise ValueError(f"ledger change requires separate review: {stem}")
         if stem not in ledger and stem in head_map:
             uid = head_map[stem]["uid"]
@@ -252,9 +199,6 @@ def run(args, repo):
                 raise ValueError("invalid record uid")
             ledger[stem] = {"uid": uid}
             added.add(stem)
-        saved = trusted.get(stem, {}).get("synced")
-        if saved and saved["uid"] == ledger.get(stem, {}).get("uid"):
-            baseline[stem] = saved
 
     key = os.environ.get("CCC_API_KEY")
     if not key:
@@ -262,16 +206,14 @@ def run(args, repo):
     cat = sync.Catalog("https://cloud.comfy.org", key, dry_run=args.dry_run)
     if not cat.authoring().get("can_edit"):
         raise SystemExit("CCC key cannot edit drafts")
-    writer = PRSync(
+    writer = sync.Syncer(
         repo,
         cat,
         f"ci-ccc-pr-{args.pr}-{args.head[:12]}",
         args.dry_run,
         ledger,
-        hash_baseline=baseline,
     )
     failed = False
-    mapped = False
     summary = []
     for stem in sorted(stems):
         try:
@@ -287,34 +229,27 @@ def run(args, repo):
                         ]
                     )
                 result = sync_one(
-                    writer, stem, state.get(stem, {}), args.pr, stem in graphs, cover, stem in added
+                    writer, stem, head_map.get(stem, {}), args.pr, stem in graphs, cover, stem in added
                 )
             if result["status"] == "created":
                 head_map[stem] = {"uid": result["uid"], "slug": result["slug"]}
-                mapped = True
-            entry = record(state.get(stem, {}), result, writer.hash_baseline.get(stem))
-            if entry:
-                state[stem] = entry
-            else:
-                state.pop(stem, None)
+            if stem in head_map:
+                head_map[stem] = record(head_map[stem], result)
         except (Exception, SystemExit) as exc:
             result = {"status": "failed", "reason": str(exc)[:240]}
         status = result["status"]
         failed |= status in ("failed", "conflict", "skipped")
         summary.append(f"- `{stem}` — {status}")
         if status in ("skipped", "conflict") and "observed" in result:
-            summary.append("  - Review the hash comparison in `scripts/ccc/sync-state.json`. "
+            summary.append("  - Review the hash comparison in `scripts/ccc/template-map.json`. "
                            "Download separately and verify both graphs before replacing either.")
         print(stem, status, result.get("reason", ""))
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
             print("## CCC drafts", *summary, sep="\n", file=out)
-    if not args.dry_run:
-        if mapped:
-            sync.common.validate_ledger(head_map)
-            save(OUTPUT / cli.MAP_REL, head_map)
-        if json.dumps(state, sort_keys=True) != original:
-            save(OUTPUT / STATE, state)
+    if not args.dry_run and json.dumps(head_map, sort_keys=True) != original:
+        sync.common.validate_ledger(head_map)
+        save(OUTPUT / cli.MAP_REL, head_map)
     return int(failed)
 
 

@@ -1,58 +1,25 @@
 #!/usr/bin/env python3
-"""Snapshot and compare remote workflow JSON hashes for guard checks.
-
-The Cloud catalog stores each template's UI graph (`workflow_versions[0].download`) and API
-prompt (`workflow_versions[0].api`) as catalog media. This script hashes their parsed JSON with
-the same canonical SHA-256 used by `graphs.py` and keeps a compact, committed baseline in
-`scripts/ccc/workflow-hashes.json` so `sync_to_ccc.py` can stop before overwriting a workflow
-JSON that a colleague changed on CCC.
-
-Usage:
-  python scripts/ccc/workflow_hashes.py snapshot --write          # refresh baseline from live
-  python scripts/ccc/workflow_hashes.py snapshot --stems a b --write
-  python scripts/ccc/workflow_hashes.py check [--stems a b]       # exit 1 on drift
-"""
+"""Check editable CCC graphs or confirm reviewed templates in template-map.json."""
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import ccc_common as common
 
-DEFAULT_OUT = Path("scripts/ccc/workflow-hashes.json")
-
-
-def graph_sha(data) -> str:
-    return hashlib.sha256(
-        json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-
-
-def load_baseline(path: Path) -> dict:
-    if not path.exists():
-        return {}
-    raw = json.loads(path.read_text())
-    return {k: v for k, v in raw.items() if not k.startswith("_") and isinstance(v, dict)}
-
-
-def _remote_hashes(client: common.Client, uid: str) -> dict:
-    doc = client.record(uid)
-    version = (doc.get("workflow_versions") or [{}])[0]
-    out = {"uid": uid, "slug": doc.get("slug")}
-    for key in ("api", "download"):
-        ref = version.get(key) or {}
-        out[f"{key}_file_version_uid"] = ref.get("file_version_uid")
-        out[f"{key}_sha"] = None
-        if not ref.get("id"):
-            continue
-        graph = client.media(ref)
-        if graph is None:
-            raise ValueError(f"unreadable {key} graph for {uid}")
-        out[f"{key}_sha"] = graph_sha(graph)
-    return out
+def _remote_hashes(client: common.Client, stem: str, uid: str) -> dict:
+    response = client.get(f"/draft/items/{uid}")
+    doc = response.get("data") or response
+    if doc.get("uid") != uid or doc.get("is_deleted") or not doc.get("expected_draft_rev"):
+        raise ValueError("invalid draft record")
+    if doc.get("template_name") not in (None, "", stem):
+        raise ValueError("workflow belongs to another template")
+    pair = common.draft_fingerprints(client, doc)
+    if not pair["download_sha"]:
+        raise ValueError("missing UI workflow")
+    return dict(pair, uid=uid, view="draft")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,14 +28,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--stems", nargs="*", default=[],
                     help="limit to these template stems (default: every mapped template)")
     ap.add_argument("--map", type=Path, default=Path("scripts/ccc/template-map.json"))
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--write", action="store_true",
                     help="snapshot: write the baseline file (otherwise print only)")
     ap.add_argument("--jobs", type=int, default=8)
     args = ap.parse_args(argv)
 
+    if args.write and (args.command != "snapshot" or not args.stems):
+        ap.error("select reviewed templates with snapshot --stems NAME --write")
     client = common.Client()
-    ledger = json.loads(args.map.read_text())
+    original = args.map.read_bytes()
+    ledger = json.loads(original)
     common.validate_ledger(ledger)
     wanted = set(args.stems or [])
     targets = [(stem, entry["uid"]) for stem, entry in ledger.items()
@@ -80,10 +49,9 @@ def main(argv: list[str] | None = None) -> int:
     targets.sort()
     print(f"workflow JSON targets: {len(targets)}", flush=True)
 
-    baseline = load_baseline(args.out)
     results = {}
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
-        futures = {pool.submit(_remote_hashes, client, uid): (stem, uid) for stem, uid in targets}
+        futures = {pool.submit(_remote_hashes, client, stem, uid): (stem, uid) for stem, uid in targets}
         for done, fut in enumerate(as_completed(futures), 1):
             stem, uid = futures[fut]
             try:
@@ -98,18 +66,26 @@ def main(argv: list[str] | None = None) -> int:
             if entry.get("error"):
                 print(f"  ! {stem}: {entry['error']}")
         if args.write:
-            merged = dict(baseline)
-            merged.update({k: v for k, v in results.items() if not v.get("error")})
-            args.out.parent.mkdir(parents=True, exist_ok=True)
-            args.out.write_text(json.dumps(dict(sorted(merged.items())), indent=1, sort_keys=True) + "\n")
-            print(f"wrote {len(results)} hashes -> {args.out} (total {len(merged)})")
+            if any(v.get("error") for v in results.values()):
+                return 1
+            for stem, pair in results.items():
+                conflict = ledger[stem].get("conflict", {})
+                if any(k in conflict and pair[k] != conflict[k] for k in ("download_sha", "api_sha")):
+                    print(f"{stem}: CCC changed since the recorded conflict, review again")
+                    return 1
+                ledger[stem]["synced"] = pair
+                ledger[stem].pop("conflict", None)
+            if args.map.read_bytes() != original:
+                raise ValueError("template map changed during review")
+            args.map.write_text(json.dumps(ledger, indent=1, sort_keys=True) + "\n")
+            print(f"recorded {len(results)} reviewed pairs in {args.map}")
         else:
             print(json.dumps(dict(sorted(results.items())), indent=1, sort_keys=True))
         return 0 if not any(v.get("error") for v in results.values()) else 1
 
     drifts = []
     for stem, entry in sorted(results.items()):
-        base = baseline.get(stem) or {}
+        base = ledger[stem].get("synced") or {}
         diffs = []
         if entry.get("error"):
             diffs.append(entry["error"])
@@ -123,10 +99,6 @@ def main(argv: list[str] | None = None) -> int:
                 l_sha = entry.get(f"{key}_sha")
                 if b_sha != l_sha:
                     diffs.append(f"{key}_sha {str(b_sha)[:12]} -> {str(l_sha)[:12]}")
-            if entry.get("api_file_version_uid") != base.get("api_file_version_uid"):
-                diffs.append("api_file_version_uid changed")
-            if entry.get("download_file_version_uid") != base.get("download_file_version_uid"):
-                diffs.append("download_file_version_uid changed")
         if diffs:
             drifts.append((stem, "; ".join(diffs)))
     for stem, reason in drifts:

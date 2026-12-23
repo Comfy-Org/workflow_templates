@@ -23,12 +23,12 @@ def test_observations_never_approve_drift():
     changed = {"download_sha": "new", "api_sha": "api"}
     skipped = {"status": "skipped", "uid": "one", "observed": changed}
     state = pr.record({"synced": verified}, skipped)
-    assert state["skipped"]["download_sha"] == "new"
+    assert state["conflict"]["download_sha"] == "new"
     assert not pr.matches(state["synced"], "one", changed)
     assert pr.record(state, skipped) == state
     assert pr.record(state, {"status": "failed"}) == state
     assert "synced" not in pr.record({}, skipped)
-    assert "skipped" not in pr.record(state, {"status": "updated", "synced": verified})
+    assert "conflict" not in pr.record(state, {"status": "updated", "synced": verified})
 
 
 def test_read_draft_graphs():
@@ -57,8 +57,8 @@ def branch(tmp_path, monkeypatch):
     git("config", "user.name", "Test")
     git("config", "user.email", "test@example.org")
     git("config", "commit.gpgsign", "false")
-    pr.save(pr.cli.MAP_REL, {"a": {"uid": "one"}})
-    pr.save(pr.cli.HASHES_REL, {"a": {"uid": "one", "download_sha": "base", "api_sha": None}})
+    base_pair = {"uid": "one", "download_sha": "base", "api_sha": None}
+    pr.save(pr.cli.MAP_REL, {"a": {"uid": "one", "synced": base_pair}})
     pr.save(Path("templates/index.json"), [{"templates": [{"name": "a", "title": "One"}]}])
     pr.save(Path("templates/a.json"), {"nodes": []})
     git("add", ".")
@@ -94,19 +94,15 @@ def test_skipped_hash_round_trip(branch, monkeypatch):
     monkeypatch.setattr(pr.sync, "Catalog", lambda *a, **kw: cat)
     monkeypatch.setattr(pr, "fingerprints", lambda *_: {"download_sha": "new", "api_sha": None})
     assert pr.run(args, repo) == 1
-    output = pr.OUTPUT / pr.STATE
+    output = pr.OUTPUT / pr.cli.MAP_REL
     state = json.loads(output.read_text())
     assert state["a"] == {
-        "skipped": {
-            "uid": "one",
-            "reason": "CCC graph drift",
-            "before": {"download_sha": "base", "api_sha": None},
-            "download_sha": "new",
-            "api_sha": None,
-        }
+        "uid": "one",
+        "synced": {"uid": "one", "download_sha": "base", "api_sha": None},
+        "conflict": {"reason": "CCC graph drift", "download_sha": "new", "api_sha": None},
     }
-    output.rename(pr.STATE)
-    git("add", str(pr.STATE))
+    output.rename(pr.cli.MAP_REL)
+    git("add", str(pr.cli.MAP_REL))
     git("commit", "-qm", "bot")
     args.head = git("rev-parse", "HEAD")
     assert pr.run(args, repo) == 1
@@ -135,7 +131,7 @@ def test_successful_creation_records_identity(branch, monkeypatch):
     }
     monkeypatch.setattr(pr, "sync_one", lambda *_: result)
     assert pr.run(args, repo) == 0
-    assert json.loads((pr.OUTPUT / pr.STATE).read_text())["new"]["synced"] == result["synced"]
+    assert json.loads((pr.OUTPUT / pr.cli.MAP_REL).read_text())["new"]["synced"] == result["synced"]
     assert json.loads((pr.OUTPUT / pr.cli.MAP_REL).read_text())["new"]["uid"] == "two"
 
 
@@ -143,7 +139,7 @@ def test_successful_creation_records_identity(branch, monkeypatch):
 def test_follow_up_requires_matching_draft_revision(monkeypatch, revision, expected):
     hashes = {"download_sha": "ui", "api_sha": "api"}
     saved = dict(hashes, uid="one", revision="v1", change_id="ci-ccc-pr-42-abc")
-    writer = Mock(template_map={"a": {"uid": "one"}}, hash_baseline={})
+    writer = Mock(template_map={"a": {"uid": "one"}}, no_graph=False)
     doc = {"expected_revision_uid": revision, "change_id": saved["change_id"]}
     writer.resolve_mapped.return_value = ("draft", "one", doc)
     writer.plan.return_value = {"doc": doc, "replace_graph": False}
@@ -156,3 +152,23 @@ def test_follow_up_requires_matching_draft_revision(monkeypatch, revision, expec
     else:
         assert writer.no_graph
         writer.commit.assert_called_once()
+
+
+@pytest.mark.parametrize("remote, api, blocked", [(1, 1, False), (2, 1, True), (1, 2, True)])
+def test_only_upstream_edits_block_graph_push(tmp_path, monkeypatch, remote, api, blocked):
+    (tmp_path / "templates").mkdir()
+    (tmp_path / "templates/a.json").write_text('{"nodes": [2]}')
+    sha = pr.sync.graph_sha
+    base = dict(uid="one", download_sha=sha({"nodes": [1]}), api_sha=sha({"prompt": 1}))
+    current = dict(download_sha=sha({"nodes": [remote]}), api_sha=sha({"prompt": api}))
+    writer = Mock(repo=tmp_path, template_map={"a": {"uid": "one", "synced": base}})
+    writer.resolve_mapped.return_value = ("draft", "one", {"expected_revision_uid": "v1"})
+    writer.plan.return_value = {"status": "ready"}
+    monkeypatch.setattr(pr, "fingerprints", lambda *_: current)
+    # A proposed hash in a PR cannot grant permission, even if it matches the draft.
+    proposed = {"synced": dict(current, uid="one")}
+    result = pr.sync_one(writer, "a", proposed, 42, True, None, False)
+    assert result["status"] == ("skipped" if blocked else "ready")
+    assert writer.plan.called == (not blocked)
+    if not blocked:
+        assert writer.changed_graphs == {"a"}

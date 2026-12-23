@@ -26,7 +26,6 @@ import pull_records
 
 MAP_REL = Path("scripts/ccc/template-map.json")
 RECORDS_REL = Path("scripts/ccc/records.json")
-HASHES_REL = Path("scripts/ccc/workflow-hashes.json")
 DEFAULT_JOBS = 4
 
 
@@ -228,7 +227,6 @@ def run_sync_to_ccc(
     refresh_covers: bool = False,
     allow_foreign: bool = False,
     accept_remote_graph_change: bool = False,
-    hashes_path: Path | None = None,
     no_graph: bool = False,
     no_media: bool = False,
     no_samples: bool = False,
@@ -255,8 +253,6 @@ def run_sync_to_ccc(
         argv.append("--allow-foreign")
     if accept_remote_graph_change:
         argv.append("--accept-remote-graph-change")
-    if hashes_path is not None:
-        argv += ["--hashes", str(hashes_path)]
     if no_graph:
         argv.append("--no-graph")
     if no_media:
@@ -273,7 +269,7 @@ def run_sync_to_ccc(
 
 
 def ledger_additions_from_results(results: list[dict], new_mappings: dict) -> dict[str, dict]:
-    """Build `{stem: {uid, slug}}` from completed writes only (never from failed creates).
+    """Build mappings with verified graph hashes from completed writes only.
 
     A create that allocated a uid but then failed the PUT must NOT get a ledger entry:
     the stem would look mapped forever while the draft document was never finished.
@@ -291,6 +287,8 @@ def ledger_additions_from_results(results: list[dict], new_mappings: dict) -> di
                 additions[stem] = {"uid": uid, "slug": slug}
             elif uid:
                 additions[stem] = {"uid": uid}
+            if uid and row.get("synced"):
+                additions[stem]["synced"] = row["synced"]
         elif status == "dry-run-create" and slug:
             # uid is assigned only on a real create; preview the slug half of the entry
             additions[stem] = {"slug": slug}
@@ -589,7 +587,6 @@ def cmd_push(args: argparse.Namespace) -> int:
         refresh_covers=bool(getattr(args, "refresh_covers", False)),
         allow_foreign=bool(getattr(args, "allow_foreign", False)),
         accept_remote_graph_change=bool(getattr(args, "accept_remote_graph_change", False)),
-        hashes_path=(resolve(repo, args.hashes) if getattr(args, "hashes", None) else None),
         no_graph=bool(getattr(args, "no_graph", False)),
         no_media=bool(getattr(args, "no_media", False)),
         no_samples=bool(getattr(args, "no_samples", False)),
@@ -599,6 +596,21 @@ def cmd_push(args: argparse.Namespace) -> int:
     if code and not results:
         print(f"sync aborted before processing templates (exit {code})", file=sys.stderr)
         return code
+    if write:
+        updates = {}
+        for result in results:
+            stem = result["stem"]
+            if stem in ledger:
+                row = common.record(ledger[stem], result)
+                if row != ledger[stem]:
+                    updates[stem] = row
+        if updates:
+            current = json.loads(map_path.read_text())
+            if any(current.get(k) != ledger[k] for k in updates):
+                raise ValueError("template map changed during sync, review saved drafts")
+            current.update(updates)
+            common.validate_ledger(current)
+            map_path.write_text(json.dumps(current, indent=1, sort_keys=True) + "\n")
     results.extend({"stem": stem, "status": "skipped", "reason": "not mapped"}
                    for stem in missing)
     updated = [r for r in results if r.get("status") in ("updated", "dry-run-update")]
@@ -656,9 +668,8 @@ def cmd_translations(args: argparse.Namespace) -> int:
 def cmd_hashes(args: argparse.Namespace) -> int:
     """Snapshot/verify remote workflow JSON SHA-256 hashes (workflow_hashes.py)."""
     import workflow_hashes
-    out = resolve(args.repo, args.hashes if getattr(args, "hashes", None) else HASHES_REL)
     argv = ["snapshot" if args.write else "check", "--map", str(resolve(args.repo, args.map)),
-            "--out", str(out), "--jobs", str(args.jobs)]
+            "--jobs", str(args.jobs)]
     if args.stems:
         argv += ["--stems", *args.stems]
     if args.write:
@@ -744,8 +755,6 @@ def main(argv: list[str] | None = None) -> int:
     p_push.add_argument("--accept-remote-graph-change", action="store_true",
                         help="overwrite a workflow JSON whose remote SHA-256 differs from the "
                              "baseline (only after inspecting/pulling the remote change)")
-    p_push.add_argument("--hashes", type=Path, default=None,
-                        help="workflow JSON hash baseline (default: scripts/ccc/workflow-hashes.json)")
     p_push.add_argument("--refresh-covers", action="store_true",
                         help="re-upload covers from templates/<stem>-1.webp (and -2.webp "
                              "for compareSlider); repo file as-is for hero/thumbnail")
@@ -766,11 +775,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p_hashes = sub.add_parser("hashes", help="verify or refresh the remote workflow JSON hash baseline")
     p_hashes.add_argument("--write", action="store_true",
-                          help="snapshot live UI/API graph hashes into scripts/ccc/workflow-hashes.json")
+                          help="record reviewed draft UI/API hashes in template-map.json")
     p_hashes.add_argument("--stems", nargs="+", default=[],
                           help="limit to these template stems")
     p_hashes.add_argument("--jobs", type=int, default=8)
-    p_hashes.add_argument("--hashes", type=Path, default=None)
     p_hashes.set_defaults(func=cmd_hashes)
 
     args = ap.parse_args(argv)

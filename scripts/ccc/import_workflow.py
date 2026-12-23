@@ -21,7 +21,6 @@ from index_format import dumps_index  # noqa: E402
 
 INDEX = Path("templates/index.json")
 BUNDLES = Path("bundles.json")
-HASHES = Path("scripts/ccc/workflow-hashes.json")
 TYPES = {
     "image/png": "png",
     "image/jpeg": "jpg",
@@ -319,12 +318,12 @@ def apply(repo, files, old):
 
 def run(args, client):
     repo = args.repo.resolve()
-    paths = (INDEX, BUNDLES, args.map, args.records, HASHES)
+    paths = (INDEX, BUNDLES, args.map, args.records)
     for path in paths:
         if path.is_absolute() or ".." in path.parts or (repo / path).resolve() != repo / path:
             raise ValueError(f"expected an in-repo path: {path}")
     old = {p: (repo / p).read_bytes() for p in paths}
-    index, bundles, ledger, records, hashes = (json.loads(old[p]) for p in paths)
+    index, bundles, ledger, records = (json.loads(old[p]) for p in paths)
     common.validate_ledger(ledger)
     archive = repo / "archived/index.json"
     sections = index + (read(archive) if archive.exists() else [])
@@ -354,7 +353,7 @@ def run(args, client):
         raise ValueError("invalid template name; provide --name")
     if doc.get("template_name") and doc["template_name"] != stem:
         raise ValueError("cannot override an existing CCC template_name")
-    if uid in uids or stem.casefold() in names or stem in hashes or stem in records:
+    if uid in uids or stem.casefold() in names or stem in records:
         raise ValueError(f"already mapped, registered or archived: {stem} / {uid}")
     if (repo / f"templates/{stem}.json").exists():
         raise ValueError("workflow file already exists")
@@ -417,8 +416,8 @@ def run(args, client):
     if (graph.get("extra") or {}).get("linearMode") is True:
         entry["isApp"] = True
     sha = sync.graph_sha(graph)
-    for name, row in hashes.items():
-        if isinstance(row, dict) and row.get("download_sha") == sha:
+    for name, row in ledger.items():
+        if isinstance(row, dict) and row.get("synced", {}).get("download_sha") == sha:
             raise ValueError(f"identical CCC workflow already mapped to {name}")
     for path in (repo / "templates").glob("*.json"):
         if path.stem == "index" or path.stem.startswith("index.") or path.is_symlink():
@@ -452,12 +451,8 @@ def run(args, client):
     records[stem] = pull_records.pick(doc)
     if "_source" in records:
         records["_source"]["records"] = sum(not k.startswith("_") for k in records)
-    hashes[stem] = dict(
-        ledger[stem],
-        download_sha=sha,
-        api_sha=api_sha,
-        download_file_version_uid=download.get("file_version_uid"),
-        api_file_version_uid=(api or {}).get("file_version_uid"),
+    ledger[stem]["synced"] = dict(
+        uid=uid, view="draft" if revision else "live", download_sha=sha, api_sha=api_sha
     )
     files.update(
         {
@@ -465,7 +460,6 @@ def run(args, client):
             BUNDLES: json.dumps(bundles, indent=2).encode(),
             args.map: encode(ledger),
             args.records: encode(records),
-            HASHES: encode(hashes),
         }
     )
     print(f"{'draft view' if revision else 'live'} {uid} -> {stem} ({title}, {bundle})")

@@ -444,14 +444,17 @@ def main() -> int:
         previous = {k: v for k, v in old.items() if not k.startswith("_") and isinstance(v, dict)}
         carried_comment = old.get("_catalog_owned_comment")
     for stem, entry in ledger.items():
-        keep = (previous.get(stem) or {}).get("catalog_owned")
+        old_row = previous.get(stem, {})
+        if old_row.get("uid") == entry["uid"]:
+            for key in ("synced", "conflict", "works_on_cloud"):
+                if key in old_row:
+                    entry[key] = old_row[key]
+        keep = old_row.get("catalog_owned")
         if keep:
             entry["catalog_owned"] = keep
     if carried_comment:
         doc["_catalog_owned_comment"] = carried_comment
-    # insertion order, not sort_keys: `uid` before `slug` is how the committed ledger reads,
-    # and keeping it makes a rebuild diff show only the entries that actually changed
-    out_path.write_text(json.dumps(doc, indent=1) + "\n")
+    out_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     pending_path = args.pending if args.pending.is_absolute() else repo / args.pending
     pending_path.parent.mkdir(parents=True, exist_ok=True)
     pending_path.write_text(json.dumps(pending, indent=1, sort_keys=True) + "\n")

@@ -61,23 +61,25 @@ and changes to the English index. Position, usage and search rank alone do not t
 Existing templates without a mapping need manual reconciliation. CI leaves catalog long-form
 copy, translations, archives and the local `last-sync.json` watermark alone.
 
-The bot commits verified new mappings to `template-map.json` and per-template results to
-`sync-state.json` on the PR branch. It compares the editable CCC graph pair with the
-confirmed hashes. The `synced` entry records a verified save, including its revision and
-change ID. An unmerged receipt can authorize a follow-up only for the same PR and revision.
-On graph drift or an unconfirmed draft owner, the bot skips that UID and records
-`skipped.reason` and the comparison below. It leaves `synced` and the baseline intact.
+The bot commits one file, `template-map.json`, on the PR branch. Local pushes
+use the same entries. Look up the stem and verify the UID before comparing hashes.
 
-| Graph | Last trusted hash | Current CCC draft hash |
+| Graph | Confirmed CCC version | Observed CCC draft on a skip |
 | --- | --- | --- |
-| UI workflow | `skipped.before.download_sha` | `skipped.download_sha` |
-| API workflow | `skipped.before.api_sha` | `skipped.api_sha` |
+| UI workflow | `synced.download_sha` | `conflict.download_sha` |
+| API workflow | `synced.api_sha` | `conflict.api_sha` |
 
-These hashes compare two CCC versions. Check the local JSON separately.
-A null `before` means no matching trusted baseline. An absent graph has a null hash.
-Missing evidence or identical hashes never grant permission to replace another editor's draft.
-Local `push --report .ccc-work/push.json` stores this comparison in each affected
-record's `before` and `observed` objects. Check `view` for `live` or `draft`.
+Both writers read the editable draft, including unpublished changes. Only CCC
+hashes enter this comparison. The local file determines what to upload.
+`synced.view` identifies the source of the baseline (`live` or `draft`).
+For PRs, the base branch supplies the trusted mapping. A same-PR save can
+authorize a follow-up only when the server confirms its change ID, revision,
+UID and hashes. A successful graph save advances `synced` after readback.
+
+`conflict.reason` explains a skip. Missing or mismatched baselines need
+identity verification. A foreign draft can block a save even with identical
+hashes. Never use `conflict` as a baseline. A local `--report` also shows
+`before` and `observed` without changing the map during preview.
 
 Review both graphs and the UID before reconciling a mismatch. A partial run fails the check
 and still commits completed results. A concurrent push can reject the bot commit. Inspect
@@ -239,16 +241,16 @@ Ids this tool wrote (`ccc-`, `ci-ccc-`, `fix-ccc-`, `sync-ccc-`, `feat-ccc-`) ar
 **Traces.** `--report <path>` writes what a run decided, per record: status, fields it changed,
 fields the catalog owns, and why a record was skipped or failed. Keep run reports **local**
 (e.g. `~/.hermes/cache/scratch/`); they are logs, not state, and should not be committed. Durable
-state lives in `template-map.json` (identity ledger), `records.json`
-(long-form copy), `last-sync.json` (watermark) and `workflow-hashes.json` (remote graph SHA-256
-baseline). The optional `catalog-fields.json` audit snapshot stays local.
+state lives in `template-map.json` (identity, confirmed hashes and conflicts),
+`records.json` (long-form copy) and `last-sync.json` (Git watermark).
+The optional `catalog-fields.json` audit snapshot stays local.
 
 | command | touches |
 |---|---|
 | `status` | reads index, ledger, live catalog, `records.json`; writes nothing |
 | `create` | drafts new CCC records; with `--write` also appends uids to `template-map.json` |
 | `pull` | with `--write`: appends exact `template_name` mappings to the ledger, rewrites `records.json` |
-| `push` | updates existing draft records from the repo; does not edit the ledger |
+| `push` | with `--write`, saves drafts and records verified graph saves or skips in the map |
 
 **The loop:** `pull` (refresh ledger + long copy from the catalog) → edit the repo copy
 (`templates/index.json` and/or `records.json`) → `push` (write those edits back as drafts).
@@ -279,9 +281,8 @@ python3 scripts/ccc/ccc_sync.py translations
 python3 scripts/ccc/ccc_sync.py translations --write --change-id fix-ccc-translations-YYYYMMDD
 ```
 
-**Remote workflow-JSON hash guard (`scripts/ccc/workflow-hashes.json`).** Before a graph push,
-`sync_to_ccc.py` hashes the live remote UI (`download`) and API graphs and compares them with the
-committed baseline:
+**Remote workflow hashes in `template-map.json`.** Both push paths compare
+the editable UI and API graphs against `synced` for the same UID.
 
 ```bash
 python3 scripts/ccc/ccc_sync.py hashes           # check for drift; exit 1 when changed
@@ -293,6 +294,11 @@ A drifted or missing baseline skips the workflow without issuing a PUT.
 to keep. Never refresh hashes just to clear a conflict. An intentional remote
 replacement requires explicit approval for that UID and version. Only after
 reconciliation and verification should the confirmed baseline be updated.
+To accept a reviewed CCC version, run
+`python3 scripts/ccc/ccc_sync.py hashes --stems "$STEM" --write` and review
+the map diff. This updates the local map only. If CCC changed since the
+recorded comparison, repeat the review. Commit the reviewed mapping before
+using it as the base for automatic sync.
 
 Prefer the wrapper. The lower-level `sync_to_ccc.py` can create and update in one run and
 writes by default unless given `--dry-run`.
@@ -541,7 +547,7 @@ A remote workflow hash for another UID cannot authorize a graph replacement.
 `audit_map.py` rebuilds the ledger in place:
 
 ```bash
-python3 scripts/ccc/audit_map.py --all --jobs 8   # 775 conversions + 704 record graphs, read-only
+python3 scripts/ccc/audit_map.py --all --jobs 8   # rewrites the local map, reads CCC only
 ```
 
 It claims records with five rules, strongest first:

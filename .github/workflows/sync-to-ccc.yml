@@ -62,7 +62,10 @@ jobs:
 
           index = json.loads(pathlib.Path('templates/index.json').read_text())
           names = {t['name'] for section in index for t in section.get('templates', [])}
+          sys.path.insert(0, 'scripts/ccc')
+          import ccc_common
           ledger = json.loads(pathlib.Path('scripts/ccc/template-map.json').read_text())
+          ccc_common.validate_ledger(ledger)
           stems = {k for k in ledger if not k.startswith('_')}
 
           print('repo templates: %d | ledger entries: %d' % (len(names), len(stems)))

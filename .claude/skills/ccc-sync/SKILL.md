@@ -73,7 +73,10 @@ git status --short
 
 ## Update drafts manually
 
-Prefer a single stem for a targeted edit. For a batch, preview
+For a workflow edit, preview with
+`python3 scripts/ccc/ccc_sync.py push --changed-files "templates/$STEM.json" --report .ccc-work/push.json`.
+Using `--stems` alone selects a record without requesting graph replacement.
+For a batch, preview
 `python3 scripts/ccc/ccc_sync.py push --since last --report .ccc-work/push.json` and check the selected files.
 This includes working-tree edits since the saved commit. Use `--no-graph --no-media`
 for metadata only or `--refresh-covers` to replace existing covers.
@@ -94,16 +97,17 @@ Keep reports local. Advance the manual watermark only after reconciling the full
   Recheck approval after each push.
   See [PR eligibility](../../../scripts/ccc/README.md#sync-a-pull-request) for
   private membership, reviewer requirements and the narrow self-sync exception.
-- Inspect the run and the bot commit on the PR branch for new mappings in
-  `template-map.json` and per-template results in `sync-state.json`. A failed run
+- Inspect the run and the bot commit on the PR branch for mappings and
+  per-template results in `template-map.json`. A failed run
   can still have saved drafts. Avoid a manual push to bypass an eligibility failure.
 
 ## Handle conflicts and partial saves
 
 **Sync skips conflicts by default. Report the skip first.** Show the stem, UID,
-reason and both SHA-256 pairs. In `scripts/ccc/sync-state.json`, compare
-`skipped.before` with `skipped.download_sha` and `skipped.api_sha`. For a local
-push, check `before`, `observed` and `view` in the run report. Flag missing
+reason and both SHA-256 pairs. Read `scripts/ccc/template-map.json` by stem.
+Verify the UID and compare `synced` to `conflict` for `download_sha` and `api_sha`.
+A missing baseline or UID mismatch is an identity check, not evidence of edits.
+Local `push --write` updates this same file. For a preview, check `before`, `observed` and `view` in the run report. Flag missing
 hashes. Do not treat the local working copy as the previous CCC baseline.
 
 Ask a human to download the affected version for review. Wait for their request

@@ -96,12 +96,10 @@ jobs:
         run: |
           export GIT_INDEX_FILE="$RUNNER_TEMP/ccc.index"
           git read-tree "$HEAD_SHA"
-          for path in scripts/ccc/template-map.json scripts/ccc/sync-state.json; do
-            file=".ccc-work/output/$path"
-            if test -f "$file"; then
-              git update-index --add --cacheinfo "100644,$(git hash-object -w "$file"),$path"
-            fi
-          done
+          path=scripts/ccc/template-map.json
+          file=".ccc-work/output/$path"
+          if ! test -f "$file"; then exit 0; fi
+          git update-index --add --cacheinfo "100644,$(git hash-object -w "$file"),$path"
           tree=$(git write-tree)
           if test "$tree" = "$(git rev-parse "$HEAD_SHA^{tree}")"; then exit 0; fi
           git config user.name 'github-actions[bot]'

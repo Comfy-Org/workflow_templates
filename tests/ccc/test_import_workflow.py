@@ -29,7 +29,6 @@ def repo(tmp_path, monkeypatch):
         (importer.BUNDLES, {"media-assets-04": []}),
         (cli.MAP_REL, {}),
         (cli.RECORDS_REL, {}),
-        (cli.HASHES_REL, {}),
         (Path("scripts/data/version_policy.json"), {"recommended_asset_bundle": "media-assets-04"}),
     ):
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
@@ -87,7 +86,7 @@ def test_import_and_repeat(repo):
     assert importer.read(Path("templates/new_image.json")) == GRAPH
     assert importer.read(importer.BUNDLES)["media-assets-04"] == ["new_image"]
     assert importer.read(cli.MAP_REL)["new_image"]["uid"] == UID
-    assert importer.read(cli.HASHES_REL)["new_image"]["download_sha"] == importer.sync.graph_sha(
+    assert importer.read(cli.MAP_REL)["new_image"]["synced"]["download_sha"] == importer.sync.graph_sha(
         GRAPH
     )
     assert importer.read(cli.RECORDS_REL)["new_image"]["title"] == "New image"
@@ -129,14 +128,14 @@ def test_refuse_partial_import(repo, bad):
         repo.session.get.side_effect = None
         repo.session.get.return_value = Mock(status_code=404)
     elif bad == "duplicate":
-        cli.HASHES_REL.write_text(
-            json.dumps({"other": {"download_sha": importer.sync.graph_sha(GRAPH)}})
-        )
+        synced = {"uid": "other", "download_sha": importer.sync.graph_sha(GRAPH)}
+        cli.MAP_REL.write_text(json.dumps({"other": {"uid": "other", "synced": synced}}))
     else:
         doc["attachments"] = []
+    original = cli.MAP_REL.read_bytes()
     assert cli.main(["pull", "--uid", UID, "--write"]) == 1
     assert not Path("templates/new_image.json").exists()
-    assert importer.read(cli.MAP_REL) == {}
+    assert cli.MAP_REL.read_bytes() == original
     assert importer.read(importer.INDEX)[0]["templates"] == []
     if bad == "collision":
         assert Path("input/photo.png").read_bytes() == b"original"

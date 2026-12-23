@@ -288,7 +288,14 @@ edits the graph at a time.
 For a public workflow, check `git status -sb` and run
 [`ccc_sync.py status`](scripts/ccc/README.md#first-local-check) from the intended
 worktree. Set `STEM` to the workflow filename without `.json`. For an existing
-mapping, preview with `python3 scripts/ccc/ccc_sync.py push --stems "$STEM" --report .ccc-work/push.json`.
+mapping, preview a workflow JSON change with
+
+```bash
+python3 scripts/ccc/ccc_sync.py push --changed-files "templates/$STEM.json" --report .ccc-work/push.json
+```
+
+Use `--stems "$STEM"` instead of `--changed-files` to select a record without
+requesting graph replacement.
 Use [the manual guide](scripts/ccc/README.md#manual-commands) for new records or
 cover changes. After review and authorization, repeat the scoped preview with
 `--write` and verify the saved draft. This writes to CCC independently of
@@ -297,11 +304,22 @@ cover changes. After review and authorization, repeat the scoped preview with
 ### Review conflicts outside the worktree
 
 **Sync skips the affected workflow by default.** Other workflows can still sync.
-The bot records the UID, reason and SHA-256 comparison in
-`scripts/ccc/sync-state.json` under the workflow name. Compare `skipped.before`
-with `skipped.download_sha` (UI) and `skipped.api_sha` (API). The old hashes
-remain the baseline. For local pushes, compare `before` and `observed` in the
-`--report` file.
+Both local and PR sync use [template-map.json](scripts/ccc/template-map.json).
+Find the workflow by filename without `.json`, then check its CCC `uid`.
+
+| In the mapping | What it means |
+| --- | --- |
+| `synced` | The last confirmed CCC hashes for this UID |
+| `conflict` | Why sync skipped the workflow and the current draft hashes, when available |
+
+Compare `download_sha` (UI) and `api_sha` (API) across those two entries.
+A local edit alone is safe to submit. A change to either CCC hash requires review.
+A missing baseline or a different UID means the comparison is unavailable.
+Another editor's draft can also block a write even if the hashes match.
+
+The PR bot commits these records to the PR branch. Local `push --write`
+updates the map in your worktree. A preview leaves it intact and can save
+a separate `--report` with `before` and `observed` hashes.
 
 **Ask a reviewer to download the CCC copy** using the [external comparison steps](scripts/ccc/README.md#review-a-graph-conflict).
 Sync does not replace your local JSON. Keep the review copy outside the repository.
@@ -354,14 +372,14 @@ flowchart TD
 
 | Situation | What to do |
 |---|---|
-| Someone edited the CCC draft | [Compare both copies outside the worktree](#review-conflicts-outside-the-worktree) with the draft owner before updating the PR. A skipped hash in `sync-state.json` records what the bot saw. It does not authorize an overwrite. Check for partial saves before retrying. |
+| Someone edited the CCC draft | [Compare both copies outside the worktree](#review-conflicts-outside-the-worktree) with the draft owner before updating the PR. A conflict in `template-map.json` records what the bot saw. It does not authorize an overwrite. Check for partial saves before retrying. |
 | A workflow exists only in CCC | [List candidates and preview by UID](scripts/ccc/README.md#import-a-workflow-from-ccc). Import the graph, covers and available examples on a branch. Review the assets and open a PR without `sync-to-ccc`. Published entries are the default. To include unpublished work, use `--include-drafts` for both discovery and import. Keep it private until cleared. |
 
 ### What a sync updates
 
 | Operation | Result |
 |---|---|
-| GitHub PR → CCC | An eligible `sync-to-ccc` run saves relevant graph, cover and English metadata changes as drafts. The bot commits new UID mappings in `scripts/ccc/template-map.json` and sync results in `scripts/ccc/sync-state.json` back to the PR branch when they change. |
+| GitHub PR → CCC | An eligible `sync-to-ccc` run saves relevant graph, cover and English metadata changes as drafts. The bot commits UID mappings and sync results in `scripts/ccc/template-map.json` back to the PR branch when they change. |
 | CCC → existing local records | `pull --write` adds exact-name mappings and refreshes long-form copy in `records.json`. It leaves local workflow JSON and assets untouched. |
 | CCC → new local template | `pull --uid <uid> --write` imports a missing workflow, WebP covers and available input and output assets. It updates the index, bundle, mapping, copy and graph hashes. The author reviews and commits these files. |
 

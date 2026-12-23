@@ -52,7 +52,57 @@ _OUTPUT_CLASSES = (
 )
 
 
-# ----------------------------------------------------------------------------- names
+# ---------------------------------------------------------------------- graph ledger
+def draft_fingerprints(cat, doc):
+    """Hash the editable draft, which can be newer than the published graph."""
+    version = (doc.get("workflow_versions") or [{}])[0]
+    result = {}
+    rev = doc.get("expected_draft_rev")
+    if not rev and any(version.get(k) for k in ("api", "download")):
+        raise ValueError("missing draft revision")
+    for key in ("api", "download"):
+        ref = version.get(key)
+        if not ref:
+            result[key + "_sha"] = None
+            continue
+        url = f"{cat.base}/preview-media/{rev}/{ref['id']}/{ref['file_version_uid']}"
+        status, text = cat.abs_get(url)
+        if status != 200:
+            raise ValueError(f"unreadable draft {key} graph")
+        result[key + "_sha"] = graph_sha(json.loads(text))
+    return result
+
+
+def baseline_pair(base, uid):
+    """Only compare hashes for the same mapped record."""
+    if not base or base.get("uid") != uid:
+        return None
+    return {key: base.get(key) for key in ("download_sha", "api_sha")}
+
+
+def graph_sha(graph) -> str:
+    """Canonical SHA-256 of a parsed workflow JSON (same shape as workflow_hashes.py)."""
+    return hashlib.sha256(
+        json.dumps(graph, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def matches(expected, uid, observed):
+    """Only the last confirmed CCC pair can authorize graph replacement."""
+    return bool(observed.get("download_sha") and baseline_pair(expected, uid) == observed)
+
+
+def record(previous, result):
+    """Preserve mapping policy and the last verified pair across repeated skips."""
+    row = dict(previous)
+    if result.get("synced") and result["status"] in ("created", "updated"):
+        row["synced"] = result["synced"]
+        row.pop("conflict", None)
+    elif result["status"] in ("skipped", "conflict") and "observed" in result:
+        row["conflict"] = {"reason": result.get("reason", "graph drift"), **result["observed"]}
+    return row
+
+
 def validate_ledger(ledger: dict) -> None:
     """A CCC workflow has exactly one writable template_name."""
     owners = {}
@@ -62,6 +112,8 @@ def validate_ledger(ledger: dict) -> None:
         uid = entry.get("uid") if isinstance(entry, dict) else entry
         if not uid:
             continue  # slug-only request during bootstrap
+        if isinstance(entry, dict) and "synced" in entry and entry["synced"].get("uid") != uid:
+            raise ValueError(f"baseline UID mismatch: {stem}")
         if uid in owners:
             raise ValueError(f"duplicate CCC uid {uid}: {owners[uid]} and {stem}")
         owners[uid] = stem

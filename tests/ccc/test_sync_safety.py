@@ -123,7 +123,7 @@ def test_missing_cover_before_create(repo, dry_run):
 def test_api_conversion_failure(writer, monkeypatch):
     writer.no_graph = False
     writer.object_info = Mock(return_value={})
-    writer._remote_graph_drift = Mock(return_value=None)
+    writer.accept_remote_graph_change = True
     monkeypatch.setattr(sync, "convert_to_api", lambda *_: None)
     assert writer.plan("a")["status"] == "failed"
 
@@ -173,31 +173,91 @@ def test_index_only_change_does_not_replace_graph(repo):
 def test_graph_skip_report(writer, tmp_path, foreign):
     writer.no_graph = False
     old = {"download_sha": "a" * 64, "api_sha": "b" * 64}
-    writer.hash_baseline = {"a": dict(old, uid="one")}
+    writer.template_map["a"]["synced"] = dict(old, uid="one")
     doc = writer.cat.draft_record.return_value
     version = doc["workflow_versions"][0]
     for key in ("api", "download"):
         version[key]["file_version_uid"] = key
     if foreign:
         doc["change_id"] = "another-editor"
-        writer.cat.abs_get.return_value = (200, '{"nodes":[]}')
-    else:
-        writer.cat.live_record.return_value = doc
-        writer.cat.media.return_value = {"nodes": []}
+    writer.cat.abs_get.return_value = (200, '{"nodes":[]}')
     result = writer.commit(writer.plan("a"))
     report = tmp_path / "report.json"
     cli.write_report(report, "test", [result], {})
     row = json.loads(report.read_text())["records"][0]
     assert row["status"] == "skipped"
-    assert row["view"] == ("draft" if foreign else "live")
+    assert row["view"] == "draft"
     assert row["before"] == old
     sha = sync.graph_sha({"nodes": []})
     assert row["observed"] == {"download_sha": sha, "api_sha": sha}
-    assert writer.hash_baseline["a"] == dict(old, uid="one")
+    assert writer.template_map["a"]["synced"] == dict(old, uid="one")
     writer.cat.put.assert_not_called()
     writer.cat.create.assert_not_called()
 
 
 def test_baseline_requires_same_uid():
-    assert sync.baseline_pair({"uid": "other", "api_sha": "abc"}, "one") is None
-    assert sync.baseline_pair(None, "one") is None
+    assert common.baseline_pair({"uid": "other", "api_sha": "abc"}, "one") is None
+    assert common.baseline_pair(None, "one") is None
+
+
+def test_local_push_records_only_verified_changes(repo, monkeypatch):
+    path = repo / cli.MAP_REL
+    old = dict(uid="one", download_sha="old", api_sha="old-api")
+    row = {"uid": "one", "catalog_owned": ["tags"], "synced": old}
+    path.write_text(json.dumps({"a": row}))
+    pair = dict(download_sha="new", api_sha="new-api")
+    result = dict(stem="a", uid="one", status="skipped", observed=pair)
+    run = Mock(return_value=(1, [result], {}))
+    monkeypatch.setattr(cli, "run_sync_to_ccc", run)
+    args = ["--repo", str(repo), "push", "--changed-files", "templates/a.json"]
+    assert cli.main(args) == 1
+    assert cli.load_ledger(path)["a"] == row
+    assert cli.main(args + ["--write"]) == 1
+    skipped = cli.load_ledger(path)["a"]
+    assert skipped["synced"] == old
+    assert skipped["conflict"]["download_sha"] == "new"
+    assert cli.main(args + ["--write"]) == 1
+    assert cli.load_ledger(path)["a"] == skipped
+    saved = dict(pair, uid="one", view="draft")
+    run.return_value = (0, [dict(stem="a", uid="one", status="updated", synced=saved)], {})
+    assert cli.main(args + ["--write"]) == 0
+    assert cli.load_ledger(path)["a"] == dict(row, synced=saved)
+
+
+def test_hash_review_refuses_moved_draft(repo, monkeypatch):
+    import workflow_hashes
+
+    path = repo / cli.MAP_REL
+    row = {"uid": "one", "conflict": {"download_sha": "reviewed", "api_sha": None}}
+    path.write_text(json.dumps({"a": row}))
+    monkeypatch.setattr(common, "Client", Mock())
+    pair = dict(uid="one", download_sha="moved", api_sha=None, view="draft")
+    monkeypatch.setattr(workflow_hashes, "_remote_hashes", lambda *_: pair)
+    args = ["--repo", str(repo), "hashes", "--write"]
+    with pytest.raises(SystemExit):
+        cli.main(args)
+    assert cli.main(args + ["--stems", "a"]) == 1
+    assert cli.load_ledger(path)["a"] == row
+    pair["download_sha"] = "reviewed"
+    assert cli.main(args + ["--stems", "a"]) == 0
+    assert cli.load_ledger(path)["a"] == {"uid": "one", "synced": pair}
+
+
+@pytest.mark.parametrize("moved", [False, True])
+def test_metadata_receipt_requires_verified_draft_readback(writer, monkeypatch, moved):
+    plan = writer.plan("a")
+    pair = {"download_sha": "ui", "api_sha": "api"}
+    plan["checked_graphs"] = pair
+    draft = writer.cat.draft_record.return_value
+    after = dict(draft, change_id=writer.change_id, expected_revision_uid="v2")
+    writer.cat.draft_record.side_effect = [draft, draft, after]
+    observed = dict(pair, api_sha="other") if moved else pair
+    monkeypatch.setattr(common, "draft_fingerprints", lambda *_: observed)
+    if moved:
+        with pytest.raises(ValueError, match="graph changed during metadata save"):
+            writer.commit(plan)
+    else:
+        result = writer.commit(plan)
+        assert result["synced"] == dict(
+            pair, uid="one", revision="v2", change_id=writer.change_id, view="draft"
+        )
