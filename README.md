@@ -397,9 +397,41 @@ Choose by task. Put text-to-video generation in **Video** and video enhancement 
 duplicate entries for them. The section's `icon` sets its sidebar symbol, such as
 `icon-[lucide--maximize-2]` for Image Tools. Reuse the section when adding a card.
 
+#### Insert an entry in an existing section
+
+For the Wan example, find the **Video** section and insert one object in its
+`templates` array. The diff below shows how the existing Wan entry fits between
+two neighboring entries. The `+` signs mark added lines. Leave them out of the
+JSON and keep the commas between objects.
+
+```diff
+         "minComfyUIVersion": "0.3.31"
+       },
++      {
++        "name": "text_to_video_wan",
++        "title": "Wan 2.1 Text to Video",
++        "description": "Generate videos from text prompts using Wan 2.1.",
++        "mediaType": "image",
++        "mediaSubtype": "webp",
++        "tutorialUrl": "https://docs.comfy.org/tutorials/video/wan/wan-video",
++        "tags": ["Text to Video","Video"],
++        "models": ["Wan2.1","Wan"],
++        "date": "2025-03-01",
++        "size": 9824737690,
++        "usage": 101,
++        "username": "ComfyUI",
++        "minComfyUIVersion": "0.3.31"
++      },
+       {
+         "name": "templates-6-key-frames",
+```
+
+Use a unique `name` for a new workflow. If the name already exists, edit that
+entry in place. Keep existing usage data out of new entries.
+
 #### Map the entry to the card
 
-This excerpt from the fourth card above shows the display fields. Keep the full
+The fourth card in the **Image Tools** screenshot shows how these fields appear. Keep the full
 entry, including its actual input and output metadata, when editing.
 
 ```json
