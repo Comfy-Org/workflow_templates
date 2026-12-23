@@ -3,6 +3,11 @@
 Uploads template metadata + graphs to the Comfy Content Catalog (CCC) as **drafts**, from
 `templates/index.json` + `templates/<stem>.json`.
 
+**Confidential releases** — When CCC supplies the templates, keep embargoed work
+local until release clearance. A draft upload writes to the shared catalog even
+when run locally. Do not push, upload drafts or use the PyPI handoff for this path.
+See [confidential releases](../../README.md#confidential-releases).
+
 ## Sync a pull request
 
 Add `sync-to-ccc` to a same-repository PR targeting `main`. GitHub must report

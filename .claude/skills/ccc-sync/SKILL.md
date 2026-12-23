@@ -5,6 +5,11 @@ description: "Sync ComfyUI workflow templates with the Comfy Content Catalog (CC
 
 # Sync workflow templates with CCC
 
+**Confidential releases** — When CCC supplies the templates, keep embargoed work
+local until release clearance. A draft upload writes to the shared catalog even
+when run locally. Do not push, upload drafts or use the PyPI handoff for this path.
+See [confidential releases](../../../README.md#confidential-releases).
+
 Run commands from the repository root in the intended worktree. Check `git status -sb`
 before writing. Install requests and Pillow. Graph conversion may need the `comfy` CLI on PATH.
 

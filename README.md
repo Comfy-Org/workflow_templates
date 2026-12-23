@@ -7,8 +7,8 @@ For built-in local blueprints, see [ComfyUI core](https://github.com/Comfy-Org/C
 
 Start with one public template. You can test a change locally and submit a pull
 request (PR) without access to the **Comfy Content Catalog (CCC)**, where the team
-reviews drafts and publishes workflow entries. For an unreleased model, follow
-[private handoff](.claude/skills/handing-off-private-releases/SKILL.md) before sharing anything.
+reviews drafts and publishes workflow entries. The steps below cover public work.
+For unreleased material, check [confidential releases](#confidential-releases) first.
 
 ```mermaid
 flowchart TD
@@ -141,6 +141,7 @@ have to stay consistent.
   - [File naming is a public contract](#file-naming-is-a-public-contract)
   - [Quick Start](#quick-start)
   - [Contributing with an agent](#contributing-with-an-agent)
+    - [Confidential releases](#confidential-releases)
   - [Maintaining templates with CCC](#maintaining-templates-with-ccc)
   - [Repository skills](#repository-skills)
   - [Adding New Templates](#adding-new-templates)
@@ -160,9 +161,21 @@ the existing template name. Here is a starting prompt for public work.
 > verify. Leave publishing and merging to the maintainers.
 
 Review the diff and run the workflow in ComfyUI. Check the cover, required files
-and default output before approving. For confidential work, use the
-[private handoff process](.claude/skills/handing-off-private-releases/SKILL.md) instead
-of requesting a public PR.
+and default output before approving.
+
+### Confidential releases
+
+Before sharing a workflow, check where the release gets its templates.
+Keep embargoed files off GitHub, including forks and draft PRs.
+
+| Template source | Before release clearance |
+|---|---|
+| PyPI package installed with pip | Use [private handoff](.claude/skills/handing-off-private-releases/SKILL.md) only when a colleague needs to ship the package. Share the Git bundle and release notes privately with that person. Both parties keep the branch unpushed. |
+| CCC after migration | Keep the workflow, covers, sample assets and metadata local. Skip the package handoff. Do not push to any remote, upload a CCC draft or publish the entry. |
+
+Running a sync command locally can still send files to the shared catalog.
+For a CCC release, use local previews and offline checks until the release owner
+clears the material for publication.
 
 ### Local preview and manual edits
 
@@ -230,7 +243,6 @@ flowchart TD
 |---|---|
 | Someone edited the CCC draft | Compare the UID, revision and both UI and API graphs with the PR. Reconcile edits with the draft owner, update the PR and request fresh review. A skipped hash in `sync-state.json` records what the bot saw. It does not authorize an overwrite. Check for partial saves before retrying. |
 | A workflow exists only in CCC | [List candidates and preview by UID](scripts/ccc/README.md#import-a-workflow-from-ccc). Import the graph, covers and available examples on a branch. Review the assets and open a PR without `sync-to-ccc`. Published entries are the default. To include unpublished work, use `--include-drafts` for both discovery and import. Keep it private until cleared. |
-| A launch is confidential | Keep the branch local. Share a [Git bundle and handoff notes](.claude/skills/handing-off-private-releases/SKILL.md) privately with the reviewer. Identify the commit under review and who will release it. If needed, sync an unpublished draft locally. Wait for clearance before pushing to GitHub, opening a public PR or publishing in CCC. |
 
 ### What a sync updates
 
@@ -270,7 +282,7 @@ steps yourself. The last column shows what can change when you apply the instruc
 | Skill | When to use it | Files or results |
 |---|---|---|
 | [ccc-sync](.claude/skills/ccc-sync/SKILL.md) | Check drift, import a workflow, update a draft or investigate a skipped sync. | A preview, local imports and sync records, or CCC drafts. Publication is separate. |
-| [handing-off-private-releases](.claude/skills/handing-off-private-releases/SKILL.md) | Transfer an embargoed branch to a colleague before launch. | A private Git bundle and `HANDOFF.md` with release instructions. |
+| [handing-off-private-releases](.claude/skills/handing-off-private-releases/SKILL.md) | Hand off a confidential PyPI package release to a colleague. Skip this skill for CCC releases. | A private Git bundle and `HANDOFF.md` with release instructions. |
 | [managing-releases](.claude/skills/managing-releases/SKILL.md) | Prepare a version bump and verify publication. | Package versions, manifests, GitHub Release and PyPI wheels for an authorized release. |
 
 ## Adding New Templates

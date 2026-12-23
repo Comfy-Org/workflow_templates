@@ -1,11 +1,18 @@
 ---
 name: handing-off-private-releases
-description: "Packages an unpushed template branch into a git bundle plus an English handoff file so a colleague (or their agent) can apply it and run the release without the branch ever being pushed by the author. Use for private / embargoed model releases where changes must not go to GitHub until a colleague publishes them, or when the user says: hand off branch, handoff to colleague, git bundle, pack the changes, 交接, 打包分支, send changes without git. Also covers the receiving side: applying a handoff bundle, opening the PR with the release label, publishing to PyPI, and bumping ComfyUI requirements.txt."
+description: "Hand off a confidential template release only when ComfyUI installs templates from a PyPI package via pip. Package an unpushed branch as a private Git bundle with HANDOFF.md and guide the recipient through release after clearance. Skip this skill for CCC-sourced releases."
 ---
 
 # Handing Off Private Releases
 
-Use when a template branch (often a private / embargoed model) has to reach a colleague **without pushing it to GitHub yourself**. You send one zip over chat, containing a git bundle and a handoff markdown (`HANDOFF.md`). The colleague's agent applies the bundle, opens the PR with the `release` label, publishes to PyPI, then bumps ComfyUI.
+Confirm the release uses the pip-installed template package before preparing a bundle.
+If CCC supplies the templates, stop here. Keep embargoed work local and do not send a
+bundle, push a branch, open a PR, upload a draft or publish anything before clearance.
+See [confidential releases](../../../README.md#confidential-releases).
+
+For a PyPI release, send the Git bundle and `HANDOFF.md` privately to the designated
+releaser. Only after clearance may the recipient push the branch, open the release PR,
+publish to PyPI and update ComfyUI's package requirement.
 
 Related: `/managing-releases` (label, publish pipeline), `/managing-templates` (template content).
 
