@@ -6,9 +6,12 @@ description: "Sync ComfyUI workflow templates with the Comfy Content Catalog (CC
 # Sync workflow templates with CCC
 
 Run commands from the repository root in the intended worktree. Check `git status -sb`
-before writing. Use an environment with `CCC_API_KEY` configured privately, requests
-and Pillow. Graph conversion may need the `comfy` CLI on PATH. See the
-[CCC guide](../../../scripts/ccc/README.md) for setup and advanced options.
+before writing. Install requests and Pillow. Graph conversion may need the `comfy` CLI on PATH.
+
+Use a Comfy Account that already has CCC access. Create a key on the
+[Comfy API Keys page](https://platform.comfy.org/profile/api-keys) while signed in
+to that account. Set `CCC_API_KEY` privately as a local environment variable or
+a repository Actions secret for PR sync. See [Configuration](../../../scripts/ccc/README.md#configuration).
 
 Start with a preview. Apply `--write` only for the requested direction and scope.
 A pull writes local files. A create or push changes shared CCC drafts. Publishing

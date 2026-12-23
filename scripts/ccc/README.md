@@ -266,8 +266,13 @@ python scripts/ccc/sync_to_ccc.py --all --shard 1/4 --jobs 8
 
 ## Configuration
 
-Set `CCC_API_KEY` as a repository Actions secret for labeled PRs. Local commands use the
-following environment variables.
+Sign in with a **Comfy Account that has CCC access** and create a key on the
+[Comfy API Keys page](https://platform.comfy.org/profile/api-keys). Creating a key
+does not grant the account access to CCC.
+
+For labeled PRs, store the key as a repository Actions secret named `CCC_API_KEY`.
+For local commands, set it as an environment variable with the same name.
+Keep the key out of commits, logs and PR descriptions.
 
 | name | value |
 |---|---|
