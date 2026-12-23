@@ -51,6 +51,43 @@ the CCC draft before retrying a failed save or writeback.
 `.github/workflows/sync-to-ccc.yml` runs offline tests and validates the ledger.
 `.github/workflows/ccc-drafts.yml` is the privileged, label-gated writer.
 
+## Import a workflow from CCC
+
+Run locally with `CCC_API_KEY`, Python, requests, Pillow and jsonschema for validation. These commands issue GETs only.
+Use an import branch and review the resulting template before merging. Leave the outbound
+`sync-to-ccc` label off an import PR.
+
+```bash
+python3 scripts/ccc/ccc_sync.py pull --missing
+python3 scripts/ccc/ccc_sync.py pull --uid "$UID_TO_IMPORT"
+python3 scripts/ccc/ccc_sync.py pull --uid "$UID_TO_IMPORT" --write
+python3 scripts/sync/sync_data.py --templates-dir templates --index-only
+npm run sync
+npm run validate:templates
+```
+
+- The list shows candidate UIDs, proposed file names and titles. The selected import also
+  checks graph hashes, existing files and the identity ledger. A renamed workflow with
+  modified content may still need human deduplication.
+- Published data is the default. Add `--include-drafts` to discovery and again to the selected
+  import to use the editable catalog view. Review unpublished content before sharing.
+- Use `--name` for an unnamed legacy workflow, `--section "Image Tools"` to choose the index
+  section, and `--min-version` when CCC lacks a minimum supported ComfyUI version.
+- The importer writes the UI JSON, WebP covers, attachments and example references in
+  `input/`, sample outputs in `output/`, and updates the English index, active bundle,
+  ledger, copy and graph hashes. The API graph is hashed for drift detection. No workflow
+  is executed. Sample-only examples, inputs identical to example outputs and stale model
+  metadata are flagged for review. The original graph is preserved.
+- Only pinned CCC assets and existing local inputs are used. Arbitrary external URLs in
+  example values are ignored. If a loader filename differs from its CCC attachment, verify
+  the content and use `--bind-input 77 input_image.png` to bind it explicitly. Repeat for
+  additional loaders. Missing loader inputs, unreadable media, name collisions or
+  a missing UI graph stop the import. No files are written during preview.
+- Check custom nodes, input bindings, metadata, translations and example quality before
+  submitting. The importer does not create a Git commit or a pull request.
+
+Plain `pull` keeps its existing metadata-only behavior.
+
 ## Manual commands
 
 Use `ccc_sync.py` from the repository root. It previews changes by default and writes drafts

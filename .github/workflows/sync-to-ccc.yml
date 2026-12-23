@@ -7,6 +7,7 @@ on:
     paths:
       - 'templates/*.json'
       - 'scripts/ccc/**'
+      - 'scripts/lib/index_format.py'
       - 'tests/ccc/**'
       - 'taxonomy.toml'
       - '.github/workflows/sync-to-ccc.yml'
@@ -33,6 +34,7 @@ jobs:
           sparse-checkout: |
             templates/index.json
             scripts/ccc/
+            scripts/lib/index_format.py
             tests/ccc/
             taxonomy.toml
           sparse-checkout-cone-mode: false
@@ -43,7 +45,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install test dependencies
-        run: python -m pip install --disable-pip-version-check -q pytest requests
+        run: python -m pip install --disable-pip-version-check -q pytest requests pillow
 
       - name: Compile the sync scripts
         run: python -m compileall -q scripts/ccc

@@ -442,6 +442,9 @@ def cmd_create(args: argparse.Namespace) -> int:
 
 # ----------------------------------------------------------------------------- pull
 def cmd_pull(args: argparse.Namespace) -> int:
+    if args.missing or args.uid:
+        import import_workflow
+        return import_workflow.command(args)
     repo = args.repo
     map_path = resolve(repo, args.map)
     records_path = resolve(repo, args.records)
@@ -700,7 +703,16 @@ def main(argv: list[str] | None = None) -> int:
     p_create.set_defaults(func=cmd_create)
 
     p_pull = sub.add_parser("pull", help="top up ledger from template_name, then refresh records.json")
-    p_pull.add_argument("--stems", nargs="+", default=[],
+    scope = p_pull.add_mutually_exclusive_group()
+    scope.add_argument("--missing", action="store_true", help="list CCC-only candidates by UID")
+    scope.add_argument("--uid", help="import one new workflow with its covers and sample assets")
+    p_pull.add_argument("--include-drafts", action="store_true", help="use editable CCC records")
+    p_pull.add_argument("--section", help="index section title for the imported workflow")
+    p_pull.add_argument("--name", help="local name for a legacy CCC workflow without template_name")
+    p_pull.add_argument("--bind-input", nargs=2, action="append", default=[],
+                        metavar=("NODE_ID", "ASSET"), help="bind a CCC input to a loader by ID")
+    p_pull.add_argument("--min-version", help="minimum ComfyUI version if missing in CCC")
+    scope.add_argument("--stems", nargs="+", default=[],
                         help="limit ledger top-up and copy pull to these stems")
     p_pull.add_argument("--jobs", type=int, default=DEFAULT_JOBS)
     _add_write_flags(p_pull)
@@ -761,6 +773,13 @@ def main(argv: list[str] | None = None) -> int:
     p_hashes.set_defaults(func=cmd_hashes)
 
     args = ap.parse_args(argv)
+    if args.command == "pull":
+        if args.missing and args.write:
+            ap.error("--missing only lists candidates; select one with --uid to write")
+        if args.include_drafts and not (args.uid or args.missing):
+            ap.error("--include-drafts requires --missing or --uid")
+        if (args.section or args.name or args.min_version or args.bind_input) and not args.uid:
+            ap.error("--section, --name, --bind-input and --min-version require --uid")
     return args.func(args)
 
 
