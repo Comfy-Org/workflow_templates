@@ -150,6 +150,33 @@ have to stay consistent.
 
 ## Contributing with an agent
 
+### Confidential releases
+
+For an **unreleased model**, treat its information and related template materials
+as confidential if **any one** of the following applies.
+
+- The corresponding ComfyUI core node does not yet support the model.
+- There is no public PR for the core node change that adds model support.
+- The corresponding core node PR is in a private repository.
+
+Check the **core node PR** before using the public contribution prompt below.
+A public PR alone does not lift an embargo. Keep model names, links, workflow JSON,
+covers, sample files and metadata off public branches, forks and draft PRs until
+release clearance. Even a branch name or commit message can disclose the model.
+
+Choose the handling process by template source.
+
+| Template source | Before release clearance |
+|---|---|
+| PyPI package installed with pip | Use [private handoff](.claude/skills/handing-off-private-releases/SKILL.md) only when a colleague needs to ship the package. Share the Git bundle and release notes privately with that person. Both parties keep the branch unpushed. |
+| CCC after migration | Keep the workflow, covers, sample assets and metadata local. Skip the package handoff. Do not push to any remote, upload a CCC draft or publish the entry. |
+
+Running a sync command locally can still send files to the shared catalog.
+For a CCC release, use local previews and offline checks until the release owner
+clears the material for publication.
+
+### Public contribution prompt
+
 Prefer an agent for adding and maintaining templates. Give it the exported workflow,
 sample inputs, real outputs, model links and the intended change. For an update, include
 the existing template name. Here is a starting prompt for public work.
@@ -162,20 +189,6 @@ the existing template name. Here is a starting prompt for public work.
 
 Review the diff and run the workflow in ComfyUI. Check the cover, required files
 and default output before approving.
-
-### Confidential releases
-
-Before sharing a workflow, check where the release gets its templates.
-Keep embargoed files off GitHub, including forks and draft PRs.
-
-| Template source | Before release clearance |
-|---|---|
-| PyPI package installed with pip | Use [private handoff](.claude/skills/handing-off-private-releases/SKILL.md) only when a colleague needs to ship the package. Share the Git bundle and release notes privately with that person. Both parties keep the branch unpushed. |
-| CCC after migration | Keep the workflow, covers, sample assets and metadata local. Skip the package handoff. Do not push to any remote, upload a CCC draft or publish the entry. |
-
-Running a sync command locally can still send files to the shared catalog.
-For a CCC release, use local previews and offline checks until the release owner
-clears the material for publication.
 
 ### Local preview and manual edits
 

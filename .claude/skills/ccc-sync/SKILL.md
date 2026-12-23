@@ -5,6 +5,11 @@ description: "Sync ComfyUI workflow templates with the Comfy Content Catalog (CC
 
 # Sync workflow templates with CCC
 
+For an unreleased model, treat the model details and template assets as confidential
+if the core node lacks support, if no public PR adds that support, or if the core
+node PR is in a private repository. Any one condition is sufficient.
+
+
 **Confidential releases** — When CCC supplies the templates, keep embargoed work
 local until release clearance. A draft upload writes to the shared catalog even
 when run locally. Do not push, upload drafts or use the PyPI handoff for this path.

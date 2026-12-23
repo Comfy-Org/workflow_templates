@@ -5,6 +5,13 @@ description: "Create, register, submit or rename ComfyUI workflow templates. Add
 
 # Managing Templates
 
+For an unreleased model, treat the model details and template assets as confidential
+if the core node lacks support, if no public PR adds that support, or if the core
+node PR is in a private repository. Any one condition is sufficient.
+ Before sharing
+or pushing, follow [confidential releases](../../../README.md#confidential-releases).
+Keep identifying details out of public branch names, commits and PRs until clearance.
+
 Use the operation table for new templates, renames and standalone cover work.
 
 Related skills (do not replace this one):

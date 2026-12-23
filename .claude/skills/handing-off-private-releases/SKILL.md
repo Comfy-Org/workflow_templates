@@ -5,6 +5,11 @@ description: "Hand off a confidential template release only when ComfyUI install
 
 # Handing Off Private Releases
 
+For an unreleased model, treat the model details and template assets as confidential
+if the core node lacks support, if no public PR adds that support, or if the core
+node PR is in a private repository. Any one condition is sufficient.
+
+
 Confirm the release uses the pip-installed template package before preparing a bundle.
 If CCC supplies the templates, stop here. Keep embargoed work local and do not send a
 bundle, push a branch, open a PR, upload a draft or publish anything before clearance.
