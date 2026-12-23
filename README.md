@@ -3,15 +3,73 @@
 This repo hosts the official ComfyUI **workflow templates** and packages **subgraph blueprints for Comfy Cloud**.
 For built-in local blueprints, see [ComfyUI core](https://github.com/Comfy-Org/ComfyUI/tree/master/blueprints).
 
-Adding or updating a template? [Start with an agent](#contributing-with-an-agent) and review its PR.
+## Your first contribution
 
-New to the process? Start with [docs/PROCESS.md](docs/PROCESS.md) — the end-to-end map, who can own
-which stage, and the definition of done.
+Start with one public template. You can test a change locally and submit a pull
+request (PR) without access to the **Comfy Content Catalog (CCC)**, where the team
+reviews drafts and publishes workflow entries. For an unreleased model, follow
+[private handoff](.claude/skills/handing-off-private-releases/SKILL.md) before sharing anything.
 
-**CCC** stands for **Comfy Content Catalog**. It is where the team reviews workflow
-drafts and publishes catalog entries, including the workflow, cover, description and
-example inputs and outputs. See [Maintaining templates with CCC](#maintaining-templates-with-ccc)
-for the review process or [Repository skills](#repository-skills) to choose an agent task.
+```mermaid
+flowchart TD
+    A["Pick a template"] --> B["Edit with an agent"]
+    B --> C{"Checks pass?"}
+    C -->|No| D["Fix and retest"]
+    D --> C
+    C -->|Yes| E["Review diff and open PR"]
+    E --> F["Maintainer reviews PR"]
+```
+
+| Step | What to do | Ready to move on when… |
+|---|---|---|
+| 1. Choose | Find the workflow in [the index](templates/index.json). Check open PRs for the same name. | You can describe one change and how to verify it. |
+| 2. Prepare | Try the [local practice task](#practice-without-publishing) or give the [agent prompt](#contributing-with-an-agent) your files. | The changes are on a separate branch. |
+| 3. Test | [Preview the card](#local-preview-and-manual-edits) and [validate the files](#check-your-changes). For graph changes, run the original and edited workflows with the same inputs in ComfyUI. | The card looks right, checks pass and any changed graph produces the intended result. |
+| 4. Submit | Inspect the diff. For a real contribution, ask the agent to [open a PR](#contributing-with-an-agent) targeting `main`. Use a fork if you lack write access. | The PR includes a preview, test results and steps to reproduce the change. |
+| 5. Review | Respond to feedback on the same branch, repeat step 3 and request another review. | A maintainer can verify the change and [coordinate CCC sync](#how-a-change-reaches-ccc). |
+
+### Practice without publishing
+
+Open a local checkout of [workflow_templates](https://github.com/Comfy-Org/workflow_templates)
+in your coding agent. If you have no checkout yet, ask the agent to clone that repository.
+Use a checkout that includes the [template skill](.claude/skills/managing-templates/SKILL.md).
+Start with this prompt.
+
+> Read AGENTS.md and the managing-templates skill. Check for existing local edits
+> and create a practice branch from main in a separate worktree. Pick one public
+> template and shorten its English title without changing its filename or ID.
+> Show me the original and revised titles, the diff and the validation results.
+> Keep this exercise local. Do not push, open a PR or contact CCC.
+
+Use [Template Manager](#local-preview-and-manual-edits) to compare the two titles.
+Check that the new title fits on the card and still identifies the task. The exercise
+ends here. Return to your original checkout and leave the practice branch out of real PRs.
+
+### Check your changes
+
+Ask the agent to run both checks from the repository root. For a manual run with
+Python 3 on macOS or Linux, create a virtual environment once and activate it in
+each new terminal. On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install jsonschema
+python scripts/validate/validate_templates.py
+python scripts/validate/validate_thumbnails.py
+git status --short
+git diff --stat
+```
+
+| If you see… | Next step |
+|---|---|
+| Missing Python or `jsonschema` | Check that Python 3 is installed and the environment is active in the terminal running the checks. |
+| A validation failure | Give the agent the failing command, filename and first error. Fix the affected entry or asset and rerun both checks. |
+| A missing model, node or input in ComfyUI | Record its exact name and your ComfyUI version. Verify the model link, required version and sample input before retrying. |
+| Unexpected files in the diff | Ask the agent to explain each change. Keep unrelated work out of the PR. |
+
+For more detail, see [team responsibilities](docs/PROCESS.md), [repository skills](#repository-skills)
+and the [template field guide](#adding-new-templates).
 
 ## Overview
 
@@ -78,6 +136,7 @@ have to stay consistent.
 ---
 
 - [workflow\_templates](#workflow_templates)
+  - [Your first contribution](#your-first-contribution)
   - [Overview](#overview)
   - [File naming is a public contract](#file-naming-is-a-public-contract)
   - [Quick Start](#quick-start)
@@ -131,31 +190,39 @@ workflow, assets and index changes together. Before editing, check for an open P
 active CCC draft for the same workflow. Coordinate with its owner so only one person
 edits the graph at a time.
 
-### Update an existing workflow
+### How a change reaches CCC
 
-1. **Author** — Find the template by its `name` in [the English index](templates/index.json).
-   Open `templates/<name>.json` in ComfyUI and keep the filename stable. Run the
-   workflow before and after the change with the same inputs. Include the settings
-   and results in the PR so the reviewer can reproduce the comparison.
-2. **Author** — Save the updated graph. Update any affected covers, inputs, examples,
-   index fields and translations. Run `npm run validate:templates` and inspect the diff.
-   Open a PR targeting `main`. Community contributors can use a fork without CCC access.
-3. **Reviewer and maintainer** — Check the graph, example output and CI results. For a
-   same-repository PR, once the sync workflow is on `main`, request a CCC draft with `sync-to-ccc`. Both the author and
-   labeler must be repository admins or active Comfy-Org members. Normally, a human
-   with push access other than the author must approve the latest commit on a non-draft
-   PR. Labeling and approval can happen in either order. New pushes recheck eligibility.
-   See [PR sync rules and exceptions](scripts/ccc/README.md#sync-a-pull-request).
-4. **Maintainer** — Before merging, check the **Sync CCC drafts** run and the bot's
-   commit on the PR branch. **CCC offline checks** alone only validate the data and
-   scripts. Fork PRs need a maintainer to [sync the reviewed changes manually](scripts/ccc/README.md#manual-commands).
-5. **Catalog publisher** — Check the saved draft, cover, Run form and sample outputs
-   against the reviewed workflow. Publish in CCC when cleared for release and verify
-   the live entry. Merging, adding the PyPI `release` label or creating a Git tag
-   does not publish a CCC draft.
+For maintainers, the first decision is whether the PR qualifies for automation.
+The automatic path requires the sync workflow on `main`. A fork or an external
+author outside the eligibility rules needs a maintainer to handle the draft.
 
-For a new workflow, follow [Adding New Templates](#adding-new-templates) first,
-then use steps 3–5 above for catalog review and publication.
+```mermaid
+flowchart TD
+    A["PR targeting main"] --> B{"Eligible PR?"}
+    B -->|No| C["Manual sync after review"]
+    B -->|Yes| D{"Authorized?"}
+    D -->|No| E["Wait for authorization"]
+    D -->|Yes| F["Bot syncs and records"]
+    C --> G{"Draft verified?"}
+    F --> G
+    G -->|No| H["Inspect sync results"]
+    G -->|Yes| I["Publish when cleared"]
+```
+
+1. **Reviewer** — Check the diff, workflow output and CI results. Compare with
+   the author's preview. **CCC offline checks** validate files and scripts only.
+2. **Maintainer** — For automatic sync, the PR must be open and ready for review.
+   Both the author and whoever last applied `sync-to-ccc` must be repository admins
+   or active Comfy-Org members. Normally a human with push access other than the
+   author must approve the latest commit. Labeling and approval work in either order.
+   New pushes recheck eligibility. See [rules and exceptions](scripts/ccc/README.md#sync-a-pull-request).
+3. **Maintainer** — Check **Sync CCC drafts** and the bot's writeback on the PR
+   branch before merging. For an ineligible PR, use the [manual commands](scripts/ccc/README.md#manual-commands)
+   from a trusted checkout with the reviewed template data. Preview the affected
+   templates before writing. Never give a contributor the catalog key.
+4. **Catalog publisher** — Compare the draft graph, cover, Run form and sample
+   outputs with the reviewed change. Publish when cleared, then verify the
+   live entry. Merging, a PyPI `release` label or a Git tag cannot publish the draft.
 
 ### When the usual path changes
 
