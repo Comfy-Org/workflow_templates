@@ -587,13 +587,16 @@ JSON and keep the commas between objects.
          "name": "templates-6-key-frames",
 ```
 
-Use a unique `name` for a new workflow. If the name already exists, edit that
-entry in place. Keep existing usage data out of new entries.
+The Wan diff includes every field in the existing entry. Its `usage` of `101`
+belongs to that workflow. For a new entry, use a unique `name` and start both
+`usage` and `searchRank` at `0`. Edit an existing entry in place.
 
-#### Map the entry to the card
+#### Complete example with inputs, outputs and a comparison cover
 
-The fourth card in the **Image Tools** screenshot shows how these fields appear. Keep the full
-entry, including its actual input and output metadata, when editing.
+The fourth card in **Image Tools** uses the entry below. Open the
+[workflow JSON](templates/api_nano_banana_3_upscale.json) alongside the example.
+Node `1` loads the [input image](input/brutalist_pavilion_lowres.png) and node
+`6` saves the [upscaled output](output/api_nano_banana_3_upscale.png).
 
 ```json
 {
@@ -602,29 +605,96 @@ entry, including its actual input and output metadata, when editing.
   "description": "Upscale an image with Nano Banana 3 at 2K, 4K or 8K. The model redraws fine detail, so small text and textures can change. Every image in a batch is upscaled and billed separately.",
   "mediaType": "image",
   "mediaSubtype": "webp",
-  "thumbnailVariant": "compareSlider",
   "tags": ["API", "Image Upscale"],
   "models": ["Nano Banana 3"],
-  "openSource": false,
   "logos": [{"provider": "Google"}],
-  "minComfyUIVersion": "0.49.2"
+  "date": "2026-12-16",
+  "openSource": false,
+  "size": 0,
+  "usage": 206,
+  "searchRank": 0,
+  "username": "ComfyUI",
+  "minComfyUIVersion": "0.49.2",
+  "io": {
+    "inputs": [
+      {
+        "nodeId": 1,
+        "nodeType": "LoadImage",
+        "file": "brutalist_pavilion_lowres.png",
+        "mediaType": "image"
+      }
+    ],
+    "outputs": [
+      {
+        "nodeId": 6,
+        "nodeType": "SaveImage",
+        "file": "api_nano_banana_3_upscale.png",
+        "mediaType": "image"
+      }
+    ]
+  },
+  "thumbnailVariant": "compareSlider",
+  "thumbnail": [
+    "input/brutalist_pavilion_lowres.png",
+    "output/api_nano_banana_3_upscale.png"
+  ]
 }
 ```
 
-- `name` matches the workflow filename without `.json` and the cover prefix.
-  `title` appears below the image. Put distinguishing words early so they survive truncation.
-- `tags` are shown below the title. Reuse existing task names and list the actual
-  model names in `models` for filtering. Set `openSource` to `false` for partner API workflows.
-- The upper-left **Node graph** or **App** label reflects the workflow mode.
-  The frontend reserves the upper right for the partner badge and tutorial link
-  when present. Keep these out of the cover artwork.
+**Check the paths.** In `io`, each filename is relative to its input or output
+folder. In `thumbnail`, include the folder name. The picker also needs the
+[before WebP](templates/api_nano_banana_3_upscale-1.webp) and
+[after WebP](templates/api_nano_banana_3_upscale-2.webp) in `templates/`.
+
+#### Configure the entry fields
+
+The [index schema](templates/index.schema.json) requires `name`, `description`,
+`mediaType` and `mediaSubtype`. This repository also requires
+`minComfyUIVersion` for new submissions. Include the display and discovery
+fields below so users can find and recognize the template.
+
+| Field | How to set it |
+|---|---|
+| `name` | Match the workflow filename without `.json` and the cover prefix. Keep it stable. |
+| `title` | Write the card heading. Put the model and task early so they remain visible on narrow cards. |
+| `description` | Explain the result, important controls and limitations in one or two sentences. |
+| `mediaType`, `mediaSubtype` | Use `"image"` and `"webp"` for a still or animated WebP cover, even for Wan video. A sample video's own media type goes in `io`. |
+| `tags`, `models` | Use arrays of existing task tags and model names. Include `"API"` for partner API templates. |
+| `openSource` | Use `false` for partner API workflows. Use `true` when the workflow uses open models. |
+| `date`, `username` | Use `YYYY-MM-DD` for the creation or update date and the credited creator's username. |
+| `minComfyUIVersion` | Use the first ComfyUI release that supports every required node and model. Follow the [version guide](.claude/skills/managing-templates/SKILL.md#mincomfyuiversion-required). |
+| `size` | Record the model download size in bytes when known. An API-only workflow with no local model downloads uses `0`. |
+| `usage`, `searchRank` | Initialize both to `0`. Preserve existing values on edits unless the task explicitly changes ranking or usage. |
+
+**Add these fields only when they apply.** A single-cover workflow can omit
+the comparison settings. A workflow with no input assets can omit `io.inputs`.
+
+| Field | How to set it |
+|---|---|
+| `tutorialUrl` | Link directly to a tutorial for this workflow, as in the Wan example. |
+| `thumbnailVariant` | Use `compareSlider` for before/after or `hoverDissolve` for alternate views. The schema also accepts `hoverZoom` and `zoomHover`. |
+| `thumbnail` | List up to two source paths under `input/`, `output/` or `thumbnail/` in display order. |
+| `logos` | Add provider icons using the placement examples below. |
+| `io.inputs`, `io.outputs` | Add one object per sample asset. Copy numeric `nodeId` and exact `nodeType` from the graph. Set `file` and its actual `mediaType` (`image`, `video`, `audio` or `3d`). Bundle sync adds `sourceRevision` to packaged inputs. |
+| `requiresCustomNodes` | List the required package IDs from the Custom Node Registry. Omit for built-in nodes. |
+| `includeOnDistributions` | Restrict availability only when needed, for example `["cloud"]`. Allowed values are `cloud`, `local`, `desktop`, `mac` and `windows`. |
+| `isApp` | Run `python3 scripts/sync/sync_is_app.py` to derive the **App** badge from `extra.linearMode`. The field is `true` or absent. |
+| `status` | Omit on new entries. The schema accepts `active`, `deprecated` and `archived`. Use the [archive procedure](AGENTS.md#archiving-templates) for removals. |
+
+Keep section settings on the parent object. For example, the **Video** section
+uses `moduleName` = `default`, `category` = `Foundation`, `title` = `Video`,
+`type` = `video` and `icon` = `icon-[lucide--film]`. Only the card object goes
+in its `templates` array. Reserve `isEssential` for the Getting Started section.
 
 #### Place provider icons on the cover
 
 Set `logos` on the **template entry**. Use a provider name from
 [`index_logo.json`](templates/index_logo.json). For multiple providers in one row,
 use an array such as `"provider": ["Google", "ByteDance"]` in one logo object.
-Place the optional `position` inside that same object.
+Place the optional `position` inside that same object. Use `label` for custom
+text, `gap` for spacing in pixels (default `-6`) and `opacity` for visibility
+from `0` to `1` (default `0.85`). Keep the upper corners clear of the mode
+label, partner badge and tutorial link.
 
 | Lower right (default) | Lower left | Upper right, below the partner badge |
 |---|---|---|
