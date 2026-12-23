@@ -277,13 +277,15 @@ def reconcile_available_surfaces(
 ) -> list[str]:
     """Merge derived template surfaces onto an existing record's `available_surfaces`.
 
-    * Always restores missing wanted surfaces (`hub`, `desktop_starters`, `cloud_templates`,
-      `local_templates`) so legacy records that only carry `["hub", "desktop_starters"]` gain
-      `local_templates` and `cloud_templates` on sync.
+    * Always restores missing wanted surfaces (`hub`, `cloud_templates`, `local_templates`) so
+      legacy records that only carry `["hub", "desktop_starters"]` gain `local_templates` and
+      `cloud_templates` on sync.
     * Removes a template surface (`cloud_templates`, `local_templates`) when it is disallowed by
       `works_on_cloud` or `want` (e.g. `include_on_distributions` or custom-node restrictions), so
       CCC `/draft/publish` never rejects the record.
-    * Preserves any other human-curated surfaces already ticked in the admin.
+    * Preserves `desktop_starters` (defaulted for non-cloud-only, non-custom-node templates per
+      operator policy; never stripped once present) and any other human-curated surfaces already
+      on the record.
     """
     effective_want = [
         s for s in want
