@@ -10,23 +10,38 @@ request (PR) without access to the **Comfy Content Catalog (CCC)**, where the te
 reviews drafts and publishes workflow entries. The steps below cover public work.
 For unreleased material, check [confidential releases](#confidential-releases) first.
 
+Ask your agent to prepare and check the change locally. **Review the result yourself
+before asking the agent to push.** A maintainer reviews the PR separately on GitHub.
+
 ```mermaid
 flowchart TD
-    A["Pick a template"] --> B["Edit with an agent"]
-    B --> C{"Checks pass?"}
-    C -->|No| D["Fix and retest"]
-    D --> C
-    C -->|Yes| E["Review diff and open PR"]
+    A["Agent prepares local edits"] --> B["Agent runs checks and shows diff"]
+    B --> C{"Human review OK?"}
+    C -->|Needs changes| D["Agent revises locally"]
+    D --> B
+    C -->|Ready to share| E["Agent opens PR"]
     E --> F["Maintainer reviews PR"]
 ```
 
-| Step | What to do | Ready to move on when… |
+| Step | Who | What to do |
 |---|---|---|
-| 1. Choose | Find the workflow in [the index](templates/index.json). Check open PRs for the same name. | You can describe one change and how to verify it. |
-| 2. Prepare | Try the [local practice task](#practice-without-publishing) or give the [agent prompt](#contributing-with-an-agent) your files. | The changes are on a separate branch. |
-| 3. Test | [Preview the card](#local-preview-and-manual-edits) and [validate the files](#check-your-changes). For graph changes, run the original and edited workflows with the same inputs in ComfyUI. | The card looks right, checks pass and any changed graph produces the intended result. |
-| 4. Submit | Inspect the diff. For a real contribution, ask the agent to [open a PR](#contributing-with-an-agent) targeting `main`. Use a fork if you lack write access. | The PR includes a preview, test results and steps to reproduce the change. |
-| 5. Review | Respond to feedback on the same branch, repeat step 3 and request another review. | A maintainer can verify the change and [coordinate CCC sync](#how-a-change-reaches-ccc). |
+| 1. Prepare | Agent | Start with the [practice task](#practice-without-publishing) or the [public contribution prompt](#public-contribution-prompt). Check [the index](templates/index.json) and open PRs for duplicates. Work on a separate local branch. |
+| 2. Check | Agent | [Run validation](#check-your-changes). Show the diff, a preview, test results and anything still unverified. Stop before pushing. |
+| 3. Review locally | You | Use the [human review checklist](#human-review-before-pushing). Give the agent specific corrections and repeat the checks as needed. |
+| 4. Submit | Agent | After you confirm the change is ready to share, open a PR targeting `main` with the preview, test results and reproduction steps. Use a fork if needed. |
+| 5. Review on GitHub | Maintainer | Review the submitted changes and CI results. Request fixes or approve the current commit and [coordinate CCC sync](#how-a-change-reaches-ccc). |
+
+### Human review before pushing
+
+- [ ] Compare the diff with your request. Check for unrelated files, private model
+      details and credentials before anything leaves your machine.
+- [ ] [Preview the card](#local-preview-and-manual-edits). Check the title, category,
+      cover and provider icons at the size users will see.
+- [ ] For graph changes, run the original and updated workflows with the same inputs
+      in ComfyUI. For new workflows, test the defaults. Check required files and
+      compare the output with the example. Listen to audio samples when relevant.
+- [ ] Read the agent's test results. Resolve failures and check any steps the agent
+      could not run. Repeat this review after revisions.
 
 ### Practice without publishing
 
@@ -181,14 +196,19 @@ Prefer an agent for adding and maintaining templates. Give it the exported workf
 sample inputs, real outputs, model links and the intended change. For an update, include
 the existing template name. Here is a starting prompt for public work.
 
-> Read AGENTS.md and the managing-templates skill. Prepare a branch from main for
-> this workflow. Check for an existing entry, update the graph, cover, index, bundle
-> and translations as needed, and run the relevant validations. Open a PR against
-> Comfy-Org/workflow_templates with a preview, test results and anything I need to
-> verify. Leave publishing and merging to the maintainers.
+#### Prepare locally
 
-Review the diff and run the workflow in ComfyUI. Check the cover, required files
-and default output before approving.
+> Read AGENTS.md and the managing-templates skill. Check for an existing entry and
+> related PRs. Prepare a local branch from main. Update the graph, cover, index,
+> bundle and translations as needed. Run the relevant checks and show me the diff,
+> a preview, test results and anything I need to verify. Stop before pushing,
+> opening a PR or syncing to CCC.
+
+#### Submit after human review
+
+> Push the reviewed changes and open a PR against Comfy-Org/workflow_templates
+> targeting main. Include the preview, reproduction steps, test results and any
+> remaining limitations. Leave CCC sync, merging and publication to maintainers.
 
 ### Local preview and manual edits
 
