@@ -355,11 +355,18 @@ include a text-to-video workflow.
 
 ### 3 — Obtain Thumbnails
 
-Ideally, the thumbnail is simply the output produced by the workflow on first execution. As an example, see the output of the [**_Mixing ControlNets_** template](https://docs.comfy.org/tutorials/controlnet/mixing-controlnets):
+Run the workflow with its default settings and use a real output for the cover.
+Compare the saved result with the card in the template picker. Keep the subject
+visible inside the square crop and clear of the badges in the upper corners.
 
-![ControlNet workflow output beside its matching cover](docs/pictures/controlnet-output-match-thumbnail.png)
+| Saved output | Template card in ComfyUI frontend 1.62.3 |
+|---|---|
+| <img src="output/api_moss_image_t2i.png" width="400" alt="MOSS Image output showing a portrait with red fabric against a blue sky"> | <img src="docs/pictures/moss-image-template-card.png" width="314" alt="The same portrait in the MOSS Image card with the node graph and partner badges"> |
 
-For my Wan 2.1 template, I'll just use [the webp video](https://comfyanonymous.github.io/ComfyUI_examples/wan/text_to_video_wan.webp) I got the workflow from.
+The [MOSS Image workflow](templates/api_moss_image_t2i.json) uses
+[`api_moss_image_t2i-1.webp`](templates/api_moss_image_t2i-1.webp) for the card.
+The title, tags and badges come from the frontend. Leave them out of the artwork.
+For a video workflow like Wan 2.1, use an animated WebP from the generated clip.
 
 ### 4 — Choose Thumbnail Type
 
