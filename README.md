@@ -3,8 +3,12 @@
 This repo hosts the official ComfyUI **workflow templates** and **subgraph blueprints**.
 
 New to the process? Start with [docs/PROCESS.md](docs/PROCESS.md) — the end-to-end map, who can own
-which stage, and the definition of done. To update an existing workflow or coordinate a
-release, see [Maintaining templates with CCC](#maintaining-templates-with-ccc).
+which stage, and the definition of done.
+
+**CCC** stands for **Comfy Content Catalog**. It is where the team reviews workflow
+drafts and publishes catalog entries, including the workflow, cover, description and
+example inputs and outputs. See [Maintaining templates with CCC](#maintaining-templates-with-ccc)
+for the review process or [Repository skills](#repository-skills) to choose an agent task.
 
 ## Overview
 
@@ -120,6 +124,7 @@ have to stay consistent.
   - [File naming is a public contract](#file-naming-is-a-public-contract)
   - [Quick Start](#quick-start)
   - [Maintaining templates with CCC](#maintaining-templates-with-ccc)
+  - [Repository skills](#repository-skills)
   - [Adding New Templates](#adding-new-templates)
   - [Adding New Blueprints](#adding-new-blueprints)
   - [Validation](#validation)
@@ -127,10 +132,9 @@ have to stay consistent.
 ## Maintaining templates with CCC
 
 For public templates, start with a Git branch based on `main`. Use GitHub to review the
-workflow, assets and index changes together. The Comfy Content Catalog (CCC) holds the
-editable draft and the published catalog entry. Before editing, check for an open PR
-or an active CCC draft for the same workflow. Coordinate with its owner so only one
-person edits the graph at a time.
+workflow, assets and index changes together. Before editing, check for an open PR or an
+active CCC draft for the same workflow. Coordinate with its owner so only one person
+edits the graph at a time.
 
 ### Update an existing workflow
 
@@ -167,18 +171,54 @@ then use steps 3–5 above for catalog review and publication.
 | A workflow exists only in CCC | [List candidates and preview by UID](scripts/ccc/README.md#import-a-workflow-from-ccc). Import the graph, covers and available examples on a branch. Review the assets and open a PR without `sync-to-ccc`. Published entries are the default. To include unpublished work, use `--include-drafts` for both discovery and import. Keep it private until cleared. |
 | A launch is confidential | Keep the branch local. Share a [Git bundle and handoff notes](.claude/skills/handing-off-private-releases/SKILL.md) privately with the reviewer. Identify the commit under review and who will release it. If needed, sync an unpublished draft locally. Wait for clearance before pushing to GitHub, opening a public PR or publishing in CCC. |
 
-### Tools and access
+### What a sync updates
+
+| Operation | Result |
+|---|---|
+| GitHub PR → CCC | An eligible `sync-to-ccc` run saves relevant graph, cover and English metadata changes as drafts. The bot commits new UID mappings in `scripts/ccc/template-map.json` and sync results in `scripts/ccc/sync-state.json` back to the PR branch when they change. |
+| CCC → existing local records | `pull --write` adds exact-name mappings and refreshes long-form copy in `records.json`. It leaves local workflow JSON and assets untouched. |
+| CCC → new local template | `pull --uid <uid> --write` imports a missing workflow, WebP covers and available input and output assets. It updates the index, bundle, mapping, copy and graph hashes. The author reviews and commits these files. |
+
+For local commands, omit `--write` to preview changes. See the [CCC command guide](scripts/ccc/README.md).
+
+### CCC access
 
 For local CCC operations, sign in with a Comfy Account that already has CCC access,
 [create an API key](https://platform.comfy.org/profile/api-keys) and set `CCC_API_KEY`
 privately. PR automation uses the [repository Actions secret](scripts/ccc/README.md#configuration).
 Never paste a key into a PR or an agent prompt.
 
-For agent-assisted work, use [editing-workflow-json](.claude/skills/editing-workflow-json/SKILL.md)
-for graph changes, [managing-templates](.claude/skills/managing-templates/SKILL.md) for
-registration and assets, and [ccc-sync](.claude/skills/ccc-sync/SKILL.md) for sync previews,
-imports and conflict recovery. See [managing-releases](.claude/skills/managing-releases/SKILL.md)
-for PyPI releases.
+## Repository skills
+
+Each skill is a guide for an agent. Open the linked instructions to follow the same
+steps yourself. The last column shows what can change when you apply the instructions.
+
+### Workflows and distribution
+
+| Skill | When to use it | Files or results |
+|---|---|---|
+| [editing-workflow-json](.claude/skills/editing-workflow-json/SKILL.md) | Change settings, fix wiring or reorganize a graph. | Nodes, links, groups and notes in the workflow JSON. |
+| [managing-templates](.claude/skills/managing-templates/SKILL.md) | Add or rename a template, or replace its cover. | Workflow files, WebP thumbnails, index entries and bundle registration. |
+| [managing-bundles](.claude/skills/managing-bundles/SKILL.md) | Change packaging, picker categories or display order. | Package membership in `bundles.json` or category and order in `templates/index.json`. |
+| [managing-translations](.claude/skills/managing-translations/SKILL.md) | Translate titles and descriptions or check language coverage. | Localized `templates/index.<locale>.json` files and coverage results. |
+| [importing-subgraphs](.claude/skills/importing-subgraphs/SKILL.md) | Register a reusable node group as a blueprint. | Blueprint JSON, thumbnails, `blueprints/index.json` and `blueprints_bundles.json`. |
+| [managing-mcp-index](.claude/skills/managing-mcp-index/SKILL.md) | Refresh template recommendations and model information for Comfy Cloud MCP tools. | `templates/index.mcp.json`, model profiles and generated descriptions. |
+
+### Catalog and releases
+
+| Skill | When to use it | Files or results |
+|---|---|---|
+| [ccc-sync](.claude/skills/ccc-sync/SKILL.md) | Check drift, import a workflow, update a draft or investigate a skipped sync. | A preview, local imports and sync records, or CCC drafts. Publication is separate. |
+| [handing-off-private-releases](.claude/skills/handing-off-private-releases/SKILL.md) | Transfer an embargoed branch to a colleague before launch. | A private Git bundle and `HANDOFF.md` with release instructions. |
+| [managing-releases](.claude/skills/managing-releases/SKILL.md) | Prepare a version bump and verify publication. | Package versions, manifests, GitHub Release and PyPI wheels for an authorized release. |
+
+### Template site
+
+| Skill | When to use it | Files or results |
+|---|---|---|
+| [editing-site-content](.claude/skills/editing-site-content/SKILL.md) | Keep hand-written page copy across AI regenerations. | Per-template JSON in `site/overrides/templates/`. |
+| [regenerating-ai-content](.claude/skills/regenerating-ai-content/SKILL.md) | Refresh generated page copy or fix placeholder text. | Local cache and generated pages in `site/src/content/templates/`. |
+| [managing-use-case-pages](.claude/skills/managing-use-case-pages/SKILL.md) | Create or edit a landing page for a specific use case. | The page registry in `use-cases.ts` and copy in `site/src/content/landing/use-cases/`. |
 
 ## Adding New Templates
 
