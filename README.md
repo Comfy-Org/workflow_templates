@@ -1,6 +1,9 @@
 # workflow_templates
 
-This repo hosts the official ComfyUI **workflow templates** and **subgraph blueprints**.
+This repo hosts the official ComfyUI **workflow templates** and packages **subgraph blueprints for Comfy Cloud**.
+For built-in local blueprints, see [ComfyUI core](https://github.com/Comfy-Org/ComfyUI/tree/master/blueprints).
+
+Adding or updating a template? [Start with an agent](#contributing-with-an-agent) and review its PR.
 
 New to the process? Start with [docs/PROCESS.md](docs/PROCESS.md) — the end-to-end map, who can own
 which stage, and the definition of done.
@@ -15,8 +18,7 @@ for the review process or [Repository skills](#repository-skills) to choose an a
 | Content | Description | Location |
 |---------|-------------|----------|
 | **Workflow Templates** | Full standalone workflows for the template picker | `templates/`, `packages/` |
-| **Subgraph Blueprints** | Reusable node components that appear in the node palette | `blueprints/`, `packages/blueprints/` |
-| **Template Site** | Astro SSG that showcases templates at [comfy.org/workflows](https://comfy.org/workflows/) | `site/` |
+| **Subgraph Blueprints** | [Cloud blueprint package](#adding-new-blueprints) for reusable node groups | `blueprints/`, `packages/blueprints/` |
 
 The repository uses a **package-per-media** structure for Python distribution:
 
@@ -24,49 +26,6 @@ The repository uses a **package-per-media** structure for Python distribution:
 - `packages/media_*` – workflow template JSON + preview assets for each media type
 - `packages/blueprints` – subgraph blueprint JSON + preview assets as `comfyui-subgraph-blueprints`
 - `packages/meta` and the root `pyproject.toml` – the `comfyui-workflow-templates` meta package
-
-### Template Site (`site/`)
-
-The `site/` directory contains an independent Astro static site that provides a browsable, searchable interface for all workflow templates. It includes AI-generated descriptions, i18n support (12 languages), SEO optimization, and automated content pipelines. See [site/AGENTS.md](site/AGENTS.md) for full documentation.
-
-```bash
-cd site
-pnpm install
-pnpm run dev       # Start dev server at localhost:4321
-pnpm run build     # Production build (runs prebuild pipeline automatically)
-```
-
-### Deployment Environments
-
-The template site is deployed to four environments via GitHub Actions:
-
-```
-main merge (version bump)
-  └─ PyPI publish ─► deploy-site.yml ─► Production (approved only)
-
-Once per day (00:00 UTC)
-  └─ cron-rebuild-site.yml         ─► Production         (prod API, approved only)
-
-Once per day (00:00 UTC)
-  └─ preview-cron.yml
-       ├─ main (prod API)          ─► Preview Prod        (prod API, all workflows)
-       └─ main (test API)          ─► Preview Test        (test API, all workflows)
-
-PR opened/updated
-  ├─ preview-site.yml              ─► PR Preview (one-off)
-  └─ preview-cron.yml (label)      ─► PR Preview (daily, requires "preview-cron" label)
-```
-
-| Environment | Workflow | API | Status Filter | Vercel Flag | Alias Secret | Trigger |
-|-------------|----------|-----|---------------|-------------|--------------|---------|
-| **Production** | `deploy-site.yml` | Production | `approved` only | `--prod` | — | PyPI publish / manual |
-| **Production** | `cron-rebuild-site.yml` | Production | `approved` only | `--prod` | — | Once per day (00:00 UTC) |
-| **Preview Prod** | `preview-cron.yml` (main, prod) | Production | None (all) | preview | `VERCEL_PREVIEW_ALIAS` | Once per day (00:00 UTC) |
-| **Preview Test** | `preview-cron.yml` (main, test) | Test | None (all) | preview | `VERCEL_PREVIEW_TEST_ALIAS` | Once per day (00:00 UTC) |
-| **PR Preview** | `preview-site.yml` | Configurable | None (all) | preview | — | PR changes |
-| **PR Preview** | `preview-cron.yml` (PR) | Test | None (all) | preview | — | Once per day (00:00 UTC) |
-
-**Status filtering** is controlled by the `PUBLIC_APPROVED_ONLY` environment variable at build time. When set to `'true'`, only workflows with `status: 'approved'` from the hub API index endpoint are included in the build. Preview environments omit this flag to show all workflows (pending, approved, rejected, deprecated) for internal review.
 
 ## File naming is a public contract
 
@@ -83,10 +42,9 @@ identifiers and can be renamed freely.
 - **`comfyui-workflow-templates*` wheels** (packaged from `packages/` into the ComfyUI frontend):
   file names under `templates/`, `input/`, `output/` and `thumbnail/`. Renaming hides the template,
   its thumbnail or its inputs from installed users.
-- **`templates/index.json`** (`name`, `thumbnail`, `io.*`): the `name` is the slug on
-  [comfy.org/workflows](https://comfy.org/workflows/) (`site/`), the `?template=<name>` parameter in
-  Comfy Cloud deep links, and what docs.comfy.org tutorials and `links.comfy.org` short links point
-  at. Renaming makes those pages and links 404 or open nothing.
+- **`templates/index.json`** (`name`, `thumbnail`, `io.*`): the `name` supplies the
+  `?template=<name>` parameter in Comfy Cloud deep links. Changing it can break links
+  from docs.comfy.org tutorials and `links.comfy.org` short links.
 - **Content Catalog / Hub**: descriptions, translations, thumbnails and usage stats are keyed by
   `name` and media paths.
 - **Hugging Face `Comfy-Org/*` model repos**: the `…/resolve/main/…` URLs written in template notes
@@ -112,8 +70,8 @@ have to stay consistent.
 
 | Task | Commands |
 |------|----------|
-| Add a workflow template | Edit `templates/` + `bundles.json` (assign a bundle). Manifest sync is optional on template-only PRs — required on version-bump/release |
-| Add a subgraph blueprint | Edit `blueprints/`, `blueprints_bundles.json`, then `python scripts/sync/sync_blueprints.py` |
+| Add or update a workflow template | [Ask an agent to prepare a PR](#contributing-with-an-agent) with the workflow, cover, index and bundle changes. |
+| Add a Cloud blueprint | Edit `blueprints/`, `blueprints_bundles.json`, then `python scripts/sync/sync_blueprints.py` |
 | Import external blueprints | Copy JSONs to `blueprints/`, then `python scripts/blueprints/import_blueprints.py` |
 | Check node compatibility | `npm run validate:comfyui-nodes` (local ComfyUI) or see [`scripts/README.md`](scripts/README.md#comfyui-node-compatibility-check) |
 
@@ -123,11 +81,48 @@ have to stay consistent.
   - [Overview](#overview)
   - [File naming is a public contract](#file-naming-is-a-public-contract)
   - [Quick Start](#quick-start)
+  - [Contributing with an agent](#contributing-with-an-agent)
   - [Maintaining templates with CCC](#maintaining-templates-with-ccc)
   - [Repository skills](#repository-skills)
   - [Adding New Templates](#adding-new-templates)
   - [Adding New Blueprints](#adding-new-blueprints)
   - [Validation](#validation)
+
+## Contributing with an agent
+
+Prefer an agent for adding and maintaining templates. Give it the exported workflow,
+sample inputs, real outputs, model links and the intended change. For an update, include
+the existing template name. Here is a starting prompt for public work.
+
+> Read AGENTS.md and the managing-templates skill. Prepare a branch from main for
+> this workflow. Check for an existing entry, update the graph, cover, index, bundle
+> and translations as needed, and run the relevant validations. Open a PR against
+> Comfy-Org/workflow_templates with a preview, test results and anything I need to
+> verify. Leave publishing and merging to the maintainers.
+
+Review the diff and run the workflow in ComfyUI. Check the cover, required files
+and default output before approving. For confidential work, use the
+[private handoff process](.claude/skills/handing-off-private-releases/SKILL.md) instead
+of requesting a public PR.
+
+### Local preview and manual edits
+
+For a visual comparison or a manual edit, use
+[ComfyUI Template Manager](https://github.com/comfyui-wiki/ComfyUI_Template_Manager).
+Run these commands in the **Template Manager** checkout. Point the path at your
+local **workflow_templates** worktree and choose the base ref in that worktree.
+
+```bash
+pnpm install
+WORKFLOW_TEMPLATES_MODE=local \
+WORKFLOW_TEMPLATES_PATH=/absolute/path/to/workflow_templates \
+WORKFLOW_TEMPLATES_COMPARE_REF=origin/main \
+pnpm dev
+```
+
+Open the local URL printed by the server. Compare the changed cards against the
+base branch, check the files with `git status` and submit reviewed edits through a PR.
+Use the [field guide below](#adding-new-templates) to check the agent's work or edit by hand.
 
 ## Maintaining templates with CCC
 
@@ -189,7 +184,7 @@ Never paste a key into a PR or an agent prompt.
 
 ## Repository skills
 
-Each skill is a guide for an agent. Open the linked instructions to follow the same
+These skills guide agents working on templates, packages and CCC. Open the linked instructions to follow the same
 steps yourself. The last column shows what can change when you apply the instructions.
 
 ### Workflows and distribution
@@ -200,7 +195,7 @@ steps yourself. The last column shows what can change when you apply the instruc
 | [managing-templates](.claude/skills/managing-templates/SKILL.md) | Add or rename a template, or replace its cover. | Workflow files, WebP thumbnails, index entries and bundle registration. |
 | [managing-bundles](.claude/skills/managing-bundles/SKILL.md) | Change packaging, picker categories or display order. | Package membership in `bundles.json` or category and order in `templates/index.json`. |
 | [managing-translations](.claude/skills/managing-translations/SKILL.md) | Translate titles and descriptions or check language coverage. | Localized `templates/index.<locale>.json` files and coverage results. |
-| [importing-subgraphs](.claude/skills/importing-subgraphs/SKILL.md) | Register a reusable node group as a blueprint. | Blueprint JSON, thumbnails, `blueprints/index.json` and `blueprints_bundles.json`. |
+| [importing-subgraphs](.claude/skills/importing-subgraphs/SKILL.md) | Register a node group in the Cloud blueprint package. | Blueprint JSON, thumbnails, `blueprints/index.json` and `blueprints_bundles.json`. |
 | [managing-mcp-index](.claude/skills/managing-mcp-index/SKILL.md) | Refresh template recommendations and model information for Comfy Cloud MCP tools. | `templates/index.mcp.json`, model profiles and generated descriptions. |
 
 ### Catalog and releases
@@ -211,32 +206,22 @@ steps yourself. The last column shows what can change when you apply the instruc
 | [handing-off-private-releases](.claude/skills/handing-off-private-releases/SKILL.md) | Transfer an embargoed branch to a colleague before launch. | A private Git bundle and `HANDOFF.md` with release instructions. |
 | [managing-releases](.claude/skills/managing-releases/SKILL.md) | Prepare a version bump and verify publication. | Package versions, manifests, GitHub Release and PyPI wheels for an authorized release. |
 
-### Template site
-
-| Skill | When to use it | Files or results |
-|---|---|---|
-| [editing-site-content](.claude/skills/editing-site-content/SKILL.md) | Keep hand-written page copy across AI regenerations. | Per-template JSON in `site/overrides/templates/`. |
-| [regenerating-ai-content](.claude/skills/regenerating-ai-content/SKILL.md) | Refresh generated page copy or fix placeholder text. | Local cache and generated pages in `site/src/content/templates/`. |
-| [managing-use-case-pages](.claude/skills/managing-use-case-pages/SKILL.md) | Create or edit a landing page for a specific use case. | The page registry in `use-cases.ts` and copy in `site/src/content/landing/use-cases/`. |
-
 ## Adding New Templates
 
-I will demonstrate how to add a new template by walking through the process of adding the Wan text to video template.
+The following checklist uses Wan 2.1 text to video as an example.
 
-### 1 — Find Templates Folder
+### 1 — Find the templates folder
 
-[Set up ComfyUI_frontend dev environment](https://github.com/Comfy-Org/ComfyUI_frontend?tab=readme-ov-file#development). In the `ComfyUI_frontend/.env` file, add the line `DISABLE_TEMPLATES_PROXY=true` then start the dev server with `npm run dev`.
-
-Copy the `templates` folder from this repository to the `ComfyUI_frontend/public` folder.
+Work in [`templates/`](templates/) on your contribution branch. Search
+[`templates/index.json`](templates/index.json) for an existing workflow first.
+Use [Template Manager](#local-preview-and-manual-edits) to preview local changes.
 
 ### 2 — Obtain Workflow
 
-Either
-
-- Create the workflow and export using `Save` => `Export`
-- Use an existing workflow. To extract the workflow json from an image, you can use this tool: <https://comfyui-embedded-workflow-editor.vercel.app/>
-
-I will get my workflow from the [ComfyUI_examples Wan 2.1 page](https://comfyanonymous.github.io/ComfyUI_examples/wan/). To get the workflow from the video on that page, I'll drag the video into [comfyui-embedded-workflow-editor](https://comfyui-embedded-workflow-editor.vercel.app/). Then I'll copy and paste it into a new json file on my computer.
+Export the workflow JSON from ComfyUI. For an existing example, load the original
+file or a media file with embedded workflow metadata and verify the graph before
+exporting. The [Wan 2.1 examples](https://comfyanonymous.github.io/ComfyUI_examples/wan/)
+include a text-to-video workflow.
 
 > [!IMPORTANT]
 >
@@ -246,60 +231,61 @@ I will get my workflow from the [ComfyUI_examples Wan 2.1 page](https://comfyano
 
 Ideally, the thumbnail is simply the output produced by the workflow on first execution. As an example, see the output of the [**_Mixing ControlNets_** template](https://docs.comfy.org/tutorials/controlnet/mixing-controlnets):
 
-![](docs/pictures/controlnet-output-match-thumbnail.png)
+![ControlNet workflow output beside its matching cover](docs/pictures/controlnet-output-match-thumbnail.png)
 
 For my Wan 2.1 template, I'll just use [the webp video](https://comfyanonymous.github.io/ComfyUI_examples/wan/text_to_video_wan.webp) I got the workflow from.
 
 ### 4 — Choose Thumbnail Type
 
-Choose the content type and hover effect (optional) for your thumbnail:
+Use a still WebP for a single result or an animated WebP when motion matters.
+Choose an optional `thumbnailVariant` only when it helps explain the workflow.
 
-| Content Types                                                                                                   | Hover Effects                                                                                                                |
-| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| ![Image Element](docs/pictures/thumbnail-variants/default.gif)<br>**Image**: Default image with no extra effect | ![Compare Slider](docs/pictures/thumbnail-variants/compare-slider.gif)<br>**Compare Slider**: Before/after comparison tool   |
-| ![Video Player](docs/pictures/thumbnail-variants/video.gif)<br>**Video**: Webp animation                        | ![Hover Dissolve](docs/pictures/thumbnail-variants/hover-disolve.gif)<br>**Hover Dissolve**: Dissolves to 2nd image on hover |
-| ![Audio Controls](docs/pictures/thumbnail-variants/audio.gif)<br>**Audio**: Audio playback                      | ![Hover Zoom](docs/pictures/thumbnail-variants/hover-zoom.gif)<br>**Hover Zoom**: Same as default but zooms more             |
+| Single result | Before and after | Alternate on hover |
+|---|---|---|
+| ![Single cover](docs/pictures/thumbnail-variants/default.gif) | ![Comparison slider](docs/pictures/thumbnail-variants/compare-slider.gif) | ![Dissolve on hover](docs/pictures/thumbnail-variants/hover-disolve.gif) |
+| One `-1.webp` file | `compareSlider` with `-1.webp` and `-2.webp` | `hoverDissolve` with `-1.webp` and `-2.webp` |
 
-> [!WARNING]
->
-> For video thumbnails, thumbnails need to be converted to webp format first
+**Music and audio templates** — Avoid audio-only covers (`mediaType` set to `audio`). A playback control gives
+people little to recognize while browsing, and they need to listen to judge the sound.
+Use a WebP cover (`mediaType` set to `image`) that identifies the task, such as a microphone and transcript for
+speech synthesis or an instrument for music generation. Provide a playable example
+output for listening and keep the workflow in its audio category.
 
-Since my Wan 2.1 thumbnail is already an animated video, I'll use a video thumbnail but choose not to add an effect.
+For the Wan example, use an animated WebP with no hover effect.
 
 ### 5 — Compress Assets
 
-Attempt to compress the assets. Since the thumbnails will never be taking up a large portion of the screen, it is acceptable to lower their size. It's also good to convert them to a space-efficient file format like webp or jpeg, applying a lossy compression algorithm (e.g., convert at 65% quality).
+Export a WebP and compare it with the original at card size. Check text legibility,
+fine details and motion after compression. Follow the [thumbnail guide](.claude/skills/managing-templates/references/thumbnails.md)
+for export settings and examples.
 
-[EzGif](https://ezgif.com/png-to-webp) has free tools for changing resolution, compressing, and converting file types. Use whatever tool you are comfortable with.
+### 6 — Name and Place New Files
 
-> [!TIP]
->
-> Convert to webp first, then resize to a smaller resolution. You can maintain high quality and still get near 95% reduction if e.g., converting from png.
+For a new template, choose a stable `snake_case` name. Match the cover prefix to
+the workflow filename. Include the second cover only for a two-image effect.
 
-### 6 — Rename and Move Files
-
-Give the workflow a filename that has no spaces, dots, or special characters. Then rename the thumbnail file(s) to match, but with a counter suffix.
-
-```
+```text
 your_template_name.json
-your_template_name-1.png
-your_template_name-2.png
+your_template_name-1.webp
+your_template_name-2.webp
 ```
 
-I'll name the Wan 2.1 template as `text_to_video_wan.json`. So my files will be:
+The existing Wan 2.1 example uses one animated cover.
 
-```
+```text
 text_to_video_wan.json
 text_to_video_wan-1.webp
 ```
 
-Then move the renamed files to your templates folder.
+Place new files in `templates/`. Preserve existing filenames when updating a template.
 
 ### 7 — Assign Bundle & Sync Assets
 
-Each template lives in one bundle (`media-image`, `media-video`, etc.). Update
-[`bundles.json`](bundles.json) with the template ID so the correct media package ships it.
-Update [`bundles.json`](bundles.json) so the template is assigned to a media bundle.
+Assign each template to exactly one media bundle in [`bundles.json`](bundles.json).
+For new templates use `recommended_asset_bundle` in the
+[version policy](scripts/data/version_policy.json). Keep existing assignments unless
+you are intentionally migrating a bundle. Picker categories are independent of packaging.
+
 Template-only PRs do **not** need to regenerate or commit
 `packages/core/src/comfyui_workflow_templates_core/manifest.json`.
 
@@ -326,76 +312,70 @@ assigned); CI checks that without requiring a manifest rewrite.
 
 ### 8 — Add Entry to `index.json`
 
-There's an [`index.json`](templates/index.json) file in the templates folder which is where template configurations are set. You will need to add your template to this file, using the fields outlined below:
+Find an existing section in [`templates/index.json`](templates/index.json) and add the
+entry to its `templates` array. The screenshot shows **Templates → Image Tools** in
+ComfyUI frontend 1.62.3 with this repository's index and covers.
 
-![](docs/pictures/index-json-fields.png)
+![Image Tools selected in the ComfyUI template picker, with category navigation, filters and workflow cards](docs/pictures/template-picker-image-tools.png)
 
-If your template doesn't fit into an existing category, you can add a new one:
+#### Choose the sidebar section
 
-```diff
-  {
-    "moduleName": "default",
-    "title": "Basics",
-    "type": "image",
-    "templates": [
-      {
-        "name": "default",
-        "mediaType": "image",
-        "mediaSubtype": "webp",
-        "description": "Generate images from text descriptions."
-      },
-    ]
-  },
-+ {
-+   "moduleName": "default",
-+   "title": "Your New Category"s Name",
-+   "type": "video",
-+   "templates": [
-+     {
-+       "name": "your_template_name",
-+       "description": "A description of your template workflow",
-+       "mediaType": "image",
-+       "mediaSubtype": "webp",
-+       "description": "Your template"s description.",
-+       "tutorialUrl": "https://link-to-some-helpful-docs-if-they-exist.como"
-+       "thumbnailVariant": "zoomHover",
-+     },
-+   ]
-+ }
+| Index group | Section titles |
+|---|---|
+| `Applied` | Product & Ads, Characters & Avatars, Brand & Design |
+| `Foundation` | Image, Image Tools, Video, Video Tools, Speech & Voice, Music & SFX, 3D & Textures, Vector, LLM, Node Basics |
+
+Choose by task. Put text-to-video generation in **Video** and video enhancement in
+**Video Tools**. **All Templates** and **Popular** are picker views. Do not create
+duplicate entries for them. The section's `icon` sets its sidebar symbol, such as
+`icon-[lucide--maximize-2]` for Image Tools. Reuse the section when adding a card.
+
+#### Map the entry to the card
+
+This excerpt from the fourth card above shows the display fields. Keep the full
+entry, including its actual input and output metadata, when editing.
+
+```json
+{
+  "name": "api_nano_banana_3_upscale",
+  "title": "Nano Banana 3: Image Upscale",
+  "description": "Upscale an image with Nano Banana 3 at 2K, 4K or 8K. The model redraws fine detail, so small text and textures can change. Every image in a batch is upscaled and billed separately.",
+  "mediaType": "image",
+  "mediaSubtype": "webp",
+  "thumbnailVariant": "compareSlider",
+  "tags": ["API", "Image Upscale"],
+  "models": ["Nano Banana 3"],
+  "openSource": false,
+  "logos": [{"provider": "Google"}],
+  "minComfyUIVersion": "0.49.2"
+}
 ```
 
-The Wan 2.1 template I'm adding already fits into the "Video" category, so I'll just add it there:
+- `name` matches the workflow filename without `.json` and the cover prefix.
+  `title` appears below the image. Put distinguishing words early so they survive truncation.
+- `tags` are shown below the title. Reuse existing task names and list the actual
+  model names in `models` for filtering. Set `openSource` to `false` for partner API workflows.
+- The upper-left **Node graph** or **App** label reflects the workflow mode.
+  The frontend reserves the upper right for the partner badge and tutorial link
+  when present. Keep these out of the cover artwork.
 
-```diff
-  {
-    moduleName: "default",
-    title: "Video",
-    type: "video",
-    templates: [
-      {
-        name: "ltxv_text_to_video",
-        mediaType: "image",
-        mediaSubtype: "webp",
-        tutorialUrl: "https://comfyanonymous.github.io/ComfyUI_examples/ltxv/"
-      },
-+     {
-+       "name": "text_to_video_wan",
-+       "description": "Quickly Generate videos from text descriptions.",
-+       "mediaType": "image",
-+       "mediaSubtype": "webp",
-+       "tutorialUrl": "https://comfyanonymous.github.io/ComfyUI_examples/wan/"
-+     },
-    ]
-  },
-```
+#### Place provider icons on the cover
 
-The `thumbnailVariant` field is where you add the choice of thumbnail variant.
+Set `logos` on the **template entry**. Use a provider name from
+[`index_logo.json`](templates/index_logo.json). For multiple providers in one row,
+use an array such as `"provider": ["Google", "ByteDance"]` in one logo object.
+Place the optional `position` inside that same object.
 
-Now you can start ComfyUI (or refresh browser if already running) and test that your template works.
+| Lower right (default) | Lower left | Upper right, below the partner badge |
+|---|---|---|
+| ![Provider at lower right](docs/pictures/provider-bottom-right.png) | ![Provider at lower left](docs/pictures/provider-bottom-left.png) | ![Provider below the upper-right badge](docs/pictures/provider-upper-right.png) |
+| `{"provider":"Google"}` | `{"provider":"Google","position":"bottom-2 left-2"}` | `{"provider":"Google","position":"top-12 right-2"}` |
 
-> [!WARNING]
->
-> Make sure to use double-quotes `"` instead of single-quotes `'` when adding things to json files
+These are local previews of the same card. Only the provider position changes.
+For an upper-left placement below the mode label, use `top-12 left-2`. Check the
+card at small widths and on hover so the logo leaves the subject and controls visible.
+Validate the entry against [the schema](templates/index.schema.json) and run
+`npm run validate:templates`.
 
 ### 9 — Embed Models
 
@@ -563,9 +543,9 @@ This can help diagnose issues when others run the workflow and ensure the workfl
 
 ### 11 — Add Documentation Nodes (optional)
 
-If your template corresponds with a page on https://github.com/comfyanonymous/ComfyUI_examples, https://docs.comfy.org/custom-nodes/workflow_templates, etc., you can add a `MarkdownNote` node with links:
+Add a `MarkdownNote` node with links to relevant [ComfyUI examples](https://github.com/comfyanonymous/ComfyUI_examples) or [tutorials](https://docs.comfy.org/tutorials/).
 
-![](docs/pictures/docs-markdown-node.png)
+![Markdown note linking to workflow tutorials](docs/pictures/docs-markdown-node.png)
 
 Raw markdown used:
 
@@ -582,6 +562,7 @@ Raw markdown used:
 Before creating your PR, sync your template to all language versions using the translation management script.
 
 1. Run the translation sync script:
+
    ```bash
    python3 scripts/sync/sync_data.py --templates-dir templates
    ```
@@ -593,6 +574,7 @@ Before creating your PR, sync your template to all language versions using the t
    - Generate language-specific template files (index.zh.json, index.ja.json, etc.)
 
 3. (Optional) Add translations in `scripts/data/i18n.json`:
+
    ```json
    {
      "templates": {
@@ -612,18 +594,16 @@ Before creating your PR, sync your template to all language versions using the t
 
 4. Run sync again to apply your translations
 
-For detailed instructions, see [scripts/I18N_GUIDE.md](scripts/I18N_GUIDE.md).
+For detailed instructions, see [translation guide](docs/I18N_GUIDE.md).
 
 ### 13 — Create PR
 
-1. Fully test the workflow: delete the models, input images, etc. and try it as a new user would. Ensure the process has no hiccups and you can generate the thumbnail image on the first execution (if applicable).
-2. Verify all language files (index.zh.json, index.ja.json, etc.) are synced and committed
-3. Create a fork of https://github.com/Comfy-Org/workflow_templates (or just checkout a new branch if you are a Comfy-Org collaborator)
-4. Clone the fork to your system (if not a collaborator)
-5. Copy your new workflow and thumbnail(s) into the `templates` folder
-6. Add your changes to the `templates/index.json` file
-7. Commit and push changes
-8. Create a PR on https://github.com/Comfy-Org/workflow_templates
+1. Ask the agent to run validation and summarize any failures. Test the workflow
+   with a clean ComfyUI profile and verify that all required inputs are available.
+2. Review the workflow, cover preview, bundle assignment and localized indexes.
+3. Have the agent open a PR against `Comfy-Org/workflow_templates:main` from your
+   branch or fork. Include a sample output and reproduction steps. Follow the
+   [catalog review process](#maintaining-templates-with-ccc) for CCC changes.
 
 Do **not** bump the root `pyproject.toml` version for a template-only PR. CI regenerates the derived
 index files and commits them back to your PR, and merging publishes a GitHub Release only. A version
@@ -631,15 +611,22 @@ bump is a deliberate release: change the root `pyproject.toml` version and add t
 the PR, which regenerates the manifests, bumps the affected subpackages and publishes the wheels to
 PyPI. See [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
-Here is the PR I made for the Wan template: https://github.com/Comfy-Org/workflow_templates/pull/16
+See [the original Wan template PR](https://github.com/Comfy-Org/workflow_templates/pull/16).
 
 ---
 
 ## Adding New Blueprints
 
-Subgraph Blueprints are reusable workflow components that appear as single nodes in ComfyUI. They use the native ComfyUI subgraph format.
+A blueprint packages a reusable group of nodes. Local ComfyUI and Comfy Cloud
+maintain separate sets. Choose the target before creating a branch.
 
-For detailed documentation, see [docs/BLUEPRINTS.md](docs/BLUEPRINTS.md).
+| Target | Where to contribute |
+|---|---|
+| Built-in local ComfyUI blueprints | Edit the [core repository's `blueprints/` directory](https://github.com/Comfy-Org/ComfyUI/tree/master/blueprints) on a branch based on its `master` branch. Submit the PR there. |
+| Comfy Cloud blueprint package | Use a branch based on `main` here. Follow the steps below for `blueprints/` and the `comfyui-subgraph-blueprints` package. |
+
+For a shared fix, check both copies and link the two PRs. A change here does not
+update the built-in local files. See [the blueprint guide](docs/BLUEPRINTS.md).
 
 ### Quick Guide
 
@@ -668,7 +655,7 @@ For detailed documentation, see [docs/BLUEPRINTS.md](docs/BLUEPRINTS.md).
 
 ### Blueprint File Structure
 
-```
+```text
 blueprints/
 ├── index.json                        # Generated metadata for UI
 ├── index.schema.json                 # Validation schema
@@ -717,8 +704,7 @@ python scripts/sync/sync_blueprints.py
 
 1. Test the blueprint in ComfyUI
 2. Ensure `python scripts/sync/sync_blueprints.py` produces no changes
-3. Bump version in root `pyproject.toml`
-4. Create PR
+3. Open a PR for the Cloud package and link any related core PR. Reserve version bumps for a planned release.
 
 ---
 
@@ -736,6 +722,7 @@ CI automatically validates:
 | ComfyUI node compatibility | ✅ (informational PR comment) | ❌ |
 
 Run locally before committing:
+
 ```bash
 python scripts/sync/sync_bundles.py      # Templates
 python scripts/sync/sync_blueprints.py   # Blueprints
