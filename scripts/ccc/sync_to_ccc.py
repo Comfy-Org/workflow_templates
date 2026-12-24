@@ -6,12 +6,11 @@ Design notes (read before changing anything)
 * This tool can only write DRAFTS. The catalog refuses API keys on /draft/staging and
   /draft/publish (403 "API keys cannot stage or publish catalog changes"). A human clicks
   Approve -> Final review -> Publish in https://comfy.org/admin/catalog.
-* A record is identified by `template_name` (the template file stem). Records created by an
-  older import carry `template_name: null`; this tool never touches those, and never creates a
-  second record for a stem it already finds.
+* Push uses the mapped UID. A mapped legacy record with a null template_name can receive
+  the stem. Slug-based legacy adoption is opt-in for bootstrap only.
 * `expected_draft_rev` is ONE global CAS token for the whole draft, so two syncs running at the
   same time 409 each other. Run one local writer at a time. This tool
-  retries 409/503 with backoff.
+  stops on record revision conflicts.
 * The catalog does not dedupe slugs. The slug is derived deterministically from the stem and is
   only used on create; an existing record keeps its slug.
 * Examples are NOT produced here: an honest example has to be a real output of the graph, which
@@ -152,7 +151,7 @@ class Catalog:
                 # GET list cursors: never retry the same stale cursor — the pager restarts.
                 # Empty-body 409 is only treated as stale on the draft staging cursor pages
                 # (observed there); live `/items` always carries `STALE_CURSOR` in the body.
-                # Write 409s (CAS / lock / idempotency) still back off below.
+                # A stale write needs fresh planning before another attempt.
                 if method == "GET":
                     allow_empty = (
                         path.startswith("/draft/staging") and "cursor=" in path
@@ -160,11 +159,7 @@ class Catalog:
                     if common.is_stale_cursor(409, body, allow_empty=allow_empty):
                         detail = body[:400] if body.strip() else "STALE_CURSOR"
                         raise StaleCursorError(path, detail)
-                    raise SystemExit(f"{method} {path} -> 409: {body[:400]}")
-                if attempt == retries - 1:
-                    raise SystemExit(f"{method} {path} -> 409: {body[:400]}")
-                time.sleep(min(30, 4 * (attempt + 1)))
-                continue
+                raise SystemExit(f"{method} {path} -> 409: {body[:400]}")
             if r.status_code in (429, 502, 503, 504):
                 if attempt == retries - 1:
                     raise SystemExit(f"{method} {path} -> {r.status_code}: {r.text[:400]}")
@@ -239,10 +234,7 @@ class Catalog:
             self._search_cache = {}
         if term in self._search_cache:
             return self._search_cache[term]
-        try:
-            d = self.call("GET", f"/draft/staging?representation=page&limit={limit}&search={term}")
-        except (SystemExit, StaleCursorError):
-            return []
+        d = self.call("GET", f"/draft/staging?representation=page&limit={limit}&search={term}")
         rows = d.get("items", [])
         self._search_cache[term] = rows
         return rows
@@ -726,23 +718,25 @@ class Syncer:
         if self.draft_index_cache is None:
             with self._live_lock:
                 if self.draft_index_cache is None:
-                    by_title, by_slug = {}, {}
+                    by_title, by_slug, by_name = {}, {}, {}
                     for row in self.cat.draft_rows():
                         document = (row.get("content") or {}).get("document") or {}
+                        if document.get("template_name"):
+                            by_name.setdefault(document["template_name"], []).append(row)
                         title_key = norm_title(document.get("title") or "")
                         slug_key = common.slug_core(document.get("slug") or "")
                         if title_key:  # an empty key would bucket every untitled row together
                             by_title.setdefault(title_key, []).append(row)
                         if slug_key:
                             by_slug.setdefault(slug_key, []).append(row)
-                    self.draft_index_cache = (by_title, by_slug)
+                    self.draft_index_cache = (by_title, by_slug, by_name)
         return self.draft_index_cache
 
     def _draft_candidates(self, term: str, title: str | None = None):
         """Draft rows that could belong to this template: same title wording or same slug core."""
         if not self.draft_bulk:
             return self.cat.draft_search(term)
-        by_title, by_slug = self._draft_index()
+        by_title, by_slug, _ = self._draft_index()
         rows, seen = [], set()
         for row in (by_title.get(norm_title(title or ""), [])
                     + by_slug.get(common.slug_core(term or ""), [])):
@@ -767,37 +761,25 @@ class Syncer:
         return "draft", uid, doc
 
     def find_by_template_name(self, stem: str, entry: dict):
-        """Records this tool already wrote carry template_name == stem: exact, no guessing.
-
-        Looked up through the server-side filters (`search` on staging, `q` on items — `q` is
-        rejected with 400 on staging). A full live sweep only happens on bulk runs, where its
-        16 pages are amortised; per-stem searches keep a single-template CI run to seconds. On
-        bulk runs the staging view is read as one paginated sweep and prefiltered by title/slug,
-        because a `search=` over its thousands of rows costs up to 40 s per stem.
-        """
-        term = slug_for_title(entry.get("title") or "", stem)
-
-        live_rows = self._live_rows() if self.bulk else self.cat.live_search(term)
-        for row in live_rows:
-            data = row.get("data") or {}
-            if data.get("template_name") != stem:
-                continue
-            if "workflow_versions" in data:
-                return "live", row.get("uid"), data
-            doc = self.cat.live_record(row.get("uid"))
-            return "live", row.get("uid"), (doc.get("data") or doc)
-
-        for row in self._draft_candidates(term, entry.get("title")):
-            content = row.get("content") or {}
-            uid = content.get("uid")
-            if not uid:
-                continue
-            doc = self.cat.draft_record(uid)
-            doc = doc.get("data") or doc
-            if doc.get("is_deleted") or doc.get("template_name") != stem:
-                continue
-            return "draft", uid, doc
-        return None, None, None
+        """Search the exact identity even when an editor renamed the title and slug."""
+        uids = {row["uid"] for row in self._live_rows()
+                if (row.get("data") or {}).get("template_name") == stem}
+        _, _, by_name = self._draft_index()
+        for row in by_name.get(stem, []):
+            content = row["content"]
+            if content.get("type") in (None, "workflow") and not content.get("is_deleted"):
+                uids.add(content["uid"])
+        if len(uids) > 1:
+            raise ValueError(f"multiple CCC records for {stem}; review the mapping")
+        if not uids:
+            return None, None, None
+        uid = uids.pop()
+        draft = self.cat.draft_record(uid)
+        doc = draft.get("data") or draft
+        if (doc.get("uid") != uid or doc.get("is_deleted") or doc.get("type", "workflow") != "workflow"
+                or doc.get("template_name") != stem):
+            raise ValueError(f"draft identity changed for {stem}")
+        return "draft", uid, doc
 
     def find_record(self, stem: str, entry: dict):
         """(kind, uid, doc, via) — 'map' | 'template_name' | None. Legacy adoption is opt-in."""
@@ -891,21 +873,7 @@ class Syncer:
             value = snapshot.get(field)
             if field == "long_description":
                 text = (value or "").strip()
-                if text and len(text) > MAX_LONG_DESCRIPTION:
-                    # The catalog refuses the whole save over this ceiling, including when the
-                    # over-long text is already the live copy. Clip at a word boundary and mark
-                    # the cut so the record can still be saved.
-                    clipped = text[:MAX_LONG_DESCRIPTION - 1]
-                    if " " in clipped[-200:]:
-                        clipped = clipped[:clipped.rfind(" ")]
-                    clipped = clipped.rstrip() + "…"
-                    if len(clipped) > MAX_LONG_DESCRIPTION:
-                        clipped = text[:MAX_LONG_DESCRIPTION - 1] + "…"
-                    self.print(f"  ! {stem}: long_description is {len(text)} characters, over the "
-                               f"catalog's {MAX_LONG_DESCRIPTION} ceiling — clipped to "
-                               f"{len(clipped)}")
-                    fields[field] = clipped
-                elif text:
+                if text:
                     fields[field] = value
             elif value not in (None, "", [], {}):
                 fields[field] = value
@@ -958,10 +926,20 @@ class Syncer:
             existing_order = None if record is None else (record or {}).get("sort_order")
             if record is None or _field_absent(existing_order):
                 fields["sort_order"] = position
-        want_surfaces = common.available_surfaces_for(self._effective_entry(entry, fields, record))
+        held = sorted(f for f in ((getattr(self, "owned", None) or {}).get(stem) or ())
+                      if f != "template_name")
+        for field in held:
+            fields.pop(field, None)
+        effective = self._effective_entry(entry, fields, record)
+        for field, key in (("include_on_distributions", "includeOnDistributions"),
+                           ("requires_custom_nodes", "requiresCustomNodes")):
+            if field in held:
+                effective[key] = (record or {}).get(field)
+        cloud = fields.get("works_on_cloud", (record or {}).get("works_on_cloud", True))
+        want_surfaces = common.available_surfaces_for(effective)
         if record is None:
             fields["available_surfaces"] = common.reconcile_available_surfaces(
-                None, want_surfaces, works_on_cloud=fields["works_on_cloud"]
+                None, want_surfaces, works_on_cloud=cloud
             )
         else:
             existing_surfaces = list((record or {}).get("available_surfaces") or [])
@@ -969,14 +947,12 @@ class Syncer:
             # `want_surfaces` and `works_on_cloud`, while preserving opt-in surfaces ticked in the
             # admin (notably `desktop_starters`).
             reconciled = common.reconcile_available_surfaces(
-                existing_surfaces, want_surfaces, works_on_cloud=fields["works_on_cloud"]
+                existing_surfaces, want_surfaces, works_on_cloud=cloud
             )
             if not existing_surfaces or reconciled != existing_surfaces:
                 fields["available_surfaces"] = reconciled
-        held = sorted(f for f in ((getattr(self, "owned", None) or {}).get(stem) or ())
-                      if f != "template_name")
-        for field in held:
-            fields.pop(field, None)
+        if "available_surfaces" in held:
+            fields.pop("available_surfaces", None)
         if held and hasattr(self, "held"):
             self.held[stem] = held
         return fields
@@ -1075,7 +1051,7 @@ class Syncer:
         self.draft_bulk = True
         try:
             draft_rows = list(self._draft_candidates(slug, title))
-            by_title, _by_slug = self._draft_index()
+            by_title, _by_slug, _ = self._draft_index()
         finally:
             self.draft_bulk = prev_bulk
         # `_draft_candidates` buckets by exact norm_title / slug_core; word-key hits
@@ -1139,6 +1115,7 @@ class Syncer:
         slug = doc.get("slug") or slug_for_title(fields["title"], stem)
         held_by = (doc.get("change_id") or "").strip()
         foreign = held_by and not self.allow_foreign and not is_our_change_id(held_by)
+        observed = None
         if uid and (foreign or (not graph_owned and not self.accept_remote_graph_change)):
             base = self.template_map.get(stem, {})
             saved = base.get("synced") if isinstance(base, dict) else None
@@ -1179,21 +1156,32 @@ class Syncer:
         # named `input/<file>`. Detected here so a record that is otherwise current still gets
         # its bytes uploaded instead of reporting "unchanged".
         have = {a.get("name") for a in (doc.get("attachments") or []) if isinstance(a, dict)}
-        lacking = [] if (self.no_media or self.no_samples) else [p.get("file") for p in ((fields.get("io") or {}).get("inputs") or [])
+        samples_held = "attachments" in self.owned.get(stem, ())
+        lacking = [] if (self.no_samples or samples_held) else [p.get("file") for p in ((fields.get("io") or {}).get("inputs") or [])
                    if isinstance(p, dict) and p.get("file")
                    and f"input/{p['file']}" not in have
                    and self.sample_input_file(stem, p.get("file")) is not None]
         if lacking:
             changed = sorted(set(changed) | {"attachments"})
         started = time.time()
-        api_path = None if graph_owned else convert_to_api(
-            self.repo, stem, self.work, self.object_info())
-        converted = time.time() - started
         version = (doc.get("workflow_versions") or [{}])[0]
-        if not graph_owned and not api_path and (
-                uid is None or replace_graph or (version.get("api") and not version.get("download"))):
-            return {"stem": stem, "status": "failed", "uid": uid,
-                    "reason": "conversion failed; refusing to pair new UI with stale API"}
+        fill_pair = not graph_owned and not (version.get("download") and version.get("api"))
+        needs_pair = replace_graph or fill_pair
+        api_path = None
+        if needs_pair:
+            api_path = convert_to_api(self.repo, stem, self.work, self.object_info())
+            if not api_path:
+                return {"stem": stem, "status": "failed", "uid": uid,
+                        "reason": "conversion failed; refusing an incomplete graph pair"}
+            # Filling one slot is safe only when the retained half matches the local pair.
+            if uid and fill_pair and not replace_graph:
+                if observed is None:
+                    observed = common.draft_fingerprints(self.cat, doc)
+                for key, path in (("download", ui), ("api", api_path)):
+                    if version.get(key) and observed[key + "_sha"] != graph_sha(json.loads(path.read_text())):
+                        return {"stem": stem, "uid": uid, "status": "skipped", "observed": observed,
+                                "reason": f"retained {key} graph differs from local pair"}
+        converted = time.time() - started
         held = self.held.get(stem) or []
         # an unchanged document is left alone; media is only re-uploaded on a real change, on
         # create, when the record has no pins yet, when covers are being refreshed, or when the
@@ -1205,6 +1193,10 @@ class Syncer:
         write = (uid is None or bool(changed) or not pinned
                  or self.refresh_covers
                  or replace_graph)
+        copy = fields.get("long_description", doc.get("long_description"))
+        if write and isinstance(copy, str) and len(copy.strip()) > MAX_LONG_DESCRIPTION:
+            return {"stem": stem, "uid": uid, "status": "skipped",
+                    "reason": "long_description exceeds catalog limit; request editor review"}
         note = f" · held {','.join(held)}" if held else ""
         if graph_owned:
             note += " · graph=catalog"
@@ -1223,7 +1215,7 @@ class Syncer:
         return {"stem": stem, "api_path": api_path, "kind": kind, "uid": uid, "doc": doc,
                 "via": via, "fields": fields, "slug": slug, "changed": changed,
                 "held": held, "graph_owned": graph_owned,
-                "write": write, "ui": ui, "replace_graph": replace_graph,
+                "write": write, "ui": ui, "replace_graph": replace_graph, "fill_pair": fill_pair,
                 "wants_comparison": wants_comparison}
 
     def checked_draft(self, uid, planned):
@@ -1306,7 +1298,10 @@ class Syncer:
         # `io.inputs` port and pairs it with the attachment named `input/<file>`, so a record
         # whose port names a file but has no attachment renders an empty drop zone.
         sample_uploads: list[tuple[int, str, str, Path]] = []  # (index, role, attachment name, path)
-        for index, port in enumerate((fields.get("io") or {}).get("inputs") or []):
+        ports = (fields.get("io") or {}).get("inputs") or []
+        if self.no_samples or "attachments" in self.owned.get(stem, ()):
+            ports = []
+        for index, port in enumerate(ports):
             if not isinstance(port, dict):
                 continue
             file_name = port.get("file")
@@ -1428,7 +1423,7 @@ class Syncer:
                           "file_version_uid": resp["revision_uid"], "name": resp["name"]}
 
         # Sample inputs: upload the bytes and keep an attachment named `input/<file>` per port.
-        if sample_uploads and not (self.no_media or self.no_samples):
+        if sample_uploads:
             attachments = [a for a in (doc.get("attachments") or []) if isinstance(a, dict)]
             by_name = {a.get("name"): a for a in attachments if a.get("name")}
             for index, role, name, src in sample_uploads:
@@ -1452,23 +1447,9 @@ class Syncer:
                 "refusing to PUT a body the API will reject"
             )
 
-        # one full-document PUT: server fields stripped, only managed fields replaced
+        # One full-document PUT: server fields stripped, only managed fields replaced
         out = {k: v for k, v in fresh.items() if k not in SERVER_FIELDS}
         out.update(fields)
-        # The server validates the whole document on save; an existing live/draft copy that
-        # predates the 2000-character ceiling would block every future save of this record.
-        _ld = out.get("long_description")
-        if isinstance(_ld, str) and len(_ld.strip()) > MAX_LONG_DESCRIPTION:
-            _t = _ld.strip()
-            _clip = _t[:MAX_LONG_DESCRIPTION - 1]
-            if " " in _clip[-200:]:
-                _clip = _clip[:_clip.rfind(" ")]
-            _clip = _clip.rstrip() + "…"
-            if len(_clip) > MAX_LONG_DESCRIPTION:
-                _clip = _t[:MAX_LONG_DESCRIPTION - 1] + "…"
-            self.print(f"  ! {stem}: existing long_description is {len(_t)} characters — clipped "
-                       f"to {len(_clip)}")
-            out["long_description"] = _clip
         out["change_id"] = self.change_id
         existing = fresh.get("workflow_versions") or []
         top = existing[0] if existing else {}
@@ -1481,7 +1462,7 @@ class Syncer:
             # untouched (newer drafts can carry V2 at the top; re-wrapping it as a second
             # V1 duplicates media reference names and the API rejects the PUT)
             pass
-        elif top and top.get("name") and top.get("name") != "V1":
+        elif top:
             newv = dict(top)
             if want_dl:
                 newv["download"] = want_dl
@@ -1545,13 +1526,14 @@ class Syncer:
             return {"stem": stem, "uid": uid, "slug": slug, "status": "failed",
                     "bad_refs": bad, "reason": "draft saved but preview failed: " + ", ".join(bad)}
         receipt = {}
-        if created or plan["replace_graph"] or "checked_graphs" in plan:
+        verify_pair = created or plan["replace_graph"] or plan.get("fill_pair")
+        if verify_pair or "checked_graphs" in plan:
             if after.get("change_id") != self.change_id or after.get("template_name") != stem:
                 raise ValueError("draft changed after save")
             hashes = common.draft_fingerprints(self.cat, after)
             if not hashes.get("download_sha"):
                 raise ValueError("saved workflow has no downloadable graph")
-            if created or plan["replace_graph"]:
+            if verify_pair:
                 for field, path in (("api_sha", api_path), ("download_sha", ui)):
                     if not path or hashes[field] != graph_sha(json.loads(path.read_text())):
                         raise ValueError("saved graph does not match uploaded content")

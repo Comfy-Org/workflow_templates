@@ -32,7 +32,9 @@ def read_json(ref, path, default=None):
 
 def save(path, value):
     path.parent.mkdir(exist_ok=True, parents=True)
-    path.write_text(json.dumps(value, indent=1, sort_keys=True) + "\n")
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(value, indent=1, sort_keys=True) + "\n")
+    tmp.replace(path)
 
 
 def prepare(repo, base, head):
@@ -91,7 +93,9 @@ def prepare(repo, base, head):
         dst = repo / path
         dst.parent.mkdir(exist_ok=True)
         dst.write_bytes(git("cat-file", "blob", oid))
-    return stems, graphs, covers, set(old)
+    inputs = {s for s in stems if (old.get(s, {}).get("io") or {}).get("inputs")
+              != (new[s].get("io") or {}).get("inputs")}
+    return stems, graphs, covers, set(old), inputs
 
 
 fingerprints = sync.common.draft_fingerprints
@@ -99,12 +103,13 @@ matches = sync.common.matches
 record = sync.common.record
 
 
-def sync_one(writer, stem, previous, pr, graph, cover, created_here):
+def sync_one(writer, stem, previous, pr, graph, cover, created_here, inputs_changed=False):
     writer.mode = "push" if stem in writer.template_map else "create"
     writer.refresh_covers = bool(cover)
     writer.changed_graphs = {stem} if graph else set()
     writer.no_graph = False
     writer.no_media = False
+    writer.no_samples = False
     saved = previous.get("synced", {})
     if writer.mode == "push":
         uid = writer.template_map[stem]["uid"]
@@ -154,6 +159,8 @@ def sync_one(writer, stem, previous, pr, graph, cover, created_here):
         # Index-only edits must never upload the workflow pair.
         writer.no_graph = not writer.changed_graphs
         writer.no_media = not cover and not graph
+        # Keep cover writes disabled for metadata-only edits. Samples have a separate guard.
+        writer.no_samples = writer.no_media and not inputs_changed
     plan = writer.plan(stem)
     if plan.get("status"):
         return plan
@@ -178,13 +185,12 @@ def identity(row):
 
 def run(args, repo):
     merge = git("merge-base", args.base, args.head).decode().strip()
-    stems, graphs, covers, existing = prepare(repo, merge, args.head)
+    stems, graphs, covers, existing, inputs = prepare(repo, merge, args.head)
     if not stems:
         print("No workflow or metadata changes")
         return 0
     ledger = read_json(args.base, cli.MAP_REL)
     head_map = read_json(args.head, cli.MAP_REL)
-    original = json.dumps(head_map, sort_keys=True)
     # New mappings in the PR are candidates only. Require server confirmation before use.
     added = set()
     for stem in stems:
@@ -228,12 +234,21 @@ def run(args, repo):
                         ]
                     )
                 result = sync_one(
-                    writer, stem, head_map.get(stem, {}), args.pr, stem in graphs, cover, stem in added
+                    writer, stem, head_map.get(stem, {}), args.pr, stem in graphs, cover,
+                    stem in added, stem in inputs
                 )
+            previous = head_map.get(stem)
             if result["status"] == "created":
-                head_map[stem] = {"uid": result["uid"], "slug": result["slug"]}
-            if stem in head_map:
-                head_map[stem] = record(head_map[stem], result)
+                previous = {"uid": result["uid"], "slug": result["slug"]}
+            if previous:
+                updated = record(previous, result)
+                if not args.dry_run and updated != head_map.get(stem):
+                    candidate = {**head_map, stem: updated}
+                    sync.common.validate_ledger(candidate)
+                    save(OUTPUT / cli.MAP_REL, candidate)
+                    head_map = candidate
+                    print(stem, "checkpoint", updated["uid"], result.get("synced", {}).get("revision"),
+                          flush=True)
         except (Exception, SystemExit) as exc:
             result = {"status": "failed", "reason": str(exc)[:240]}
         status = result["status"]
@@ -246,9 +261,6 @@ def run(args, repo):
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
             print("## CCC drafts", *summary, sep="\n", file=out)
-    if not args.dry_run and json.dumps(head_map, sort_keys=True) != original:
-        sync.common.validate_ledger(head_map)
-        save(OUTPUT / cli.MAP_REL, head_map)
     return int(failed)
 
 

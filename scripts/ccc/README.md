@@ -81,8 +81,16 @@ hashes. Never use `conflict` as a baseline. A local `--report` also shows
 `before` and `observed` without changing the map during preview.
 
 Review both graphs and the UID before reconciling a mismatch. A partial run fails the check
-and still commits completed results. A concurrent push can reject the bot commit. Inspect
-the CCC draft before retrying a failed save or writeback.
+and checkpoints each verified result. Git accepts the bot commit only while the
+branch still points at the approved SHA. A failed verification or rejected push
+can leave a saved draft without a receipt on the branch.
+
+**Recover a missing receipt** by checking the run log for the stem, UID and revision.
+Compare the current CCC draft against the approved commit in a separate directory.
+Verify the change ID, both graphs and the media before updating the baseline. For a
+new record, confirm the unique UID and slug before adding the mapping. Follow the
+manual hash review below and submit the reconciled map for review. Never replay a
+create or approve a new hash solely because a previous run wrote a draft.
 
 `.github/workflows/sync-to-ccc.yml` runs offline tests and validates the ledger.
 `.github/workflows/ccc-drafts.yml` is the privileged, label-gated writer.
@@ -572,11 +580,18 @@ Push reads the draft by UID and rejects a conflicting
 An existing mapped draft is excluded from create candidates even before publication.
 A remote workflow hash for another UID cannot authorize a graph replacement.
 
-`audit_map.py` rebuilds the ledger in place:
+Preview a mapping audit before replacing the ledger.
 
 ```bash
-python3 scripts/ccc/audit_map.py --all --jobs 8   # rewrites the local map, reads CCC only
+python3 scripts/ccc/audit_map.py --all --jobs 8 --out .ccc-work/proposed.json
+git diff --no-index scripts/ccc/template-map.json .ccc-work/proposed.json
 ```
+
+The audit reads the repository map even with `--out`. It keeps unselected rows,
+confirmed hashes for unchanged UIDs and reviewed duplicates. Check
+`.ccc-work/pending.json` for ambiguous matches and failed conversions. An incomplete
+conversion run exits nonzero and leaves the source map unchanged. Without `--out`,
+a successful audit updates the local map in place.
 
 It claims records with five rules, strongest first:
 

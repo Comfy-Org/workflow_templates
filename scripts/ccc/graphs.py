@@ -67,7 +67,12 @@ def main() -> int:
         entry = {"slug": slug, "uid": uid}
         for key, suffix in (("api", "api"), ("download", "ui")):
             ref = version.get(key)
-            graph = client.media(ref) if ref else None
+            try:
+                graph = client.media(ref) if ref else None
+            except Exception as exc:
+                problems.append(f"{stem}: {key} download failed ({type(exc).__name__})")
+                entry[f"{suffix}_sha"] = None
+                continue
             if graph is None:
                 problems.append(f"{stem}: no {key} graph")
                 entry[f"{suffix}_sha"] = None

@@ -31,7 +31,7 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRATCH = Path(os.environ.get("HERMES_SCRATCH", "/Users/linmoumou/.hermes/cache/scratch"))
+SCRATCH = Path(os.environ.get("HERMES_SCRATCH", Path.home() / ".hermes/cache/scratch"))
 sys.path.insert(0, str(ROOT / "scripts" / "ccc"))
 import ccc_common as common  # noqa: E402
 
@@ -81,8 +81,8 @@ def draft_doc(uid):
 def put_doc(uid, out, rev_uid=None):
     for attempt in range(5):
         st = state()
-        if rev_uid is None:
-            rev_uid = draft_doc(uid).get("expected_revision_uid")
+        if not rev_uid or (attempt and draft_doc(uid).get("expected_revision_uid") != rev_uid):
+            raise ValueError("cannot confirm unchanged page draft")
         payload = dict(out)
         payload["expected_draft_rev"] = st["draft_rev"]
         payload["expected_revision_uid"] = rev_uid
@@ -92,7 +92,6 @@ def put_doc(uid, out, rev_uid=None):
             return r
         if r.status_code in (409, 429, 503):
             _STATE_CACHE["st"] = None
-            rev_uid = None
             time.sleep(2 + attempt * 2)
             continue
         return r
@@ -584,6 +583,7 @@ def load_target_uids(args):
 
 def cmd_forms(args):
     require_key()
+    SCRATCH.mkdir(parents=True, exist_ok=True)
     ents = load_index(); oi = load_oi()
     change = args.change_id
     uids = load_target_uids(args)
@@ -626,10 +626,16 @@ def cmd_forms(args):
                 continue
             stem = d.get("template_name")
             entry = ents.get(stem) if stem else None
-            api = None
-            if stem and entry and (ROOT / "templates" / f"{stem}.json").exists():
-                api = template_api_graph(stem, oi, change, cache_dir)
-            if api is None:
+            versions = d.get("workflow_versions") or []
+            if not versions or not isinstance(versions[0], dict):
+                stats["skip_no_version"] += 1
+                log({"uid": uid, "status": "skip", "reason": "no workflow version"})
+                continue
+            wv = versions[0]
+            update_api = args.refresh_api or not wv.get("api")
+            if update_api:
+                api = template_api_graph(stem, oi, change, cache_dir) if entry else None
+            else:
                 api = record_api_graph(d)
             if not api:
                 stats["skip_no_graph"] += 1
@@ -638,7 +644,8 @@ def cmd_forms(args):
             out = {k: v for k, v in d.items() if k not in SERVER}
             changed = []
             # Rebuild only missing form parts; keep existing inputs if present.
-            needs_inputs = not (has_form := bool(out.get("inputs") and out.get("inputBindings") and (out.get("inputSchema") or {}).get("properties")))
+            needs_inputs = update_api or not (out.get("inputs") and out.get("inputBindings")
+                                              and (out.get("inputSchema") or {}).get("properties"))
             if needs_inputs:
                 ins, props, binds, vals, _files = media_inputs_from_api(api)
                 pr = find_prompt_from_api(api)
@@ -659,7 +666,8 @@ def cmd_forms(args):
                 out["inputBindings"] = binds
                 out["existing_values"] = vals  # used only for example values below
                 changed += ["inputs", "inputSchema", "inputBindings"]
-            outs = out.get("outputs") or outputs_from_api(api, entry, d)
+            outs = None if update_api else out.get("outputs")
+            outs = outs or outputs_from_api(api, entry, d)
             if not outs:
                 stats["skip_no_output"] += 1
                 log({"uid": uid, "title": d.get("title"), "status": "skip", "reason": "no output node in graph"})
@@ -674,22 +682,18 @@ def cmd_forms(args):
             if len(kinds) == 1:
                 out["generation_type"] = {"image": "generate-images", "video": "generate-videos", "audio": "audio", "text": "text", "3d": "3d"}.get(kinds[0], "mixed")
             changed += ["output_type", "generation_type"]
-            # Make sure workflow_versions[0].api exists when the repo gave us a fresh graph
-            if stem and entry and (ROOT / "templates" / f"{stem}.json").exists():
-                wv = (out.get("workflow_versions") or [{}])[0] if out.get("workflow_versions") else None
-                if wv is not None:
-                    if not wv.get("api"):
-                        api_path = SCRATCH / f"conv_{stem}.api.json"
-                        api_path.write_text(json.dumps(api, ensure_ascii=False, indent=1) + "\n")
-                        ref = upload_media(uid, "workflow-api-0", f"{out.get('slug') or stem}/workflow-api-v1.json", api_path, change)
-                        out["workflow_versions"] = [{**wv, "api": ref}] + out["workflow_versions"][1:]
-                        changed.append("workflow_versions[0].api")
-                    elif args.refresh_api:
-                        api_path = SCRATCH / f"conv_{stem}.api.json"
-                        api_path.write_text(json.dumps(api, ensure_ascii=False, indent=1) + "\n")
+            if update_api:
+                changed.append("workflow_versions[0].api")
+                if args.write:
+                    api_path = SCRATCH / f"conv_{stem}.api.json"
+                    api_path.write_text(json.dumps(api, ensure_ascii=False, indent=1) + "\n")
+                    if wv.get("api"):
                         new_fv = replace_api_media(uid, wv["api"], api_path, change)
-                        out["workflow_versions"] = [{**wv, "api": {**wv["api"], "file_version_uid": new_fv}}] + out["workflow_versions"][1:]
-                        changed.append("workflow_versions[0].api")
+                        ref = {**wv["api"], "file_version_uid": new_fv}
+                    else:
+                        name = f"{out.get('slug') or stem}/workflow-api-v1.json"
+                        ref = upload_media(uid, "workflow-api-0", name, api_path, change)
+                    out["workflow_versions"] = [{**wv, "api": ref}, *versions[1:]]
             # example values for already-present examples that lack values
             # (only when the form now exists; use literal defaults/media URLs)
             vals = out.pop("existing_values", None)
@@ -722,11 +726,12 @@ def cmd_forms(args):
             print(i + 1, "/", len(uids), dict(stats), flush=True)
     report.close()
     print("DONE forms", dict(stats), flush=True)
-    return 0
+    return int(bool(stats["failed"] or stats["error"]))
 
 
 def cmd_examples(args):
     require_key()
+    SCRATCH.mkdir(parents=True, exist_ok=True)
     ents = load_index(); oi = load_oi()
     change = args.change_id
     uids = load_target_uids(args)
@@ -773,8 +778,12 @@ def cmd_examples(args):
                     "audio" if ext in (".mp3", ".wav", ".flac", ".ogg", ".m4a") else
                     "3d" if ext in (".glb", ".gltf", ".obj") else "image")
             slug = d.get("slug") or stem
-            media_ref = upload_media(uid, "example-0-media", f"{slug}/example-1-output{out_file.suffix}", out_file, change)
-            still_ref = upload_media(uid, "example-0-static-thumb", f"{slug}/example-1-output-still.webp", still_file, change)
+            media_ref = still_ref = None
+            if args.write:
+                media_ref = upload_media(uid, "example-0-media",
+                                         f"{slug}/example-1-output{out_file.suffix}", out_file, change)
+                still_ref = upload_media(uid, "example-0-static-thumb",
+                                         f"{slug}/example-1-output-still.webp", still_file, change)
             api = None
             try:
                 api = template_api_graph(stem, oi, change, cache_dir)
@@ -824,7 +833,7 @@ def cmd_examples(args):
             print(i + 1, "/", len(uids), dict(stats), flush=True)
     report.close()
     print("DONE examples", dict(stats), flush=True)
-    return 0
+    return int(bool(stats["failed"] or stats["error"]))
 
 
 def main():

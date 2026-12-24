@@ -67,10 +67,13 @@ For a routine content change, leave the version unchanged. No release is needed.
 
 Check the original run, the exact version on PyPI and the release owner's
 authorization for recovery. A failed run may have uploaded some packages.
-Only after approval for that recovery, dispatch once against the intended main revision.
+Use an existing release tag that resolves to the approved failed run's commit.
+If no such tag exists, stop and coordinate with the release owner. Dispatch
+only after approval. A moving branch can include later package versions.
 
 ```bash
-gh workflow run publish.yml --ref main -f force_publish=true
+test "$(git rev-parse "refs/tags/${RELEASE_TAG:?}^{commit}")" = "${APPROVED_SHA:?}" &&
+  gh workflow run publish.yml --ref "$RELEASE_TAG" -f force_publish=true
 ```
 
 This bypasses the label check. Verify the run and the target package versions

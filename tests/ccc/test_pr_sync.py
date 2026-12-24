@@ -31,15 +31,16 @@ def test_observations_never_approve_drift():
     assert "conflict" not in pr.record(state, {"status": "updated", "synced": verified})
 
 
-def test_read_draft_graphs():
-    cat = Mock(base="https://example.invalid")
+@pytest.mark.parametrize("prefix", ["", "/api/v1/catalog"])
+def test_read_draft_graphs(prefix):
+    cat = Mock(base="https://example.invalid" + prefix)
     cat.abs_get.return_value = 200, '{"nodes": []}'
     doc = {
         "expected_draft_rev": "r",
         "workflow_versions": [{"download": {"id": "ui", "file_version_uid": "v"}}],
     }
     hashed = pr.fingerprints(cat, doc)
-    cat.abs_get.assert_called_once_with("https://example.invalid/preview-media/r/ui/v")
+    cat.abs_get.assert_called_once_with("https://example.invalid/api/v1/catalog/preview-media/r/ui/v")
     assert hashed == {"api_sha": None, "download_sha": pr.sync.graph_sha({"nodes": []})}
     cat.abs_get.return_value = 404, ""
     with pytest.raises(ValueError):
@@ -75,7 +76,7 @@ def branch(tmp_path, monkeypatch):
 
 def test_data_only(branch):
     git, base, head, repo = branch
-    assert pr.prepare(repo, base, head) == ({"a"}, {"a"}, set(), {"a"})
+    assert pr.prepare(repo, base, head) == ({"a"}, {"a"}, set(), {"a"}, set())
     assert not (repo / "scripts").exists()
     Path("templates/a.json").unlink()
     Path("templates/a.json").symlink_to("../scripts/ccc/untrusted.py")
@@ -172,3 +173,14 @@ def test_only_upstream_edits_block_graph_push(tmp_path, monkeypatch, remote, api
     assert writer.plan.called == (not blocked)
     if not blocked:
         assert writer.changed_graphs == {"a"}
+
+
+def test_input_metadata_only(monkeypatch):
+    pair = dict(download_sha="ui", api_sha="api")
+    writer = Mock(template_map={"a": {"uid": "one", "synced": dict(pair, uid="one")}})
+    writer.resolve_mapped.return_value = ("draft", "one", {})
+    writer.plan.return_value = {"doc": {}}
+    writer.commit.return_value = {"status": "updated"}
+    monkeypatch.setattr(pr, "fingerprints", lambda *_: pair)
+    pr.sync_one(writer, "a", {}, 42, False, None, False, inputs_changed=True)
+    assert writer.no_graph and writer.no_media and not writer.no_samples

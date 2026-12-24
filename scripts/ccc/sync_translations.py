@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://cloud.comfy.org/api/v1/catalog"
 KEY = os.environ.get("CCC_API_KEY", "")
 H = {"X-API-Key": KEY, "Accept": "application/json"}
-SCRATCH = Path(os.environ.get("HERMES_SCRATCH", "/Users/linmoumou/.hermes/cache/scratch"))
+SCRATCH = Path(os.environ.get("HERMES_SCRATCH", Path.home() / ".hermes/cache/scratch"))
 SERVER = {
     "uid", "creator_uid", "owner_uid", "author_uid", "saved_by_uid", "digest", "edit_sequence",
     "revision_uid", "catalog_rev", "saved_at", "is_deleted", "expected_draft_rev",
@@ -138,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         raise SystemExit(f"unsupported locale(s): {', '.join(sorted(unknown))}")
 
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.touch()
     repo_tr = load_repo_translations(args.repo, wanted_locales or None)
     en_entries = index_entries(args.repo / "templates" / "index.json")
     ledger = common.parse_ledger((args.repo / "scripts/ccc/template-map.json").read_text())
@@ -192,6 +194,15 @@ def main(argv: list[str] | None = None) -> int:
                     return {"stem": stem, "uid": uid, "status": "skip-foreign",
                             "reason": f"draft saved_by_uid {saved} != actor"}
                 draft_tr = draft.get("translations") if isinstance(draft.get("translations"), dict) else {}
+                live = s.get(f"{BASE}/items/{uid}", timeout=60)
+                if live.status_code != 200:
+                    return {"stem": stem, "uid": uid, "status": "error",
+                            "reason": f"live GET {live.status_code}"}
+                published = live.json()
+                published = published.get("data") or published
+                if (published.get("translations") or {}) != draft_tr:
+                    return {"stem": stem, "uid": uid, "status": "skip-pending",
+                            "reason": "draft translations differ from live"}
                 new_tr = dict(draft_tr)
                 changed_locs = []
                 for ccc_loc, (title, desc, en_desc) in desired.items():
@@ -241,7 +252,6 @@ def main(argv: list[str] | None = None) -> int:
             if done % 25 == 0 or done == len(stems):
                 print(f"  processed {done}/{len(stems)}", flush=True)
 
-    args.report.parent.mkdir(parents=True, exist_ok=True)
     with open(args.report, "w") as fh:
         for row in sorted(rows_out, key=lambda r: r.get("stem") or ""):
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")

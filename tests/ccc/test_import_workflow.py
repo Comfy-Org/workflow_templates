@@ -227,3 +227,12 @@ def test_secondary_uid_excluded_from_discovery_and_direct_import(repo, capsys):
     assert cli.main(["pull", "--uid", UID, "--name", "another", "--write"]) == 1
     repo.session.get.assert_not_called()
     assert importer.read(cli.MAP_REL) == ledger
+
+
+def test_missing_subgraph_input(tmp_path, monkeypatch):
+    media = Mock(doc={"thumbnail": ref(1)})
+    media.get.return_value = b"image", "png"
+    monkeypatch.setattr(importer, "cover", lambda data: data)
+    graph = {"nodes": [], "definitions": {"subgraphs": [GRAPH]}}
+    with pytest.raises(ValueError, match="unresolved inputs"):
+        importer.artifacts(media, "a", graph, tmp_path, {}, {}, {})

@@ -12,7 +12,13 @@ PUTs the whole draft document with one change id, preserving compatibility.websi
 Usage:
   python scripts/ccc/backfill_categories.py [--write --change-id fix-ccc-categories-YYYYMMDD]
 """
-import argparse, collections, datetime, json, os, re, sys, time
+import argparse
+import collections
+import json
+import os
+import re
+import time
+from pathlib import Path
 import requests
 
 BASE = "https://cloud.comfy.org/api/v1/catalog"
@@ -171,6 +177,9 @@ def main():
     ap.add_argument("--change-id")
     ap.add_argument("--report", default=os.path.join(SCRATCH, "backfill_categories_report.jsonl"))
     args = ap.parse_args()
+    report = Path(args.report)
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.touch()
     s = api()
     ctx = s.get(BASE + "/authoring-context", timeout=60).json()
     actor = ctx.get("actor_uid")
@@ -220,6 +229,10 @@ def main():
                 if cats(ld):
                     rec.update(status="skip-existing", reason=f"live categories already set to {cats(ld)}")
                     rows_out.append(rec); print(json.dumps(rec, ensure_ascii=False), flush=True); continue
+            else:
+                rec.update(status="error", reason=f"live GET {lr.status_code}")
+                rows_out.append(rec)
+                continue
             out = {k: v for k, v in draft.items() if k not in SERVER}
             comp = dict(out.get("compatibility") or {})
             website = dict(comp.get("website") or {})
@@ -230,6 +243,14 @@ def main():
             out["expected_draft_rev"] = st["draft_rev"]
             out["expected_revision_uid"] = draft.get("expected_revision_uid")
             for attempt in range(4):
+                if attempt:
+                    current = s.get(BASE + f"/draft/items/{d['uid']}", timeout=60)
+                    revision = out["expected_revision_uid"]
+                    if (current.status_code != 200 or not revision
+                            or current.json().get("expected_revision_uid") != revision):
+                        rec.update(status="error", reason="cannot confirm unchanged category draft")
+                        break
+                    out["expected_draft_rev"] = get_state(s)["draft_rev"]
                 pr = s.put(BASE + f"/draft/items/{d['uid']}", json=out, timeout=120)
                 if pr.status_code == 200:
                     rec.update(status="updated", change_id=args.change_id); break
@@ -244,7 +265,8 @@ def main():
         for r in rows_out: f.write(json.dumps(r, ensure_ascii=False) + "\n")
     c = collections.Counter(r["status"] for r in rows_out)
     print("SUMMARY", dict(c), "total missing", len(missing), "actor", actor)
+    return int(bool(c["error"] or c["failed"]))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

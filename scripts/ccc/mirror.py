@@ -99,9 +99,7 @@ def model_files(graph) -> set:
 def semantic_ui(graph) -> dict | None:
     """Layout-independent fingerprint of a UI graph.
 
-    Node ids, canvas positions, link ids and group boxes change whenever a template is re-saved in
-    the editor, which says nothing about the workflow. Compare type + widget values + mode instead,
-    so a re-save reads as `layout-only` and only a real edit reads as `graph-differs`.
+    Keep identity, wiring and subgraph definitions. Ignore only known presentation fields.
     """
     if graph_shape(graph) != "ui":
         return None
@@ -111,8 +109,14 @@ def semantic_ui(graph) -> dict | None:
             continue
         rows.append({"type": node.get("type"), "title": node.get("title"),
                      "mode": node.get("mode"), "widgets": node.get("widgets_values")})
-    blob = json.dumps(sorted(rows, key=lambda r: json.dumps(r, sort_keys=True, default=str)),
-                      sort_keys=True, default=str)
+    semantic = {
+        "nodes": [{k: v for k, v in node.items() if k not in
+                   {"pos", "size", "color", "bgcolor", "order"}}
+                  for node in graph["nodes"] if isinstance(node, dict)],
+        "links": graph.get("links", []),
+        "definitions": graph.get("definitions", {}),
+    }
+    blob = json.dumps(semantic, sort_keys=True, default=str)
     subs = sorted({json.dumps(r["widgets"], sort_keys=True, default=str) for r in rows})
     return {"hash": hashlib.sha256(blob.encode()).hexdigest(),
             "node_types": dict(collections.Counter(r["type"] or "?" for r in rows)),
@@ -173,6 +177,7 @@ def pull(args, root: Path) -> int:
         print(f"live records: {len(uids)}", flush=True)
 
     errors, done = {}, 0
+    fetched = set()
 
     def one(uid: str):
         try:
@@ -214,6 +219,8 @@ def pull(args, root: Path) -> int:
             done += 1
             if err:
                 errors[slug] = err
+            else:
+                fetched.add(slug)
             if done % 50 == 0:
                 print(f"  {done}/{len(uids)} pulled", flush=True)
 
@@ -223,6 +230,11 @@ def pull(args, root: Path) -> int:
         for slug, err in list(errors.items())[:20]:
             print(f"  ! {slug}: {err}", file=sys.stderr)
         return 1
+    if not stems and not args.limit:
+        # Retain the files for inspection, but exclude retired and renamed slugs from indexes.
+        for path in out.glob("*/meta.json"):
+            if path.parent.name not in fetched:
+                path.replace(path.with_name("retired-meta.json"))
     return 0
 
 
@@ -500,14 +512,12 @@ def diff(args, root: Path) -> int:
                         row["kind"] = "widget-values"
                     else:
                         row["kind"] = "other"
-                    fields = rec.get("fields") or {}
-                    entry = repo[stem]["entry"] or {}
-                    moved = [f for f in COMPARE_FIELDS
-                             if f in entry and entry.get(f) != fields.get(f)]
-                    if moved:
-                        row["fields_differ"] = moved
+
             fields = rec.get("fields") or {}
             entry = repo[stem].get("entry") or {}
+            moved = [f for f in COMPARE_FIELDS if f in entry and entry[f] != fields.get(f)]
+            if moved:
+                row["fields_differ"] = moved
             dist = entry.get("includeOnDistributions")
             cloud = fields.get("works_on_cloud")
             if dist is not None or cloud is not None:
@@ -568,6 +578,11 @@ def diff(args, root: Path) -> int:
             lines.append(f"- `{r['stem']}` → {r.get('slug')}{extra}")
         if len(picked) > args.report_limit:
             lines.append(f"- … {len(picked) - args.report_limit} more in diff.json")
+        lines.append("")
+    if field_rows:
+        lines += [f"## Metadata differences ({len(field_rows)})", ""]
+        lines.extend(f"- `{r['stem']}` ({r['status']}) — {', '.join(r['fields_differ'])}"
+                     for r in field_rows)
         lines.append("")
     if plat_bad:
         lines += [f"## platform disagrees ({len(plat_bad)})", "",

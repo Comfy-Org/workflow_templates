@@ -30,7 +30,7 @@ local until clearance. Do not push, transfer a bundle or upload a draft.
 3. Compare the cover with a real output. Prefer visual WebP covers for music and
    include a playable sample. When documenting the picker, capture the current
    frontend with an active template and verify that the illustrated output matches.
-4. Run `npm run validate:templates` and `python scripts/validate/validate_thumbnails.py`.
+4. Run `python scripts/validate/validate_templates.py` and `python scripts/validate/validate_thumbnails.py`.
    Check bundle assignments with `python scripts/sync/sync_bundles.py --check-only`.
    Show the diff, preview, test results and unverified steps for [human review](README.md#human-review-before-pushing).
    Have the contributor verify changed graphs in ComfyUI before submitting.

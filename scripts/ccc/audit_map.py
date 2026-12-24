@@ -28,8 +28,8 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
 import json
-import os
 import re
 import subprocess
 import sys
@@ -42,13 +42,9 @@ CONFIDENT = 0.85
 MARGIN = 0.10
 LEDGER_GRAPH_FLOOR = 0.60   # a carried-over pairing must still look like the same workflow
 LEDGER_WORD_FLOOR = 0.50    # …or share this much of its title vocabulary
-# Name evidence decides identity; the graph only finds candidates, because a live record's
-# stored graph is usually stale (it is converted from an older template revision) and a
-# structure-only fingerprint ties across every 2-node API template. A carried-over ledger
-# pairing is a tiebreak, never a veto: it loses to any name claim, including one from another
-# stem, because a wrong pairing overwrites a published page.
-RULE_PRIORITY = {"template_name": 0, "slug": 1, "title": 2, "word_set": 3, "graph": 4,
-                 "version_successor": 5, "ledger": 6}
+# Only a matching template_name is stronger than the reviewed ledger.
+RULE_PRIORITY = {"template_name": 0, "ledger": 1, "slug": 2, "title": 3, "word_set": 4,
+                 "graph": 5, "version_successor": 6}
 
 
 def word_key(title: str) -> frozenset:
@@ -115,7 +111,8 @@ def live_records(client, work: Path, max_live: int = 0):
             "mods": common.io_modalities(data), "sig": None,
         }
         if api_ref:
-            cache_file = work / "live" / f"{slug}.json"
+            key = hashlib.sha256(json.dumps([client.base, api_ref], sort_keys=True).encode()).hexdigest()
+            cache_file = work / "live" / f"{key}.json"
             graph = None
             if cache_file.exists():
                 try:
@@ -198,6 +195,8 @@ def propose(stem: str, entry: dict, sig, live, by_tkey, by_family, by_wkey):
     # mis-pairings, so it is not evidence at all.
     scored = []
     for rec in live:
+        if rec["tname"] and rec["tname"] != stem:
+            continue
         score, structure_only = graph_score(sig, rec)
         if score is None or structure_only:
             continue
@@ -313,24 +312,24 @@ def main() -> int:
         if rec["title"]:
             by_wkey[word_key(rec["title"])].append(rec)
 
-    # prior ledger: a committed pairing is kept as a tiebreak — it never outranks a name claim,
-    # because a slug/title equality proved by the live record itself is the better evidence
-    # (and a mis-pairing silently overwrites a published page)
+    # Preserve out-of-scope records and reserve reviewed duplicates before ranking claims.
     prior = {}
     pinned = {}
-    ledger_path = args.out if args.out.is_absolute() else repo / args.out
+    ledger_path = repo / "scripts/ccc/template-map.json"
+    raw = {}
+    selected = set(stems)
     if ledger_path.exists():
         raw = common.parse_ledger(ledger_path.read_text())
         for stem, value in raw.items():
             if stem.startswith("_") or not isinstance(value, dict):
                 continue
-            if value.get("same_name_records"):
+            if stem not in selected or value.get("same_name_records"):
                 pinned[stem] = value
             if value.get("uid") in by_uid:
                 prior[stem] = value
 
     reserved = common.reserved_uids(pinned)
-    reserved.update(common.uid_key(row["uid"]) for row in pinned.values())
+    reserved.update(common.uid_key(row["uid"]) for row in pinned.values() if row.get("uid"))
     all_claims = []
     unclaimed = []
     for stem in stems:
@@ -338,8 +337,14 @@ def main() -> int:
         if stem in pinned:
             continue
         claims = propose(stem, entry, sigs.get(stem), live, by_tkey, by_family, by_wkey)
-        claims = [c for c in claims if common.uid_key(c["uid"]) not in reserved]
-        if stem in prior:
+        claims = [c for c in claims if common.uid_key(c["uid"]) not in reserved
+                  and by_uid[c["uid"]]["tname"] in (None, "", stem)]
+        exact = [c for c in claims if c["rule"] == "template_name"]
+        if len(exact) > 1 and not any(c["uid"] == prior.get(stem, {}).get("uid") for c in exact):
+            claims = [dict(exact[0], weak=True, note="multiple exact template names")]
+        elif len(exact) > 1:
+            claims = [c for c in exact if c["uid"] == prior[stem]["uid"]]
+        if len(exact) <= 1 and stem in prior and by_uid[prior[stem]["uid"]]["tname"] in (None, "", stem):
             rec = by_uid[prior[stem]["uid"]]
             claims.insert(0, {"uid": rec["uid"], "slug": rec["slug"], "rule": "ledger",
                               "score": None,
@@ -377,7 +382,7 @@ def main() -> int:
 
     by_rule = collections.Counter(evidence(claim) for claim in confident.values())
     if pinned:
-        by_rule["reviewed_primary"] = len(pinned)
+        by_rule["reviewed_primary"] = len(selected.intersection(pinned))
     successors = sorted(stem for stem, claim in confident.items() if claim.get("version_successor"))
 
     # A carried-over pairing is only as good as its evidence. Flag the ones whose name and
@@ -403,7 +408,7 @@ def main() -> int:
                              "reason": "carried-over pairing: neither the title nor the graph "
                                        "supports it"}
 
-    ledger = dict(pinned)
+    ledger = {k: v for k, v in raw.items() if not k.startswith("_")}
     for stem in sorted(confident):
         claim = confident[stem]
         ledger[stem] = {"uid": claim["uid"], "slug": claim["slug"], "rule": evidence(claim)}
@@ -421,6 +426,9 @@ def main() -> int:
             pending["none"][stem] = {"title": (entries.get(stem) or {}).get("title"),
                                      "reason": "no live record matched any rule"}
 
+    pending["conversion_failed"] = sorted(selected - sigs.keys())
+    if pending["conversion_failed"]:
+        print("Conversion failed:", ", ".join(pending["conversion_failed"]), file=sys.stderr)
     header = {
         "_comment": (
             "GENERATED by scripts/ccc/audit_map.py — stem -> existing catalog record. The sync "
@@ -441,21 +449,17 @@ def main() -> int:
     }
     doc = {**header, **ledger}
 
-    out_path = ledger_path
-    # `catalog_owned` is a human decision about who may write a field, not generated evidence:
-    # carry it (and its explanation) across a rebuild so re-auditing the catalog cannot silently
-    # re-arm the sync on records somebody already protected.
-    previous, carried_comment = {}, None
-    if out_path.exists():
-        try:
-            old = json.loads(out_path.read_text())
-        except json.JSONDecodeError:
-            old = {}
-        previous = {k: v for k, v in old.items() if not k.startswith("_") and isinstance(v, dict)}
-        carried_comment = old.get("_catalog_owned_comment")
+    out_path = repo / args.out
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    previous = raw
+    carried_comment = raw.get("_catalog_owned_comment")
     for stem, entry in ledger.items():
+        if stem not in confident:
+            continue
         old_row = previous.get(stem, {})
-        if old_row.get("uid") == entry["uid"]:
+        if not isinstance(old_row, dict):
+            continue
+        if old_row.get("uid") == entry.get("uid"):
             for key in ("synced", "conflict", "works_on_cloud"):
                 if key in old_row:
                     entry[key] = old_row[key]
@@ -465,7 +469,11 @@ def main() -> int:
     if carried_comment:
         doc["_catalog_owned_comment"] = carried_comment
     common.validate_ledger(doc)
-    out_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
+    incomplete = bool(pending["conversion_failed"])
+    if incomplete and out_path.resolve() == ledger_path.resolve():
+        print("Incomplete audit. Leaving the source map unchanged.", file=sys.stderr)
+    else:
+        out_path.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     pending_path = args.pending if args.pending.is_absolute() else repo / args.pending
     pending_path.parent.mkdir(parents=True, exist_ok=True)
     pending_path.write_text(json.dumps(pending, indent=1, sort_keys=True) + "\n")
@@ -481,7 +489,7 @@ def main() -> int:
         print(f"    ? {stem} ~ {claim.get('slug')} ({claim.get('score')}) {claim.get('note', '')}")
     for stem, claim in list(pending["blocked"].items())[:10]:
         print(f"    x {stem} ~ {claim.get('slug')} ({claim.get('note', '')})")
-    return 0
+    return int(bool(pending["conversion_failed"]))
 
 
 if __name__ == "__main__":

@@ -66,7 +66,10 @@ def draft_fingerprints(cat, doc):
         if not ref:
             result[key + "_sha"] = None
             continue
-        url = f"{cat.base}/preview-media/{rev}/{ref['id']}/{ref['file_version_uid']}"
+        base = cat.base.rstrip("/")
+        if not base.endswith("/api/v1/catalog"):
+            base += "/api/v1/catalog"
+        url = f"{base}/preview-media/{rev}/{ref['id']}/{ref['file_version_uid']}"
         status, text = cat.abs_get(url)
         if status != 200:
             raise ValueError(f"unreadable draft {key} graph")
@@ -198,7 +201,7 @@ def title_version(text: str) -> tuple:
 
     `()` when the title carries no version at all, which makes it the oldest of its family.
     """
-    for word in norm_title(text).split():
+    for word in re.findall(r"[a-z0-9]+(?:\.\d+)*", (text or "").lower()):
         if VERSION_TOKEN.match(word):
             nums = word.lstrip("v").split(".")
             try:
@@ -584,25 +587,35 @@ class Client:
 def object_info(source, work: Path) -> dict | None:
     """One fetch of the Cloud object_info, cached in `.ccc-work/object_info.json` (shared)."""
     cached = work / "object_info.json"
-    if cached.exists():
+    def parse(text):
         try:
-            return json.loads(cached.read_text())
-        except json.JSONDecodeError:
-            pass
-    status, text = source.abs_get(getattr(source, "root", source.base) + "/api/object_info")
-    if status != 200:
-        # A local ComfyUI answers the same question for the templates the catalog refuses to
-        # serve definitions for; without it every graph falls back to one `comfy` CLI spawn.
+            data = json.loads(text)
+        except ValueError:
+            return None
+        if isinstance(data, dict) and any(isinstance(v, dict) and "input" in v
+                                          for v in data.values()):
+            return data
+        return None
+
+    if cached.exists() and (data := parse(cached.read_text())):
+        return data
+    try:
+        status, text = source.abs_get(getattr(source, "root", source.base) + "/api/object_info")
+        data = parse(text) if status == 200 else None
+    except requests.RequestException:
+        data = None
+    if not data:
+        # Never use a credentialed catalog session for a local converter.
         local = os.environ.get("COMFYUI_URL", "http://127.0.0.1:8188").rstrip("/")
         try:
-            status, text = source.abs_get(local + "/api/object_info")
-        except Exception:  # noqa: BLE001 - no local instance is not an error
+            response = requests.get(local + "/api/object_info", timeout=(5, 60))
+        except requests.RequestException:
             return None
-        if status != 200:
-            return None
-    work.mkdir(parents=True, exist_ok=True)
-    cached.write_text(text)
-    return json.loads(text)
+        data = parse(response.text) if response.status_code == 200 else None
+    if data:
+        work.mkdir(parents=True, exist_ok=True)
+        cached.write_text(json.dumps(data))
+    return data
 
 
 def ui_to_api(repo: Path, stem: str, work: Path, oi, cache: bool = False) -> dict | None:

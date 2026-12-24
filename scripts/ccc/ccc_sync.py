@@ -244,9 +244,9 @@ def run_sync_to_ccc(
     import sync_to_ccc
 
     argv: list[str] = [
-        "--repo", str(repo),
-        "--map", str(map_path),
-        "--records", str(records_path),
+        "--repo", str(repo.resolve()),
+        "--map", str(map_path.resolve()),
+        "--records", str(records_path.resolve()),
         "--jobs", str(jobs),
         "--change-id", change_id,
     ]

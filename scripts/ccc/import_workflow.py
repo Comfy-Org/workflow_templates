@@ -235,7 +235,8 @@ def artifacts(media, stem, graph, repo, files, entry, bindings):
     pending = {p for p in assets if p.parent == Path("input")}
     inputs = []
     missing = []
-    for node in graph["nodes"]:
+    scopes = [graph, *((graph.get("definitions") or {}).get("subgraphs") or [])]
+    for node in (node for scope in scopes for node in scope.get("nodes", [])):
         kind = LOADERS.get(node["type"])
         if not kind:
             continue

@@ -212,8 +212,11 @@ python3 scripts/validate/validate_thumbnails.py
 python3 scripts/sync/sync_data.py --templates-dir templates --index-only
 ```
 
-This narrow sync skips I/O generation and translation bookkeeping. Use the full
-sync when those are required and review generated files separately.
+For a new template with a `LoadImage`, `LoadVideo` or `LoadAudio` sample, run
+`python3 scripts/sync/sync_data.py --templates-dir templates` instead. The full
+sync generates I/O metadata and updates translation bookkeeping. Check that
+`io.inputs[].file` matches the sample in `input/` and review the generated diff.
+The index-only command and index CI both skip I/O generation.
 
 Order matters: edit `i18n.json` first, then sync. Re-run sync after any later translation edits. For coverage checks and broader i18n work, use `/managing-translations`.
 
@@ -234,7 +237,7 @@ Example: `audio_sync_so_lip_sync_video` → `api_sync_so_lip_sync_video`.
 ### Step 1 — Discover every reference
 
 ```bash
-rg -l --glob '!**/node_modules/**' --glob '!**/.git/**' 'OLD_NAME'
+rg -l --glob '!**/node_modules/**' --glob '!**/.git/**' --glob '!packages/core/**/manifest.json' 'OLD_NAME'
 # also list assets
 ls templates/OLD_NAME* thumbnail/OLD_NAME* output/OLD_NAME* 2>/dev/null
 ```
@@ -272,7 +275,8 @@ Adjust extensions to match what exists (`.webp`, `.mp4`, etc.).
 
 ### Step 3 — Update text references
 
-Replace `OLD_NAME` → `NEW_NAME` in every text/JSON file from Step 1, especially:
+Replace `OLD_NAME` → `NEW_NAME` in the source files from Step 1. Leave the generated
+core manifest unchanged until release CI regenerates it. Check these references in particular:
 
 - `"name": "OLD_NAME"`
 - `bundles.json` entry
@@ -303,7 +307,7 @@ This checks assignments without writing the manifest. Verify external links and 
 ### Step 6 — Verify
 
 ```bash
-rg -l --glob '!**/node_modules/**' --glob '!**/.git/**' 'OLD_NAME' || echo '(none)'
+rg -l --glob '!**/node_modules/**' --glob '!**/.git/**' --glob '!packages/core/**/manifest.json' 'OLD_NAME' || echo '(none)'
 ls templates/NEW_NAME.json templates/NEW_NAME-1.webp
 python3 scripts/validate/validate_templates.py
 python3 scripts/validate/validate_thumbnails.py

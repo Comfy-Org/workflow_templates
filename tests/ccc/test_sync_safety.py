@@ -339,3 +339,90 @@ def test_reviewed_primary_has_the_earliest_publication():
             )
             assert secondary["graph_match_at_review"] in {"both", "ui_only", "api_only", "neither"}
             assert row["synced"]["uid"] == row["uid"]
+
+
+def test_preserve_catalog_fields_and_copy(writer):
+    writer.owned["a"] = {"works_on_cloud", "include_on_distributions"}
+    draft = writer.cat.draft_record.return_value
+    draft.update(works_on_cloud=False, include_on_distributions=["local"])
+    fields = writer.plan("a")["fields"]
+    assert "works_on_cloud" not in fields
+    assert "cloud_templates" not in fields["available_surfaces"]
+    draft["long_description"] = "x" * (sync.MAX_LONG_DESCRIPTION + 1)
+    assert writer.commit(writer.plan("a"))["status"] == "skipped"
+    writer.cat.put.assert_not_called()
+
+
+@pytest.mark.parametrize("same", [True, False])
+def test_fill_missing_api_requires_matching_ui_and_new_receipt(writer, monkeypatch, same):
+    writer.no_graph = False
+    writer.changed_graphs.clear()
+    writer.object_info = Mock(return_value={})
+    draft = writer.cat.draft_record.return_value
+    del draft["workflow_versions"][0]["api"]
+    ui_sha = common.graph_sha({}) if same else "other"
+    before = dict(download_sha=ui_sha, api_sha=None)
+    after = dict(download_sha=ui_sha, api_sha=common.graph_sha({"node": 1}))
+    writer.template_map["a"]["synced"] = dict(before, uid="one")
+    api = writer.repo / "converted.json"
+    api.write_text('{"node":1}')
+    monkeypatch.setattr(sync, "convert_to_api", lambda *_: api)
+    monkeypatch.setattr(common, "draft_fingerprints", Mock(side_effect=[before, after]))
+    plan = writer.plan("a")
+    if not same:
+        assert plan["status"] == "skipped"
+        writer.cat.upload.assert_not_called()
+        return
+    saved = dict(draft, change_id=writer.change_id, expected_revision_uid="v2")
+    writer.cat.draft_record.side_effect = [draft, draft, saved]
+    writer.cat.upload.return_value = dict(uid="api", revision_uid="v2", name="workflow")
+    result = writer.commit(plan)
+    assert result["synced"]["api_sha"] == after["api_sha"]
+    assert result["synced"]["download_sha"] == ui_sha
+    writer.cat.upload.assert_called_once()
+    writer.cat.replace_media.assert_not_called()
+
+
+@pytest.mark.parametrize("held", [False, True])
+def test_sample_ownership(writer, held):
+    writer.no_samples = False
+    writer.index["a"]["io"] = {"inputs": [{"file": "photo.png"}]}
+    if held:
+        writer.owned["a"] = {"attachments"}
+    writer.sample_input_file = Mock(return_value=writer.repo / "templates/a.json")
+    writer.cat.upload.return_value = dict(uid="asset", revision_uid="v", name="photo.png")
+    assert writer.commit(writer.plan("a"))["status"] == "updated"
+    assert writer.cat.upload.called == (not held)
+    assert ("attachments" in writer.cat.put.call_args.args[1]) == (not held)
+
+
+def test_ambiguous_renamed_identity_requires_review(writer):
+    writer.cat.live_workflows.return_value = [
+        {"uid": uid, "data": {"template_name": "a"}} for uid in ("one", "two")
+    ]
+    writer.cat.draft_rows.return_value = []
+    with pytest.raises(ValueError, match="multiple"):
+        writer.find_by_template_name("a", {"title": "Renamed"})
+
+
+def test_failed_search_and_stale_writes_stop(monkeypatch):
+    cat = sync.Catalog("https://example.invalid", "dummy")
+    request = Mock(return_value=Mock(status_code=409, text="changed"))
+    monkeypatch.setattr(cat.s, "request", request)
+    with pytest.raises(SystemExit):
+        cat.call("PUT", "/draft/items/a")
+    request.assert_called_once()
+    with pytest.raises(SystemExit):
+        cat.draft_search("a")
+
+
+def test_delegate_uses_absolute_paths(repo, monkeypatch):
+    monkeypatch.chdir(repo.parent)
+    run = Mock(return_value=0)
+    monkeypatch.setattr(sync, "main", run)
+    rel = Path(repo.name)
+    cli.run_sync_to_ccc(stems=["a"], write=False, jobs=1, change_id="test", mode="push",
+                        repo=rel, map_path=rel / cli.MAP_REL, records_path=rel / cli.RECORDS_REL)
+    argv = run.call_args.args[0]
+    assert argv[argv.index("--map") + 1] == str(repo / cli.MAP_REL)
+    assert argv[argv.index("--records") + 1] == str(repo / cli.RECORDS_REL)

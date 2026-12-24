@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
         except common.CatalogError as exc:
             # A uid the ledger still carries but the catalog no longer serves (deleted draft,
             # unpublished page) must not abort an 830-record sweep.
-            if "404" in str(exc):
+            if exc.status == 404:
                 return stem, None, "404"
             return stem, None, str(exc)[:300]
         except Exception as exc:  # noqa: BLE001 - collected, reported, non-zero exit
@@ -132,6 +132,16 @@ def main(argv: list[str] | None = None) -> int:
             old = {}
     old_rows = {k: v for k, v in old.items() if not k.startswith("_")}
 
+    mode = "draft" if args.draft else "live"
+    source = old.get("_source") or {}
+    mode_changed = source.get("mode") != mode
+    if mode_changed and old_rows and (args.stems or set(missing).intersection(old_rows)):
+        print("Cannot mix live and draft snapshots. Use a separate --out.", file=sys.stderr)
+        return 1
+    previous_missing = set(source.get("missing") or [])
+    if args.stems and not mode_changed:
+        missing.extend(previous_missing.difference(stems))
+
     # A 404 keeps whatever the snapshot already had for that stem; a stem that was never
     # snapshotted is listed in `_source.missing` instead of vanishing silently.
     for stem in missing:
@@ -163,7 +173,7 @@ def main(argv: list[str] | None = None) -> int:
                      "records": len(final), "dry_run": bool(args.dry_run),
                      "per_field": per_field})
 
-    if not (added or removed or changed):
+    if not (added or removed or changed or mode_changed or set(missing) != previous_missing):
         print(f"unchanged: {len(snapshots)} record(s) identical to {out_path} — file left as is")
         return 0
 
@@ -177,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     doc = {
         "_source": {
             "pulled_from": client.base,
-            "mode": "draft" if args.draft else "live",
+            "mode": mode,
             "records": len(final),
             "fields": list(SNAPSHOT_FIELDS),
             "missing": sorted(missing),
