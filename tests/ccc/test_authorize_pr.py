@@ -178,7 +178,11 @@ def test_personal_exception(
 def test_draft_workflow_uses_one_personal_secret_only_after_authorization():
     workflow = Path(__file__).resolve().parents[2] / ".github/workflows/ccc-drafts.yml"
     checks, sync = workflow.read_text().split("- name: Sync draft records")
+    assert "persist-credentials: false" in checks
     assert "secrets." not in checks
+    writer, writeback = sync.split("- name: Commit verified mappings")
+    assert "GH_TOKEN" not in writer
+    assert '--force-with-lease="refs/heads/$BRANCH:$HEAD_SHA"' in writeback
     assert "steps.final_guard.outputs.run == 'true'" in sync
     assert sync.count("secrets.") == 2
     for name in ("CCC_API_KEY", "COMFY_CLOUD_API_KEY"):
