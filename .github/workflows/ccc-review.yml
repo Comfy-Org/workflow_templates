@@ -1,0 +1,20 @@
+name: CCC review signal
+
+# This workflow can run in PR context. It receives no credentials and runs no PR code.
+# The base-branch workflow independently verifies the current review decision and SHA.
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'sync-to-ccc') &&
+      (github.event.review.state == 'approved' || github.event.action == 'dismissed')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Requesting a fresh CCC eligibility check"

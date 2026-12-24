@@ -21,14 +21,10 @@ Four artifacts that have to agree with each other:
 | 3 | Index entry | `templates/index.json`, inside one category's `templates[]` | title, description, tags, models, logos, `minComfyUIVersion`, date, thumbnail |
 | 4 | Bundle row | `bundles.json` | every template must be assigned to exactly one media bundle; **new media goes to `media-assets-04`** |
 
-Two delivery paths come out of the same source: the `comfyui-workflow-templates*` wheels on PyPI
-(they ship with local ComfyUI installs) and the template catalog built from `index.json` (site + MCP index).
-
-Current scale:
-
-- 755 entries in `templates/index.json`, 756 workflow files
-- 12 categories (`Image`, `Video`, `Audio`, `3D Model`, `LLM`, `Vector`, tools, marketing…)
-- 6 media bundles, 11 locale index files
+The [English index](../templates/index.json) lists current categories and templates.
+Check [bundle policy](../scripts/data/version_policy.json) for the active media package.
+The [CCC draft workflow](../README.md#how-a-change-reaches-ccc) and
+[PyPI package release](PUBLISHING.md) have separate review and publication steps.
 
 ## 2. The pipeline
 
@@ -39,9 +35,9 @@ Current scale:
 | 3. Assets | thumbnail from the real first run, sample inputs under `input/` | webp conversion + compression, `scripts/sync/generate_workflow_io.py` |
 | 4. Register | index entry + bundle row | edit `templates/index.json`, `bundles.json` |
 | 5. Translate | propagate technical fields, add `title`/`description` per locale | `python3 scripts/sync/sync_data.py --templates-dir templates` |
-| 6. Validate | schema, JSON syntax, file sizes, thumbnails, bundle completeness | `python scripts/validate/validate_templates.py`, `python scripts/sync/sync_bundles.py` |
+| 6. Validate | schema, JSON syntax, file sizes, thumbnails, bundle completeness | `python scripts/validate/validate_templates.py`, `python scripts/sync/sync_bundles.py --check-only` |
 | 7. PR | branch → PR → CI → review | see guardrails below |
-| 8. Ship | merge to `main` creates a GitHub Release; PyPI only on a version-bump PR that carries the `release` label | `.github/workflows/publish.yml` |
+| 8. Ship | ordinary merges update the repository only. A root version bump triggers a GitHub Release and the `release` label requests PyPI publication | `.github/workflows/publish.yml` |
 
 Template-only PRs do **not** bump the root `pyproject.toml` and do **not** regenerate the core
 manifest: CI regenerates the derived index files and commits them back to the PR, while manifest +
@@ -108,10 +104,10 @@ and never in `index.json` — `index.json`'s `models` array is display names for
 
 ## 5. Definition of done
 
-- [ ] the workflow runs end-to-end in a fresh ComfyUI (no custom nodes, models and inputs deleted first) and produces the thumbnail
+- [ ] run in an isolated ComfyUI setup with custom nodes disabled and the documented inputs and models. Preserve the user’s files and compare the result with the cover
 - [ ] filename, `index.json` `name`, thumbnail counter and bundle row all match
 - [ ] locale index files synced and committed (not just `index.json`)
-- [ ] `validate_templates.py` and `sync_bundles.py` both clean
+- [ ] template and thumbnail checks pass, plus `python scripts/sync/sync_bundles.py --check-only`
 - [ ] thumbnail is webp, reasonably sized, English text only if it has text at all
 - [ ] PR description says what changed and links the request it came from
 
@@ -130,22 +126,28 @@ and never in `index.json` — `index.json`'s `models` array is display names for
 
 ## 7. Failure modes we keep hitting
 
-- template added, `bundles.json` not updated → `sync_bundles.py` fails; the template would ship in no wheel
+- template added, `bundles.json` not updated → the bundle assignment check fails; the template would ship in no wheel
 - model URL filename ≠ `widgets_values` filename → download lands under a different name and the node can't resolve it
 - thumbnail not reproducible from the default prompt → nobody can re-shoot or verify it later
 - locale index files forgotten → the template is missing for zh/ja/ko users
 - custom nodes left enabled during export → metadata pins a node version no one else has
 - renaming touches files + index + bundles + translations at once → always its own PR
 
-## 8. Not documented yet
+## 8. Reviewer checklist
 
-- an intake form or checklist for whoever requests a template (partner, marketing, docs), so the
-  request arrives with the workflow, models, thumbnail source and copy
-- a review rubric beyond "test it as a new user": what a reviewer actually looks at, and in what order
-- a visual spec for thumbnails (resolution, frame choice, text overlay, brand logos) that a designer can follow
-  without the template owner next to them
+1. Check the diff for unrelated files, embargoed content, accidental renames and version changes.
+2. Follow the PR reproduction steps in an isolated setup. Check the sample inputs,
+   model links and default output against the author's preview.
+3. Review the picker card, [cover](../.claude/skills/managing-templates/references/thumbnails.md),
+   category and locales. Check CI on the current commit before approving.
+4. For CCC changes, [verify the draft and PR writeback](../README.md#how-a-change-reaches-ccc).
+   Report skipped UIDs or partial saves to the maintainer before retrying.
+
+See the [contributor checklist](../README.md#choose-a-task) for what to request.
+
+## 9. Open questions
+
 - per-template effort estimate, so the work can be planned and delegated by time rather than by vibe
-- the Model Hub migration: template editing is expected to move there; today the repo is still the source of truth
 - where weights should live (a `Comfy-Org/*` repackaged mirror vs the vendor's own repo) is convention, not a written rule
 - `hash`/`hash_type` are never verified by CI, so a stale hash ships silently
 - ModelScope / regional mirror conventions are not documented anywhere in the repo
