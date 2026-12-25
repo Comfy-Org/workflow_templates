@@ -1,0 +1,3453 @@
+{
+  "id": "7a29db7c-a260-483f-a4cb-efc48ffa879a",
+  "revision": 0,
+  "last_node_id": 102,
+  "last_link_id": 92,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        120
+      ],
+      "size": [
+        380,
+        520
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2,
+            3
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "brass_diving_helmet.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "brass_diving_helmet.png",
+        "upload": "image"
+      },
+      "order": 0
+    },
+    {
+      "id": 2,
+      "type": "LoadBackgroundRemovalModel",
+      "pos": [
+        530,
+        120
+      ],
+      "size": [
+        320,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadBackgroundRemovalModel",
+        "models": [
+          {
+            "name": "birefnet_v2_hrsod_bf16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_hrsod_bf16.safetensors",
+            "directory": "background_removal"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "bg_model",
+          "type": "BACKGROUND_REMOVAL",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "widgets_values": [
+        "birefnet_v2_hrsod_bf16.safetensors"
+      ],
+      "widgets_values_named": {
+        "bg_removal_name": "birefnet_v2_hrsod_bf16.safetensors"
+      },
+      "order": 1
+    },
+    {
+      "id": 3,
+      "type": "RemoveBackground",
+      "pos": [
+        530,
+        240
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RemoveBackground"
+      },
+      "inputs": [
+        {
+          "name": "bg_removal_model",
+          "type": "BACKGROUND_REMOVAL",
+          "link": 1
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "widgets_values": [
+        1024
+      ],
+      "widgets_values_named": {
+        "resolution": 1024
+      },
+      "order": 2
+    },
+    {
+      "id": 4,
+      "type": "ImageCropToMask",
+      "pos": [
+        1000,
+        120
+      ],
+      "size": [
+        380,
+        260
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ImageCropToMask"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            6,
+            9,
+            33
+          ]
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "links": [
+            32,
+            46
+          ]
+        }
+      ],
+      "widgets_values": [
+        1024,
+        1024,
+        1.1,
+        0,
+        "#000000"
+      ],
+      "widgets_values_named": {
+        "width": 1024,
+        "height": 1024,
+        "pad_factor": 1.1,
+        "grow_mask": 0,
+        "background": "#000000"
+      },
+      "order": 3
+    },
+    {
+      "id": 5,
+      "type": "LoadMoGeModel",
+      "pos": [
+        530,
+        370
+      ],
+      "size": [
+        320,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadMoGeModel",
+        "models": [
+          {
+            "name": "moge_2_vitl_normal_fp16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors",
+            "directory": "geometry_estimation"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MOGE_MODEL",
+          "type": "MOGE_MODEL",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "widgets_values": [
+        "moge_2_vitl_normal_fp16.safetensors"
+      ],
+      "widgets_values_named": {
+        "model_name": "moge_2_vitl_normal_fp16.safetensors"
+      },
+      "order": 4
+    },
+    {
+      "id": 6,
+      "type": "MoGeInference",
+      "pos": [
+        530,
+        490
+      ],
+      "size": [
+        320,
+        220
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MoGeInference"
+      },
+      "inputs": [
+        {
+          "name": "moge_model",
+          "type": "MOGE_MODEL",
+          "link": 5
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "moge_geometry",
+          "type": "MOGE_GEOMETRY",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "widgets_values": [
+        9,
+        0,
+        4,
+        true,
+        true,
+        3
+      ],
+      "widgets_values_named": {
+        "resolution_level": 9,
+        "fov_x_degrees": 0,
+        "batch_size": 4,
+        "force_projection": true,
+        "apply_mask": true,
+        "refine_steps": 3
+      },
+      "order": 5
+    },
+    {
+      "id": 7,
+      "type": "MoGeGeometryToFOV",
+      "pos": [
+        530,
+        740
+      ],
+      "size": [
+        320,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MoGeGeometryToFOV"
+      },
+      "inputs": [
+        {
+          "name": "moge_geometry",
+          "type": "MOGE_GEOMETRY",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "fov",
+          "type": "FLOAT",
+          "links": [
+            79
+          ]
+        },
+        {
+          "name": "focal_pixels",
+          "type": "FLOAT",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "horizontal",
+        "degrees"
+      ],
+      "widgets_values_named": {
+        "axis": "horizontal",
+        "unit": "degrees"
+      },
+      "order": 6
+    },
+    {
+      "id": 8,
+      "type": "CLIPVisionLoader",
+      "pos": [
+        1530,
+        120
+      ],
+      "size": [
+        380,
+        80
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPVisionLoader",
+        "models": [
+          {
+            "name": "dino_v3_L_naf_fp32.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors",
+            "directory": "clip_vision"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP_VISION",
+          "type": "CLIP_VISION",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "widgets_values": [
+        "dino_v3_L_naf_fp32.safetensors"
+      ],
+      "widgets_values_named": {
+        "clip_name": "dino_v3_L_naf_fp32.safetensors"
+      },
+      "order": 7
+    },
+    {
+      "id": 9,
+      "type": "UNETLoader",
+      "pos": [
+        1530,
+        230
+      ],
+      "size": [
+        380,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "models": [
+          {
+            "name": "sdforcer_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/SDForcer/resolve/main/diffusion_models/sdforcer_int8_convrot.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            10,
+            13
+          ]
+        }
+      ],
+      "widgets_values": [
+        "sdforcer_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "sdforcer_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "order": 8
+    },
+    {
+      "id": 10,
+      "type": "VAELoader",
+      "pos": [
+        1530,
+        370
+      ],
+      "size": [
+        380,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "models": [
+          {
+            "name": "sdforcer_shape_vae_fp16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/SDForcer/resolve/main/vae/sdforcer_shape_vae_fp16.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            17,
+            25,
+            27
+          ]
+        }
+      ],
+      "widgets_values": [
+        "sdforcer_shape_vae_fp16.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "sdforcer_shape_vae_fp16.safetensors"
+      },
+      "order": 9
+    },
+    {
+      "id": 11,
+      "type": "Pixal3DConditioning",
+      "pos": [
+        1530,
+        490
+      ],
+      "size": [
+        380,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Pixal3DConditioning"
+      },
+      "inputs": [
+        {
+          "name": "clip_vision_model",
+          "type": "CLIP_VISION",
+          "link": 8
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "camera_angle_x",
+          "type": "FLOAT",
+          "widget": {
+            "name": "camera_angle_x"
+          },
+          "link": 79
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            18,
+            64
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            19,
+            65
+          ]
+        }
+      ],
+      "widgets_values": [
+        20
+      ],
+      "widgets_values_named": {
+        "camera_angle_x": 20
+      },
+      "order": 10
+    },
+    {
+      "id": 12,
+      "type": "EmptyTrellis2LatentStructure",
+      "pos": [
+        1530,
+        650
+      ],
+      "size": [
+        380,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "EmptyTrellis2LatentStructure"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            66
+          ]
+        }
+      ],
+      "widgets_values": [
+        1
+      ],
+      "widgets_values_named": {
+        "batch_size": 1
+      },
+      "order": 11
+    },
+    {
+      "id": 13,
+      "type": "CFGOverride",
+      "pos": [
+        2060,
+        120
+      ],
+      "size": [
+        340,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CFGOverride"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "widgets_values": [
+        1,
+        0.667,
+        1
+      ],
+      "widgets_values_named": {
+        "cfg": 1,
+        "start_percent": 0.667,
+        "end_percent": 1
+      },
+      "order": 12
+    },
+    {
+      "id": 14,
+      "type": "RescaleCFG",
+      "pos": [
+        2060,
+        280
+      ],
+      "size": [
+        340,
+        80
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RescaleCFG"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "widgets_values": [
+        0.7
+      ],
+      "widgets_values_named": {
+        "multiplier": 0.7
+      },
+      "order": 13
+    },
+    {
+      "id": 15,
+      "type": "ModelSamplingSD3",
+      "pos": [
+        2060,
+        390
+      ],
+      "size": [
+        340,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ModelSamplingSD3"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "widgets_values": [
+        5
+      ],
+      "widgets_values_named": {
+        "shift": 5
+      },
+      "order": 14
+    },
+    {
+      "id": 16,
+      "type": "CFGOverride",
+      "pos": [
+        2060,
+        510
+      ],
+      "size": [
+        340,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CFGOverride"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "widgets_values": [
+        1,
+        0.769,
+        1
+      ],
+      "widgets_values_named": {
+        "cfg": 1,
+        "start_percent": 0.769,
+        "end_percent": 1
+      },
+      "order": 15
+    },
+    {
+      "id": 17,
+      "type": "RescaleCFG",
+      "pos": [
+        2060,
+        670
+      ],
+      "size": [
+        340,
+        80
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RescaleCFG"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            21,
+            84
+          ]
+        }
+      ],
+      "widgets_values": [
+        0.5
+      ],
+      "widgets_values_named": {
+        "multiplier": 0.5
+      },
+      "order": 16
+    },
+    {
+      "id": 18,
+      "type": "KSampler",
+      "pos": [
+        2550,
+        120
+      ],
+      "size": [
+        300,
+        300
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 15
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 64
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 65
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 66
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "title": "KSampler (structure)",
+      "widgets_values": [
+        57,
+        "fixed",
+        12,
+        7.5,
+        "euler",
+        "normal",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 57,
+        "control_after_generate": "fixed",
+        "steps": 12,
+        "cfg": 7.5,
+        "sampler_name": "euler",
+        "scheduler": "normal",
+        "denoise": 1
+      },
+      "order": 17
+    },
+    {
+      "id": 19,
+      "type": "VaeDecodeStructureTrellis2",
+      "pos": [
+        2550,
+        450
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VaeDecodeStructureTrellis2"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 16
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "voxel",
+          "type": "VOXEL",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "widgets_values": [
+        "32"
+      ],
+      "widgets_values_named": {
+        "resolution": "32"
+      },
+      "order": 18
+    },
+    {
+      "id": 20,
+      "type": "Trellis2ShapeStage",
+      "pos": [
+        2550,
+        570
+      ],
+      "size": [
+        300,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Trellis2ShapeStage"
+      },
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 18
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 19
+        },
+        {
+          "name": "voxel",
+          "type": "VOXEL",
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            22,
+            67
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            23,
+            68
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            69
+          ]
+        }
+      ],
+      "order": 19
+    },
+    {
+      "id": 21,
+      "type": "KSampler",
+      "pos": [
+        2550,
+        710
+      ],
+      "size": [
+        300,
+        300
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 21
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 67
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 68
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 69
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "title": "KSampler (shape 512)",
+      "widgets_values": [
+        42,
+        "fixed",
+        20,
+        7.5,
+        "euler",
+        "normal",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 42,
+        "control_after_generate": "fixed",
+        "steps": 20,
+        "cfg": 7.5,
+        "sampler_name": "euler",
+        "scheduler": "normal",
+        "denoise": 1
+      },
+      "order": 20
+    },
+    {
+      "id": 22,
+      "type": "Trellis2UpsampleStage",
+      "pos": [
+        3000,
+        120
+      ],
+      "size": [
+        300,
+        130
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Trellis2UpsampleStage"
+      },
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 22
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 23
+        },
+        {
+          "name": "shape_latent",
+          "type": "LATENT",
+          "link": 24
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            28,
+            70
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            29,
+            71
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            72
+          ]
+        }
+      ],
+      "widgets_values": [
+        1536
+      ],
+      "widgets_values_named": {
+        "target_resolution": 1536
+      },
+      "order": 21
+    },
+    {
+      "id": 23,
+      "type": "KSampler",
+      "pos": [
+        3000,
+        280
+      ],
+      "size": [
+        300,
+        300
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 85
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 70
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 71
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 72
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            26,
+            30
+          ]
+        }
+      ],
+      "title": "KSampler (shape 1536)",
+      "widgets_values": [
+        42,
+        "fixed",
+        20,
+        7.5,
+        "euler",
+        "normal",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 42,
+        "control_after_generate": "fixed",
+        "steps": 20,
+        "cfg": 7.5,
+        "sampler_name": "euler",
+        "scheduler": "normal",
+        "denoise": 1
+      },
+      "order": 22
+    },
+    {
+      "id": 24,
+      "type": "VaeDecodeShapeTrellis",
+      "pos": [
+        3000,
+        610
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VaeDecodeShapeTrellis"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 26
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            41,
+            63
+          ]
+        },
+        {
+          "name": "shape_subdivides",
+          "type": "SHAPE_SUBDIVIDES",
+          "links": [
+            49,
+            50
+          ]
+        }
+      ],
+      "order": 23
+    },
+    {
+      "id": 25,
+      "type": "VAELoader",
+      "pos": [
+        4470,
+        120
+      ],
+      "size": [
+        380,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "models": [
+          {
+            "name": "trellis_2_texture_vae_encdec_bf16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/SDForcer/resolve/main/vae/trellis_2_texture_vae_encdec_bf16.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            42,
+            82,
+            83
+          ]
+        }
+      ],
+      "widgets_values": [
+        "trellis_2_texture_vae_encdec_bf16.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "trellis_2_texture_vae_encdec_bf16.safetensors"
+      },
+      "color": "#322",
+      "bgcolor": "#533",
+      "order": 24
+    },
+    {
+      "id": 26,
+      "type": "Trellis2TextureStage",
+      "pos": [
+        4470,
+        240
+      ],
+      "size": [
+        300,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Trellis2TextureStage"
+      },
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 28
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 29
+        },
+        {
+          "name": "shape_latent",
+          "type": "LATENT",
+          "link": 30
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            38
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            39
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            40
+          ]
+        }
+      ],
+      "order": 25
+    },
+    {
+      "id": 27,
+      "type": "UNETLoader",
+      "pos": [
+        3450,
+        120
+      ],
+      "size": [
+        380,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "models": [
+          {
+            "name": "qwen_image_2.1_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/SDForcer/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            31
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen_image_2.1_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "order": 26
+    },
+    {
+      "id": 28,
+      "type": "CLIPLoader",
+      "pos": [
+        3450,
+        260
+      ],
+      "size": [
+        380,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "models": [
+          {
+            "name": "qwen3vl_8b_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/SDForcer/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+            "directory": "text_encoders"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            60
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen3vl_8b_int8_convrot.safetensors",
+        "qwen_image",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+        "type": "qwen_image",
+        "device": "default"
+      },
+      "order": 27
+    },
+    {
+      "id": 29,
+      "type": "VAELoader",
+      "pos": [
+        3450,
+        400
+      ],
+      "size": [
+        380,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "models": [
+          {
+            "name": "qwen_image_2.1_vae_bf16.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/SDForcer/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
+            "directory": "vae"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            37,
+            62
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen_image_2.1_vae_bf16.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+      },
+      "order": 28
+    },
+    {
+      "id": 30,
+      "type": "LoraLoaderModelOnly",
+      "pos": [
+        3450,
+        520
+      ],
+      "size": [
+        380,
+        90
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoraLoaderModelOnly",
+        "models": [
+          {
+            "name": "supratex_material_lora.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/SDForcer/resolve/main/loras/supratex_material_lora.safetensors",
+            "directory": "loras"
+          }
+        ]
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 31
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            35
+          ]
+        }
+      ],
+      "widgets_values": [
+        "supratex_material_lora.safetensors",
+        1
+      ],
+      "widgets_values_named": {
+        "lora_name": "supratex_material_lora.safetensors",
+        "strength_model": 1
+      },
+      "order": 29
+    },
+    {
+      "id": 31,
+      "type": "InvertMask",
+      "pos": [
+        3450,
+        640
+      ],
+      "size": [
+        300,
+        60
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "InvertMask"
+      },
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 32
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            34
+          ]
+        }
+      ],
+      "order": 30
+    },
+    {
+      "id": 32,
+      "type": "JoinImageWithAlpha",
+      "pos": [
+        3450,
+        730
+      ],
+      "size": [
+        340,
+        80
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "JoinImageWithAlpha"
+      },
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 33
+        },
+        {
+          "name": "alpha",
+          "type": "MASK",
+          "link": 34
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            61
+          ]
+        }
+      ],
+      "order": 31
+    },
+    {
+      "id": 33,
+      "type": "TextEncodeQwenImage21",
+      "pos": [
+        3450,
+        840
+      ],
+      "size": [
+        420,
+        420
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "TextEncodeQwenImage21"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 60
+        },
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "images.image_1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 61
+        },
+        {
+          "name": "images.image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "vae",
+          "shape": 7,
+          "type": "VAE",
+          "link": 62
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            73
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            74
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            75
+          ]
+        }
+      ],
+      "title": "Text Encode Qwen Image 2.1 (materials)",
+      "widgets_values": [
+        "Generate aligned albedo and metallic/roughness material maps for the object in the input image. Pack MRA with red=metallic, green=roughness, and blue=constant one placeholder. No observed ambient occlusion is available.",
+        "",
+        1024,
+        2
+      ],
+      "widgets_values_named": {
+        "prompt": "Generate aligned albedo and metallic/roughness material maps for the object in the input image. Pack MRA with red=metallic, green=roughness, and blue=constant one placeholder. No observed ambient occlusion is available.",
+        "negative_prompt": "",
+        "resolution": 1024,
+        "targets": 2
+      },
+      "order": 32
+    },
+    {
+      "id": 34,
+      "type": "KSampler",
+      "pos": [
+        4020,
+        120
+      ],
+      "size": [
+        300,
+        300
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 35
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 73
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 74
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 75
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            36
+          ]
+        }
+      ],
+      "title": "KSampler (materials)",
+      "widgets_values": [
+        0,
+        "fixed",
+        1,
+        1,
+        "euler",
+        "simple",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 0,
+        "control_after_generate": "fixed",
+        "steps": 1,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1
+      },
+      "order": 33
+    },
+    {
+      "id": 35,
+      "type": "SupraTexMaterialDecode",
+      "pos": [
+        4020,
+        450
+      ],
+      "size": [
+        300,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SupraTexMaterialDecode"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 36
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 37
+        }
+      ],
+      "outputs": [
+        {
+          "name": "albedo",
+          "type": "IMAGE",
+          "links": [
+            43
+          ]
+        },
+        {
+          "name": "metallic",
+          "type": "IMAGE",
+          "links": [
+            44
+          ]
+        },
+        {
+          "name": "roughness",
+          "type": "IMAGE",
+          "links": [
+            45
+          ]
+        }
+      ],
+      "order": 34
+    },
+    {
+      "id": 36,
+      "type": "Trellis2TextureGuide",
+      "pos": [
+        4470,
+        380
+      ],
+      "size": [
+        360,
+        340
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Trellis2TextureGuide"
+      },
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 38
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 39
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 40
+        },
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 41
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 42
+        },
+        {
+          "name": "albedo",
+          "type": "IMAGE",
+          "link": 43
+        },
+        {
+          "name": "metallic",
+          "type": "IMAGE",
+          "link": 44
+        },
+        {
+          "name": "roughness",
+          "type": "IMAGE",
+          "link": 45
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 46
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            47,
+            89
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            90
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            91
+          ]
+        }
+      ],
+      "widgets_values": [
+        2,
+        3
+      ],
+      "widgets_values_named": {
+        "rays_per_pixel": 2,
+        "shell_voxels": 3
+      },
+      "order": 35
+    },
+    {
+      "id": 37,
+      "type": "KSampler",
+      "pos": [
+        4470,
+        750
+      ],
+      "size": [
+        300,
+        300
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 86
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 89
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 90
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 91
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            48
+          ]
+        }
+      ],
+      "title": "KSampler (texture)",
+      "widgets_values": [
+        0,
+        "fixed",
+        20,
+        1,
+        "euler",
+        "normal",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 0,
+        "control_after_generate": "fixed",
+        "steps": 20,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "normal",
+        "denoise": 1
+      },
+      "order": 36
+    },
+    {
+      "id": 38,
+      "type": "Trellis2TextureGuideReencode",
+      "pos": [
+        4470,
+        1080
+      ],
+      "size": [
+        340,
+        160
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Trellis2TextureGuideReencode"
+      },
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 47
+        },
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 48
+        },
+        {
+          "name": "shape_subdivides",
+          "type": "SHAPE_SUBDIVIDES",
+          "link": 49
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 82
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            92
+          ]
+        }
+      ],
+      "widgets_values": [
+        3
+      ],
+      "widgets_values_named": {
+        "reencode_rounds": 3
+      },
+      "order": 37
+    },
+    {
+      "id": 39,
+      "type": "VaeDecodeTextureTrellis",
+      "pos": [
+        4470,
+        1270
+      ],
+      "size": [
+        300,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VaeDecodeTextureTrellis"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 92
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 83
+        },
+        {
+          "name": "shape_subdivides",
+          "type": "SHAPE_SUBDIVIDES",
+          "link": 50
+        }
+      ],
+      "outputs": [
+        {
+          "name": "voxel_colors",
+          "type": "VOXEL",
+          "links": [
+            53
+          ]
+        }
+      ],
+      "order": 38
+    },
+    {
+      "id": 40,
+      "type": "RemeshMesh",
+      "pos": [
+        5000,
+        120
+      ],
+      "size": [
+        360,
+        380
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RemeshMesh"
+      },
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 63
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            55,
+            76,
+            78
+          ]
+        }
+      ],
+      "widgets_values": [
+        1536,
+        "solid",
+        20,
+        false,
+        1,
+        0,
+        false,
+        4,
+        0,
+        20000000
+      ],
+      "widgets_values_named": {
+        "resolution": 1536,
+        "sign_mode": "solid",
+        "sign_mode.fill": 20,
+        "sign_mode.qef": false,
+        "band": 1,
+        "project_back": 0,
+        "fix_poles": false,
+        "smooth_iters": 4,
+        "drop_small_components": 0,
+        "precluster_max_verts": 20000000
+      },
+      "order": 39
+    },
+    {
+      "id": 41,
+      "type": "DecimateMesh",
+      "pos": [
+        5000,
+        530
+      ],
+      "size": [
+        360,
+        110
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "DecimateMesh"
+      },
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 78
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            51,
+            80
+          ]
+        }
+      ],
+      "widgets_values": [
+        1000000,
+        "midpoint"
+      ],
+      "widgets_values_named": {
+        "target_face_count": 1000000,
+        "placement_mode": "midpoint"
+      },
+      "order": 40
+    },
+    {
+      "id": 42,
+      "type": "UnwrapMesh",
+      "pos": [
+        5000,
+        670
+      ],
+      "size": [
+        360,
+        260
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "UnwrapMesh"
+      },
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 51
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            52,
+            54,
+            56
+          ]
+        }
+      ],
+      "widgets_values": [
+        "pec",
+        4096,
+        1,
+        0
+      ],
+      "widgets_values_named": {
+        "segmenter": "pec",
+        "resolution": 4096,
+        "padding": 1,
+        "weld_distance": 0
+      },
+      "order": 41
+    },
+    {
+      "id": 43,
+      "type": "BakeTextureFromVoxel",
+      "pos": [
+        5000,
+        960
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "BakeTextureFromVoxel"
+      },
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 52
+        },
+        {
+          "name": "voxel_colors",
+          "type": "VOXEL",
+          "link": 53
+        },
+        {
+          "name": "reference_mesh",
+          "shape": 7,
+          "type": "MESH",
+          "link": 76
+        }
+      ],
+      "outputs": [
+        {
+          "name": "base_color",
+          "type": "IMAGE",
+          "links": [
+            57
+          ]
+        },
+        {
+          "name": "metallic",
+          "type": "IMAGE",
+          "links": [
+            58
+          ]
+        },
+        {
+          "name": "roughness",
+          "type": "IMAGE",
+          "links": [
+            59
+          ]
+        }
+      ],
+      "widgets_values": [
+        4096
+      ],
+      "widgets_values_named": {
+        "texture_size": 4096
+      },
+      "order": 42
+    },
+    {
+      "id": 44,
+      "type": "BakeNormalMapFromMesh",
+      "pos": [
+        5000,
+        1130
+      ],
+      "size": [
+        360,
+        170
+      ],
+      "flags": {},
+      "mode": 4,
+      "properties": {
+        "Node name for S&R": "BakeNormalMapFromMesh"
+      },
+      "inputs": [
+        {
+          "name": "low_poly",
+          "type": "MESH",
+          "link": 54
+        },
+        {
+          "name": "high_poly",
+          "type": "MESH",
+          "link": 55
+        }
+      ],
+      "outputs": [
+        {
+          "name": "normal_map",
+          "type": "IMAGE",
+          "links": [
+            77
+          ]
+        }
+      ],
+      "widgets_values": [
+        4096,
+        0.01,
+        true
+      ],
+      "widgets_values_named": {
+        "resolution": 4096,
+        "cage_distance": 0.01,
+        "ignore_backfaces": true
+      },
+      "order": 43
+    },
+    {
+      "id": 45,
+      "type": "ApplyTextureToMesh",
+      "pos": [
+        5000,
+        1330
+      ],
+      "size": [
+        360,
+        190
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ApplyTextureToMesh"
+      },
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 56
+        },
+        {
+          "name": "base_color",
+          "type": "IMAGE",
+          "link": 57
+        },
+        {
+          "name": "metallic",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 58
+        },
+        {
+          "name": "roughness",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 59
+        },
+        {
+          "name": "occlusion",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "normal_map",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 77
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            87
+          ]
+        }
+      ],
+      "order": 44
+    },
+    {
+      "id": 46,
+      "type": "SaveGLB",
+      "pos": [
+        5510,
+        120
+      ],
+      "size": [
+        420,
+        460
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveGLB"
+      },
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 88
+        }
+      ],
+      "outputs": [],
+      "widgets_values": [
+        "3d/3d_sdforcer_image_to_model",
+        ""
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/3d_sdforcer_image_to_model",
+        "image": ""
+      },
+      "order": 45
+    },
+    {
+      "id": 47,
+      "type": "Preview3DAdvanced",
+      "pos": [
+        5510,
+        610
+      ],
+      "size": [
+        420,
+        560
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "Preview3DAdvanced"
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_FBX,FILE_3D_OBJ,FILE_3D_STL,FILE_3D_USDZ,FILE_3D",
+          "link": 81
+        },
+        {
+          "name": "model_3d_info",
+          "shape": 7,
+          "type": "LOAD3D_MODEL_INFO",
+          "link": null
+        },
+        {
+          "name": "camera_info",
+          "shape": 7,
+          "type": "LOAD3D_CAMERA",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": []
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": []
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": []
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "viewport_state": "",
+        "width": 1024,
+        "height": 1024
+      },
+      "order": 46
+    },
+    {
+      "id": 48,
+      "type": "MeshToFile3D",
+      "pos": [
+        5000,
+        1660
+      ],
+      "size": [
+        300,
+        70
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MeshToFile3D"
+      },
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 80
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB",
+          "links": [
+            81
+          ]
+        }
+      ],
+      "order": 47
+    },
+    {
+      "id": 49,
+      "type": "ModelAttentionBackend",
+      "pos": [
+        2060,
+        780
+      ],
+      "size": [
+        340,
+        80
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ModelAttentionBackend"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 84
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "links": [
+            85,
+            86
+          ]
+        }
+      ],
+      "widgets_values": [
+        "comfy kitchen attention"
+      ],
+      "widgets_values_named": {
+        "attention": "comfy kitchen attention"
+      },
+      "order": 48
+    },
+    {
+      "id": 50,
+      "type": "MeshSmoothNormals",
+      "pos": [
+        5000,
+        1550
+      ],
+      "size": [
+        360,
+        80
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MeshSmoothNormals"
+      },
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "link": 87
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "MESH",
+          "links": [
+            88
+          ]
+        }
+      ],
+      "widgets_values": [
+        180
+      ],
+      "widgets_values_named": {
+        "crease_angle": 180
+      },
+      "order": 49
+    },
+    {
+      "id": 101,
+      "type": "MarkdownNote",
+      "title": "About this workflow",
+      "pos": [
+        -640,
+        120
+      ],
+      "size": [
+        540,
+        520
+      ],
+      "flags": {},
+      "mode": 0,
+      "color": "#222",
+      "bgcolor": "#000",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "# SDForcer: Image to 3D\n\n## Input Asset\n\n- [brass_diving_helmet.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/brass_diving_helmet.png)\n\n## About this workflow\n\nSDForcer reconstructs a textured 3D model from a single image. It shares the TRELLIS.2 and Pixal3D pipeline: BiRefNet removes the background, MoGe estimates the camera field of view, and DINOv3 features condition the SDForcer shape stages. On top of that, SUPRA-Tex reads the materials of your photo with Qwen-Image-2.1, and the Texture Guide projects them onto the side of the mesh the photo shows.\n\n1. Drop your photo on **Load Image**: one object, whole and centered. Background removal and cropping run automatically.\n2. Run the workflow. Shape is sampled at 512 and refined at 1536, the material maps are generated with the SUPRA-Tex LoRA, and the TRELLIS.2 texture is sampled with those materials as a guide.\n3. Inspect the result in **Preview 3D** and open the GLB saved next to it. Remeshing, decimation, UV unwrap and texture baking are already applied.\n4. If the texture matches the photo loosely, raise `rays_per_pixel` on **Trellis2 Texture Guide**; 2 traces more rays per pixel and catches finer surface detail at 1536.\n"
+      ],
+      "widgets_values_named": {
+        "text": "# SDForcer: Image to 3D\n\n## Input Asset\n\n- [brass_diving_helmet.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/brass_diving_helmet.png)\n\n## About this workflow\n\nSDForcer reconstructs a textured 3D model from a single image. It shares the TRELLIS.2 and Pixal3D pipeline: BiRefNet removes the background, MoGe estimates the camera field of view, and DINOv3 features condition the SDForcer shape stages. On top of that, SUPRA-Tex reads the materials of your photo with Qwen-Image-2.1, and the Texture Guide projects them onto the side of the mesh the photo shows.\n\n1. Drop your photo on **Load Image**: one object, whole and centered. Background removal and cropping run automatically.\n2. Run the workflow. Shape is sampled at 512 and refined at 1536, the material maps are generated with the SUPRA-Tex LoRA, and the TRELLIS.2 texture is sampled with those materials as a guide.\n3. Inspect the result in **Preview 3D** and open the GLB saved next to it. Remeshing, decimation, UV unwrap and texture baking are already applied.\n4. If the texture matches the photo loosely, raise `rays_per_pixel` on **Trellis2 Texture Guide**; 2 traces more rays per pixel and catches finer surface detail at 1536.\n"
+      },
+      "inputs": [],
+      "outputs": [],
+      "order": 50
+    },
+    {
+      "id": 102,
+      "type": "MarkdownNote",
+      "title": "Model links",
+      "pos": [
+        -640,
+        680
+      ],
+      "size": [
+        540,
+        700
+      ],
+      "flags": {},
+      "mode": 0,
+      "color": "#222",
+      "bgcolor": "#000",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "## Model Links\n\n[Comfy-Org/SDForcer](https://huggingface.co/Comfy-Org/SDForcer) · [Comfy-Org/BiRefNet-v2](https://huggingface.co/Comfy-Org/BiRefNet-v2) · [Comfy-Org/MoGe](https://huggingface.co/Comfy-Org/MoGe) · [Comfy-Org/Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D)\n\n- [birefnet_v2_hrsod_bf16.safetensors](https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_hrsod_bf16.safetensors) (624.8 MB)\n- [moge_2_vitl_normal_fp16.safetensors](https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors) (661.9 MB)\n- [dino_v3_L_naf_fp32.safetensors](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors) (1.22 GB)\n- [sdforcer_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/diffusion_models/sdforcer_int8_convrot.safetensors) (5.70 GB)\n- [sdforcer_shape_vae_fp16.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/vae/sdforcer_shape_vae_fp16.safetensors) (1.10 GB)\n- [qwen_image_2.1_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors) (7.26 GB)\n- [qwen3vl_8b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors) (9.35 GB)\n- [qwen_image_2.1_vae_bf16.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors) (675.5 MB)\n- [supratex_material_lora.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/loras/supratex_material_lora.safetensors) (134.3 MB)\n- [trellis_2_texture_vae_encdec_bf16.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/vae/trellis_2_texture_vae_encdec_bf16.safetensors) (1.66 GB)\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n└── 📂 models/\n    ├── 📂 background_removal/\n    │   └── birefnet_v2_hrsod_bf16.safetensors\n    ├── 📂 clip_vision/\n    │   └── dino_v3_L_naf_fp32.safetensors\n    ├── 📂 diffusion_models/\n    │   ├── sdforcer_int8_convrot.safetensors\n    │   └── qwen_image_2.1_int8_convrot.safetensors\n    ├── 📂 geometry_estimation/\n    │   └── moge_2_vitl_normal_fp16.safetensors\n    ├── 📂 loras/\n    │   └── supratex_material_lora.safetensors\n    ├── 📂 text_encoders/\n    │   └── qwen3vl_8b_int8_convrot.safetensors\n    └── 📂 vae/\n        ├── sdforcer_shape_vae_fp16.safetensors\n        ├── trellis_2_texture_vae_encdec_bf16.safetensors\n        └── qwen_image_2.1_vae_bf16.safetensors\n```\n\nThe texture VAE must include its encoder, because the Texture Guide encodes the projected materials with it. Use `trellis_2_texture_vae_encdec_bf16.safetensors`; the older decoder-only `trellis_2_texture_vae_bf16.safetensors` raises an error in the guide nodes.\n\n## Report Issue\n\n[Report a template issue](https://github.com/Comfy-Org/workflow_templates/issues/new/choose)\n"
+      ],
+      "widgets_values_named": {
+        "text": "## Model Links\n\n[Comfy-Org/SDForcer](https://huggingface.co/Comfy-Org/SDForcer) · [Comfy-Org/BiRefNet-v2](https://huggingface.co/Comfy-Org/BiRefNet-v2) · [Comfy-Org/MoGe](https://huggingface.co/Comfy-Org/MoGe) · [Comfy-Org/Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D)\n\n- [birefnet_v2_hrsod_bf16.safetensors](https://huggingface.co/Comfy-Org/BiRefNet-v2/resolve/main/background_removal/birefnet_v2_hrsod_bf16.safetensors) (624.8 MB)\n- [moge_2_vitl_normal_fp16.safetensors](https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors) (661.9 MB)\n- [dino_v3_L_naf_fp32.safetensors](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors) (1.22 GB)\n- [sdforcer_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/diffusion_models/sdforcer_int8_convrot.safetensors) (5.70 GB)\n- [sdforcer_shape_vae_fp16.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/vae/sdforcer_shape_vae_fp16.safetensors) (1.10 GB)\n- [qwen_image_2.1_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors) (7.26 GB)\n- [qwen3vl_8b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/text_encoders/qwen3vl_8b_int8_convrot.safetensors) (9.35 GB)\n- [qwen_image_2.1_vae_bf16.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors) (675.5 MB)\n- [supratex_material_lora.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/loras/supratex_material_lora.safetensors) (134.3 MB)\n- [trellis_2_texture_vae_encdec_bf16.safetensors](https://huggingface.co/Comfy-Org/SDForcer/resolve/main/vae/trellis_2_texture_vae_encdec_bf16.safetensors) (1.66 GB)\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n└── 📂 models/\n    ├── 📂 background_removal/\n    │   └── birefnet_v2_hrsod_bf16.safetensors\n    ├── 📂 clip_vision/\n    │   └── dino_v3_L_naf_fp32.safetensors\n    ├── 📂 diffusion_models/\n    │   ├── sdforcer_int8_convrot.safetensors\n    │   └── qwen_image_2.1_int8_convrot.safetensors\n    ├── 📂 geometry_estimation/\n    │   └── moge_2_vitl_normal_fp16.safetensors\n    ├── 📂 loras/\n    │   └── supratex_material_lora.safetensors\n    ├── 📂 text_encoders/\n    │   └── qwen3vl_8b_int8_convrot.safetensors\n    └── 📂 vae/\n        ├── sdforcer_shape_vae_fp16.safetensors\n        ├── trellis_2_texture_vae_encdec_bf16.safetensors\n        └── qwen_image_2.1_vae_bf16.safetensors\n```\n\nThe texture VAE must include its encoder, because the Texture Guide encodes the projected materials with it. Use `trellis_2_texture_vae_encdec_bf16.safetensors`; the older decoder-only `trellis_2_texture_vae_bf16.safetensors` raises an error in the guide nodes.\n\n## Report Issue\n\n[Report a template issue](https://github.com/Comfy-Org/workflow_templates/issues/new/choose)\n"
+      },
+      "inputs": [],
+      "outputs": [],
+      "order": 51
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "BACKGROUND_REMOVAL"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      1,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      0,
+      4,
+      1,
+      "MASK"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      0,
+      "MOGE_MODEL"
+    ],
+    [
+      6,
+      4,
+      0,
+      6,
+      1,
+      "IMAGE"
+    ],
+    [
+      7,
+      6,
+      0,
+      7,
+      0,
+      "MOGE_GEOMETRY"
+    ],
+    [
+      8,
+      8,
+      0,
+      11,
+      0,
+      "CLIP_VISION"
+    ],
+    [
+      9,
+      4,
+      0,
+      11,
+      1,
+      "IMAGE"
+    ],
+    [
+      10,
+      9,
+      0,
+      13,
+      0,
+      "MODEL"
+    ],
+    [
+      11,
+      13,
+      0,
+      14,
+      0,
+      "MODEL"
+    ],
+    [
+      12,
+      14,
+      0,
+      15,
+      0,
+      "MODEL"
+    ],
+    [
+      13,
+      9,
+      0,
+      16,
+      0,
+      "MODEL"
+    ],
+    [
+      14,
+      16,
+      0,
+      17,
+      0,
+      "MODEL"
+    ],
+    [
+      15,
+      15,
+      0,
+      18,
+      0,
+      "MODEL"
+    ],
+    [
+      16,
+      18,
+      0,
+      19,
+      0,
+      "LATENT"
+    ],
+    [
+      17,
+      10,
+      0,
+      19,
+      1,
+      "VAE"
+    ],
+    [
+      18,
+      11,
+      0,
+      20,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      19,
+      11,
+      1,
+      20,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      20,
+      19,
+      0,
+      20,
+      2,
+      "VOXEL"
+    ],
+    [
+      21,
+      17,
+      0,
+      21,
+      0,
+      "MODEL"
+    ],
+    [
+      22,
+      20,
+      0,
+      22,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      23,
+      20,
+      1,
+      22,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      24,
+      21,
+      0,
+      22,
+      2,
+      "LATENT"
+    ],
+    [
+      25,
+      10,
+      0,
+      22,
+      3,
+      "VAE"
+    ],
+    [
+      26,
+      23,
+      0,
+      24,
+      0,
+      "LATENT"
+    ],
+    [
+      27,
+      10,
+      0,
+      24,
+      1,
+      "VAE"
+    ],
+    [
+      28,
+      22,
+      0,
+      26,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      29,
+      22,
+      1,
+      26,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      30,
+      23,
+      0,
+      26,
+      2,
+      "LATENT"
+    ],
+    [
+      31,
+      27,
+      0,
+      30,
+      0,
+      "MODEL"
+    ],
+    [
+      32,
+      4,
+      1,
+      31,
+      0,
+      "MASK"
+    ],
+    [
+      33,
+      4,
+      0,
+      32,
+      0,
+      "IMAGE"
+    ],
+    [
+      34,
+      31,
+      0,
+      32,
+      1,
+      "MASK"
+    ],
+    [
+      35,
+      30,
+      0,
+      34,
+      0,
+      "MODEL"
+    ],
+    [
+      36,
+      34,
+      0,
+      35,
+      0,
+      "LATENT"
+    ],
+    [
+      37,
+      29,
+      0,
+      35,
+      1,
+      "VAE"
+    ],
+    [
+      38,
+      26,
+      0,
+      36,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      39,
+      26,
+      1,
+      36,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      40,
+      26,
+      2,
+      36,
+      2,
+      "LATENT"
+    ],
+    [
+      41,
+      24,
+      0,
+      36,
+      3,
+      "MESH"
+    ],
+    [
+      42,
+      25,
+      0,
+      36,
+      4,
+      "VAE"
+    ],
+    [
+      43,
+      35,
+      0,
+      36,
+      5,
+      "IMAGE"
+    ],
+    [
+      44,
+      35,
+      1,
+      36,
+      6,
+      "IMAGE"
+    ],
+    [
+      45,
+      35,
+      2,
+      36,
+      7,
+      "IMAGE"
+    ],
+    [
+      46,
+      4,
+      1,
+      36,
+      8,
+      "MASK"
+    ],
+    [
+      47,
+      36,
+      0,
+      38,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      48,
+      37,
+      0,
+      38,
+      1,
+      "LATENT"
+    ],
+    [
+      49,
+      24,
+      1,
+      38,
+      2,
+      "SHAPE_SUBDIVIDES"
+    ],
+    [
+      50,
+      24,
+      1,
+      39,
+      2,
+      "SHAPE_SUBDIVIDES"
+    ],
+    [
+      51,
+      41,
+      0,
+      42,
+      0,
+      "MESH"
+    ],
+    [
+      52,
+      42,
+      0,
+      43,
+      0,
+      "MESH"
+    ],
+    [
+      53,
+      39,
+      0,
+      43,
+      1,
+      "VOXEL"
+    ],
+    [
+      54,
+      42,
+      0,
+      44,
+      0,
+      "MESH"
+    ],
+    [
+      55,
+      40,
+      0,
+      44,
+      1,
+      "MESH"
+    ],
+    [
+      56,
+      42,
+      0,
+      45,
+      0,
+      "MESH"
+    ],
+    [
+      57,
+      43,
+      0,
+      45,
+      1,
+      "IMAGE"
+    ],
+    [
+      58,
+      43,
+      1,
+      45,
+      2,
+      "IMAGE"
+    ],
+    [
+      59,
+      43,
+      2,
+      45,
+      3,
+      "IMAGE"
+    ],
+    [
+      60,
+      28,
+      0,
+      33,
+      0,
+      "CLIP"
+    ],
+    [
+      61,
+      32,
+      0,
+      33,
+      2,
+      "IMAGE"
+    ],
+    [
+      62,
+      29,
+      0,
+      33,
+      4,
+      "VAE"
+    ],
+    [
+      63,
+      24,
+      0,
+      40,
+      0,
+      "MESH"
+    ],
+    [
+      64,
+      11,
+      0,
+      18,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      65,
+      11,
+      1,
+      18,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      66,
+      12,
+      0,
+      18,
+      3,
+      "LATENT"
+    ],
+    [
+      67,
+      20,
+      0,
+      21,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      68,
+      20,
+      1,
+      21,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      69,
+      20,
+      2,
+      21,
+      3,
+      "LATENT"
+    ],
+    [
+      70,
+      22,
+      0,
+      23,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      71,
+      22,
+      1,
+      23,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      72,
+      22,
+      2,
+      23,
+      3,
+      "LATENT"
+    ],
+    [
+      73,
+      33,
+      0,
+      34,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      74,
+      33,
+      1,
+      34,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      75,
+      33,
+      2,
+      34,
+      3,
+      "LATENT"
+    ],
+    [
+      76,
+      40,
+      0,
+      43,
+      2,
+      "MESH"
+    ],
+    [
+      77,
+      44,
+      0,
+      45,
+      5,
+      "IMAGE"
+    ],
+    [
+      78,
+      40,
+      0,
+      41,
+      0,
+      "MESH"
+    ],
+    [
+      79,
+      7,
+      0,
+      11,
+      2,
+      "FLOAT"
+    ],
+    [
+      80,
+      41,
+      0,
+      48,
+      0,
+      "MESH"
+    ],
+    [
+      81,
+      48,
+      0,
+      47,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      82,
+      25,
+      0,
+      38,
+      3,
+      "VAE"
+    ],
+    [
+      83,
+      25,
+      0,
+      39,
+      1,
+      "VAE"
+    ],
+    [
+      84,
+      17,
+      0,
+      49,
+      0,
+      "MODEL"
+    ],
+    [
+      85,
+      49,
+      0,
+      23,
+      0,
+      "MODEL"
+    ],
+    [
+      86,
+      49,
+      0,
+      37,
+      0,
+      "MODEL"
+    ],
+    [
+      87,
+      45,
+      0,
+      50,
+      0,
+      "MESH"
+    ],
+    [
+      88,
+      50,
+      0,
+      46,
+      0,
+      "MESH"
+    ],
+    [
+      89,
+      36,
+      0,
+      37,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      90,
+      36,
+      1,
+      37,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      91,
+      36,
+      2,
+      37,
+      3,
+      "LATENT"
+    ],
+    [
+      92,
+      38,
+      0,
+      39,
+      0,
+      "LATENT"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Image Pre-Processing",
+      "color": "#3f789e",
+      "flags": {},
+      "bounding": [
+        -30,
+        65,
+        1440,
+        815
+      ]
+    },
+    {
+      "id": 2,
+      "title": "SDForcer Shape",
+      "color": "#3f789e",
+      "flags": {},
+      "bounding": [
+        1500,
+        65,
+        1830,
+        975
+      ]
+    },
+    {
+      "id": 3,
+      "title": "SUPRA-Tex Materials",
+      "color": "#b06634",
+      "flags": {},
+      "bounding": [
+        3420,
+        65,
+        930,
+        1225
+      ]
+    },
+    {
+      "id": 4,
+      "title": "TRELLIS.2 Texture + Texture Guide",
+      "color": "#3f789e",
+      "flags": {},
+      "bounding": [
+        4440,
+        65,
+        440,
+        1345
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Mesh Post-Processing & Export",
+      "color": "#3f789e",
+      "flags": {},
+      "bounding": [
+        4970,
+        65,
+        990,
+        1695
+      ]
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.55,
+      "offset": [
+        700,
+        120
+      ]
+    },
+    "frontendVersion": "1.62.3",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4
+}
