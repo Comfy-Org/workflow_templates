@@ -11,14 +11,20 @@ How this repository turns template changes into **version bumps → PyPI package
 
 | Workflow | Phase | Trigger | What it does |
 |----------|-------|---------|--------------|
-| `version-check.yml` | On the PR | PR touching `templates/**`, `bundles.json`, `blueprints/**`, `pyproject.toml`, version policy files | Syncs manifests, validates bundles, **auto-bumps package versions** (only when root version changed), posts PyPI quota + release-distribution comments, commits changes back to the PR branch |
-| `publish.yml` | After merge | Push to `main` with `pyproject.toml` changes, **or** manual dispatch | Checks the merged PR for the `release` label, runs PyPI quota gate, builds & publishes affected packages in dependency order, **always creates a GitHub Release** |
+| `version-check.yml` | On the PR | PR touching `templates/**`, `bundles.json`, `blueprints/**`, `pyproject.toml`, version policy files | Updates derived indexes and upload data. Only a root version increase triggers package manifest sync, eligible package bumps and release reports. |
+| `publish.yml` | After merge | Push to `main` with `pyproject.toml` changes, **or** manual dispatch | Checks the merged PR for the `release` label, runs PyPI quota gate, builds & publishes affected packages in dependency order, creates a GitHub Release for a changed root version when the publish job runs |
 
 ## Version bump model (how versions move)
 
 - **Root `pyproject.toml`** (the `meta` package) is **manually controlled by the PR author**. CI never auto-bumps it.
-- **Sub-packages** (`core`, `json`, `media_api`, `media_video`, `media_image`, `media_other`, `media_assets_01`, `media_assets_02`, `media_assets_03`, `blueprints`) are **auto-bumped by `ci_version_manager.py`** — but only when the PR author has changed the root version. Frozen packages in `scripts/data/version_policy.json` are skipped.
-- Template-only PRs (root version unchanged): **no version bumps at all** — manifests still get re-synced and committed.
+- **Sub-packages** (`core`, `json`, `media_api`, `media_video`, `media_image`, `media_other`, `media_assets_01`, `media_assets_02`, `media_assets_03`, `media_assets_04`, `blueprints`) are **auto-bumped by `ci_version_manager.py`** — but only when the PR author raises the root version above the base version. Frozen packages in `scripts/data/version_policy.json` are skipped.
+- For ordinary template, archive or MCP changes, keep the root version unchanged.
+  Check assignments with `python scripts/sync/sync_bundles.py --check-only`. CI
+  skips the template package manifest rewrite. Blueprint PRs still need the
+  [dedicated blueprint checks](../importing-subgraphs/SKILL.md).
+- Treat release labeling, workflow approval, merging and recovery publication as
+  separate actions. Proceed only within the release owner's explicit authorization.
+  A green check or a prepared branch does not grant permission.
 
 | PR type | Auto-bump? | PyPI after merge? |
 |---------|-----------|-------------------|
@@ -34,20 +40,20 @@ How this repository turns template changes into **version bumps → PyPI package
 - media packages ← non-JSON template assets (thumbnails, previews, media) mapped via `bundles.json` + `version_policy.json`
 - `core` ← `packages/core/**`
 - `blueprints` ← `blueprints/**`, `blueprints_bundles.json`, blueprint manifest
-- `meta` ← always bumped when any non-meta package is bumped
+- `meta` ← the author sets the root version and CI updates its dependency pins
 
 ## How to make a PyPI release (the happy path)
 
 1. Make your template changes on a branch (follow `managing-templates`).
 2. **Bump the root version** in `pyproject.toml` (e.g. `0.11.48` → `0.11.49`). Semantic `x.y.z` with optional `-prerelease` / `+build` metadata — no `v` prefix, no `1.2` shorthand. This matches the `publish.yml` validator.
 3. Open the PR. `version-check.yml` runs: syncs manifests, auto-bumps affected sub-packages, pins them exactly in root `pyproject.toml`, posts quota + distribution comments, and commits everything back to your branch.
-4. Add the **`release` label** to the PR:
+4. For an authorized PyPI release, set `PR_NUMBER` to the reviewed PR number and add the **`release` label**.
 
    ```bash
-   gh pr edit <PR-NUMBER> --add-label release
+   gh pr edit "$PR_NUMBER" --add-label release
    ```
 
-5. Merge to `main`. `publish.yml` runs: quota gate → builds & publishes sub-packages in dependency order → verifies all meta deps are on PyPI → publishes `meta` → creates GitHub Release with notes.
+5. After required review and authorization, merge to `main`. `publish.yml` runs: quota gate → builds & publishes sub-packages in dependency order → verifies all meta deps are on PyPI → publishes `meta` → creates GitHub Release with notes.
 
 Result: `pip install comfyui-workflow-templates==<version>` works, and the GitHub Release notes show **Published to PyPI**.
 
@@ -55,34 +61,42 @@ Result: `pip install comfyui-workflow-templates==<version>` works, and the GitHu
 
 Same as above but **skip the `release` label**. After merge, `publish.yml` still runs (pyproject.toml changed) but skips PyPI upload and creates the release with notes: **Not published to PyPI**.
 
-Use case: hub-only / cloud-only template updates that don't need pip distribution.
+For a routine content change, leave the version unchanged. No release is needed.
 
-## Force publish / recovery (label was missed, or publish failed)
+## Force publish / recovery
+
+Check the original run, the exact version on PyPI and the release owner's
+authorization for recovery. A failed run may have uploaded some packages.
+Use an existing release tag that resolves to the approved failed run's commit.
+If no such tag exists, stop and coordinate with the release owner. Dispatch
+only after approval. A moving branch can include later package versions.
 
 ```bash
-gh workflow run "Publish to PyPI"   # manual dispatch
+test "$(git rev-parse "refs/tags/${RELEASE_TAG:?}^{commit}")" = "${APPROVED_SHA:?}" &&
+  gh workflow run publish.yml --ref "$RELEASE_TAG" -f force_publish=true
 ```
 
-Then check **"Force publish to PyPI"** in the UI (or the equivalent input). Recovery mode:
-- Bypasses the label check.
-- Still only uploads packages where **local version ≠ PyPI version** (idempotent; `twine upload --skip-existing` also makes re-runs safe).
+This bypasses the label check. Verify the run and the target package versions
+before retrying. Never infer permission to force publish from a missing label.
 
 ## Frozen legacy media bundles (why some packages never bump)
 
-`media_api`, `media_image`, `media_video`, `media_other`, `media_assets_01`, and `media_assets_02` are **frozen**:
+`media_api`, `media_image`, `media_video`, `media_other`, `media_assets_01`, `media_assets_02`, and `media_assets_03` are **frozen**:
 - Version-pinned in root `pyproject.toml`, excluded from CI auto-bump (`scripts/data/version_policy.json` → `frozen_packages`).
 - Reason: PyPI has a **~100 MB per-file** upload limit; these legacy wheels are 85–99 MB and would consume quota + risk rejection on every rebuild.
-- **New template assets go to `media-assets-03`** — never add new templates/media to the frozen bundles (`media-*`, `media-assets-01`, `media-assets-02`).
+- **New template assets go to `media-assets-04`** — never add new templates/media to the frozen bundles (`media-*`, `media-assets-01`, `media-assets-02`, `media-assets-03`).
 - Full policy: [`scripts/docs/frozen_bundles.md`](../../../scripts/docs/frozen_bundles.md). `check_frozen_policy.py` posts a non-blocking PR comment if a PR violates it.
 
-To deliberately ship a legacy wheel (rare): manually bump `packages/media_<bundle>/pyproject.toml`, update the root pin, optionally un-freeze for one release, merge with `release` label.
+A release that edits legacy media requires temporarily removing the package from
+`frozen_packages` before bumping its version and root pin. Restore the freeze after
+publication. Follow the [intentional release steps](../../../scripts/docs/frozen_bundles.md#intentional-frozen-media-release).
 
 ## PyPI quota gate
 
 - Config: `.github/pypi-packages.json` — project quota **10 GB** (warn 80% / critical 90% / fail 95%), per-file limit **100 MB** (warn 85 MB / critical 95 MB).
 - `check_pypi_quota.py` runs in two places:
   - **PR phase** (`version-check.yml`): posts a PR comment with quota status + delete-candidates when the root version differs from base.
-  - **Publish phase** (`publish.yml`): a gate job **blocks the PyPI publish job** on critical/fail quota. GitHub Release creation is NOT blocked by quota.
+  - **Publish phase** (`publish.yml`): a gate job **blocks the PyPI publish job** on critical/fail quota. A blocked publish job also skips its GitHub Release step.
 - It also cross-checks ComfyUI's `requirements.txt` pins (`comfyui_reference_check`) so we don't delete versions ComfyUI still references.
 
 ## Release distribution report (pip vs cloud)
@@ -93,12 +107,12 @@ On version-bump PRs, `release_distribution_report.py` posts a comment summarizin
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| GitHub Release created but **no PyPI packages** | PR merged without `release` label | Manual dispatch with Force publish |
+| GitHub Release created but **no PyPI packages** | PR merged without `release` label | Inspect the run and follow the authorized recovery procedure above |
 | Version-check says "no bump" on a template PR | Root version wasn't changed | That's expected; bump root version only if you want a release |
 | "Invalid version format" | Non-semantic version in pyproject.toml | Use `x.y.z[-prerelease][+build]` (e.g. `0.11.49`) |
-| Publish blocked / quota comment critical | PyPI quota ≥ 90% | Delete orphan versions (see delete-candidates in PR comment) or hold the release |
-| `media-*` / frozen `media-assets-01` / `media-assets-02` never auto-bumps | Frozen by policy | Expected; move new assets to `media-assets-03` |
-| "No associated PR found" in publish.yml | GitHub API race right after merge | Workflow retries 5×; if still missing, it creates the release without PyPI — force-publish after |
+| Publish blocked / quota comment critical | PyPI quota ≥ 90% | Hold the release and review the quota report with the package owner |
+| `media-*` / frozen `media-assets-01` / `media-assets-02`, `media-assets-03` never auto-bumps | Frozen by policy | Expected; move new assets to `media-assets-04` |
+| "No associated PR found" in publish.yml | GitHub API race right after merge | Workflow retries 5×; if still missing, it creates the release without PyPI — check publication status before considering recovery |
 
 ## Local status checks
 
@@ -106,7 +120,7 @@ On version-bump PRs, `release_distribution_report.py` posts a comment summarizin
 # current version
 grep -E '^\s*version\s*=' pyproject.toml | head -1
 # sub-package versions vs PyPI (all releaseable sub-packages)
-for pkg in core json media-api media-video media-image media-other media-assets-01 media-assets-02 media-assets-03 blueprints; do
+for pkg in core json media-api media-video media-image media-other media-assets-01 media-assets-02 media-assets-03 media-assets-04 blueprints; do
   local=$(./scripts/ci/get_version.sh "packages/${pkg//-/_}/pyproject.toml")
   if [ "$pkg" = "blueprints" ]; then
     pypi_name="comfyui-subgraph-blueprints"

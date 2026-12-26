@@ -71,7 +71,7 @@ SYNC_LOG_FILE = SCRIPTS_ROOT / ".output" / "sync_index.log"
 INDEX_GROUP_TO_MCP_CATEGORY: dict[str, str] = {
     "Use Cases": "Use Cases",
     "Product & Ads": "Product & Ads",
-    "Character & Fashion": "Character & Fashion",
+    "Characters & Avatars": "Characters & Avatars",
     "Brand & Design": "Brand & Design",
     "Image": "Image",
     "Video": "Video",
@@ -101,11 +101,9 @@ CATEGORY_DESCRIPTIONS: dict[str, str] = {
         "These are purpose-built examples for marketing and merchandising "
         "rather than general-purpose generation."
     ),
-    "Character & Fashion": (
-        "Applied workflows for character sheets, multi-angle portraits, "
-        "fashion, and identity-consistent looks. "
-        "These are purpose-built examples for character and apparel work "
-        "rather than general-purpose generation."
+    "Characters & Avatars": (
+        "Workflows for character design, consistent portraits, talking avatars, "
+        "lip sync, and motion transfer from images, audio, or video."
     ),
     "Brand & Design": (
         "Applied workflows for brand systems, graphic redesign, posters, logos, "
@@ -568,7 +566,9 @@ def _graph_media_io(node_types: list[str], wants_text: bool = False) -> dict:
         inputs.append(_encode_slot("video", "Input video", videos))
     if audios:
         inputs.append(_encode_slot("audio", "Input audio", audios))
-    if has_text_in:
+    if "PikaSoundtrackNode" in types:
+        inputs.append(_encode_slot("text", "Optional soundtrack instruction"))
+    elif has_text_in:
         inputs.append(_encode_slot("text", "Prompt"))
 
     outputs: list[str] = []

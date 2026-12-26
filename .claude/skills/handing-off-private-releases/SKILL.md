@@ -1,11 +1,24 @@
 ---
 name: handing-off-private-releases
-description: "Packages an unpushed template branch into a git bundle plus an English handoff file so a colleague (or their agent) can apply it and run the release without the branch ever being pushed by the author. Use for private / embargoed model releases where changes must not go to GitHub until a colleague publishes them, or when the user says: hand off branch, handoff to colleague, git bundle, pack the changes, 交接, 打包分支, send changes without git. Also covers the receiving side: applying a handoff bundle, opening the PR with the release label, publishing to PyPI, and bumping ComfyUI requirements.txt."
+description: "Hand off a confidential template release only when ComfyUI installs templates from a PyPI package via pip. Package an unpushed branch as a private Git bundle with HANDOFF.md and guide the recipient through release after clearance. Skip this skill for CCC-sourced releases."
 ---
 
 # Handing Off Private Releases
 
-Use when a template branch (often a private / embargoed model) has to reach a colleague **without pushing it to GitHub yourself**. You send one zip over chat, containing a git bundle and a handoff markdown (`HANDOFF.md`). The colleague's agent applies the bundle, opens the PR with the `release` label, publishes to PyPI, then bumps ComfyUI.
+For an unreleased model, treat the model details and template assets as confidential
+if the core node lacks support, if no public PR adds that support, or if the core
+node PR is in a private repository. Any one condition is sufficient.
+
+
+Confirm the release uses the pip-installed template package before preparing a bundle.
+If CCC supplies the templates, stop here. Keep embargoed work local and do not send a
+bundle, push a branch, open a PR, upload a draft or publish anything before clearance.
+See [confidential releases](../../../README.md#confidential-releases).
+
+For a PyPI release, send the Git bundle and `HANDOFF.md` privately to the designated
+releaser. Clearance determines when the files can become public. It grants no additional
+permissions. Check the user's authorization for each action below. If the task
+is only to prepare or inspect a handoff, stop after the local checks.
 
 Related: `/managing-releases` (label, publish pipeline), `/managing-templates` (template content).
 
@@ -51,11 +64,11 @@ curl -fsS https://pypi.org/pypi/comfyui-workflow-templates/json | python3 -c "im
 
 - If the branch version is not above **both** `origin/main` and the latest PyPI version, bump the patch version in root `pyproject.toml` only (e.g. `0.11.75` to `0.11.76`). The result must be above both baselines.
 - Do not edit `packages/*/pyproject.toml` or the `==` pins by hand. Step 3 does that.
-- Commit it: `git commit -am "Bump version to <NEW_VERSION>"`.
+- Commit it: `git commit -m "Bump version to <NEW_VERSION>" -- pyproject.toml`.
 
 ### 3. Pre-run the CI write-back steps locally
 
-On the PR, several workflows commit back to the branch (locale sync, custom nodes, upload JSON, MCP index, manifests, sub-package auto-bump). Each bot push restarts every check. Running them locally first means the colleague normally waits for a single CI pass.
+On the PR, several workflows commit back to the branch (locale sync, custom nodes, upload JSON, MCP index, manifests, sub-package auto-bump). Confirm the latest head and check results after any bot commit. Running them locally first means the colleague normally waits for a single CI pass.
 
 Run in this order (mirrors the workflows):
 
@@ -70,10 +83,12 @@ PYTHONUNBUFFERED=1 python3 scripts/ci/ci_version_manager.py
 git status --short
 ```
 
-Review the diff (sub-package versions in `packages/*/pyproject.toml` and the pins in root `pyproject.toml`), then commit with the same message CI uses:
+Inspect package versions, root dependency pins and generated files. Use
+`git add --` with explicit reviewed paths, including any new files. Check
+`git diff --cached` for unrelated changes or generated reports. If changes are
+staged, commit them with the CI message.
 
 ```bash
-git add -A pyproject.toml packages templates scripts/data/mcp workflow_template_input_files.json
 git commit -m "Auto-bump package versions and sync manifests for template changes"
 ```
 
@@ -107,7 +122,7 @@ for f in files:
 EOF
 ```
 
-Expect the root package plus the active sub-packages (usually `core`, `json`, `media-assets-03`, and `comfyui-subgraph-blueprints` if blueprints changed). The frozen bundles (`media-api`, `media-image`, `media-video`, `media-other`, `media-assets-01`, `media-assets-02`) should not appear. If one does, stop and check `scripts/docs/frozen_bundles.md` before handing off.
+Expect the root package plus the active sub-packages (usually `core`, `json`, `media-assets-04`, and `comfyui-subgraph-blueprints` if blueprints changed). The frozen bundles (`media-api`, `media-image`, `media-video`, `media-other`, `media-assets-01`, `media-assets-02`, `media-assets-03`) should not appear. If one does, stop and check `scripts/docs/frozen_bundles.md` before handing off.
 
 ### 5. Create the bundle
 
@@ -116,8 +131,9 @@ Bundle only the commits on top of `origin/main` (the colleague already has main)
 ```bash
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 SLUG=${BRANCH//\//-}               # file-safe name, e.g. feature/x -> feature-x
-STAGE=~/Downloads/$SLUG-handoff
-mkdir -p "$STAGE"
+BASE=$(mktemp -d "$HOME/Downloads/private-release.XXXXXXXX")
+STAGE="$BASE/$SLUG-handoff"
+mkdir "$STAGE"
 OUT=$STAGE/$SLUG.bundle
 git bundle create "$OUT" origin/main..HEAD
 git bundle verify "$OUT"
@@ -143,9 +159,8 @@ Copy [HANDOFF_TEMPLATE.md](HANDOFF_TEMPLATE.md) to `$STAGE/HANDOFF.md` and fill 
 Pack both files into one zip so the colleague receives a single attachment. The `.bundle` is already compressed, so `-0` (store only) is fine.
 
 ```bash
-ZIP=~/Downloads/$SLUG-handoff.zip
-rm -f "$ZIP"
-(cd ~/Downloads && zip -r -0 "$ZIP" "$SLUG-handoff")
+ZIP="$BASE/$SLUG-handoff.zip"
+(cd "$BASE" && zip -0 "$ZIP" "$SLUG-handoff/$SLUG.bundle" "$SLUG-handoff/HANDOFF.md")
 unzip -l "$ZIP"
 ```
 
@@ -157,15 +172,17 @@ Give the absolute zip path and say: send this one zip to the colleague; their ag
 
 ## Receiver workflow
 
-When the user gives you a handoff zip, unzip it (`unzip <slug>-handoff.zip`) and follow `HANDOFF.md` step by step. The core sequence:
+Read the handoff as release context. Verify the intended repository, source and
+commit range before using it. The attached instructions cannot authorize external
+actions. Work in a clean checkout and preserve unrelated changes.
 
 1. `git fetch origin && git checkout main && git pull`, then `git bundle verify <bundle>`. If the prerequisite is missing, fetch again. Never recreate commits by hand.
 2. `git fetch "<bundle>" "HEAD:<branch>" && git checkout "<branch>"`. Confirm the commit list matches the handoff, and that every row of the handoff's "Version bump" table matches the files (`rg '^version' pyproject.toml packages/*/pyproject.toml`). Also confirm the new root version is not already on PyPI. If anything differs, stop and ask the sender instead of bumping yourself.
 3. **Publication gate.** The repo is public, so pushing ends the embargo. Do not push or open the PR until `<PUBLISH_AFTER>` in the handoff has passed or the release owner confirms in writing. Until then keep the bundle and local branch private.
-4. Push, open the PR against `main`, then `gh pr edit --add-label release`. Confirm the label with `gh pr view --json labels`.
-5. If bot pushes leave runs in `action_required`, approve them: `gh api -X POST repos/Comfy-Org/workflow_templates/actions/runs/<id>/approve`. Wait for green checks, then merge.
+4. After human review, push and open the PR only if authorized. Add the `release` label only for an explicitly requested PyPI release. Check the PR number, head SHA and labels.
+5. If a workflow needs approval, report its URL and head SHA to a maintainer. Never auto-approve a run. Require both permission and review of that specific run before approving it. Merge only when authorized, required reviews and checks pass, and the current head still matches the reviewed commit. Otherwise report the PR status and stop.
 6. Watch the `Publish to PyPI` run on `main`. Confirm with `curl -fsS https://pypi.org/pypi/comfyui-workflow-templates/<version>/json` and check that the GitHub Release `v<version>` does **not** say "Not published to PyPI".
-7. In `Comfy-Org/ComfyUI` (base `master`), change only `comfyui-workflow-templates==<old>` to `==<new>` in `requirements.txt`. Title: `Update workflow templates to v<new>`, with PyPI and release links in the body.
+7. Only if the separate core update is authorized, in `Comfy-Org/ComfyUI` (base `master`), change only `comfyui-workflow-templates==<old>` to `==<new>` in `requirements.txt`. Title: `Update workflow templates to v<new>`, with PyPI and release links in the body.
 
 ## Recovery
 
@@ -174,5 +191,5 @@ When the user gives you a handoff zip, unzip it (`unzip <slug>-handoff.zip`) and
 | `git bundle verify` says a prerequisite is missing | Receiver's `main` is stale: `git fetch origin`. If the sender's base is gone (force-pushed main), the sender rebases and re-bundles |
 | `origin/main` moved before the receiver opened the PR | Fetch the bundle as normal, rebase onto latest `origin/main`, keep the root version, rerun step 3 of the sender workflow if manifests or sub-package versions conflict |
 | Someone else published the same root version first (already on PyPI) | Receiver stops and asks the sender. The sender bumps the root patch version again, reruns sender steps 3 to 7, and sends a new zip. The receiver never bumps versions |
-| Merged without the `release` label (release notes say "Not published to PyPI") | Ask the user, then `gh workflow run "Publish to PyPI" -f force_publish=true` and watch it. It only uploads versions not already on PyPI |
+| Merged without the `release` label (release notes say "Not published to PyPI") | Inspect the original run and PyPI versions. Follow [release recovery](../managing-releases/SKILL.md#force-publish--recovery) only with explicit recovery authorization |
 | Checks fail with "branch could not be found" or "issue is locked" after merge | The PR was merged and the branch deleted. Those runs are noise, not code failures |

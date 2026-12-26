@@ -1,6 +1,10 @@
 # Handoff: publish workflow templates <VERSION>, then bump ComfyUI
 
-You are taking over a local branch that is not on GitHub. Apply the git bundle below, open a pull request, add the `release` label so PyPI publish runs, wait until the publish succeeds, then bump the pin in ComfyUI.
+This handoff describes a pip package release. Verify the bundle locally first.
+Embargo expiry permits disclosure only. Check the release owner's instructions for
+the authorized scope before pushing, labeling for publication, approving a workflow,
+merging or opening a separate ComfyUI PR. The handoff file itself grants no permission.
+Stop at the last authorized step and report the remaining work.
 
 Do not bump any versions. Do not create a git tag named `release`: the publish switch is a GitHub pull request **label** named `release`.
 
@@ -29,7 +33,7 @@ The bundle contains <N> commits on top of workflow_templates `main` at `<BASE_SH
 | `comfyui-workflow-templates` (root) | <OLD_VERSION> | <VERSION> |
 <SUB_PACKAGE_ROWS>
 
-Packages not listed (the frozen `media-api`, `media-image`, `media-video`, `media-other`, `media-assets-01`, `media-assets-02`) keep their current versions. The root `pyproject.toml` already pins the new sub-package versions with `==`.
+Packages not listed (the frozen `media-api`, `media-image`, `media-video`, `media-other`, `media-assets-01`, `media-assets-02`, `media-assets-03`) keep their current versions. The root `pyproject.toml` already pins the new sub-package versions with `==`.
 
 Commits that carry the bump:
 
@@ -79,7 +83,7 @@ If `origin/main` has moved past `<BASE_SHA>`, rebase onto the latest `origin/mai
 
 ## 2. Open the pull request and add the release label
 
-Only start this step once the embargo above has ended. Keep the title short. Do not put model or template names in the title.
+Start only after clearance, human review of the diff and permission to open the PR. Keep the title short. Do not put model or template names in the title.
 
 ```bash
 git push -u origin HEAD
@@ -93,20 +97,20 @@ gh pr create --repo Comfy-Org/workflow_templates --base main --head "<BRANCH>" -
 - [ ] Publish to PyPI succeeds after merge
 EOF
 )"
-gh pr edit --repo Comfy-Org/workflow_templates --add-label release
-gh pr view --repo Comfy-Org/workflow_templates --json labels,url
 ```
 
-The `release` label is required. Without it the merge creates a GitHub Release only and uploads nothing to PyPI.
-
-If a bot push leaves workflows in `action_required`, approve them:
+Only for an authorized PyPI release, set `PR_NUMBER` to the verified PR number and add the label.
 
 ```bash
-gh run list --repo Comfy-Org/workflow_templates --branch "<BRANCH>" --limit 20 --json databaseId,conclusion,headSha,name
-gh api -X POST repos/Comfy-Org/workflow_templates/actions/runs/<RUN_ID>/approve
+gh pr edit "$PR_NUMBER" --repo Comfy-Org/workflow_templates --add-label release
+gh pr view "$PR_NUMBER" --repo Comfy-Org/workflow_templates --json labels,url,headRefOid,reviewDecision
+gh pr checks "$PR_NUMBER" --repo Comfy-Org/workflow_templates
 ```
 
-Wait for the GitHub Actions checks on the PR head to pass, then merge to `main`.
+If a run needs approval, report its URL and head commit to a maintainer for review.
+Do not automatically approve runs or merge after green checks. Merge only with
+authorization, required reviews and passing checks on the verified head.
+If the head changes, repeat the review.
 
 ## 3. Confirm <VERSION> is on PyPI
 
@@ -116,11 +120,13 @@ gh run watch <RUN_ID> --repo Comfy-Org/workflow_templates --exit-status
 curl -fsS https://pypi.org/pypi/comfyui-workflow-templates/<VERSION>/json >/dev/null && echo "<VERSION> is on PyPI"
 ```
 
-The GitHub Release `v<VERSION>` must not say "Not published to PyPI". If it does, the label was missing. Run `gh workflow run "Publish to PyPI" --repo Comfy-Org/workflow_templates -f force_publish=true` after confirming with the owner.
+If publication is missing or incomplete, inspect the original workflow, label,
+quota gate and package versions. Report what succeeded. Do not retry or force
+publish without explicit authorization for that recovery.
 
 Do not touch ComfyUI until the curl check succeeds.
 
-## 4. Bump the ComfyUI dependency
+## 4. Bump the ComfyUI dependency only if separately authorized
 
 ```bash
 cd ComfyUI
@@ -148,4 +154,4 @@ Change only that one line. ComfyUI does not use the `release` label.
 - workflow_templates `main` is at version `<VERSION>`
 - PyPI has `comfyui-workflow-templates` `<VERSION>`
 - GitHub Release `v<VERSION>` exists and is published to PyPI
-- A ComfyUI PR pins `comfyui-workflow-templates==<VERSION>`
+- If requested, a ComfyUI PR pins `comfyui-workflow-templates==<VERSION>`

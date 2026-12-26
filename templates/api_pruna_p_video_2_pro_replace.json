@@ -1,0 +1,256 @@
+{
+  "id": "6c0df598-0c5f-46ad-bd64-bd3c227de12a",
+  "revision": 0,
+  "last_node_id": 5,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadVideo",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        330,
+        290
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "widgets_values": [
+        "pruna_harbor_walk.mp4",
+        "image"
+      ],
+      "widgets_values_named": {
+        "file": "pruna_harbor_walk.mp4",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        365
+      ],
+      "size": [
+        330,
+        390
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "pruna_harbor_portrait.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "pruna_harbor_portrait.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 3,
+      "type": "PrunaReplaceNode",
+      "pos": [
+        410,
+        0
+      ],
+      "size": [
+        390,
+        320
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrunaReplaceNode"
+      },
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 1
+        },
+        {
+          "name": "images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null
+        },
+        {
+          "name": "images.image_1",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "images.image_2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "widgets_values": [
+        "Replace the walking man with the man in image 1, including his curly hair, short beard and yellow sailing jacket. Keep his stride, gaze and smile. Preserve the pier, boats, natural light and camera movement.",
+        "768p",
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "prompt": "Replace the walking man with the man in image 1, including his curly hair, short beard and yellow sailing jacket. Keep his stride, gaze and smile. Preserve the pier, boats, natural light and camera movement.",
+        "resolution": "768p",
+        "seed": 42,
+        "control_after_generate": "fixed"
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        880,
+        0
+      ],
+      "size": [
+        430,
+        410
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "api_pruna_p_video_2_pro_replace",
+        "auto",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "api_pruna_p_video_2_pro_replace",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "MarkdownNote",
+      "pos": [
+        -510,
+        0
+      ],
+      "size": [
+        440,
+        610
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {},
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "## Pruna P-Video-2 Pro Replace\n\nReplace one or two people while retaining the source motion, camera movement and sound. Output runs at 24 fps.\n\n### Inputs\n- Load a 1–120 second video with an aspect ratio between 1:4 and 4:1.\n- Connect one photo per replacement. A second photo adds a person if the clip shows only one.\n\n### Settings\n- With two people and no prompt, photos apply from left to right. For crowded scenes or cuts, identify the subject in each shot and specify who stays unchanged.\n- Choose 480p for a quick check or 768p through 4K for delivery. Changing the seed triggers a new run. A fixed seed does not guarantee identical results.\n\n### Example files\n- [pruna_harbor_walk.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/pruna_harbor_walk.mp4)\n- [pruna_harbor_portrait.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/pruna_harbor_portrait.png)\n\nSign in to ComfyUI to run this partner node. Billing is per second."
+      ],
+      "widgets_values_named": {
+        "text": "## Pruna P-Video-2 Pro Replace\n\nReplace one or two people while retaining the source motion, camera movement and sound. Output runs at 24 fps.\n\n### Inputs\n- Load a 1–120 second video with an aspect ratio between 1:4 and 4:1.\n- Connect one photo per replacement. A second photo adds a person if the clip shows only one.\n\n### Settings\n- With two people and no prompt, photos apply from left to right. For crowded scenes or cuts, identify the subject in each shot and specify who stays unchanged.\n- Choose 480p for a quick check or 768p through 4K for delivery. Changing the seed triggers a new run. A fixed seed does not guarantee identical results.\n\n### Example files\n- [pruna_harbor_walk.mp4](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/pruna_harbor_walk.mp4)\n- [pruna_harbor_portrait.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/pruna_harbor_portrait.png)\n\nSign in to ComfyUI to run this partner node. Billing is per second."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      0,
+      "VIDEO"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      2,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        416,
+        110
+      ]
+    },
+    "frontendVersion": "1.62.3"
+  },
+  "version": 0.4
+}

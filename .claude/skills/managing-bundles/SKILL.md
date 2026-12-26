@@ -16,8 +16,8 @@ Controls which Python distribution package ships each template. Located at the r
 **Structure:** A JSON object whose keys are distribution bundles:
 
 - `media-api`, `media-image`, `media-video`, `media-other` (legacy, frozen)
-- `media-assets-01`, `media-assets-02` (frozen asset shards)
-- `media-assets-03` (active: assign **new** templates here)
+- `media-assets-01`, `media-assets-02`, `media-assets-03` (frozen asset shards)
+- `media-assets-04` (active: assign **new** templates here)
 
 Each key maps to an array of template name strings. Every template must appear in exactly one bundle. This determines which Python media package includes the template — it does **not** affect display order or categorization in the UI. See [`scripts/docs/frozen_bundles.md`](../../../scripts/docs/frozen_bundles.md).
 
@@ -30,14 +30,14 @@ Controls how templates appear in the ComfyUI template picker UI. Located at `tem
 | Field         | Type     | Description                                          |
 |---------------|----------|------------------------------------------------------|
 | `moduleName`  | string   | Always `"default"`                                   |
-| `category`    | string   | Category group label (e.g., `"GENERATION TYPE"`)     |
+| `category`    | string   | Category group label (e.g., `"Foundation"`)     |
 | `icon`        | string   | Icon class for display                               |
 | `title`       | string   | Display title (e.g., `"Use Cases"`, `"Video"`)       |
 | `type`        | string   | Media type filter                                    |
 | `isEssential` | boolean  | Marks important/promoted categories                  |
 | `templates`   | array    | Array of template objects displayed in this category  |
 
-Templates appear in the UI in the order they appear in the `templates` array within each category.
+The array defines base order. Popular and Recommended sorts can reorder cards.
 
 ### 3. `blueprints_bundles.json` — Blueprint Distribution
 
@@ -54,19 +54,18 @@ Separate file at the repo root for subgraph blueprints. Same concept as `bundles
 
 ### Move a template to a different distribution bundle
 
-1. Open `bundles.json`.
-2. Find the template name string in its current bundle array.
-3. Move it to the target bundle array (e.g., from `media-image` to `media-video`).
-4. Run `python scripts/sync/sync_bundles.py` to regenerate package manifests.
-5. Run validation (see below).
+Use the [version policy](../../../scripts/data/version_policy.json) to identify the
+active bundle. Keep existing assignments for category or sort changes. For a requested
+package migration, check the [frozen inventory rules](../../../scripts/docs/frozen_bundles.md)
+first. Move the ID exactly once, update any affected inventory, then run the checks below.
 
 ### Where a new template goes (order is a ranking)
 
-Display order inside a category is a ranking, and it is earned, not requested:
+Default order follows the category array. Give new templates a chance to be discovered.
 
-- A template from a brand-new or lesser-known provider starts **next to its closest peers** — never at the top of the category.
-- Leave `usage` and `searchRank` at `0` for new entries; do not hand-pick a prominent slot.
-- Only a template that performs very well earns a prominent default position, and that call is made later from real usage data (the maintainer reorders the array, e.g. through the ComfyUI Template Manager).
+- Check recorded usage for earlier templates in the same series against similar workflows in the category. For a well-used series, place new entries near its stronger peers. Give moderately used series a modest move forward. Keep a consistently low-use series with its existing neighbors.
+- If there is no history, use nearby workflows with the same task as a starting point. A new entry’s zero usage is not evidence of low demand.
+- Preserve the relative order of existing templates. Keep new entries at zero for `usage` and `searchRank`. Verify the resulting positions in default order across locales. Popular and recommended sorts have separate rules.
 
 ### Reorder templates within a category
 
@@ -100,20 +99,20 @@ Change the `title` field of the category object in `templates/index.json`.
 Always run these commands to validate and sync:
 
 ```bash
-python scripts/sync/sync_bundles.py
+python scripts/sync/sync_bundles.py --check-only
 python scripts/validate/validate_templates.py
 ```
 
 If category structure changes (new categories, renamed categories, restructured groupings), also run i18n sync:
 
 ```bash
-python3 scripts/sync/sync_data.py --templates-dir templates
+python3 scripts/sync/sync_data.py --templates-dir templates --index-only
 ```
 
 ## Rules
 
 - Every template in `index.json` must also appear in exactly one bundle in `bundles.json`.
 - Never remove a template from `bundles.json` without also removing it from `index.json`.
-- After editing bundles, always run `sync_bundles.py`.
+- Use `--check-only` for ordinary changes. Reserve full bundle regeneration for release preparation or package tests.
 - Template name strings must match exactly between `index.json` and `bundles.json`.
 - Run `validate_templates.py` after every change to catch mismatches.

@@ -22,7 +22,7 @@ spec.json:
   "grid_x": 650,
   "note_x": 10, "note_w": 560, "note_gap": 40,
   "top": 100, "gap": 30, "col_gap": 30, "node_gap": 70, "inner_gap": 60,
-  "margin": [70, 90, 70, 40],
+  "margin": [70, 100, 70, 40],
   "rows": [
     {"groups": [["Loaders", 800], ["Prompts", 900], ["Model Patches", 900]]},
     {"groups": [["Control Maps", 800, 2], ["Sampling and Output", 1200, 2]]}
@@ -137,7 +137,7 @@ def main():
     col_gap = spec.get("col_gap", 30)
     node_gap = spec.get("node_gap", 70)      # survives the error banner
     inner_gap = spec.get("inner_gap", 60)
-    ml, mt, mr, mb = spec.get("margin", [70, 90, 70, 40])
+    ml, mt, mr, mb = spec.get("margin", [70, 100, 70, 40])
 
     gmap = {g.get("title"): g for g in w.get("groups", [])}
     nodes = {n["id"]: n for n in w["nodes"]}
