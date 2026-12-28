@@ -1,0 +1,1428 @@
+{
+  "id": "014d631b-5128-5b71-ab16-e81da4eadc40",
+  "revision": 1,
+  "last_node_id": 27,
+  "last_link_id": 34,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "MarkdownNote",
+      "title": "Note: EverWorld-Omni 1.0",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        460,
+        340
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MarkdownNote",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [],
+      "widgets_values": [
+        "## EverWorld-Omni 1.0 · Compose2VA\n\n[EverWorld-Omni 1.0](https://huggingface.co/EverWorld/EverWorld-Omni-1.0-ComfyUI) is a unified 33B audio-video model fine-tuned on MiniMax H3. In **Compose2VA** mode, one checkpoint anchors a first frame with `MiniMaxH3AddGuide` while casting characters, props, or voices via `MiniMaxH3ReferenceToVideo` to generate 24 fps video with synchronized 32 kHz stereo audio.\n\n- **6-step Turbo (default)**: Leave `Use Base schedule` OFF (6 shifted intervals, `lcm` sampler, CFG 1, no extra Turbo LoRA). The AdaLN-pruned INT8 checkpoint is **~19.68 GiB** (`-12.02 GiB` vs unpruned).\n- **`<Picture 1>` rule**: `MiniMaxH3AddGuide` anchors the opening frame in latent space without consuming a `<Picture>` tag, so `ref_image_0` is **`<Picture 1>`**.\n- **Optional controls**: Chain another `MiniMaxH3AddGuide (frame_idx=-1)` for a closing keyframe, or connect `LoadAudio` to `ref_audio_0` (`<Audio 1>`) for voice cloning.\n- **License**: Weights follow the MiniMax H3 Community License Agreement (excludes EU, UK, Republic of Korea, and USA)."
+      ],
+      "widgets_values_named": {
+        "text": "## Omni 1.0 · COMPOSE2VA (First frame + Reference)\n1. Uses **one 19.68 GiB pruned Turbo INT8 file** (`everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors`). Do **NOT** stack external LightX2V/PDD Turbo LoRAs.\n2. **ComfyUI `<Picture N>` rule**: `First frame` is anchored via `MiniMaxH3AddGuide (frame_idx=0)` and does **not** consume a `<Picture>` slot, so `ref_image_0` is **`<Picture 1>`** (unlike CLI where `--first-frame` is `<Picture 1>`).\n3. Optional **Last frame** (`frame_idx=-1`) and **Voice ref** (`<Audio 1>`) are pre-placed muted (`mode: 4`). Select them and press `Ctrl+B` to enable.\n4. **Use Base schedule**: off for Turbo (6 steps), on for Base (50 steps). Change BOTH model and switch together.\n\n[ComfyUI Guide & 16-24 GB Recipe](https://github.com/everworld-games/EverWorld-Omni/blob/main/docs/COMFYUI.md)"
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    },
+    {
+      "id": 2,
+      "type": "UNETLoader",
+      "title": "Omni · select one diffusion model",
+      "pos": [
+        0,
+        360
+      ],
+      "size": [
+        500,
+        108
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "cnr_id": "comfy-core",
+        "models": [
+          {
+            "name": "everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors",
+            "url": "https://huggingface.co/EverWorld/EverWorld-Omni-1.0-ComfyUI/resolve/main/diffusion_models/everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors",
+            "hash": "f922a35c1c195929dfcb885e05971973e35db5b68a54d66071704ca44cbbe88f",
+            "hash_type": "SHA256",
+            "directory": "diffusion_models"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            14,
+            21
+          ]
+        }
+      ],
+      "widgets_values": [
+        "everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 3,
+      "type": "CLIPLoader",
+      "title": "H3 · text encoder",
+      "pos": [
+        0,
+        535
+      ],
+      "size": [
+        500,
+        130
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "cnr_id": "comfy-core",
+        "models": [
+          {
+            "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            "hash": "35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6",
+            "hash_type": "SHA256",
+            "directory": "text_encoders"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "widgets_values": [
+        "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "minimax",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "type": "minimax",
+        "device": "default"
+      }
+    },
+    {
+      "id": 4,
+      "type": "VAELoader",
+      "title": "H3 · video VAE",
+      "pos": [
+        0,
+        730
+      ],
+      "size": [
+        500,
+        76
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core",
+        "models": [
+          {
+            "name": "minimax_h3_video_vae_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+            "hash": "52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e",
+            "hash_type": "SHA256",
+            "directory": "vae"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            2,
+            7,
+            29
+          ]
+        }
+      ],
+      "widgets_values": [
+        "minimax_h3_video_vae_int8_convrot.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+      }
+    },
+    {
+      "id": 5,
+      "type": "VAELoader",
+      "title": "H3 · audio VAE",
+      "pos": [
+        0,
+        870
+      ],
+      "size": [
+        500,
+        76
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core",
+        "models": [
+          {
+            "name": "minimax_h3_audio_vae_fp32.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+            "hash": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48",
+            "hash_type": "SHA256",
+            "directory": "vae"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            3,
+            31
+          ]
+        }
+      ],
+      "widgets_values": [
+        "minimax_h3_audio_vae_fp32.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+      }
+    },
+    {
+      "id": 6,
+      "type": "PrimitiveBoolean",
+      "title": "Use Base schedule · OFF = Turbo 6 / ON = Base 50",
+      "pos": [
+        560,
+        0
+      ],
+      "size": [
+        500,
+        80
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            15,
+            18
+          ]
+        }
+      ],
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "value": false
+      }
+    },
+    {
+      "id": 7,
+      "type": "LoadImage",
+      "title": "Load Image (Character Reference · Picture 1)",
+      "pos": [
+        560,
+        670
+      ],
+      "size": [
+        245,
+        300
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "everworld_omni_compose2va_guest.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 8,
+      "type": "LoadImage",
+      "title": "Load Image (First Frame)",
+      "pos": [
+        820,
+        670
+      ],
+      "size": [
+        245,
+        300
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "LoadImage",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "everworld_omni_compose2va_opening.jpg",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 11,
+      "type": "MiniMaxH3ReferenceToVideo",
+      "title": "COMPOSE2VA · prompt and output size",
+      "pos": [
+        560,
+        150
+      ],
+      "size": [
+        500,
+        450
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MiniMaxH3ReferenceToVideo",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 2
+        },
+        {
+          "name": "audio_vae",
+          "type": "VAE",
+          "link": 3
+        },
+        {
+          "name": "ref_images",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "ref_images.ref_image_0",
+          "type": "IMAGE",
+          "link": 4
+        },
+        {
+          "name": "ref_images.ref_image_1",
+          "type": "IMAGE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "ref_videos",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "ref_videos.ref_video_0",
+          "type": "IMAGE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "ref_video_audios",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "ref_video_audios.ref_video_audio_0",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "ref_audios",
+          "type": "COMFY_AUTOGROW_V3",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "ref_audios.ref_audio_0",
+          "type": "AUDIO",
+          "link": null
+        },
+        {
+          "name": "ref_audios.ref_audio_1",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            6
+          ]
+        },
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            8,
+            27
+          ]
+        }
+      ],
+      "widgets_values": [
+        "subject_definitions:\n<Subject 1> is the woman in the anchored opening frame.\n<Subject 2> is the man shown in <Picture 1>.\n\nsummary:\n[reference generation] Starting directly from the anchored opening close-up of <Subject 1>, the camera smoothly pulls back to a medium two-shot in the sunlit tiled courtyard as <Subject 2> from <Picture 1> steps in beside <Subject 1> and greets her warmly.\n\nretention_analysis:\n<Subject 1> fully preserved from the opening frame. <Subject 2> fully preserved from <Picture 1> — preserve the face, pink turban, scarf, and white kurta without blending the two identities.\n\ndetailed_description:\nStarting directly from the close-up of <Subject 1>, the camera smoothly pulls back to reveal the sunlit terracotta-tiled courtyard and wooden door behind her. <Subject 2> walks in from the left side of the frame, stands beside <Subject 1>, nods respectfully, and both smile warmly toward the camera.\n\noverall_soundscape:\nQuiet sunlit courtyard ambience and light footsteps on terracotta tiles.",
+        1344,
+        768,
+        124,
+        "match"
+      ],
+      "widgets_values_named": {
+        "prompt": "Starting from the anchored opening frame, the camera slowly pulls back as the character from <Picture 1> steps into view and greets them naturally. Warm indoor room tone and crisp footsteps.",
+        "width": 768,
+        "height": 448,
+        "length": 124,
+        "ref_image_size": "match"
+      }
+    },
+    {
+      "id": 12,
+      "type": "MiniMaxH3AddGuide",
+      "title": "Anchor first frame · frame_idx=0",
+      "pos": [
+        1120,
+        799
+      ],
+      "size": [
+        438,
+        170
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MiniMaxH3AddGuide",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 6
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 7
+        },
+        {
+          "name": "audio_vae",
+          "type": "VAE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 8
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "widgets_values": [
+        0
+      ],
+      "widgets_values_named": {
+        "frame_idx": 0
+      }
+    },
+    {
+      "id": 14,
+      "type": "ManualSigmas",
+      "title": "Turbo · six shifted intervals",
+      "pos": [
+        1120,
+        0
+      ],
+      "size": [
+        438,
+        76
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ManualSigmas",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "widgets_values": [
+        "1.000000000, 0.972972973, 0.923076923, 0.800000000, 0.571428571, 0.333333333, 0.000000000"
+      ],
+      "widgets_values_named": {
+        "sigmas": "1.000000000, 0.972972973, 0.923076923, 0.800000000, 0.571428571, 0.333333333, 0.000000000"
+      }
+    },
+    {
+      "id": 15,
+      "type": "BasicScheduler",
+      "title": "Base · 50 steps",
+      "pos": [
+        1120,
+        140
+      ],
+      "size": [
+        438,
+        120
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "BasicScheduler",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            17
+          ]
+        }
+      ],
+      "widgets_values": [
+        "simple",
+        50,
+        1.0
+      ],
+      "widgets_values_named": {
+        "scheduler": "simple",
+        "steps": 50,
+        "denoise": 1.0
+      }
+    },
+    {
+      "id": 16,
+      "type": "KSamplerSelect",
+      "title": "Turbo · re-noise",
+      "pos": [
+        1120,
+        335
+      ],
+      "size": [
+        438,
+        78
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSamplerSelect",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "widgets_values": [
+        "lcm"
+      ],
+      "widgets_values_named": {
+        "sampler_name": "lcm"
+      }
+    },
+    {
+      "id": 17,
+      "type": "KSamplerSelect",
+      "title": "Base · Euler",
+      "pos": [
+        1120,
+        475
+      ],
+      "size": [
+        438,
+        78
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSamplerSelect",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "widgets_values": [
+        "euler"
+      ],
+      "widgets_values_named": {
+        "sampler_name": "euler"
+      }
+    },
+    {
+      "id": 18,
+      "type": "ComfySwitchNode",
+      "title": "Select SIGMAS",
+      "pos": [
+        1620,
+        60
+      ],
+      "size": [
+        245,
+        112
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "switch",
+          "type": "BOOLEAN",
+          "link": 15,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "type": "SIGMAS",
+          "link": 16
+        },
+        {
+          "name": "on_true",
+          "type": "SIGMAS",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            26
+          ]
+        }
+      ],
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "switch": false
+      }
+    },
+    {
+      "id": 19,
+      "type": "ComfySwitchNode",
+      "title": "Select SAMPLER",
+      "pos": [
+        1620,
+        380
+      ],
+      "size": [
+        245,
+        112
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "switch",
+          "type": "BOOLEAN",
+          "link": 18,
+          "widget": {
+            "name": "switch"
+          }
+        },
+        {
+          "name": "on_false",
+          "type": "SAMPLER",
+          "link": 19
+        },
+        {
+          "name": "on_true",
+          "type": "SAMPLER",
+          "link": 20
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            25
+          ]
+        }
+      ],
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "switch": false
+      }
+    },
+    {
+      "id": 20,
+      "type": "RandomNoise",
+      "title": "Seed",
+      "pos": [
+        1120,
+        630
+      ],
+      "size": [
+        438,
+        90
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "RandomNoise",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            23
+          ]
+        }
+      ],
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "noise_seed": 42,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 21,
+      "type": "BasicGuider",
+      "title": "Omni · CFG 1",
+      "pos": [
+        1620,
+        560
+      ],
+      "size": [
+        245,
+        90
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "BasicGuider",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 21
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            24
+          ]
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 22,
+      "type": "SamplerCustomAdvanced",
+      "title": "Sample picture and sound",
+      "pos": [
+        1930,
+        370
+      ],
+      "size": [
+        330,
+        247
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 23
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 24
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 25
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 26
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            28,
+            30
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": []
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 23,
+      "type": "VAEDecode",
+      "title": "Decode video",
+      "pos": [
+        2330,
+        293
+      ],
+      "size": [
+        246,
+        85
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 28
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 29
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            32
+          ]
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 24,
+      "type": "VAEDecodeAudio",
+      "title": "Decode audio",
+      "pos": [
+        2330,
+        524
+      ],
+      "size": [
+        246,
+        85
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecodeAudio",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 30
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 31
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            33
+          ]
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    },
+    {
+      "id": 25,
+      "type": "CreateVideo",
+      "title": "Video + stereo",
+      "pos": [
+        2630,
+        277
+      ],
+      "size": [
+        327,
+        202
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CreateVideo",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 32
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 33
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            34
+          ]
+        }
+      ],
+      "widgets_values": [
+        24,
+        8,
+        "sRGB",
+        "auto",
+        "none"
+      ],
+      "widgets_values_named": {
+        "fps": 24,
+        "bit_depth": 8,
+        "color_space": "sRGB",
+        "chroma_subsampling": "auto",
+        "codec": "none"
+      }
+    },
+    {
+      "id": 26,
+      "type": "SaveVideo",
+      "title": "Save Omni video",
+      "pos": [
+        2630,
+        563
+      ],
+      "size": [
+        327,
+        330
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SaveVideo",
+        "cnr_id": "comfy-core"
+      },
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 34
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": []
+        }
+      ],
+      "widgets_values": [
+        "video/EverWorld_Omni_Compose2VA",
+        "auto",
+        "auto",
+        "auto"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "video/EverWorld_Omni_COMPOSE2VA",
+        "format": "auto",
+        "format.codec": "auto",
+        "codec": "auto"
+      }
+    },
+    {
+      "id": 27,
+      "type": "MarkdownNote",
+      "pos": [
+        40,
+        420
+      ],
+      "size": [
+        460,
+        380
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Note: Model Links",
+      "properties": {},
+      "widgets_values": [
+        "## Input Assets\n\n- [everworld_omni_compose2va_opening.jpg](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/everworld_omni_compose2va_opening.jpg)\n- [everworld_omni_compose2va_guest.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/everworld_omni_compose2va_guest.png)\n\n## Model Links\n\n**diffusion_models**\n- [everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors](https://huggingface.co/EverWorld/EverWorld-Omni-1.0-ComfyUI/resolve/main/diffusion_models/everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors)\n\n**text_encoders**\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors)\n\n**vae**\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors)\n- [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)\n\nRepo & Setup Guide: [EverWorld-Omni GitHub](https://github.com/everworld-games/EverWorld-Omni) · [ComfyUI Guide](https://github.com/everworld-games/EverWorld-Omni/blob/v1.0.1/docs/COMFYUI.md)"
+      ],
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      11,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      4,
+      0,
+      11,
+      1,
+      "VAE"
+    ],
+    [
+      3,
+      5,
+      0,
+      11,
+      2,
+      "VAE"
+    ],
+    [
+      4,
+      7,
+      0,
+      11,
+      4,
+      "IMAGE"
+    ],
+    [
+      6,
+      11,
+      0,
+      12,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      4,
+      0,
+      12,
+      1,
+      "VAE"
+    ],
+    [
+      8,
+      11,
+      1,
+      12,
+      3,
+      "LATENT"
+    ],
+    [
+      9,
+      8,
+      0,
+      12,
+      4,
+      "IMAGE"
+    ],
+    [
+      10,
+      12,
+      0,
+      21,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      14,
+      2,
+      0,
+      15,
+      0,
+      "MODEL"
+    ],
+    [
+      15,
+      6,
+      0,
+      18,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      16,
+      14,
+      0,
+      18,
+      1,
+      "SIGMAS"
+    ],
+    [
+      17,
+      15,
+      0,
+      18,
+      2,
+      "SIGMAS"
+    ],
+    [
+      18,
+      6,
+      0,
+      19,
+      0,
+      "BOOLEAN"
+    ],
+    [
+      19,
+      16,
+      0,
+      19,
+      1,
+      "SAMPLER"
+    ],
+    [
+      20,
+      17,
+      0,
+      19,
+      2,
+      "SAMPLER"
+    ],
+    [
+      21,
+      2,
+      0,
+      21,
+      0,
+      "MODEL"
+    ],
+    [
+      23,
+      20,
+      0,
+      22,
+      0,
+      "NOISE"
+    ],
+    [
+      24,
+      21,
+      0,
+      22,
+      1,
+      "GUIDER"
+    ],
+    [
+      25,
+      19,
+      0,
+      22,
+      2,
+      "SAMPLER"
+    ],
+    [
+      26,
+      18,
+      0,
+      22,
+      3,
+      "SIGMAS"
+    ],
+    [
+      27,
+      11,
+      1,
+      22,
+      4,
+      "LATENT"
+    ],
+    [
+      28,
+      22,
+      0,
+      23,
+      0,
+      "LATENT"
+    ],
+    [
+      29,
+      4,
+      0,
+      23,
+      1,
+      "VAE"
+    ],
+    [
+      30,
+      22,
+      0,
+      24,
+      0,
+      "LATENT"
+    ],
+    [
+      31,
+      5,
+      0,
+      24,
+      1,
+      "VAE"
+    ],
+    [
+      32,
+      23,
+      0,
+      25,
+      0,
+      "IMAGE"
+    ],
+    [
+      33,
+      24,
+      0,
+      25,
+      1,
+      "AUDIO"
+    ],
+    [
+      34,
+      25,
+      0,
+      26,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "everworld_omni": {
+      "model": "EverWorld-Omni-1.0",
+      "mode": "COMPOSE2VA",
+      "replaced_h3_slot": "FL2VA+Ref2VA",
+      "default_checkpoint": "everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors",
+      "compatible_checkpoints": [
+        "everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors",
+        "everworld_omni_1.0_turbo_pruned_fp8_scaled.safetensors",
+        "everworld_omni_1.0_turbo_int8_convrot.safetensors",
+        "everworld_omni_1.0_turbo_fp8_scaled.safetensors",
+        "everworld_omni_1.0_turbo_bf16.safetensors",
+        "everworld_omni_1.0_int8_convrot.safetensors",
+        "everworld_omni_1.0_fp8_scaled.safetensors",
+        "everworld_omni_1.0_bf16.safetensors"
+      ]
+    },
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}
