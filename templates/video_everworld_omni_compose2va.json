@@ -29,7 +29,7 @@
         "## EverWorld-Omni 1.0 · Compose2VA\n\n[EverWorld-Omni 1.0](https://huggingface.co/EverWorld/EverWorld-Omni-1.0-ComfyUI) is a unified 33B audio-video model fine-tuned on MiniMax H3. In **Compose2VA** mode, one checkpoint anchors a first frame with `MiniMaxH3AddGuide` while casting characters, props, or voices via `MiniMaxH3ReferenceToVideo` to generate 24 fps video with synchronized 32 kHz stereo audio.\n\n- **6-step Turbo (default)**: Leave `Use Base schedule` OFF (6 shifted intervals, `lcm` sampler, CFG 1, no extra Turbo LoRA). The AdaLN-pruned INT8 checkpoint is **~19.68 GiB** (`-12.02 GiB` vs unpruned).\n- **`<Picture 1>` rule**: `MiniMaxH3AddGuide` anchors the opening frame in latent space without consuming a `<Picture>` tag, so `ref_image_0` is **`<Picture 1>`**.\n- **Optional controls**: Chain another `MiniMaxH3AddGuide (frame_idx=-1)` for a closing keyframe, or connect `LoadAudio` to `ref_audio_0` (`<Audio 1>`) for voice cloning.\n- **License**: Weights follow the MiniMax H3 Community License Agreement (excludes EU, UK, Republic of Korea, and USA)."
       ],
       "widgets_values_named": {
-        "text": "## Omni 1.0 · COMPOSE2VA (First frame + Reference)\n1. Uses **one 19.68 GiB pruned Turbo INT8 file** (`everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors`). Do **NOT** stack external LightX2V/PDD Turbo LoRAs.\n2. **ComfyUI `<Picture N>` rule**: `First frame` is anchored via `MiniMaxH3AddGuide (frame_idx=0)` and does **not** consume a `<Picture>` slot, so `ref_image_0` is **`<Picture 1>`** (unlike CLI where `--first-frame` is `<Picture 1>`).\n3. Optional **Last frame** (`frame_idx=-1`) and **Voice ref** (`<Audio 1>`) are pre-placed muted (`mode: 4`). Select them and press `Ctrl+B` to enable.\n4. **Use Base schedule**: off for Turbo (6 steps), on for Base (50 steps). Change BOTH model and switch together.\n\n[ComfyUI Guide & 16-24 GB Recipe](https://github.com/everworld-games/EverWorld-Omni/blob/main/docs/COMFYUI.md)"
+        "text": "## EverWorld-Omni 1.0 · Compose2VA\n\n[EverWorld-Omni 1.0](https://huggingface.co/EverWorld/EverWorld-Omni-1.0-ComfyUI) is a unified 33B audio-video model fine-tuned on MiniMax H3. In **Compose2VA** mode, one checkpoint anchors a first frame with `MiniMaxH3AddGuide` while casting characters, props, or voices via `MiniMaxH3ReferenceToVideo` to generate 24 fps video with synchronized 32 kHz stereo audio.\n\n- **6-step Turbo (default)**: Leave `Use Base schedule` OFF (6 shifted intervals, `lcm` sampler, CFG 1, no extra Turbo LoRA). The AdaLN-pruned INT8 checkpoint is **~19.68 GiB** (`-12.02 GiB` vs unpruned).\n- **`<Picture 1>` rule**: `MiniMaxH3AddGuide` anchors the opening frame in latent space without consuming a `<Picture>` tag, so `ref_image_0` is **`<Picture 1>`**.\n- **Optional controls**: Chain another `MiniMaxH3AddGuide (frame_idx=-1)` for a closing keyframe, or connect `LoadAudio` to `ref_audio_0` (`<Audio 1>`) for voice cloning.\n- **License**: Weights follow the MiniMax H3 Community License Agreement (excludes EU, UK, Republic of Korea, and USA)."
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -300,7 +300,7 @@
         "image"
       ],
       "widgets_values_named": {
-        "image": "example.png",
+        "image": "everworld_omni_compose2va_guest.png",
         "upload": "image"
       }
     },
@@ -343,7 +343,7 @@
         "image"
       ],
       "widgets_values_named": {
-        "image": "example.png",
+        "image": "everworld_omni_compose2va_opening.jpg",
         "upload": "image"
       }
     },
@@ -466,9 +466,9 @@
         "match"
       ],
       "widgets_values_named": {
-        "prompt": "Starting from the anchored opening frame, the camera slowly pulls back as the character from <Picture 1> steps into view and greets them naturally. Warm indoor room tone and crisp footsteps.",
-        "width": 768,
-        "height": 448,
+        "prompt": "subject_definitions:\n<Subject 1> is the woman in the anchored opening frame.\n<Subject 2> is the man shown in <Picture 1>.\n\nsummary:\n[reference generation] Starting directly from the anchored opening close-up of <Subject 1>, the camera smoothly pulls back to a medium two-shot in the sunlit tiled courtyard as <Subject 2> from <Picture 1> steps in beside <Subject 1> and greets her warmly.\n\nretention_analysis:\n<Subject 1> fully preserved from the opening frame. <Subject 2> fully preserved from <Picture 1> — preserve the face, pink turban, scarf, and white kurta without blending the two identities.\n\ndetailed_description:\nStarting directly from the close-up of <Subject 1>, the camera smoothly pulls back to reveal the sunlit terracotta-tiled courtyard and wooden door behind her. <Subject 2> walks in from the left side of the frame, stands beside <Subject 1>, nods respectfully, and both smile warmly toward the camera.\n\noverall_soundscape:\nQuiet sunlit courtyard ambience and light footsteps on terracotta tiles.",
+        "width": 1344,
+        "height": 768,
         "length": 124,
         "ref_image_size": "match"
       }
@@ -1132,7 +1132,7 @@
         "auto"
       ],
       "widgets_values_named": {
-        "filename_prefix": "video/EverWorld_Omni_COMPOSE2VA",
+        "filename_prefix": "video/EverWorld_Omni_Compose2VA",
         "format": "auto",
         "format.codec": "auto",
         "codec": "auto"
@@ -1142,11 +1142,11 @@
       "id": 27,
       "type": "MarkdownNote",
       "pos": [
-        40,
-        420
+        0,
+        1000
       ],
       "size": [
-        460,
+        500,
         380
       ],
       "flags": {},
@@ -1160,7 +1160,10 @@
         "## Input Assets\n\n- [everworld_omni_compose2va_opening.jpg](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/everworld_omni_compose2va_opening.jpg)\n- [everworld_omni_compose2va_guest.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/everworld_omni_compose2va_guest.png)\n\n## Model Links\n\n**diffusion_models**\n- [everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors](https://huggingface.co/EverWorld/EverWorld-Omni-1.0-ComfyUI/resolve/main/diffusion_models/everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors)\n\n**text_encoders**\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors)\n\n**vae**\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors)\n- [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)\n\nRepo & Setup Guide: [EverWorld-Omni GitHub](https://github.com/everworld-games/EverWorld-Omni) · [ComfyUI Guide](https://github.com/everworld-games/EverWorld-Omni/blob/v1.0.1/docs/COMFYUI.md)"
       ],
       "color": "#222",
-      "bgcolor": "#000"
+      "bgcolor": "#000",
+      "widgets_values_named": {
+        "text": "## Input Assets\n\n- [everworld_omni_compose2va_opening.jpg](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/everworld_omni_compose2va_opening.jpg)\n- [everworld_omni_compose2va_guest.png](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/refs/heads/main/input/everworld_omni_compose2va_guest.png)\n\n## Model Links\n\n**diffusion_models**\n- [everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors](https://huggingface.co/EverWorld/EverWorld-Omni-1.0-ComfyUI/resolve/main/diffusion_models/everworld_omni_1.0_turbo_pruned_int8_convrot.safetensors)\n\n**text_encoders**\n- [qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors)\n\n**vae**\n- [minimax_h3_video_vae_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors)\n- [minimax_h3_audio_vae_fp32.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors)\n\nRepo & Setup Guide: [EverWorld-Omni GitHub](https://github.com/everworld-games/EverWorld-Omni) · [ComfyUI Guide](https://github.com/everworld-games/EverWorld-Omni/blob/v1.0.1/docs/COMFYUI.md)"
+      }
     }
   ],
   "links": [
