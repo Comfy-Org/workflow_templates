@@ -834,15 +834,15 @@
       }
     },
     "templates_shane_single_image_to_3d_model": {
-      "source_hash": "9a5e3f978ecbc0f1ebfe207d41494719e72461db21c7ff26ca393c08e260963a",
-      "description": "Use one frontal image to generate a high-quality 3D mesh with PBR textures via Hunyuan3D’s image-to-3D capability. The model produces detailed geometry and realistic materials from the single view. This workflow can be run via API for efficient 3D asset pipeline.",
+      "source_hash": "f42ac4aa02282841edc73f0a4b9885c0a0625efa81d232f449f26619f7650be2",
+      "description": "Qwen creates a back view for Hy3D 3.6. Requires comfyui-qwenmultiangle. The GLB goes to Preview 3D.",
       "io": {
         "inputs": [
-          "image: Frontal reference image for 3D model generation"
+          "image: Front view"
         ],
         "outputs": [
-          "image: Multi-angle preview render of the generated 3D model",
-          "model: Generated 3D model file"
+          "image: Saved back view",
+          "model: GLB preview"
         ]
       }
     },
@@ -4911,14 +4911,20 @@
       }
     },
     "api_hunyuan3d_image_to_model": {
-      "source_hash": "5f4d9e4f3cef77fe5c718949308a1a44fc3e2b47b791d1554e11e902b388ba6a",
-      "description": "Generate a 3D mesh with PBR textures from one or more reference images via Hunyuan3D’s API. Input a required front view with optional left, right, and back images. Outputs a complete GLB model. Execution depends on server-side response; supports versions 3.0 and 3.1.",
+      "source_hash": "8b8e59dfac3c4361497580ac230016dca68288bf3549951e02867cc7d63c8db8",
+      "description": "Hy3D 3.6 uses front and back views in Normal mode with PBR enabled.",
       "io": {
         "inputs": [
-          "image×4: One or more reference images (front required; left, right, back optional) for 3D model generation"
+          "image: Front view",
+          "image: Back view"
         ],
         "outputs": [
-          "model: Generated 3D model with geometry and PBR textures using Hunyuan3D"
+          "model: GLB",
+          "model: OBJ",
+          "image: Texture map",
+          "image: Metallic",
+          "image: Normal",
+          "image: Roughness"
         ]
       }
     },
@@ -5055,26 +5061,28 @@
       }
     },
     "api_hunyuan3d_text_to_model": {
-      "source_hash": "c6fb65e6b3a9b825fcfa980bd5f5b0335186699a90478ca4429fad4b01c9c9c2",
-      "description": "Generate a detailed 3D model from a text prompt using Tencent's Hunyuan3D model. The workflow accepts a textual description and outputs a GLB mesh with support for normal/low-poly modes and optional PBR materials. Execution relies on a third-party API; completion time depends on server-side processing.",
+      "source_hash": "9c7f5d58987170f0cce88eb597e8c6d88dba8cd6c13ecd691f546fd234b75164",
+      "description": "Hy3D 3.6 generates a textured mesh from text in Normal mode. The OBJ uses a separate texture.",
       "io": {
         "inputs": [
-          "text: Text prompt describing the desired 3D model"
+          "text: Prompt"
         ],
         "outputs": [
-          "model: Generated 3D model in GLB format"
+          "model: GLB",
+          "model: OBJ",
+          "image: Texture map"
         ]
       }
     },
     "api_hunyuan3d_smart_topology": {
-      "source_hash": "7dbb45acc1f8a46ba3744953e553b46779e4a36786e30095ff80cb68b2d197c9",
-      "description": "Upload a high-poly 3D model (GLB/OBJ, under 200MB) to generate a lower-polygon, topologically optimized version with a specified reduction level. Built on Hunyuan3D, this workflow is best suited for hard-surface objects, game characters, props, and daily items. Output is an optimized low-poly GLB model via third-party API.",
+      "source_hash": "9a6cee49e2a186e885b34e2ec979a2c5eb4ce162d3347672fde1076e42ddc66c",
+      "description": "Rebuild a mesh with Hy3D Polygen Mesh 3.0 and save an OBJ at a target triangle count. Requires a build with Hy3D Polygen Mesh 3.0.",
       "io": {
         "inputs": [
-          "model: Input high-poly 3D model to retopologize"
+          "model: GLB, OBJ or FBX"
         ],
         "outputs": [
-          "model: Optimized low-poly 3D model in GLB format"
+          "model: Retopologized OBJ"
         ]
       }
     },
@@ -5272,26 +5280,28 @@
       }
     },
     "api_hunyuan3d_retopo_uv": {
-      "source_hash": "7ef0c9e5d11b553a2152c237adba85549824ebfe81eb5adfb67aa166d6725f54",
-      "description": "Input a dense 3D mesh (from AI generation or photogrammetry) and use Hunyuan3D to produce a lightweight, retopologized GLB model with unwrapped UVs. This workflow optimizes topology and UVs for game asset use. Execution calls a third-party API, so response time depends on the server.",
+      "source_hash": "5ca1feb8044ab6b3ed17ebb1b1561eab625742bab4a2a0e15dd5774ce46b9183",
+      "description": "Retopologize with Polygen Mesh 3.0, then unwrap with Hy3D UV 4.0. Save both OBJ stages. Requires a build with Hy3D Polygen Mesh 3.0 + UV 4.0.",
       "io": {
         "inputs": [
-          "model: Input dense 3D mesh (from AI generation or photogrammetry)"
+          "model: GLB, OBJ or FBX"
         ],
         "outputs": [
-          "model: Retopologized 3D model with UV unwrapped in GLB format"
+          "model: Retopologized OBJ",
+          "model: UV-unwrapped OBJ"
         ]
       }
     },
     "api_hunyuan3d_model2uv": {
-      "source_hash": "809e45670eb6729751e9214f218e508a0fa25492b3b9245d5bfca3ed823fd83d",
-      "description": "Upload a 3D model (FBX, OBJ, or GLB) to perform UV unwrapping via Hunyuan3D. The workflow outputs a processed GLB model with an optimized UV layout for texturing. This task runs through a third-party API, so response time depends on server availability.",
+      "source_hash": "6a3a4345205f297bc16e1ffdda2fa2af52998a5df38367d8d0ac36ba86c160c2",
+      "description": "Unwrap a mesh with Hy3D UV 4.0 and save OBJ and FBX files with new UVs. Requires a build with Hy3D UV 4.0.",
       "io": {
         "inputs": [
-          "model: Input 3D model to unwrap UVs for"
+          "model: GLB, OBJ or FBX"
         ],
         "outputs": [
-          "model: UV-unwrapped 3D model in GLB format"
+          "model: UV-unwrapped OBJ",
+          "model: UV-unwrapped FBX"
         ]
       }
     },
