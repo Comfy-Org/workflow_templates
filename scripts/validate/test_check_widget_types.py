@@ -1131,5 +1131,217 @@ class FrontendUiSlotTests(unittest.TestCase):
         self.assertEqual([f.input_name for f in findings], ["widgets_values"])
 
 
+def _write_comfyui_tree(root: Path, files: dict[str, str]) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "nodes.py").write_text("NODE_CLASS_MAPPINGS = {}\n", encoding="utf-8")
+    (root / "comfy_extras").mkdir(exist_ok=True)
+    (root / "comfy_api_nodes").mkdir(exist_ok=True)
+    for relative, source in files.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source, encoding="utf-8")
+    return root
+
+
+class StaticComboOptionTests(unittest.TestCase):
+    """COMBO values missing from a static option list must fail when --comfyui-dir is set."""
+
+    def _scan(self, files):
+        from static_registry import build_static_combo_map
+
+        with tempfile.TemporaryDirectory() as tmp:
+            comfy = _write_comfyui_tree(Path(tmp) / "comfyui", files)
+            return build_static_combo_map(comfy)
+
+    def test_static_enum_missing_value_is_a_finding(self):
+        combos = self._scan(
+            {
+                "comfy_extras/nodes_mode.py": '''
+class ModeNode:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"mode": (["alpha", "beta"],)}}
+
+NODE_CLASS_MAPPINGS = {"ModeNode": ModeNode}
+'''
+            }
+        )
+        self.assertEqual(combos["ModeNode"]["mode"], ["alpha", "beta"])
+        object_info = {
+            "ModeNode": {
+                "input": {"required": {"mode": ["COMBO", {"options": ["alpha", "beta"]}]}},
+                "input_order": {"required": ["mode"]},
+            }
+        }
+        node = {"id": 1, "type": "ModeNode", "widgets_values": ["gamma"]}
+        findings = check_workflow(Path("t.json"), {"nodes": [node]}, object_info, combos)
+        slot = [f for f in findings if f.is_slot]
+        self.assertTrue(slot)
+        self.assertEqual(slot[0].input_name, "mode")
+        self.assertEqual(slot[0].value, "gamma")
+        self.assertIn("not in the node's static option list", slot[0].reason)
+
+    def test_runtime_combo_missing_from_object_info_is_not_a_static_finding(self):
+        combos = self._scan(
+            {
+                "comfy_extras/nodes_loader.py": '''
+import folder_paths
+
+class Loader:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"ckpt_name": (folder_paths.get_filename_list("checkpoints"), {})}}
+
+NODE_CLASS_MAPPINGS = {"Loader": Loader}
+'''
+            }
+        )
+        self.assertNotIn("Loader", combos)
+        object_info = {
+            "Loader": {
+                "input": {"required": {"ckpt_name": [["model.safetensors"], {}]}},
+                "input_order": {"required": ["ckpt_name"]},
+            }
+        }
+        node = {"id": 1, "type": "Loader", "widgets_values": ["missing.safetensors"]}
+        self.assertEqual(check_workflow(Path("t.json"), {"nodes": [node]}, object_info, combos), [])
+        # Without --comfyui-dir the membership check stays off.
+        self.assertEqual(check_workflow(Path("t.json"), {"nodes": [node]}, object_info), [])
+
+    def test_value_present_in_static_list_passes(self):
+        combos = self._scan(
+            {
+                "comfy_extras/nodes_mode.py": '''
+MODES = ["alpha", "beta"]
+
+class ModeNode:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"mode": (MODES,)}}
+
+NODE_CLASS_MAPPINGS = {"ModeNode": ModeNode}
+'''
+            }
+        )
+        object_info = {
+            "ModeNode": {
+                "input": {"required": {"mode": [["alpha", "beta"], {}]}},
+                "input_order": {"required": ["mode"]},
+            }
+        }
+        node = {"id": 1, "type": "ModeNode", "widgets_values": ["beta"]}
+        self.assertEqual(check_workflow(Path("t.json"), {"nodes": [node]}, object_info, combos), [])
+
+    def test_v3_combo_options_from_module_constant(self):
+        combos = self._scan(
+            {
+                "comfy_api_nodes/nodes_demo.py": '''
+RESOLUTIONS = ["480p", "768p"]
+
+class DemoNode:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(
+            node_id="DemoNode",
+            inputs=[
+                IO.Combo.Input("resolution", options=RESOLUTIONS, default="768p"),
+            ],
+        )
+'''
+            }
+        )
+        self.assertEqual(combos["DemoNode"]["resolution"], ["480p", "768p"])
+        object_info = {
+            "DemoNode": {
+                "input": {"required": {"resolution": ["COMBO", {"options": ["480p", "768p"]}]}},
+                "input_order": {"required": ["resolution"]},
+            }
+        }
+        node = {"id": 3, "type": "DemoNode", "widgets_values": ["1080p"]}
+        findings = check_workflow(Path("t.json"), {"nodes": [node]}, object_info, combos)
+        self.assertEqual([f.input_name for f in findings if f.is_slot], ["resolution"])
+
+    def test_dynamic_combo_keeps_each_branch_option_list(self):
+        combos = self._scan(
+            {
+                "comfy_extras/nodes_save.py": '''
+class SaveLike:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(
+            node_id="SaveLike",
+            inputs=[
+                IO.DynamicCombo.Input(
+                    "format",
+                    options=[
+                        IO.DynamicCombo.Option("png", [
+                            IO.Combo.Input("bit_depth", options=["8-bit", "16-bit"], default="8-bit"),
+                        ]),
+                        IO.DynamicCombo.Option("avif", [
+                            IO.Combo.Input("bit_depth", options=["auto", "8-bit YUV420"], default="auto"),
+                        ]),
+                    ],
+                ),
+            ],
+        )
+'''
+            }
+        )
+        self.assertIn("8-bit", combos["SaveLike"]["format.bit_depth"])
+        self.assertEqual(combos["SaveLike"]["format.png.bit_depth"], ["8-bit", "16-bit"])
+        object_info = {
+            "SaveLike": {
+                "input": {
+                    "required": {
+                        "format": [
+                            "COMFY_DYNAMICCOMBO_V3",
+                            {
+                                "options": [
+                                    {
+                                        "key": "png",
+                                        "inputs": {
+                                            "required": {
+                                                "bit_depth": ["COMBO", {"options": ["8-bit", "16-bit"]}],
+                                            }
+                                        },
+                                    },
+                                    {
+                                        "key": "avif",
+                                        "inputs": {
+                                            "required": {
+                                                "bit_depth": [
+                                                    "COMBO",
+                                                    {"options": ["auto", "8-bit YUV420"]},
+                                                ],
+                                            }
+                                        },
+                                    },
+                                ]
+                            },
+                        ]
+                    }
+                },
+                "input_order": {"required": ["format"]},
+            }
+        }
+        good = {"id": 1, "type": "SaveLike", "widgets_values": ["png", "8-bit"]}
+        self.assertEqual(check_workflow(Path("t.json"), {"nodes": [good]}, object_info, combos), [])
+        bad = {"id": 2, "type": "SaveLike", "widgets_values": ["png", "12-bit"]}
+        findings = check_workflow(Path("t.json"), {"nodes": [bad]}, object_info, combos)
+        self.assertEqual([f.input_name for f in findings if f.is_slot], ["format.bit_depth"])
+
+    def test_existing_type_mismatch_behaviour_unchanged(self):
+        node = {"id": 1, "type": "CreateVideo", "widgets_values": [30, 8]}
+        self.assertEqual(_check([node]), [])
+        named = {
+            "id": 94,
+            "type": "Trellis2UpsampleStage",
+            "inputs": [{"name": "shape_latent", "type": "LATENT", "link": 1}],
+            "widgets_values": ["1536"],
+            "widgets_values_named": {"target_resolution": "1536"},
+        }
+        self.assertEqual(_pairs(_check([named])), [("target_resolution", 1536)])
+
+
 if __name__ == "__main__":
     unittest.main()

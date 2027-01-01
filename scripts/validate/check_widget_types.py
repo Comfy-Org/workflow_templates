@@ -29,6 +29,14 @@ PR-scoped (opt-in via the ``full-scan`` PR label in CI). Static
 — runtime ``/object_info`` is required. Node types missing from the baseline
 (custom nodes) are skipped.
 
+When ``--comfyui-dir`` is set, a static AST scan of that checkout also flags a
+regular COMBO value that is not in the node's option list (for example a typo
+that is not a type-coercion of a real option). Only fully static lists are
+checked: literal lists, module-level constants, and simple expressions of
+literals. Runtime-populated lists (``folder_paths.get_filename_list``,
+``os.listdir``, comprehensions over runtime data) and custom nodes are skipped.
+Omitting ``--comfyui-dir`` keeps the previous behaviour.
+
 Needs a node baseline from a running ComfyUI (``/object_info``):
 
     python scripts/validate/check_widget_types.py \\
@@ -51,7 +59,12 @@ _lib_dir = Path(__file__).resolve().parent.parent / "lib"
 if str(_lib_dir) not in sys.path:
     sys.path.insert(0, str(_lib_dir))
 
+_compat_dir = Path(__file__).resolve().parent.parent / "comfyui_node_compat"
+if str(_compat_dir) not in sys.path:
+    sys.path.insert(0, str(_compat_dir))
+
 from locale_index_files import TEMPLATES_NON_WORKFLOW_FILES  # noqa: E402
+from static_registry import lookup_static_combo_options  # noqa: E402
 
 NUMERIC_STRING_RE = re.compile(r"^\s*[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?\s*$")
 INTEGER_STRING_RE = re.compile(r"^\s*[-+]?\d+\s*$")
@@ -373,6 +386,111 @@ def coerced_value(value: Any, spec: Any) -> tuple[Any, str] | None:
                 f"{type(value).__name__} in a COMBO whose options are {type(option).__name__}s"
             )
     return None
+
+
+def combo_value_in_options(value: Any, options: list[Any]) -> bool:
+    """True when ``value`` is an allowed COMBO option.
+
+    Exact membership wins. A number matches a numeric-string option (and the
+    reverse) only through that numeric-string form; a plain string must match
+    an option exactly.
+    """
+    if value in options:
+        return True
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return False
+    for option in options:
+        if isinstance(option, bool) or not isinstance(option, (str, int, float)):
+            continue
+        if type(option) is type(value) and option == value:
+            return True
+        value_integral = isinstance(value, float) and value.is_integer()
+        option_integral = isinstance(option, float) and option.is_integer()
+        value_keys = {str(value)}
+        option_keys = {str(option)}
+        if value_integral:
+            value_keys.add(str(int(value)))
+        if option_integral:
+            option_keys.add(str(int(option)))
+        if isinstance(value, str) and not NUMERIC_STRING_RE.match(value):
+            continue
+        if isinstance(option, str) and not NUMERIC_STRING_RE.match(option):
+            # A non-numeric string option only matches an identical string, already
+            # handled by ``value in options``.
+            if isinstance(value, str):
+                continue
+        if value_keys & option_keys:
+            return True
+    return False
+
+
+def _preview_options(options: list[Any], limit: int = 8) -> list[Any]:
+    return list(options[:limit])
+
+
+def _static_combo_options(
+    static_combos: dict[str, dict[str, list[Any]]] | None,
+    node_type: str,
+    input_name: str,
+    widgets: dict[str, tuple[Any, Any]] | None = None,
+) -> list[Any] | None:
+    if not static_combos:
+        return None
+    node_map = static_combos.get(node_type)
+    if not node_map:
+        return None
+    parent_value = None
+    if "." in input_name:
+        parent_entry = widgets.get(input_name.rsplit(".", 1)[0]) if widgets else None
+        if parent_entry is not None:
+            parent_value = parent_entry[0]
+    return lookup_static_combo_options(node_map, input_name, parent_value)
+
+
+def static_combo_membership_findings(
+    path: Path,
+    scope: str,
+    node: dict[str, Any],
+    node_type: str,
+    widgets: dict[str, tuple[Any, Any]],
+    fields: tuple[str, ...],
+    static_combos: dict[str, dict[str, list[Any]]] | None,
+) -> list[Finding]:
+    if not static_combos:
+        return []
+    findings: list[Finding] = []
+    for input_name, (value, spec) in widgets.items():
+        if _widget_type(spec) != "COMBO" or _meta(spec).get("multiselect"):
+            continue
+        options = _static_combo_options(static_combos, node_type, input_name, widgets)
+        if not options:
+            continue
+        if value is None or value == "":
+            continue
+        if combo_value_in_options(value, options):
+            continue
+        # Type-coercion mismatches (8 vs "8") stay with coerced_value.
+        if coerced_value(value, spec) is not None:
+            continue
+        preview = _preview_options(options)
+        findings.append(
+            Finding(
+                path=str(path),
+                scope=scope,
+                node_id=node.get("id"),
+                node_type=node_type,
+                input_name=input_name,
+                value=value,
+                expected=preview,
+                reason=(
+                    f"value is not in the node's static option list "
+                    f"(allowed includes {preview!r})"
+                ),
+                fields=fields,
+                kind="slot",
+            )
+        )
+    return findings
 
 
 def _subgraph_links(subgraph: dict[str, Any]) -> dict[Any, tuple[Any, Any]]:
@@ -797,7 +915,12 @@ def slot_schema_findings(
     return findings
 
 
-def check_workflow(path: Path, data: Any, object_info: dict[str, Any]) -> list[Finding]:
+def check_workflow(
+    path: Path,
+    data: Any,
+    object_info: dict[str, Any],
+    static_combos: dict[str, dict[str, list[Any]]] | None = None,
+) -> list[Finding]:
     """Check BOTH serialized forms of every node: the frontend restores the
     positional ``widgets_values`` by default and the named map when
     ``Comfy.Workflow.NamedValuesRestore`` is on, so either can be the one loaded."""
@@ -882,6 +1005,11 @@ def check_workflow(path: Path, data: Any, object_info: dict[str, Any]) -> list[F
                 if result is not None:
                     entry = by_key.setdefault((input_name, repr(value)), (value, result, []))
                     entry[2].append(field)
+            findings.extend(
+                static_combo_membership_findings(
+                    path, scope, node, node_type, widgets, (field,), static_combos
+                )
+            )
         for (input_name, _), (value, (fixed, reason), fields) in by_key.items():
             findings.append(
                 Finding(
@@ -914,6 +1042,14 @@ def main(argv: list[str] | None = None) -> int:
         help="Path or URL of a ComfyUI /object_info JSON document.",
     )
     parser.add_argument(
+        "--comfyui-dir",
+        type=Path,
+        help=(
+            "ComfyUI checkout used to AST-scan static COMBO option lists. "
+            "When omitted, values that are simply absent from a combo are not flagged."
+        ),
+    )
+    parser.add_argument(
         "--blocking-files",
         type=Path,
         help=(
@@ -939,6 +1075,11 @@ def main(argv: list[str] | None = None) -> int:
         blocking = {Path(line.strip()).as_posix() for line in lines if line.strip()}
 
     object_info = load_object_info(args.object_info)
+    static_combos = None
+    if args.comfyui_dir is not None:
+        from static_registry import build_static_combo_map  # noqa: E402
+
+        static_combos = build_static_combo_map(args.comfyui_dir)
     findings: list[Finding] = []
     files = iter_workflow_files(args.paths)
     if blocking is not None and not args.full_scan:
@@ -949,7 +1090,7 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, json.JSONDecodeError) as exc:
             print(f"::warning file={path}::could not read workflow: {exc}")
             continue
-        findings.extend(check_workflow(path, data, object_info))
+        findings.extend(check_workflow(path, data, object_info, static_combos))
 
     errors = 0
     slot_errors = 0
