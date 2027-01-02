@@ -1275,6 +1275,57 @@ class Demo:
             findings = check_workflow(Path("t.json"), {"nodes": [node]}, info, combos)
             self.assertEqual([f.input_name for f in findings], ["outer.inner.leaf"] * count)
 
+    def test_promoted_selector_overrides_definition_before_child_lookup(self):
+        mode = _dyn(
+            ("A", {"required": {"leaf": ["COMBO", {}]}}),
+            ("B", {"required": {"leaf": ["COMBO", {}]}}),
+        )
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        combos = {"Demo": {"mode.A.leaf": ["a"], "mode.B.leaf": ["b"]}}
+        inner = {"id": 5, "type": "Demo", "widgets_values": ["A", "a"]}
+        sub = {"id": "sub", "nodes": [inner]}
+        instance = {
+            "id": 7,
+            "type": "sub",
+            "properties": {"proxyWidgets": [["5", "mode.leaf"], ["5", "mode"]]},
+        }
+        data = {"nodes": [instance], "definitions": {"subgraphs": [sub]}}
+        for child, count in [("b", 0), ("a", 1)]:
+            instance["widgets_values"] = [child, "B"]
+            findings = check_workflow(Path("t.json"), data, info, combos)
+            self.assertEqual(
+                [(f.node_id, f.input_name) for f in findings], [(7, "5/mode.leaf")] * count
+            )
+
+    def test_promoted_named_and_positional_branches_are_independent(self):
+        mode = _dyn(
+            ("A", {"required": {"leaf": ["INT", {}]}}),
+            ("B", {"required": {"leaf": ["STRING", {}]}}),
+        )
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        inner = {
+            "id": 5,
+            "type": "Demo",
+            "widgets_values": ["A", 1],
+            "widgets_values_named": {"mode": "B", "mode.leaf": "ok"},
+            "inputs": [{"name": "mode.leaf", "widget": {"name": "mode.leaf"}}],
+        }
+        sub = {
+            "id": "sub",
+            "nodes": [inner],
+            "inputs": [{"name": "alias", "linkIds": [1]}],
+            "links": [[1, -1, 0, 5, 0, "INT"]],
+        }
+        instance = {
+            "id": 7,
+            "type": "sub",
+            "widgets_values": ["1536"],
+            "widgets_values_named": {"alias": "1536"},
+        }
+        data = {"nodes": [instance], "definitions": {"subgraphs": [sub]}}
+        findings = check_workflow(Path("t.json"), data, info)
+        self.assertEqual([(f.expected, f.fields) for f in findings], [(1536, ("widgets_values",))])
+
     def test_promoted_and_primitive_use_driven_combo(self):
         info = {"Demo": {"input": {"required": {"target_resolution": ["COMBO", {}]}}}}
         combos = {"Demo": {"target_resolution": ["alpha", "beta"]}}

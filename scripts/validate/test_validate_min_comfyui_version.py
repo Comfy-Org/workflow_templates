@@ -491,6 +491,15 @@ class MinComfyVersionTests(unittest.TestCase):
         for name in ("lower", "remove", "gone"):
             self.assertIn(f"templates/{name}.json", out)
         self.assertNotIn("unchanged", out)
+        report = self.root / "report.json"
+        code, out = self._run("--base-ref", "HEAD^1", "--full-scan", "--json", str(report))
+        self.assertEqual(code, 1, out)
+        payload = json.loads(report.read_text())
+        self.assertEqual((payload["checked"], payload["errors"], payload["warnings"]), (4, 3, 1))
+        self.assertEqual(
+            {item["template"]: item["level"] for item in payload["findings"]},
+            {"lower": "error", "remove": "error", "gone": "error", "unchanged": "warning"},
+        )
         self._write_workflow("unchanged", [{"type": "NewNode", "widgets_values": ["480p"]}])
         _commit(self.root, "workflow only")
         code, out = self._run("--base-ref", "HEAD^1")
@@ -519,6 +528,139 @@ class MinComfyVersionTests(unittest.TestCase):
         payload = json.loads(report.read_text())
         self.assertEqual(payload["checked"], len(workflows))
         return {item["template"]: item for item in payload["findings"]}
+
+    def test_unknown_history_does_not_raise_the_floor(self):
+        old = NEW_NODE_V1.replace("NewNode", "Demo").replace(
+            "options=RESOLUTIONS", "options=files()"
+        )
+        new = NEW_NODE_V2.replace("NewNode", "Demo")
+        self._history([old, new, new])
+        nodes = {v: [{"type": "Demo", "widgets_values": [v]}] for v in ("768p", "bogus")}
+        result = self._report(nodes)
+        self.assertEqual(set(result), {"bogus"})
+        self.assertIn("does not exist", result["bogus"]["evidence"])
+
+    def test_dynamic_comprehension_preserves_known_keys_with_opaque_children(self):
+        early = """
+MODELS = ["original"]
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(node_id="Demo", inputs=[
+            IO.DynamicCombo.Input("model", options=[
+                IO.DynamicCombo.Option(model_id, make_inputs(model_id)) for model_id in MODELS
+            ])
+        ])
+"""
+        later = early.replace('["original"]', '["original", "later"]')
+        master = later.replace(
+            "IO.DynamicCombo.Option(model_id, make_inputs(model_id)) for model_id in MODELS",
+            'IO.DynamicCombo.Option("original", []), IO.DynamicCombo.Option("later", [])',
+        )
+        self._history([early, later, master])
+        result = self._report(
+            {
+                key: [{"type": "Demo", "widgets_values_named": {"model": key}}]
+                for key in ("original", "later")
+            }
+        )
+        self.assertEqual({k: v["required"] for k, v in result.items()}, {"later": "0.50.1"})
+
+    def test_enum_on_master_and_custom_socket_before_new_option(self):
+        early = """
+class Resolution(str, Enum):
+    LOW = "480p"
+
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(node_id="Demo", inputs=[
+            IO.Custom("TASK_ID,STRING").Input("task"),
+            IO.Combo.Input("resolution", options=[item.value for item in Resolution]),
+        ])
+"""
+        new = early.replace('LOW = "480p"', 'LOW = "480p"\n    HIGH = "768p"').replace(
+            'IO.Custom("TASK_ID,STRING").Input("task"),',
+            'IO.Custom("TASK_ID,STRING").Input("task"), IO.Combo.Input("mode", options=["x"]),',
+        )
+        self._history([early, new, new])
+        result = self._report(
+            {
+                "enum": [{"type": "Demo", "widgets_values_named": {"resolution": "768p"}}],
+                "field": [{"type": "Demo", "widgets_values_named": {"mode": "x"}}],
+                "old": [{"type": "Demo", "widgets_values_named": {"resolution": "480p"}}],
+            }
+        )
+        self.assertEqual(
+            {k: v["required"] for k, v in result.items()}, {"enum": "0.50.1", "field": "0.50.1"}
+        )
+
+    def test_named_selection_does_not_invent_a_new_positional_input(self):
+        early = NEW_NODE_V1.replace("NewNode", "Demo")
+        late = early.replace("inputs=[", 'inputs=[IO.Combo.Input("new", options=["auto"]),')
+        self._history([early, late, late])
+        result = self._report(
+            {
+                "old": [
+                    {
+                        "type": "Demo",
+                        "widgets_values": ["auto", "480p"],
+                        "widgets_values_named": {"removed": "auto", "resolution": "480p"},
+                    }
+                ]
+            }
+        )
+        self.assertEqual(result, {})
+
+    def test_legacy_flags_survive_runtime_metadata(self):
+        source = """
+class Demo:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "count": ("INT", {"control_after_generate": True, "default": runtime()}),
+            "socket": ("INT", {"forceInput": True}),
+            "mode": (["alpha"],),
+        }}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+        new = source.replace('["alpha"]', '["alpha", "beta"]')
+        self._history([source, new, new])
+        result = self._report(
+            {
+                key: [{"type": "Demo", "widgets_values": [1, "fixed", key]}]
+                for key in ("alpha", "beta")
+            }
+        )
+        self.assertEqual({k: v["required"] for k, v in result.items()}, {"beta": "0.50.1"})
+
+    def test_primitive_replaces_stale_target_in_both_link_encodings(self):
+        self._write_index([{"name": "demo", "minComfyUIVersion": "0.50.0"}])
+        path = self.templates / "demo.json"
+        for value, stale, count in [("768p", "480p", 1), ("480p", "768p", 0)]:
+            for nested in (False, True):
+                primitive = {"id": 1, "type": "PrimitiveNode", "outputs": [{"links": [7]}]}
+                if nested:
+                    primitive["widgets_values_named"] = {"value": value}
+                    link = {"id": 7, "target_id": 2, "target_slot": 0}
+                else:
+                    primitive["widgets_values"] = [value]
+                    link = [7, 1, 0, 2, 0, "COMBO"]
+                target = {
+                    "id": 2,
+                    "type": "NewNode",
+                    "inputs": [{"name": "resolution", "link": 7}],
+                    "widgets_values": [stale],
+                    "widgets_values_named": {"resolution": stale},
+                }
+                graph = {"id": "sub", "nodes": [primitive, target], "links": [link]}
+                data = {"definitions": {"subgraphs": [graph]}} if nested else graph
+                path.write_text(json.dumps(data))
+                code, out = self._run()
+                self.assertEqual(code, 0, out)
+                self.assertIn(f"{count} warning(s)", out)
+                if count:
+                    self.assertIn("0.50.3", out)
 
     def test_removed_core_is_not_custom(self):
         retired = OLD_NODE.replace("OldNode", "Retired")
@@ -749,7 +891,19 @@ async function test() {
     findings: [{level: 'error', template: 'broken'}]}))
   await run()
   assert.match(updates.pop(), /broken/)
+  process.env.FULL_SCAN = 'false'
+  fs.writeFileSync(path, JSON.stringify({...clean, checked: 2, errors: 1, warnings: 1,
+    findings: [{level: 'error', template: 'changed'}, {level: 'warning', template: 'unrelated'}]}))
+  await assert.rejects(run)
+  process.env.FULL_SCAN = 'true'
+  await run()
+  const mixed = updates.pop()
+  assert.match(mixed, /changed/)
+  assert.match(mixed, /1 library warning/)
+  assert.doesNotMatch(mixed, /unrelated/)
   process.env.VALIDATION_RESULT = 'success'
+  fs.writeFileSync(path, JSON.stringify({...clean, blocking: false}))
+  await assert.rejects(run)
   fs.writeFileSync(path, JSON.stringify(clean))
   await run()
   assert.match(updates.pop(), /No minComfyUIVersion findings/)

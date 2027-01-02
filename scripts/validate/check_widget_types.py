@@ -51,7 +51,8 @@ import math
 import re
 import sys
 import urllib.request
-from dataclasses import dataclass
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -436,6 +437,7 @@ class WidgetTarget:
     name: str
     spec: Any
     values: dict[str, Any]
+    inner: dict[str, Any]
 
 
 def static_combo_membership_findings(
@@ -509,13 +511,43 @@ def _inner_widget_spec(
     values = {k: v for k, (v, _) in mapped.items()}
     named = inner.get("widgets_values_named")
     if isinstance(named, dict):
-        values.update(named)
+        values = {**named, **values}
     spec = named_input_spec(node_def, widget_name, values)
     if spec is None and widget_name in mapped:
         spec = mapped[widget_name][1]
     if spec is None:
-        return None
-    return WidgetTarget(inner["type"], widget_name, spec, values)
+        # A promoted selector can introduce a child absent from the default branch.
+        root = widget_name.partition(".")[0]
+        spec = named_input_spec(node_def, root, values)
+        if _widget_type(spec) != DYNAMIC_COMBO:
+            return None
+    return WidgetTarget(inner["type"], widget_name, spec, values, inner)
+
+
+def _resolve_targets(
+    field: str, widgets: dict[str, tuple[Any, WidgetTarget]], object_info: dict[str, Any]
+) -> dict[str, tuple[Any, WidgetTarget]]:
+    """Apply all promoted values to their target names before resolving any child."""
+    contexts: dict[int, dict[str, Any]] = {}
+    for value, target in widgets.values():
+        key = id(target.inner)
+        if key not in contexts:
+            values = target.values.copy()
+            named = target.inner.get("widgets_values_named")
+            if field == "widgets_values_named" and isinstance(named, dict):
+                values.update(named)
+            contexts[key] = values
+        contexts[key][target.name] = value
+
+    resolved = {}
+    for alias, (value, target) in widgets.items():
+        values = contexts[id(target.inner)]
+        spec = named_input_spec(object_info[target.node_type], target.name, values)
+        if spec is None and "." not in target.name:
+            spec = target.spec
+        if spec is not None and _is_widget(spec):
+            resolved[alias] = (value, replace(target, spec=spec, values=values))
+    return resolved
 
 
 def _subgraph_input_targets(subgraph: dict[str, Any], input_name: str) -> list[tuple[Any, Any]]:
@@ -670,6 +702,22 @@ def iter_graphs(data: Any) -> list[tuple[str, dict[str, Any]]]:
     return graphs
 
 
+def primitive_targets(
+    node: dict[str, Any], graph: dict[str, Any]
+) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
+    """Resolve direct links in the current graph, including subgraph-local IDs."""
+    links = _subgraph_links(graph)
+    nodes = {n.get("id"): n for n in graph.get("nodes") or [] if isinstance(n, dict)}
+    for output in node.get("outputs") or []:
+        for link_id in (output or {}).get("links") or []:
+            target_id, target_slot = links.get(link_id, (None, None))
+            target = nodes.get(target_id)
+            inputs = (target or {}).get("inputs") or []
+            if isinstance(target_slot, int) and 0 <= target_slot < len(inputs):
+                if isinstance(inputs[target_slot], dict):
+                    yield target, inputs[target_slot]
+
+
 def primitive_widgets(
     node: dict[str, Any],
     graph: dict[str, Any],
@@ -691,28 +739,18 @@ def primitive_widgets(
         candidates.append(("widgets_values_named", named["value"]))
     if not candidates:
         return []
-    links = _subgraph_links(graph)
-    nodes = {n.get("id"): n for n in graph.get("nodes") or [] if isinstance(n, dict)}
-    for output in node.get("outputs") or []:
-        for link_id in (output or {}).get("links") or []:
-            target_id, target_slot = links.get(link_id, (None, None))
-            target = nodes.get(target_id)
-            target_inputs = (target or {}).get("inputs") or []
-            if not isinstance(target_slot, int) or not 0 <= target_slot < len(target_inputs):
-                continue
-            target_input = target_inputs[target_slot]
-            if not isinstance(target_input, dict):
-                continue
-            widget_name = (target_input.get("widget") or {}).get("name") or target_input.get("name")
-            if target.get("type") in subgraphs:
-                spec = subgraph_input_spec(
-                    subgraphs[target["type"]], target_input.get("name"), subgraphs, object_info
-                )
-            else:
-                spec = _inner_widget_spec(target, widget_name, object_info)
-            if spec is not None and _is_widget(spec.spec):
-                key = f"value (drives {target_id}.{widget_name})"
-                return [(field, {key: (value, spec)}) for field, value in candidates]
+    for target, target_input in primitive_targets(node, graph):
+        target_id = target.get("id")
+        widget_name = (target_input.get("widget") or {}).get("name") or target_input.get("name")
+        if target.get("type") in subgraphs:
+            spec = subgraph_input_spec(
+                subgraphs[target["type"]], target_input.get("name"), subgraphs, object_info
+            )
+        else:
+            spec = _inner_widget_spec(target, widget_name, object_info)
+        if spec is not None and _is_widget(spec.spec):
+            key = f"value (drives {target_id}.{widget_name})"
+            return [(field, {key: (value, spec)}) for field, value in candidates]
     return []
 
 
@@ -1004,6 +1042,8 @@ def check_workflow(
             continue
         by_key: dict[tuple[str, str], tuple[Any, tuple[Any, str], list[str]]] = {}
         for field, widgets in forms:
+            if node_type in subgraphs or (node_type == PRIMITIVE_NODE and not node_def):
+                widgets = _resolve_targets(field, widgets, object_info)
             for input_name, (value, spec) in widgets.items():
                 if isinstance(spec, WidgetTarget):
                     spec = spec.spec

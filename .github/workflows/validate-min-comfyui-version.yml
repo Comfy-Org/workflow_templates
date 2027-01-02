@@ -144,8 +144,11 @@ jobs:
           FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
         run: |
           blocking=()
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$FULL_SCAN" != true ]; then
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             blocking=(--base-ref HEAD^1)
+            if [ "$FULL_SCAN" = true ]; then
+              blocking+=(--full-scan)
+            fi
           fi
           set -eo pipefail
           python scripts/validate/validate_min_comfyui_version.py \
@@ -185,6 +188,7 @@ jobs:
           name: min-comfy-findings
       - name: Comment findings on the PR
         env:
+          FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
           VALIDATION_RESULT: ${{ needs.validate.result }}
         uses: actions/github-script@v7
         with:
@@ -195,11 +199,11 @@ jobs:
             const report = JSON.parse(fs.readFileSync('min-comfy-findings.json', 'utf8'))
             const findings = report.findings.filter(f => f.level === 'error')
             const libraryWarnings = report.findings.filter(f => f.level === 'warning').length
-            if (typeof report.blocking !== 'boolean' ||
+            if (report.blocking !== true ||
                 !Number.isInteger(report.checked) || report.checked < report.findings.length ||
                 findings.length !== report.errors || libraryWarnings !== report.warnings ||
                 findings.length + libraryWarnings !== report.findings.length ||
-                (report.blocking ? libraryWarnings : findings.length) ||
+                (libraryWarnings && process.env.FULL_SCAN !== 'true') ||
                 (!findings.length && process.env.VALIDATION_RESULT !== 'success')) {
               throw new Error('Incomplete minComfyUIVersion validation')
             }
@@ -230,7 +234,7 @@ jobs:
                 '',
                 suggestions.length ? 'Suggested fix:' : '',
                 ...suggestions,
-                libraryWarnings ? `${libraryWarnings} library warnings.` : '',
+                libraryWarnings ? `${libraryWarnings} library warning${libraryWarnings === 1 ? "" : "s"}.` : '',
               ].filter(line => line !== '').join('\n')
             }
             if (previous) {

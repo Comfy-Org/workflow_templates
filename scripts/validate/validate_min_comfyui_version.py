@@ -5,6 +5,7 @@ For every workflow under the templates directory, look up ``minComfyUIVersion``
 in ``index.json`` and compare it with the earliest ComfyUI release that contains
 every core node the graph uses and every statically-known COMBO value it saves.
 With ``--base-ref``, workflow edits and index-only version edits block the PR.
+Add --full-scan to include other templates as warnings.
 Use ``--blocking-files`` for an explicit list. Without either, the whole library is
 scanned and every finding is reported as a warning (informational sweep).
 
@@ -49,6 +50,7 @@ for _extra in (_lib_dir, _compat_dir, _SCRIPT_DIR):
 
 from locale_index_files import TEMPLATES_NON_WORKFLOW_FILES  # noqa: E402
 from static_registry import (  # noqa: E402
+    _UNKNOWN,
     _assign_env_from_body,
     _call_keyword,
     _class_attr_value,
@@ -74,6 +76,7 @@ from check_widget_types import (  # noqa: E402
     combo_value_in_options,
     named_input_spec,
     positional_widgets,
+    primitive_targets,
 )
 
 SEMVER_TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
@@ -169,7 +172,7 @@ class GitRepo:
         self._combo_cache: dict[str, dict[str, dict[str, list[Any]]]] = {}
         self._schema_cache: dict[tuple[str, str | None], dict[str, dict[str, Any]]] = {}
         self.node_support: dict[str, frozenset[str]] = {}
-        self.option_support: dict[tuple, frozenset[str]] = {}
+        self.option_support: dict[tuple, dict[str, bool | None]] = {}
         self._batch: subprocess.Popen[bytes] | None = None
 
     def close(self) -> None:
@@ -376,16 +379,27 @@ def _legacy_input_spec(
     first = field_node.elts[0]
     meta: dict[str, Any] = {}
     if len(field_node.elts) > 1 and isinstance(field_node.elts[1], ast.Dict):
-        resolved_meta = resolve_static_value(field_node.elts[1], env, class_env, class_names)
-        if isinstance(resolved_meta, dict):
-            meta = {str(k): v for k, v in resolved_meta.items()}
+        # A runtime default or tooltip must not hide literal bounds or layout flags.
+        metadata = field_node.elts[1]
+        for key, expr in zip(metadata.keys, metadata.values):
+            name = _string_value(key)
+            if not name:
+                continue
+            if isinstance(expr, ast.Constant) and isinstance(expr.value, bool):
+                meta[name] = expr.value
+            else:
+                value = resolve_static_value(expr, env, class_env, class_names)
+                if value is not _UNKNOWN:
+                    meta[name] = value
     type_name = _string_value(first)
     if type_name:
         return [type_name, meta]
     options = static_combo_options(first, env, class_env, class_names) or enum_options(first, env)
     if options is not None:
         return [options, meta]
-    if isinstance(first, (ast.List, ast.Tuple, ast.Name, ast.Attribute, ast.Call, ast.BinOp)):
+    if isinstance(
+        first, (ast.List, ast.Tuple, ast.Name, ast.Attribute, ast.Call, ast.BinOp, ast.ListComp)
+    ):
         return ["COMBO", meta]
     return None
 
@@ -395,6 +409,10 @@ def _v3_input_kind(call: ast.Call) -> str | None:
     if not isinstance(func, ast.Attribute) or func.attr != "Input":
         return None
     owner = func.value
+    if isinstance(owner, ast.Call) and _class_name(owner.func) == "Custom":
+        # IO.Custom("TYPE").Input("name") is a known socket. Its presence
+        # does not make the other input names unknowable.
+        return "Custom"
     if isinstance(owner, ast.Attribute):
         return owner.attr
     if isinstance(owner, ast.Name):
@@ -427,6 +445,24 @@ def _resolve_input_call(
         value = ast_env[node.id]
         if isinstance(value, ast.Call):
             return value
+    return None
+
+
+def _dynamic_options(
+    node: ast.AST | None,
+    env: dict[str, object],
+    class_env: dict[str, object],
+    class_names: frozenset[str] | None,
+) -> list[tuple[ast.AST, dict[str, object]]] | None:
+    """Expand only unfiltered single loops over static values, without executing source."""
+    if isinstance(node, (ast.List, ast.Tuple)):
+        return [(item, env) for item in node.elts]
+    if isinstance(node, ast.ListComp) and len(node.generators) == 1:
+        gen = node.generators[0]
+        if not gen.is_async and not gen.ifs and isinstance(gen.target, ast.Name):
+            items = static_combo_options(gen.iter, env, class_env, class_names)
+            if items:
+                return [(node.elt, {**env, gen.target.id: item}) for item in items]
     return None
 
 
@@ -474,36 +510,32 @@ def _v3_widget_spec(
         options_node = _call_keyword(call, "options")
         if options_node is None and len(call.args) >= 2:
             options_node = call.args[1]
-        incomplete = False
-        if isinstance(options_node, (ast.List, ast.Tuple)):
-            for option in options_node.elts:
-                option_call = option if isinstance(option, ast.Call) else None
-                if option_call is None or not _is_dynamic_combo_option_call(option_call):
-                    incomplete = True
-                    continue
-                key_node = (
-                    option_call.args[0] if option_call.args else _call_keyword(option_call, "key")
-                )
-                key = _string_value(key_node)
-                if key is None:
-                    resolved = resolve_static_value(key_node, env, class_env, class_names)
-                    if isinstance(resolved, str):
-                        key = resolved
-                nested = (
-                    option_call.args[1]
-                    if len(option_call.args) >= 2
-                    else _call_keyword(option_call, "inputs")
-                )
-                nested_inputs = _v3_inputs_to_schema(nested, env, class_env, ast_env, class_names)
-                if nested_inputs.get("_incomplete"):
-                    incomplete = True
-                if key:
-                    branches.append({"key": key, "inputs": nested_inputs["input"]})
-                else:
-                    incomplete = True
-        else:
-            incomplete = True
-        spec = ["COMFY_DYNAMICCOMBO_V3", {"options": branches, "_incomplete": incomplete}]
+        options = _dynamic_options(options_node, env, class_env, class_names)
+        keys_incomplete = options is None
+        children_incomplete = False
+        for option, scope in options or []:
+            if not isinstance(option, ast.Call) or not _is_dynamic_combo_option_call(option):
+                keys_incomplete = True
+                continue
+            key_node = option.args[0] if option.args else _call_keyword(option, "key")
+            key = resolve_static_value(key_node, scope, class_env, class_names)
+            if not isinstance(key, str) or not key:
+                keys_incomplete = True
+                continue
+            nested = option.args[1] if len(option.args) >= 2 else _call_keyword(option, "inputs")
+            child = _v3_inputs_to_schema(nested, scope, class_env, ast_env, class_names)
+            children_incomplete |= child["_incomplete"]
+            branches.append({"key": key, "inputs": child["input"]})
+        # Unknown child layouts prevent positional mapping, but known branch keys
+        # still prove whether a model was available at this tag.
+        spec = [
+            "COMFY_DYNAMICCOMBO_V3",
+            {
+                "options": branches,
+                "_keys_incomplete": keys_incomplete,
+                "_incomplete": keys_incomplete or children_incomplete,
+            },
+        ]
         return ("optional" if optional else "required", (name, spec))
     widget = V3_WIDGET_TYPES.get(kind)
     if widget:
@@ -626,6 +658,10 @@ def extract_widget_schemas_from_source(
         for group_name in ("required", "optional"):
             group_node = groups.get(group_name)
             group = _dict_string_keys(group_node)
+            if group_node is not None and (
+                not isinstance(group_node, ast.Dict) or len(group or {}) != len(group_node.keys)
+            ):
+                schema["_incomplete"] = True
             if not group:
                 continue
             # Preserve source order from the dict node when possible.
@@ -641,6 +677,7 @@ def extract_widget_schemas_from_source(
             for input_name in names:
                 spec = _legacy_input_spec(group[input_name], local_env, class_env, class_names)
                 if spec is None:
+                    schema["_incomplete"] = True
                     continue
                 schema["input"][group_name][input_name] = spec
                 schema["input_order"][group_name].append(input_name)
@@ -743,9 +780,25 @@ def iter_template_nodes(data: Any) -> list[dict[str, Any]]:
     def walk_graph(graph: Any) -> None:
         if not isinstance(graph, dict):
             return
-        for node in graph.get("nodes") or []:
-            if isinstance(node, dict):
-                nodes.append(node)
+        local = [n for n in graph.get("nodes") or [] if isinstance(n, dict)]
+        driven: dict[int, dict[str, Any]] = {}
+        for node in local:
+            if node.get("type") != "PrimitiveNode":
+                continue
+            named = node.get("widgets_values_named")
+            values = node.get("widgets_values")
+            if isinstance(named, dict) and "value" in named:
+                value = named["value"]
+            elif isinstance(values, list) and values:
+                value = values[0]
+            else:
+                continue
+            for target, slot in primitive_targets(node, graph):
+                name = (slot.get("widget") or {}).get("name") or slot.get("name")
+                if isinstance(name, str):
+                    driven.setdefault(id(target), {})[name] = value
+        for node in local:
+            nodes.append({**node, "_driven": driven.get(id(node), {})})
         definitions = graph.get("definitions")
         subgraphs = definitions.get("subgraphs") if isinstance(definitions, dict) else None
         for subgraph in subgraphs or []:
@@ -806,30 +859,26 @@ def mapped_combo_values(
     """Map saved widgets to COMBO inputs. Skip the node when mapping is not confident."""
     if schema is None:
         return []
-    values: list[tuple[str, Any]] = []
+
+    def selections(values: dict[str, Any]) -> list[tuple[str, Any]]:
+        effective = {**values, **node.get("_driven", {})}
+        return [
+            (name, value)
+            for name, value in effective.items()
+            if not isinstance(value, (dict, list))
+            and _spec_is_combo(named_input_spec(schema, name, effective))
+        ]
+
+    # A newly added input may reuse a removed widget's position. Do not infer
+    # additional selections from old slots when named selections are available.
     named = node.get("widgets_values_named")
     if isinstance(named, dict) and named:
-        for key, value in named.items():
-            if key == "control_after_generate":
-                continue
-            spec = named_input_spec(schema, str(key), named)
-            if spec is None or not _spec_is_combo(spec):
-                continue
-            if isinstance(value, (dict, list)):
-                continue
-            values.append((str(key), value))
-        if values or not isinstance(node.get("widgets_values"), list):
-            return values
+        mapped = selections(named)
+        if mapped:
+            return mapped
     if schema.get("_incomplete"):
-        return []
-    mapped = positional_widgets(node, schema)
-    widgets_values = node.get("widgets_values")
-    if isinstance(widgets_values, list) and widgets_values and not mapped:
-        return []
-    for name, (value, spec) in mapped.items():
-        if _spec_is_combo(spec) and not isinstance(value, (dict, list)):
-            values.append((name, value))
-    return values
+        return selections({})
+    return selections({k: v for k, (v, _) in positional_widgets(node, schema).items()})
 
 
 def changed_templates(templates_dir: Path, base_ref: str) -> set[str]:
@@ -907,9 +956,24 @@ def combos_for_node(
     return repo.combos_in_file(ref, record.path).get(node_type) or {}
 
 
+def schema_options(spec: Any) -> list[Any] | None:
+    """Return only a complete static set. An unknown list proves no exclusions."""
+    if not spec:
+        return None
+    kind, meta = spec
+    if isinstance(kind, list):
+        return kind
+    if kind == "COMBO":
+        return meta.get("options")
+    if kind == "COMFY_DYNAMICCOMBO_V3" and not meta.get("_keys_incomplete"):
+        return [branch["key"] for branch in meta["options"]]
+    return None
+
+
 def option_supported(
     repo: GitRepo, ref: str, node_type: str, name: str, value: Any, ancestors: dict[str, Any]
-) -> bool:
+) -> bool | None:
+    """True/False for proven membership/absence, None for opaque historical code."""
     record = repo.node_index(ref).get(node_type)
     if record is None:
         return False
@@ -918,17 +982,14 @@ def option_supported(
         spec = named_input_spec(schema, name, ancestors)
         if spec is not None and not _spec_is_combo(spec):
             return primitive_accepts(spec, value)
-        if spec and isinstance(spec[0], list):
-            return combo_value_in_options(value, spec[0])
-        if spec and spec[0] == "COMBO" and spec[1].get("options"):
-            return combo_value_in_options(value, spec[1]["options"])
-        if spec and spec[0] == "COMFY_DYNAMICCOMBO_V3":
-            return any(option["key"] == value for option in spec[1]["options"])
+        options = schema_options(spec)
+        if options is not None:
+            return combo_value_in_options(value, options)
         if spec is None and not schema.get("_incomplete"):
             return False
     combos = combos_for_node(repo, ref, record, node_type)
     options = lookup_static_combo_options(combos, name, ancestors)
-    return bool(options) and combo_value_in_options(value, options)
+    return combo_value_in_options(value, options) if options else None
 
 
 def compute_template_floor(
@@ -943,13 +1004,21 @@ def compute_template_floor(
     common = {ref for _, ref in tags}
     missing_latest: dict[str, bool] = {}
 
-    def require(label: str, supported: frozenset[str], api_node: bool) -> None:
+    def require(
+        label: str,
+        supported: frozenset[str],
+        api_node: bool,
+        history: dict[str, bool | None] | None = None,
+    ) -> None:
         common.intersection_update(supported)
         if latest_ref not in supported:
             missing_latest[label] = api_node
         first = next((tag for tag in tags if tag[1] in supported), None)
         if first and (floor.version is None or first[0] > floor.version):
-            floor.raise_to(first[0], f"{label} first appears in {first[1]}")
+            if history is not None and history[first[1]] is None:
+                floor.raise_to(first[0], f"{label} unavailable before {first[1]}")
+            else:
+                floor.raise_to(first[0], f"{label} first appears in {first[1]}")
 
     nodes_by_type: dict[str, list[dict[str, Any]]] = {}
     for node in nodes:
@@ -975,7 +1044,9 @@ def compute_template_floor(
                 if value is None or value == "":
                     continue
                 ancestors = selected_ancestors(name, saved)
-                options = lookup_static_combo_options(combos, name, ancestors)
+                options = schema_options(named_input_spec(schema, name, ancestors))
+                if options is None:
+                    options = lookup_static_combo_options(combos, name, ancestors)
                 if not options:
                     continue
                 label = f"{node_type}.{name}={value}"
@@ -986,12 +1057,15 @@ def compute_template_floor(
                     continue
                 key = (node_type, name, repr(value), tuple(ancestors.items()))
                 if key not in repo.option_support:
-                    repo.option_support[key] = frozenset(
-                        ref
+                    repo.option_support[key] = {
+                        ref: option_supported(repo, ref, node_type, name, value, ancestors)
                         for ref in releases
-                        if option_supported(repo, ref, node_type, name, value, ancestors)
-                    )
-                require(label, repo.option_support[key], record.api_node)
+                    }
+                # Exclude only proven absences. A rewrite into static literals
+                # does not establish when the feature was introduced.
+                history = repo.option_support[key]
+                possible = frozenset(ref for ref, state in history.items() if state is not False)
+                require(label, possible, record.api_node, history)
 
     if floor.missing_on_master:
         return floor
@@ -1147,13 +1221,6 @@ def write_json_report(
     blocking: set[str] | None,
     templates_dir: Path,
 ) -> None:
-    report_findings = findings
-    if blocking is not None:
-        report_findings = [
-            item
-            for item in findings
-            if path_is_blocking(templates_dir / Path(item.path).name, templates_dir, blocking)
-        ]
     payload = {
         "checked": checked,
         "errors": errors,
@@ -1175,7 +1242,7 @@ def write_json_report(
                     else "warning"
                 ),
             }
-            for item in report_findings
+            for item in findings
         ],
     }
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -1208,6 +1275,11 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--full-scan",
+        action="store_true",
+        help="Also check unchanged templates as warnings, retaining PR errors.",
+    )
+    parser.add_argument(
         "--ref",
         help="ComfyUI master ref (default: origin/master if present, else master/HEAD).",
     )
@@ -1229,7 +1301,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         if args.base_ref:
             blocking = changed_templates(templates_dir, args.base_ref)
-        files = templates_to_check(templates_dir, blocking)
+        files = templates_to_check(templates_dir, None if args.full_scan else blocking)
         findings, checked = check_templates(templates_dir, repo, master_ref, files=files)
         errors, warnings = emit_findings(findings, blocking, templates_dir)
         print(f"Checked {checked} template(s): {errors} error(s), {warnings} warning(s)")
