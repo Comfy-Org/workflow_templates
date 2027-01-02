@@ -495,6 +495,104 @@ class SubgraphInstanceTests(unittest.TestCase):
         workflow["nodes"][0]["widgets_values"] = ["1536"]
         self.assertEqual(_pairs(self._findings(workflow)), [("res", 1536)])
 
+    def test_two_nested_instances_keep_separate_branch_contexts(self):
+        info = {
+            "Demo": {
+                "input": {
+                    "required": {
+                        "mode": _dyn(
+                            ("A", {"required": {"leaf": ["COMBO", {}]}}),
+                            ("B", {"required": {"leaf": ["COMBO", {}]}}),
+                        )
+                    }
+                },
+                "input_order": {"required": ["mode"]},
+            }
+        }
+        combos = {"Demo": {"mode.A.leaf": ["a"], "mode.B.leaf": ["b"]}}
+        inner_node = {
+            "id": 5,
+            "type": "Demo",
+            "inputs": [
+                {"name": "mode", "widget": {"name": "mode"}, "link": 1},
+                {"name": "mode.leaf", "widget": {"name": "mode.leaf"}, "link": 2},
+            ],
+            "widgets_values": ["A", "a"],
+        }
+        inner_sg = {
+            "id": INNER_SG,
+            "inputs": [
+                {"name": "mode", "type": "COMBO", "linkIds": [1]},
+                {"name": "mode.leaf", "type": "COMBO", "linkIds": [2]},
+            ],
+            "nodes": [inner_node],
+            "links": [
+                {"id": 1, "origin_id": -10, "origin_slot": 0, "target_id": 5, "target_slot": 0},
+                {"id": 2, "origin_id": -10, "origin_slot": 0, "target_id": 5, "target_slot": 1},
+            ],
+        }
+        instances = []
+        inputs = []
+        links = []
+        for index, node_id in enumerate((9, 10)):
+            instances.append(
+                {
+                    "id": node_id,
+                    "type": INNER_SG,
+                    "inputs": [
+                        {"name": "mode", "widget": {"name": "mode"}, "link": 11 + 2 * index},
+                        {
+                            "name": "mode.leaf",
+                            "widget": {"name": "mode.leaf"},
+                            "link": 12 + 2 * index,
+                        },
+                    ],
+                }
+            )
+            inputs.extend(
+                [
+                    {"name": f"mode_{index}", "type": "COMBO", "linkIds": [11 + 2 * index]},
+                    {"name": f"leaf_{index}", "type": "COMBO", "linkIds": [12 + 2 * index]},
+                ]
+            )
+            links.extend(
+                [
+                    {
+                        "id": 11 + 2 * index,
+                        "origin_id": -10,
+                        "origin_slot": 0,
+                        "target_id": node_id,
+                        "target_slot": 0,
+                    },
+                    {
+                        "id": 12 + 2 * index,
+                        "origin_id": -10,
+                        "origin_slot": 0,
+                        "target_id": node_id,
+                        "target_slot": 1,
+                    },
+                ]
+            )
+        outer_sg = {"id": SG, "inputs": inputs, "nodes": instances, "links": links}
+        top = {
+            "id": 99,
+            "type": SG,
+            "properties": {
+                "proxyWidgets": [
+                    ["-1", "mode_0"],
+                    ["-1", "leaf_0"],
+                    ["-1", "mode_1"],
+                    ["-1", "leaf_1"],
+                ]
+            },
+            "widgets_values": ["A", "a", "B", "b"],
+        }
+        data = {"nodes": [top], "definitions": {"subgraphs": [inner_sg, outer_sg]}}
+        self.assertEqual(check_workflow(Path("t.json"), data, info, combos), [])
+        top["widgets_values"] = ["A", "a", "B", "a"]
+        findings = check_workflow(Path("t.json"), data, info, combos)
+        self.assertEqual([f.input_name for f in findings], ["leaf_1"])
+
 
 class PrimitiveNodeTests(unittest.TestCase):
     def _primitive(self, value, target_type="Trellis2UpsampleStage", widget="target_resolution"):
@@ -1129,6 +1227,573 @@ class FrontendUiSlotTests(unittest.TestCase):
         node["widgets_values"] = ["9:16", 1, "16:9", "9:16", ""]
         findings = slot_schema_findings(Path("cc.json"), "", node, "OtherCombo", node_def)
         self.assertEqual([f.input_name for f in findings], ["widgets_values"])
+
+
+def _write_comfyui_tree(root: Path, files: dict[str, str]) -> Path:
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "nodes.py").write_text("NODE_CLASS_MAPPINGS = {}\n", encoding="utf-8")
+    (root / "comfy_extras").mkdir(exist_ok=True)
+    (root / "comfy_api_nodes").mkdir(exist_ok=True)
+    for relative, source in files.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source, encoding="utf-8")
+    return root
+
+
+class StaticComboOptionTests(unittest.TestCase):
+    """COMBO values missing from a static option list must fail when --comfyui-dir is set."""
+
+    def _scan(self, files):
+        from static_registry import build_static_combo_map
+
+        with tempfile.TemporaryDirectory() as tmp:
+            comfy = _write_comfyui_tree(Path(tmp) / "comfyui", files)
+            return build_static_combo_map(comfy)
+
+    def test_method_scope_and_explicit_class_reference(self):
+        combos = self._scan(
+            {
+                "nodes.py": """
+OPTIONS = ["alpha", "beta"]
+class Demo:
+    OPTIONS = ["gamma"]
+    COPY = OPTIONS
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"a": (OPTIONS,), "b": (cls.COPY,)}}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+            }
+        )
+        self.assertEqual(combos["Demo"], {"a": ["alpha", "beta"], "b": ["gamma"]})
+
+    def test_formatted_options_never_use_unformatted_values(self):
+        combos = self._scan(
+            {
+                "nodes.py": """
+class Demo:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "padded": ([f"{x:03d}" for x in range(1, 3)],),
+            "quoted": ([f"{x!r}" for x in ["abc"]],),
+            "plain": ([f"v{x}" for x in range(1, 3)],),
+        }}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+            }
+        )
+        self.assertEqual(combos["Demo"], {"plain": ["v1", "v2"]})
+
+    def test_runtime_writes_discard_static_initializer(self):
+        for write in (
+            "OPTIONS = files()",
+            "OPTIONS += files()",
+            "OPTIONS.extend(files())",
+            "OPTIONS[0] = file()",
+            "if runtime: OPTIONS.append(file())",
+        ):
+            with self.subTest(write=write):
+                source = (
+                    'OPTIONS = ["preset"]\n'
+                    + write
+                    + """
+class Demo:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"file": (OPTIONS,)}}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+                )
+                self.assertNotIn("Demo", self._scan({"nodes.py": source}))
+
+    def test_class_attribute_mutations_discard_static_options(self):
+        for write in (
+            "cls.OPTIONS.extend(files())",
+            "cls.OPTIONS.append(file())",
+            "cls.OPTIONS = files()",
+            "cls.OPTIONS[0] = file()",
+        ):
+            with self.subTest(write=write):
+                source = f"""
+class Demo:
+    OPTIONS = ["preset"]
+    @classmethod
+    def define_schema(cls):
+        {write}
+        return IO.Schema(node_id="Demo", inputs=[IO.Combo.Input("mode", options=cls.OPTIONS)])
+"""
+                self.assertNotIn("Demo", self._scan({"nodes.py": source}))
+        legacy = """
+class Demo:
+    OPTIONS = ["preset"]
+    @classmethod
+    def INPUT_TYPES(cls):
+        cls.OPTIONS.extend(files())
+        return {"required": {"mode": (cls.OPTIONS,)}}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+        self.assertNotIn("Demo", self._scan({"nodes.py": legacy}))
+
+    def test_class_alias_rebinding_and_in_place_mutation(self):
+        for write, known in (
+            ("cls.OTHER = runtime_modes()", True),
+            ("del cls.OTHER", True),
+            ("cls.OTHER += runtime_modes()", False),
+            ("cls.OTHER.extend(runtime_modes())", False),
+            ("cls.OTHER[0] = runtime_mode()", False),
+        ):
+            with self.subTest(write=write):
+                source = f"""
+class Demo:
+    MODES = ["old"]
+    OTHER = MODES
+    @classmethod
+    def define_schema(cls):
+        {write}
+        return IO.Schema(node_id="Demo", inputs=[IO.Combo.Input("mode", options=cls.MODES)])
+"""
+                combos = self._scan({"nodes.py": source})
+                self.assertEqual(combos, {"Demo": {"mode": ["old"]}} if known else {})
+
+    def test_runtime_local_hides_module_constant(self):
+        combos = self._scan(
+            {
+                "nodes.py": """
+OPTIONS = ["preset"]
+class Demo:
+    @classmethod
+    def INPUT_TYPES(cls):
+        OPTIONS = files()
+        return {"required": {"file": (OPTIONS,)}}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+            }
+        )
+        self.assertNotIn("Demo", combos)
+
+    def test_runtime_branch_does_not_inherit_static_sibling(self):
+        combos = self._scan(
+            {
+                "nodes.py": """
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(node_id="Demo", inputs=[
+            IO.DynamicCombo.Input("mode", options=[
+                IO.DynamicCombo.Option("static", [IO.Combo.Input("file", options=["preset"])]),
+                IO.DynamicCombo.Option("runtime", [IO.Combo.Input("file", options=files())]),
+            ])
+        ])
+"""
+            }
+        )
+        branch = {"required": {"file": ["COMBO", {}]}}
+        mode = _dyn(("static", branch), ("runtime", branch))
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        for key, count in [("static", 1), ("runtime", 0)]:
+            node = {"type": "Demo", "widgets_values": [key, "my.safetensors"]}
+            findings = check_workflow(Path("t.json"), {"nodes": [node]}, info, combos)
+            self.assertEqual([f.input_name for f in findings], ["mode.file"] * count)
+
+    def test_nested_selections_use_all_ancestors(self):
+        inner = _dyn(("same", {"required": {"leaf": ["COMBO", {}]}}))
+        branch = {"required": {"inner": inner}}
+        outer = _dyn(("A", branch), ("B", branch))
+        info = {"Demo": {"input": {"required": {"outer": outer}}}}
+        combos = {
+            "Demo": {
+                "outer.inner.same.leaf": ["a", "b"],
+                "outer.A.inner.same.leaf": ["a"],
+                "outer.B.inner.same.leaf": ["b"],
+            }
+        }
+        for key, count in [("A", 2), ("B", 0)]:
+            node = {
+                "type": "Demo",
+                "widgets_values": [key, "same", "b"],
+                "widgets_values_named": {
+                    "outer": key,
+                    "outer.inner": "same",
+                    "outer.inner.leaf": "b",
+                },
+            }
+            findings = check_workflow(Path("t.json"), {"nodes": [node]}, info, combos)
+            self.assertEqual([f.input_name for f in findings], ["outer.inner.leaf"] * count)
+
+    def test_promoted_selector_overrides_definition_before_child_lookup(self):
+        mode = _dyn(
+            ("A", {"required": {"leaf": ["COMBO", {}]}}),
+            ("B", {"required": {"leaf": ["COMBO", {}]}}),
+        )
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        combos = {"Demo": {"mode.A.leaf": ["a"], "mode.B.leaf": ["b"]}}
+        inner = {"id": 5, "type": "Demo", "widgets_values": ["A", "a"]}
+        sub = {"id": "sub", "nodes": [inner]}
+        instance = {
+            "id": 7,
+            "type": "sub",
+            "properties": {"proxyWidgets": [["5", "mode.leaf"], ["5", "mode"]]},
+        }
+        data = {"nodes": [instance], "definitions": {"subgraphs": [sub]}}
+        for child, count in [("b", 0), ("a", 1)]:
+            instance["widgets_values"] = [child, "B"]
+            findings = check_workflow(Path("t.json"), data, info, combos)
+            self.assertEqual(
+                [(f.node_id, f.input_name) for f in findings], [(7, "5/mode.leaf")] * count
+            )
+
+    def test_boolean_is_not_a_numeric_combo_option(self):
+        from check_widget_types import combo_value_in_options
+
+        for value in (True, False):
+            self.assertFalse(combo_value_in_options(value, [0, 1]))
+            self.assertFalse(combo_value_in_options(int(value), [True, False]))
+        self.assertTrue(combo_value_in_options(1, [1.0]))
+        self.assertTrue(combo_value_in_options(0, ["0"]))
+
+    def test_sibling_primitives_select_the_branch_for_each_restore_form(self):
+        mode = _dyn(
+            ("A", {"required": {"leaf": ["COMBO", {}]}}),
+            ("B", {"required": {"leaf": ["COMBO", {}]}}),
+        )
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        combos = {"Demo": {"mode.A.leaf": ["a"], "mode.B.leaf": ["b"]}}
+        target = {
+            "id": 5,
+            "type": "Demo",
+            "widgets_values": ["A", "a"],
+            "inputs": [{"name": k, "widget": {"name": k}} for k in ("mode", "mode.leaf")],
+        }
+        selector = {
+            "id": 1,
+            "type": "PrimitiveNode",
+            "outputs": [{"links": [10]}],
+            "widgets_values": ["B"],
+            "widgets_values_named": {"value": "A"},
+        }
+        child = {
+            "id": 2,
+            "type": "PrimitiveNode",
+            "outputs": [{"links": [11]}],
+            "widgets_values": ["b"],
+            "widgets_values_named": {"value": "a"},
+        }
+        data = {
+            "nodes": [child, target, selector],
+            "links": [[10, 1, 0, 5, 0, "COMBO"], [11, 2, 0, 5, 1, "COMBO"]],
+        }
+        self.assertEqual(check_workflow(Path("t.json"), data, info, combos), [])
+        child["widgets_values"] = ["a"]
+        findings = check_workflow(Path("t.json"), data, info, combos)
+        self.assertEqual(
+            [(f.node_id, f.fields, f.expected) for f in findings], [(2, ("widgets_values",), ["b"])]
+        )
+
+    def test_primitive_uses_target_instance_selector(self):
+        mode = _dyn(
+            ("A", {"required": {"leaf": ["COMBO", {}]}}),
+            ("B", {"required": {"leaf": ["COMBO", {}]}}),
+        )
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        combos = {"Demo": {"mode.A.leaf": ["a"], "mode.B.leaf": ["b"]}}
+        inner = {
+            "id": 5,
+            "type": "Demo",
+            "widgets_values": ["A", "a"],
+            "inputs": [{"name": k, "widget": {"name": k}} for k in ("mode", "mode.leaf")],
+        }
+        sub = {
+            "id": "sub",
+            "nodes": [inner],
+            "inputs": [{"name": "choice", "linkIds": [1]}, {"name": "child", "linkIds": [2]}],
+            "links": [[1, -1, 0, 5, 0, "COMBO"], [2, -1, 1, 5, 1, "COMBO"]],
+        }
+        instance = {"id": 7, "type": "sub", "inputs": [{"name": "child", "link": 10}]}
+        primitive = {"id": 34, "type": "PrimitiveNode", "outputs": [{"links": [10]}]}
+        data = {
+            "nodes": [instance, primitive],
+            "links": [[10, 34, 0, 7, 0, "COMBO"]],
+            "definitions": {"subgraphs": [sub]},
+        }
+        instance["widgets_values"] = ["B", "b"]
+        for value in ("b", "a"):
+            primitive["widgets_values"] = [value]
+            primitive["widgets_values_named"] = {"value": value}
+            findings = check_workflow(Path("t.json"), data, info, combos)
+            self.assertEqual(
+                [(f.node_id, f.expected) for f in findings],
+                [] if value == "b" else [(34, ["b"])] * 2,
+            )
+        instance["widgets_values_named"] = {"choice": "A", "child": "a"}
+        findings = check_workflow(Path("t.json"), data, info, combos)
+        self.assertEqual([(f.fields, f.expected) for f in findings], [(("widgets_values",), ["b"])])
+
+        # A linked selector overrides promoted values only on its own instance.
+        selector = {
+            "id": 35, "type": "PrimitiveNode", "outputs": [{"links": [11]}],
+            "widgets_values": ["A"],
+        }
+        other = {**instance, "id": 8, "inputs": [{"name": "child", "link": 12}]}
+        second = {
+            "id": 36, "type": "PrimitiveNode", "outputs": [{"links": [12]}],
+            "widgets_values": ["b"],
+        }
+        instance["inputs"].append({"name": "choice", "link": 11})
+        data["nodes"].extend([other, second, selector])
+        data["links"].extend([[11, 35, 0, 7, 1, "COMBO"], [12, 36, 0, 8, 0, "COMBO"]])
+        self.assertEqual(check_workflow(Path("t.json"), data, info, combos), [])
+
+    def test_promoted_named_and_positional_branches_are_independent(self):
+        mode = _dyn(
+            ("A", {"required": {"leaf": ["INT", {}]}}),
+            ("B", {"required": {"leaf": ["STRING", {}]}}),
+        )
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        inner = {
+            "id": 5,
+            "type": "Demo",
+            "widgets_values": ["A", 1],
+            "widgets_values_named": {"mode": "B", "mode.leaf": "ok"},
+            "inputs": [{"name": "mode.leaf", "widget": {"name": "mode.leaf"}}],
+        }
+        sub = {
+            "id": "sub",
+            "nodes": [inner],
+            "inputs": [{"name": "alias", "linkIds": [1]}],
+            "links": [[1, -1, 0, 5, 0, "INT"]],
+        }
+        instance = {
+            "id": 7,
+            "type": "sub",
+            "widgets_values": ["1536"],
+            "widgets_values_named": {"alias": "1536"},
+        }
+        data = {"nodes": [instance], "definitions": {"subgraphs": [sub]}}
+        findings = check_workflow(Path("t.json"), data, info)
+        self.assertEqual([(f.expected, f.fields) for f in findings], [(1536, ("widgets_values",))])
+
+    def test_promoted_and_primitive_use_driven_combo(self):
+        info = {"Demo": {"input": {"required": {"target_resolution": ["COMBO", {}]}}}}
+        combos = {"Demo": {"target_resolution": ["alpha", "beta"]}}
+        workflow = _instance_workflow(
+            {
+                "widgets_values": ["gamma"],
+                "properties": {"proxyWidgets": [["5", "target_resolution"]]},
+            },
+            inner_type="Demo",
+            definition_value="alpha",
+        )
+        instance = workflow["nodes"][0]
+        instance["inputs"] = [{"name": "target_resolution", "link": 10}]
+        workflow["nodes"].append(
+            {
+                "id": 34,
+                "type": "PrimitiveNode",
+                "outputs": [{"links": [10]}],
+                "widgets_values_named": {"value": "gamma"},
+            }
+        )
+        workflow["links"] = [[10, 34, 0, 29, 0, "COMBO"]]
+        findings = check_workflow(Path("t.json"), workflow, info, combos)
+        self.assertEqual([(f.node_id, f.value) for f in findings], [(29, "gamma"), (34, "gamma")])
+
+    def test_static_enum_missing_value_is_a_finding(self):
+        combos = self._scan(
+            {
+                "comfy_extras/nodes_mode.py": '''
+class ModeNode:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"mode": (["alpha", "beta"],)}}
+
+NODE_CLASS_MAPPINGS = {"ModeNode": ModeNode}
+'''
+            }
+        )
+        self.assertEqual(combos["ModeNode"]["mode"], ["alpha", "beta"])
+        object_info = {
+            "ModeNode": {
+                "input": {"required": {"mode": ["COMBO", {"options": ["alpha", "beta"]}]}},
+                "input_order": {"required": ["mode"]},
+            }
+        }
+        node = {"id": 1, "type": "ModeNode", "widgets_values": ["gamma"]}
+        findings = check_workflow(Path("t.json"), {"nodes": [node]}, object_info, combos)
+        slot = [f for f in findings if f.is_slot]
+        self.assertTrue(slot)
+        self.assertEqual(slot[0].input_name, "mode")
+        self.assertEqual(slot[0].value, "gamma")
+        self.assertIn("not in the node's static option list", slot[0].reason)
+
+    def test_runtime_combo_missing_from_object_info_is_not_a_static_finding(self):
+        combos = self._scan(
+            {
+                "comfy_extras/nodes_loader.py": '''
+import folder_paths
+
+class Loader:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"ckpt_name": (folder_paths.get_filename_list("checkpoints"), {})}}
+
+NODE_CLASS_MAPPINGS = {"Loader": Loader}
+'''
+            }
+        )
+        self.assertNotIn("Loader", combos)
+        object_info = {
+            "Loader": {
+                "input": {"required": {"ckpt_name": [["model.safetensors"], {}]}},
+                "input_order": {"required": ["ckpt_name"]},
+            }
+        }
+        node = {"id": 1, "type": "Loader", "widgets_values": ["missing.safetensors"]}
+        self.assertEqual(check_workflow(Path("t.json"), {"nodes": [node]}, object_info, combos), [])
+        # Without --comfyui-dir the membership check stays off.
+        self.assertEqual(check_workflow(Path("t.json"), {"nodes": [node]}, object_info), [])
+
+    def test_value_present_in_static_list_passes(self):
+        combos = self._scan(
+            {
+                "comfy_extras/nodes_mode.py": '''
+MODES = ["alpha", "beta"]
+
+class ModeNode:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"mode": (MODES,)}}
+
+NODE_CLASS_MAPPINGS = {"ModeNode": ModeNode}
+'''
+            }
+        )
+        object_info = {
+            "ModeNode": {
+                "input": {"required": {"mode": [["alpha", "beta"], {}]}},
+                "input_order": {"required": ["mode"]},
+            }
+        }
+        node = {"id": 1, "type": "ModeNode", "widgets_values": ["beta"]}
+        self.assertEqual(check_workflow(Path("t.json"), {"nodes": [node]}, object_info, combos), [])
+
+    def test_v3_combo_options_from_module_constant(self):
+        combos = self._scan(
+            {
+                "comfy_api_nodes/nodes_demo.py": '''
+RESOLUTIONS = ["480p", "768p"]
+
+class DemoNode:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(
+            node_id="DemoNode",
+            inputs=[
+                IO.Combo.Input("resolution", options=RESOLUTIONS, default="768p"),
+            ],
+        )
+'''
+            }
+        )
+        self.assertEqual(combos["DemoNode"]["resolution"], ["480p", "768p"])
+        object_info = {
+            "DemoNode": {
+                "input": {"required": {"resolution": ["COMBO", {"options": ["480p", "768p"]}]}},
+                "input_order": {"required": ["resolution"]},
+            }
+        }
+        node = {"id": 3, "type": "DemoNode", "widgets_values": ["1080p"]}
+        findings = check_workflow(Path("t.json"), {"nodes": [node]}, object_info, combos)
+        self.assertEqual([f.input_name for f in findings if f.is_slot], ["resolution"])
+
+    def test_dynamic_combo_keeps_each_branch_option_list(self):
+        combos = self._scan(
+            {
+                "comfy_extras/nodes_save.py": '''
+class SaveLike:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(
+            node_id="SaveLike",
+            inputs=[
+                IO.DynamicCombo.Input(
+                    "format",
+                    options=[
+                        IO.DynamicCombo.Option("png", [
+                            IO.Combo.Input(
+                                "bit_depth", options=["8-bit", "16-bit"], default="8-bit"
+                            ),
+                        ]),
+                        IO.DynamicCombo.Option("avif", [
+                            IO.Combo.Input(
+                                "bit_depth", options=["auto", "8-bit YUV420"], default="auto"
+                            ),
+                        ]),
+                    ],
+                ),
+            ],
+        )
+'''
+            }
+        )
+        self.assertIn("8-bit", combos["SaveLike"]["format.bit_depth"])
+        self.assertEqual(combos["SaveLike"]["format.png.bit_depth"], ["8-bit", "16-bit"])
+        object_info = {
+            "SaveLike": {
+                "input": {
+                    "required": {
+                        "format": [
+                            "COMFY_DYNAMICCOMBO_V3",
+                            {
+                                "options": [
+                                    {
+                                        "key": "png",
+                                        "inputs": {
+                                            "required": {
+                                                "bit_depth": [
+                                                    "COMBO",
+                                                    {"options": ["8-bit", "16-bit"]},
+                                                ],
+                                            }
+                                        },
+                                    },
+                                    {
+                                        "key": "avif",
+                                        "inputs": {
+                                            "required": {
+                                                "bit_depth": [
+                                                    "COMBO",
+                                                    {"options": ["auto", "8-bit YUV420"]},
+                                                ],
+                                            }
+                                        },
+                                    },
+                                ]
+                            },
+                        ]
+                    }
+                },
+                "input_order": {"required": ["format"]},
+            }
+        }
+        good = {"id": 1, "type": "SaveLike", "widgets_values": ["png", "8-bit"]}
+        self.assertEqual(check_workflow(Path("t.json"), {"nodes": [good]}, object_info, combos), [])
+        bad = {"id": 2, "type": "SaveLike", "widgets_values": ["png", "12-bit"]}
+        findings = check_workflow(Path("t.json"), {"nodes": [bad]}, object_info, combos)
+        self.assertEqual([f.input_name for f in findings if f.is_slot], ["format.bit_depth"])
+
+    def test_existing_type_mismatch_behaviour_unchanged(self):
+        node = {"id": 1, "type": "CreateVideo", "widgets_values": [30, 8]}
+        self.assertEqual(_check([node]), [])
+        named = {
+            "id": 94,
+            "type": "Trellis2UpsampleStage",
+            "inputs": [{"name": "shape_latent", "type": "LATENT", "link": 1}],
+            "widgets_values": ["1536"],
+            "widgets_values_named": {"target_resolution": "1536"},
+        }
+        self.assertEqual(_pairs(_check([named])), [("target_resolution", 1536)])
 
 
 if __name__ == "__main__":

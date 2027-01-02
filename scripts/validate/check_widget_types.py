@@ -29,6 +29,14 @@ PR-scoped (opt-in via the ``full-scan`` PR label in CI). Static
 — runtime ``/object_info`` is required. Node types missing from the baseline
 (custom nodes) are skipped.
 
+When ``--comfyui-dir`` is set, a static AST scan of that checkout also flags a
+regular COMBO value that is not in the node's option list (for example a typo
+that is not a type-coercion of a real option). Only fully static lists are
+checked: literal lists, module-level constants, and simple expressions of
+literals. Runtime-populated lists (``folder_paths.get_filename_list``,
+``os.listdir``, comprehensions over runtime data) and custom nodes are skipped.
+Omitting ``--comfyui-dir`` keeps the previous behaviour.
+
 Needs a node baseline from a running ComfyUI (``/object_info``):
 
     python scripts/validate/check_widget_types.py \\
@@ -43,7 +51,9 @@ import math
 import re
 import sys
 import urllib.request
-from dataclasses import dataclass
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
+from itertools import chain
 from pathlib import Path
 from typing import Any
 
@@ -51,7 +61,12 @@ _lib_dir = Path(__file__).resolve().parent.parent / "lib"
 if str(_lib_dir) not in sys.path:
     sys.path.insert(0, str(_lib_dir))
 
+_compat_dir = Path(__file__).resolve().parent.parent / "comfyui_node_compat"
+if str(_compat_dir) not in sys.path:
+    sys.path.insert(0, str(_compat_dir))
+
 from locale_index_files import TEMPLATES_NON_WORKFLOW_FILES  # noqa: E402
+from static_registry import lookup_static_combo_options  # noqa: E402
 
 NUMERIC_STRING_RE = re.compile(r"^\s*[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?\s*$")
 INTEGER_STRING_RE = re.compile(r"^\s*[-+]?\d+\s*$")
@@ -375,6 +390,105 @@ def coerced_value(value: Any, spec: Any) -> tuple[Any, str] | None:
     return None
 
 
+def combo_value_in_options(value: Any, options: list[Any]) -> bool:
+    """True when ``value`` is an allowed COMBO option.
+
+    Exact membership wins. A number matches a numeric-string option (and the
+    reverse) only through that numeric-string form; a plain string must match
+    an option exactly.
+    """
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return False
+    for option in options:
+        if isinstance(option, bool) or not isinstance(option, (str, int, float)):
+            continue
+        if option == value:
+            return True
+        value_integral = isinstance(value, float) and value.is_integer()
+        option_integral = isinstance(option, float) and option.is_integer()
+        value_keys = {str(value)}
+        option_keys = {str(option)}
+        if value_integral:
+            value_keys.add(str(int(value)))
+        if option_integral:
+            option_keys.add(str(int(option)))
+        if isinstance(value, str) and not NUMERIC_STRING_RE.match(value):
+            continue
+        if isinstance(option, str) and not NUMERIC_STRING_RE.match(option):
+            continue
+        if value_keys & option_keys:
+            return True
+    return False
+
+
+def _preview_options(options: list[Any], limit: int = 8) -> list[Any]:
+    return list(options[:limit])
+
+
+@dataclass
+class WidgetTarget:
+    """Keep the core widget identity even when the serialized key is an alias."""
+
+    node_type: str
+    name: str
+    spec: Any
+    values: dict[str, Any]
+    inner: dict[str, Any]
+    # Subgraph instance nodes traversed to reach ``inner``. Two instances of the
+    # same nested subgraph definition share the inner node dict but not selections.
+    instance_path: tuple[str, ...] = ()
+
+
+def static_combo_membership_findings(
+    path: Path,
+    scope: str,
+    node: dict[str, Any],
+    node_type: str,
+    widgets: dict[str, tuple[Any, Any]],
+    fields: tuple[str, ...],
+    static_combos: dict[str, dict[str, list[Any]]] | None,
+) -> list[Finding]:
+    if not static_combos:
+        return []
+    findings: list[Finding] = []
+    values = {k: v for k, (v, _) in widgets.items()}
+    for input_name, (value, spec) in widgets.items():
+        target_type, name, selections = node_type, input_name, values
+        if isinstance(spec, WidgetTarget):
+            target_type, name, selections, spec = spec.node_type, spec.name, spec.values, spec.spec
+        if _widget_type(spec) != "COMBO" or _meta(spec).get("multiselect"):
+            continue
+        options = lookup_static_combo_options(static_combos.get(target_type), name, selections)
+        if not options:
+            continue
+        if value is None or value == "":
+            continue
+        if combo_value_in_options(value, options):
+            continue
+        # Type-coercion mismatches (8 vs "8") stay with coerced_value.
+        if coerced_value(value, spec) is not None:
+            continue
+        preview = _preview_options(options)
+        findings.append(
+            Finding(
+                path=str(path),
+                scope=scope,
+                node_id=node.get("id"),
+                node_type=node_type,
+                input_name=input_name,
+                value=value,
+                expected=preview,
+                reason=(
+                    f"value is not in the node's static option list "
+                    f"(allowed includes {preview!r})"
+                ),
+                fields=fields,
+                kind="slot",
+            )
+        )
+    return findings
+
+
 def _subgraph_links(subgraph: dict[str, Any]) -> dict[Any, tuple[Any, Any]]:
     """``{link_id: (target_node_id, target_slot)}`` for both link encodings."""
     links: dict[Any, tuple[Any, Any]] = {}
@@ -386,14 +500,59 @@ def _subgraph_links(subgraph: dict[str, Any]) -> dict[Any, tuple[Any, Any]]:
     return links
 
 
-def _inner_widget_spec(inner: dict[str, Any], widget_name: Any, object_info: dict[str, Any]) -> Any:
+def _inner_widget_spec(
+    inner: dict[str, Any],
+    widget_name: Any,
+    object_info: dict[str, Any],
+    instance_path: tuple[str, ...] = (),
+) -> WidgetTarget | None:
     node_def = object_info.get(inner.get("type"))
     if not isinstance(node_def, dict) or not isinstance(widget_name, str):
         return None
     mapped = positional_widgets(inner, node_def)
-    if widget_name in mapped:
-        return mapped[widget_name][1]
-    return named_input_spec(node_def, widget_name, {k: v for k, (v, _) in mapped.items()})
+    values = {k: v for k, (v, _) in mapped.items()}
+    named = inner.get("widgets_values_named")
+    if isinstance(named, dict):
+        values = {**named, **values}
+    spec = named_input_spec(node_def, widget_name, values)
+    if spec is None and widget_name in mapped:
+        spec = mapped[widget_name][1]
+    if spec is None:
+        # A promoted selector can introduce a child absent from the default branch.
+        root = widget_name.partition(".")[0]
+        spec = named_input_spec(node_def, root, values)
+        if _widget_type(spec) != DYNAMIC_COMBO:
+            return None
+    return WidgetTarget(inner["type"], widget_name, spec, values, inner, instance_path)
+
+
+def _resolve_targets(
+    field: str,
+    widgets: dict[str, tuple[Any, WidgetTarget]],
+    object_info: dict[str, Any],
+    promoted: dict[str, tuple[Any, WidgetTarget]] | None = None,
+) -> dict[str, tuple[Any, WidgetTarget]]:
+    """Apply all promoted values to their target names before resolving any child."""
+    contexts: dict[tuple[int, tuple[str, ...]], dict[str, Any]] = {}
+    for value, target in chain((promoted or {}).values(), widgets.values()):
+        key = (id(target.inner), target.instance_path)
+        if key not in contexts:
+            values = target.values.copy()
+            named = target.inner.get("widgets_values_named")
+            if field == "widgets_values_named" and isinstance(named, dict):
+                values.update(named)
+            contexts[key] = values
+        contexts[key][target.name] = value
+
+    resolved = {}
+    for alias, (value, target) in widgets.items():
+        values = contexts[(id(target.inner), target.instance_path)]
+        spec = named_input_spec(object_info[target.node_type], target.name, values)
+        if spec is None and "." not in target.name:
+            spec = target.spec
+        if spec is not None and _is_widget(spec):
+            resolved[alias] = (value, replace(target, spec=spec, values=values))
+    return resolved
 
 
 def _subgraph_input_targets(subgraph: dict[str, Any], input_name: str) -> list[tuple[Any, Any]]:
@@ -425,7 +584,8 @@ def subgraph_input_spec(
     subgraphs: dict[str, dict[str, Any]],
     object_info: dict[str, Any],
     seen: frozenset[str] = frozenset(),
-) -> Any:
+    instance_path: tuple[str, ...] = (),
+) -> WidgetTarget | None:
     """The widget spec a subgraph input is promoted from: follow its links to an
     inner node's widget input, recursing into nested subgraphs. ``None`` when it
     cannot be resolved (socket-only, or an inner node missing from the baseline)."""
@@ -440,11 +600,12 @@ def subgraph_input_spec(
                 subgraphs,
                 object_info,
                 seen | {inner_type},
+                instance_path + (str(inner.get("id")),),
             )
         else:
             widget_name = (target.get("widget") or {}).get("name") or target.get("name")
-            spec = _inner_widget_spec(inner, widget_name, object_info)
-        if spec is not None and _is_widget(spec):
+            spec = _inner_widget_spec(inner, widget_name, object_info, instance_path)
+        if spec is not None and _is_widget(spec.spec):
             return spec
     return None
 
@@ -487,6 +648,7 @@ def _instance_slots(
                         subgraphs,
                         object_info,
                         seen | {inner_type},
+                        (str(entry[0]),),
                     )
                 else:
                     spec = _inner_widget_spec(inner, entry[1], object_info) if inner else None
@@ -548,9 +710,61 @@ def iter_graphs(data: Any) -> list[tuple[str, dict[str, Any]]]:
     return graphs
 
 
+def primitive_targets(
+    node: dict[str, Any], graph: dict[str, Any]
+) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
+    """Resolve direct links in the current graph, including subgraph-local IDs."""
+    links = _subgraph_links(graph)
+    nodes = {n.get("id"): n for n in graph.get("nodes") or [] if isinstance(n, dict)}
+    for output in node.get("outputs") or []:
+        for link_id in (output or {}).get("links") or []:
+            target_id, target_slot = links.get(link_id, (None, None))
+            target = nodes.get(target_id)
+            inputs = (target or {}).get("inputs") or []
+            if isinstance(target_slot, int) and 0 <= target_slot < len(inputs):
+                if isinstance(inputs[target_slot], dict):
+                    yield target, inputs[target_slot]
+
+
+def _primitive_values(node: dict[str, Any]) -> dict[str, Any]:
+    values = node.get("widgets_values")
+    named = node.get("widgets_values_named")
+    forms = {}
+    if isinstance(values, list) and values:
+        forms["widgets_values"] = values[0]
+    if isinstance(named, dict) and "value" in named:
+        forms["widgets_values_named"] = named["value"]
+    return forms
+
+
+PrimitiveOverrides = dict[int, dict[str, dict[str, Any]]]
+
+
+def primitive_overrides(graph: dict[str, Any]) -> PrimitiveOverrides:
+    """Group all linked controls by target instance, restore form and widget name."""
+    driven: PrimitiveOverrides = {}
+    for node in graph.get("nodes") or []:
+        if not isinstance(node, dict) or node.get("type") != PRIMITIVE_NODE:
+            continue
+        values = _primitive_values(node)
+        if not values:
+            continue
+        # A primitive with just one representation supplies both restore paths.
+        fallback = next(iter(values.values()))
+        for target, slot in primitive_targets(node, graph):
+            name = (slot.get("widget") or {}).get("name") or slot.get("name")
+            if not isinstance(name, str):
+                continue
+            forms = driven.setdefault(id(target), {})
+            for field in ("widgets_values", "widgets_values_named"):
+                forms.setdefault(field, {})[name] = values.get(field, fallback)
+    return driven
+
+
 def primitive_widgets(
     node: dict[str, Any],
     graph: dict[str, Any],
+    driven: PrimitiveOverrides,
     subgraphs: dict[str, dict[str, Any]],
     object_info: dict[str, Any],
 ) -> list[tuple[str, dict[str, tuple[Any, Any]]]]:
@@ -560,37 +774,43 @@ def primitive_widgets(
     ``widgets_values_named["value"]``) is copied into every widget input its
     output links to, so it is checked against the first linked target whose spec
     resolves (a node widget or a subgraph instance input)."""
-    values = node.get("widgets_values")
-    named = node.get("widgets_values_named")
-    candidates = []
-    if isinstance(values, list) and values:
-        candidates.append(("widgets_values", values[0]))
-    if isinstance(named, dict) and "value" in named:
-        candidates.append(("widgets_values_named", named["value"]))
+    candidates = _primitive_values(node)
     if not candidates:
         return []
-    links = _subgraph_links(graph)
-    nodes = {n.get("id"): n for n in graph.get("nodes") or [] if isinstance(n, dict)}
-    for output in node.get("outputs") or []:
-        for link_id in (output or {}).get("links") or []:
-            target_id, target_slot = links.get(link_id, (None, None))
-            target = nodes.get(target_id)
-            target_inputs = (target or {}).get("inputs") or []
-            if not isinstance(target_slot, int) or not 0 <= target_slot < len(target_inputs):
-                continue
-            target_input = target_inputs[target_slot]
-            if not isinstance(target_input, dict):
-                continue
-            widget_name = (target_input.get("widget") or {}).get("name") or target_input.get("name")
-            if target.get("type") in subgraphs:
-                spec = subgraph_input_spec(
-                    subgraphs[target["type"]], target_input.get("name"), subgraphs, object_info
-                )
-            else:
-                spec = _inner_widget_spec(target, widget_name, object_info)
-            if spec is not None and _is_widget(spec):
-                key = f"value (drives {target_id}.{widget_name})"
-                return [(field, {key: (value, spec)}) for field, value in candidates]
+    for target, target_input in primitive_targets(node, graph):
+        target_id = target.get("id")
+        widget_name = (target_input.get("widget") or {}).get("name") or target_input.get("name")
+        subgraph = subgraphs.get(target.get("type"))
+        if subgraph is not None:
+            spec = subgraph_input_spec(subgraph, target_input.get("name"), subgraphs, object_info)
+        else:
+            spec = _inner_widget_spec(target, widget_name, object_info)
+        if spec is not None and _is_widget(spec.spec):
+            key = f"value (drives {target_id}.{widget_name})"
+            promoted = (
+                dict(instance_widgets(target, subgraph, subgraphs, object_info))
+                if subgraph is not None
+                else {}
+            )
+            # Prefer the matching serialization. A primitive may store both forms
+            # even when its target has only one. Apply the driven value last.
+            fallback = next(iter(promoted.values()), {})
+            forms = []
+            for field, value in candidates.items():
+                context = promoted.get(field, fallback).copy()
+                for name, selection in driven.get(id(target), {}).get(field, {}).items():
+                    if name == widget_name:
+                        continue
+                    sibling = (
+                        subgraph_input_spec(subgraph, name, subgraphs, object_info)
+                        if subgraph is not None
+                        else _inner_widget_spec(target, name, object_info)
+                    )
+                    if sibling is not None:
+                        context[name] = (selection, sibling)
+                widgets = _resolve_targets(field, {key: (value, spec)}, object_info, context)
+                forms.append((field, widgets))
+            return forms
     return []
 
 
@@ -797,7 +1017,12 @@ def slot_schema_findings(
     return findings
 
 
-def check_workflow(path: Path, data: Any, object_info: dict[str, Any]) -> list[Finding]:
+def check_workflow(
+    path: Path,
+    data: Any,
+    object_info: dict[str, Any],
+    static_combos: dict[str, dict[str, list[Any]]] | None = None,
+) -> list[Finding]:
     """Check BOTH serialized forms of every node: the frontend restores the
     positional ``widgets_values`` by default and the named map when
     ``Comfy.Workflow.NamedValuesRestore`` is on, so either can be the one loaded."""
@@ -808,9 +1033,11 @@ def check_workflow(path: Path, data: Any, object_info: dict[str, Any]) -> list[F
         for sg in (definitions.get("subgraphs") if isinstance(definitions, dict) else None) or []
         if isinstance(sg, dict)
     }
+    graphs = iter_graphs(data)
+    driven = {id(graph): primitive_overrides(graph) for _, graph in graphs}
     nodes = [
         (node, scope, graph)
-        for scope, graph in iter_graphs(data)
+        for scope, graph in graphs
         for node in graph.get("nodes") or []
         if isinstance(node, dict)
     ]
@@ -820,7 +1047,7 @@ def check_workflow(path: Path, data: Any, object_info: dict[str, Any]) -> list[F
             continue
         node_def = object_info.get(node_type)
         if node_type == PRIMITIVE_NODE and not isinstance(node_def, dict):
-            forms = primitive_widgets(node, graph, subgraphs, object_info)
+            forms = primitive_widgets(node, graph, driven[id(graph)], subgraphs, object_info)
         elif node_type in subgraphs:
             forms = instance_widgets(node, subgraphs[node_type], subgraphs, object_info)
         elif isinstance(node_def, dict):
@@ -877,11 +1104,20 @@ def check_workflow(path: Path, data: Any, object_info: dict[str, Any]) -> list[F
             continue
         by_key: dict[tuple[str, str], tuple[Any, tuple[Any, str], list[str]]] = {}
         for field, widgets in forms:
+            if node_type in subgraphs:
+                widgets = _resolve_targets(field, widgets, object_info)
             for input_name, (value, spec) in widgets.items():
+                if isinstance(spec, WidgetTarget):
+                    spec = spec.spec
                 result = coerced_value(value, spec)
                 if result is not None:
                     entry = by_key.setdefault((input_name, repr(value)), (value, result, []))
                     entry[2].append(field)
+            findings.extend(
+                static_combo_membership_findings(
+                    path, scope, node, node_type, widgets, (field,), static_combos
+                )
+            )
         for (input_name, _), (value, (fixed, reason), fields) in by_key.items():
             findings.append(
                 Finding(
@@ -914,6 +1150,14 @@ def main(argv: list[str] | None = None) -> int:
         help="Path or URL of a ComfyUI /object_info JSON document.",
     )
     parser.add_argument(
+        "--comfyui-dir",
+        type=Path,
+        help=(
+            "ComfyUI checkout used to AST-scan static COMBO option lists. "
+            "When omitted, values that are simply absent from a combo are not flagged."
+        ),
+    )
+    parser.add_argument(
         "--blocking-files",
         type=Path,
         help=(
@@ -939,6 +1183,11 @@ def main(argv: list[str] | None = None) -> int:
         blocking = {Path(line.strip()).as_posix() for line in lines if line.strip()}
 
     object_info = load_object_info(args.object_info)
+    static_combos = None
+    if args.comfyui_dir is not None:
+        from static_registry import build_static_combo_map  # noqa: E402
+
+        static_combos = build_static_combo_map(args.comfyui_dir)
     findings: list[Finding] = []
     files = iter_workflow_files(args.paths)
     if blocking is not None and not args.full_scan:
@@ -949,7 +1198,7 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, json.JSONDecodeError) as exc:
             print(f"::warning file={path}::could not read workflow: {exc}")
             continue
-        findings.extend(check_workflow(path, data, object_info))
+        findings.extend(check_workflow(path, data, object_info, static_combos))
 
     errors = 0
     slot_errors = 0

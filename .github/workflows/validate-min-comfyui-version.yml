@@ -1,0 +1,245 @@
+name: Validate minComfyUIVersion
+
+# Blocks a changed template whose minComfyUIVersion is below the earliest
+# ComfyUI release that contains every core node and every statically-known
+# COMBO value the workflow uses. Custom nodes are skipped. A declared version
+# higher than the true floor is allowed. Unreleased core support uses the next
+# minor; unreleased partner API support uses the next patch.
+#
+# On pull requests only findings in the PR's changed templates fail the job.
+# Push to main, workflow_dispatch, and the full-scan label scan the whole
+# library and report pre-existing findings as warnings.
+#
+# History is read from a ComfyUI checkout with tags (git show / ls-tree), not
+# from a blobless clone: lazy blob fetches across hundreds of tags were slow
+# and flaky in measurement, while a full fetch-depth 0 checkout is reliable.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'templates/**'
+      - 'scripts/validate/validate_min_comfyui_version.py'
+      - 'scripts/validate/test_validate_min_comfyui_version.py'
+      - 'scripts/validate/check_widget_types.py'
+      - 'scripts/lib/**'
+      - 'scripts/comfyui_node_compat/**'
+      - '.github/workflows/validate-min-comfyui-version.yml'
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-min-comfyui-version-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # pull_request has no path filter, so this check reports on every PR and can be
+  # a required check. A PR that changes none of the paths below skips `validate`,
+  # which a required check counts as passing.
+  # Any label event can supersede an earlier run for the same commit. Always
+  # determine relevance from the PR diff and the current full-scan label.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      relevant: ${{ steps.diff.outputs.relevant }}
+    steps:
+      - name: Checkout workflow templates
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          persist-credentials: false
+          sparse-checkout: .github
+      - id: diff
+        env:
+          FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
+          BASE_SHA: HEAD^1
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ] || [ "$FULL_SCAN" = true ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only "$BASE_SHA" HEAD -- \
+              templates/ \
+              scripts/validate/validate_min_comfyui_version.py \
+              scripts/validate/test_validate_min_comfyui_version.py \
+              scripts/validate/check_widget_types.py \
+              scripts/lib/ \
+              scripts/comfyui_node_compat/ \
+              .github/workflows/validate-min-comfyui-version.yml > changed_paths.txt
+          if [ -s changed_paths.txt ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            echo "No template or minComfyUIVersion check changes; skipping validate."
+          fi
+
+  validate:
+    needs: changes
+    if: needs.changes.outputs.relevant == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      report: ${{ steps.report.outputs.artifact-id }}
+    steps:
+      - name: Checkout workflow templates
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/validate-min-comfyui-version.yml
+            templates/*.json
+            scripts/validate/validate_min_comfyui_version.py
+            scripts/validate/test_validate_min_comfyui_version.py
+            scripts/validate/check_widget_types.py
+            scripts/lib/
+            scripts/comfyui_node_compat/
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout ComfyUI master with tags
+        uses: actions/checkout@v7
+        with:
+          repository: Comfy-Org/ComfyUI
+          ref: master
+          path: comfyui
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Verify ComfyUI history
+        run: |
+          git -C comfyui rev-parse --verify origin/master >/dev/null 2>&1 \
+            || git -C comfyui rev-parse --verify master >/dev/null
+          tag_count=$(git -C comfyui tag -l 'v*' | wc -l)
+          echo "ComfyUI v* tags: $tag_count"
+          if [ "$tag_count" -le 100 ]; then
+            echo "::error::Expected more than 100 ComfyUI v* tags, found $tag_count"
+            exit 1
+          fi
+          git -C comfyui show origin/master:nodes.py >/dev/null 2>&1 \
+            || git -C comfyui show master:nodes.py >/dev/null
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run unit tests
+        working-directory: scripts/validate
+        env:
+          PYTHONPATH: ../lib
+        run: python -m unittest test_validate_min_comfyui_version -v
+
+      - name: Validate minComfyUIVersion
+        id: check
+        env:
+          FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
+        run: |
+          blocking=()
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            blocking=(--base-ref HEAD^1)
+            if [ "$FULL_SCAN" = true ]; then
+              blocking+=(--full-scan)
+            fi
+          fi
+          set -eo pipefail
+          python scripts/validate/validate_min_comfyui_version.py \
+            --comfyui-dir comfyui --json "$RUNNER_TEMP/min-comfy-findings.json" \
+            "${blocking[@]}" templates | tee min-comfy-check.log
+          test -s "$RUNNER_TEMP/min-comfy-findings.json"
+
+      # A nonzero validator exit can mean a valid report with blocking findings.
+      - name: Save findings for the comment job
+        id: report
+        if: >-
+          !cancelled() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          steps.check.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: min-comfy-findings
+          overwrite: true
+          path: ${{ runner.temp }}/min-comfy-findings.json
+          if-no-files-found: error
+          retention-days: 1
+
+  # Never execute checked-out PR code with write permissions. Fork PRs keep
+  # the validator's annotations and log, but cannot update comments.
+  comment:
+    needs: validate
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.validate.outputs.report != ''
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: min-comfy-findings
+      - name: Comment findings on the PR
+        env:
+          FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
+          VALIDATION_RESULT: ${{ needs.validate.result }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs')
+            const marker = '<!-- validate-min-comfyui-version -->'
+            // Missing or malformed reports must never clear an earlier comment.
+            const report = JSON.parse(fs.readFileSync('min-comfy-findings.json', 'utf8'))
+            const findings = report.findings.filter(f => f.level === 'error')
+            const libraryWarnings = report.findings.filter(f => f.level === 'warning').length
+            if (report.blocking !== true ||
+                !Number.isInteger(report.checked) || report.checked < report.findings.length ||
+                findings.length !== report.errors || libraryWarnings !== report.warnings ||
+                findings.length + libraryWarnings !== report.findings.length ||
+                (libraryWarnings && process.env.FULL_SCAN !== 'true') ||
+                (!findings.length && process.env.VALIDATION_RESULT !== 'success')) {
+              throw new Error('Incomplete minComfyUIVersion validation')
+            }
+            const {owner, repo} = context.repo
+            const issue_number = context.issue.number
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100
+            })
+            const previous = comments.find(c => c.user.login === 'github-actions[bot]' && c.body?.includes(marker))
+            let body
+            if (!findings.length && !libraryWarnings) {
+              if (!previous) return
+              body = marker + '\nNo minComfyUIVersion findings.'
+            } else {
+              const rows = findings.map(f =>
+                `| \`${f.template}\` | ${f.current || '(missing)'} | ${f.required || ''} | ${String(f.evidence || '').replaceAll('|', '/')} |`
+              )
+              const suggestions = [...new Set(findings.filter(f => f.required).map(f =>
+                `- \`${f.template}\`: \`minComfyUIVersion\` should be \`${f.required}\``
+              ))]
+              const sections = [marker + '\n### minComfyUIVersion']
+              if (findings.length) {
+                sections.push([
+                  '| template | current | required | evidence |',
+                  '| --- | --- | --- | --- |',
+                  ...rows,
+                ].join('\n'))
+              }
+              if (suggestions.length) sections.push(['Suggested fix:', ...suggestions].join('\n'))
+              if (libraryWarnings) {
+                const suffix = libraryWarnings === 1 ? '' : 's'
+                sections.push(`${libraryWarnings} library warning${suffix}.`)
+              }
+              body = sections.join('\n\n')
+            }
+            if (previous) {
+              await github.rest.issues.updateComment({owner, repo, comment_id: previous.id, body})
+            } else if (findings.length) {
+              await github.rest.issues.createComment({owner, repo, issue_number, body})
+            }
