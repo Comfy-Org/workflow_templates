@@ -1153,6 +1153,153 @@ class StaticComboOptionTests(unittest.TestCase):
             comfy = _write_comfyui_tree(Path(tmp) / "comfyui", files)
             return build_static_combo_map(comfy)
 
+    def test_method_scope_and_explicit_class_reference(self):
+        combos = self._scan(
+            {
+                "nodes.py": """
+OPTIONS = ["alpha", "beta"]
+class Demo:
+    OPTIONS = ["gamma"]
+    COPY = OPTIONS
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"a": (OPTIONS,), "b": (cls.COPY,)}}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+            }
+        )
+        self.assertEqual(combos["Demo"], {"a": ["alpha", "beta"], "b": ["gamma"]})
+
+    def test_formatted_options_never_use_unformatted_values(self):
+        combos = self._scan(
+            {
+                "nodes.py": """
+class Demo:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "padded": ([f"{x:03d}" for x in range(1, 3)],),
+            "quoted": ([f"{x!r}" for x in ["abc"]],),
+            "plain": ([f"v{x}" for x in range(1, 3)],),
+        }}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+            }
+        )
+        self.assertEqual(combos["Demo"], {"plain": ["v1", "v2"]})
+
+    def test_runtime_writes_discard_static_initializer(self):
+        for write in (
+            "OPTIONS = files()",
+            "OPTIONS += files()",
+            "OPTIONS.extend(files())",
+            "OPTIONS[0] = file()",
+            "if runtime: OPTIONS.append(file())",
+        ):
+            with self.subTest(write=write):
+                source = (
+                    'OPTIONS = ["preset"]\n'
+                    + write
+                    + """
+class Demo:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"file": (OPTIONS,)}}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+                )
+                self.assertNotIn("Demo", self._scan({"nodes.py": source}))
+
+    def test_runtime_local_hides_module_constant(self):
+        combos = self._scan(
+            {
+                "nodes.py": """
+OPTIONS = ["preset"]
+class Demo:
+    @classmethod
+    def INPUT_TYPES(cls):
+        OPTIONS = files()
+        return {"required": {"file": (OPTIONS,)}}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+            }
+        )
+        self.assertNotIn("Demo", combos)
+
+    def test_runtime_branch_does_not_inherit_static_sibling(self):
+        combos = self._scan(
+            {
+                "nodes.py": """
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(node_id="Demo", inputs=[
+            IO.DynamicCombo.Input("mode", options=[
+                IO.DynamicCombo.Option("static", [IO.Combo.Input("file", options=["preset"])]),
+                IO.DynamicCombo.Option("runtime", [IO.Combo.Input("file", options=files())]),
+            ])
+        ])
+"""
+            }
+        )
+        branch = {"required": {"file": ["COMBO", {}]}}
+        mode = _dyn(("static", branch), ("runtime", branch))
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        for key, count in [("static", 1), ("runtime", 0)]:
+            node = {"type": "Demo", "widgets_values": [key, "my.safetensors"]}
+            findings = check_workflow(Path("t.json"), {"nodes": [node]}, info, combos)
+            self.assertEqual([f.input_name for f in findings], ["mode.file"] * count)
+
+    def test_nested_selections_use_all_ancestors(self):
+        inner = _dyn(("same", {"required": {"leaf": ["COMBO", {}]}}))
+        branch = {"required": {"inner": inner}}
+        outer = _dyn(("A", branch), ("B", branch))
+        info = {"Demo": {"input": {"required": {"outer": outer}}}}
+        combos = {
+            "Demo": {
+                "outer.inner.same.leaf": ["a", "b"],
+                "outer.A.inner.same.leaf": ["a"],
+                "outer.B.inner.same.leaf": ["b"],
+            }
+        }
+        for key, count in [("A", 2), ("B", 0)]:
+            node = {
+                "type": "Demo",
+                "widgets_values": [key, "same", "b"],
+                "widgets_values_named": {
+                    "outer": key,
+                    "outer.inner": "same",
+                    "outer.inner.leaf": "b",
+                },
+            }
+            findings = check_workflow(Path("t.json"), {"nodes": [node]}, info, combos)
+            self.assertEqual([f.input_name for f in findings], ["outer.inner.leaf"] * count)
+
+    def test_promoted_and_primitive_use_driven_combo(self):
+        info = {"Demo": {"input": {"required": {"target_resolution": ["COMBO", {}]}}}}
+        combos = {"Demo": {"target_resolution": ["alpha", "beta"]}}
+        workflow = _instance_workflow(
+            {
+                "widgets_values": ["gamma"],
+                "properties": {"proxyWidgets": [["5", "target_resolution"]]},
+            },
+            inner_type="Demo",
+            definition_value="alpha",
+        )
+        instance = workflow["nodes"][0]
+        instance["inputs"] = [{"name": "target_resolution", "link": 10}]
+        workflow["nodes"].append(
+            {
+                "id": 34,
+                "type": "PrimitiveNode",
+                "outputs": [{"links": [10]}],
+                "widgets_values_named": {"value": "gamma"},
+            }
+        )
+        workflow["links"] = [[10, 34, 0, 29, 0, "COMBO"]]
+        findings = check_workflow(Path("t.json"), workflow, info, combos)
+        self.assertEqual([(f.node_id, f.value) for f in findings], [(29, "gamma"), (34, "gamma")])
+
     def test_static_enum_missing_value_is_a_finding(self):
         combos = self._scan(
             {
@@ -1275,10 +1422,14 @@ class SaveLike:
                     "format",
                     options=[
                         IO.DynamicCombo.Option("png", [
-                            IO.Combo.Input("bit_depth", options=["8-bit", "16-bit"], default="8-bit"),
+                            IO.Combo.Input(
+                                "bit_depth", options=["8-bit", "16-bit"], default="8-bit"
+                            ),
                         ]),
                         IO.DynamicCombo.Option("avif", [
-                            IO.Combo.Input("bit_depth", options=["auto", "8-bit YUV420"], default="auto"),
+                            IO.Combo.Input(
+                                "bit_depth", options=["auto", "8-bit YUV420"], default="auto"
+                            ),
                         ]),
                     ],
                 ),
@@ -1301,7 +1452,10 @@ class SaveLike:
                                         "key": "png",
                                         "inputs": {
                                             "required": {
-                                                "bit_depth": ["COMBO", {"options": ["8-bit", "16-bit"]}],
+                                                "bit_depth": [
+                                                    "COMBO",
+                                                    {"options": ["8-bit", "16-bit"]},
+                                                ],
                                             }
                                         },
                                     },

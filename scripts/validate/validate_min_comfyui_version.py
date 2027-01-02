@@ -4,8 +4,8 @@
 For every workflow under the templates directory, look up ``minComfyUIVersion``
 in ``index.json`` and compare it with the earliest ComfyUI release that contains
 every core node the graph uses and every statically-known COMBO value it saves.
-With ``--blocking-files``, only the listed templates are checked and their
-findings fail the run. Without ``--blocking-files``, the whole library is
+With ``--base-ref``, workflow edits and index-only version edits block the PR.
+Use ``--blocking-files`` for an explicit list. Without either, the whole library is
 scanned and every finding is reported as a warning (informational sweep).
 
 Node types are collected from top-level ``nodes`` and nested
@@ -49,6 +49,7 @@ for _extra in (_lib_dir, _compat_dir, _SCRIPT_DIR):
 
 from locale_index_files import TEMPLATES_NON_WORKFLOW_FILES  # noqa: E402
 from static_registry import (  # noqa: E402
+    _assign_env_from_body,
     _call_keyword,
     _class_attr_value,
     _class_method,
@@ -66,6 +67,7 @@ from static_registry import (  # noqa: E402
     module_static_env,
     registered_node_ids_from_source,
     resolve_static_value,
+    selected_ancestors,
     static_combo_options,
 )
 from check_widget_types import (  # noqa: E402
@@ -77,6 +79,7 @@ from check_widget_types import (  # noqa: E402
 SEMVER_TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 SEMVER_VALUE_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 FRONTEND_ONLY_NODES = frozenset({"MarkdownNote", "Note", "Reroute", "PrimitiveNode"})
+VIDEO_TYPES = ("comfy_api/latest/_util/video_types.py", "comfy_api/util/video_types.py")
 SCAN_PATHS = ("nodes.py", "comfy_extras", "comfy_api_nodes")
 V3_WIDGET_TYPES = {
     "Int": "INT",
@@ -157,15 +160,16 @@ def default_comfyui_dir() -> Path:
 class GitRepo:
     def __init__(self, path: Path) -> None:
         self.path = path.resolve()
-        self._show_cache: dict[tuple[str, str], str | None] = {}
-        self._tree_cache: dict[str, tuple[str, ...]] = {}
+        # Many tags point at identical source. Cache by blob, not by tag,
+        # so searching the complete (possibly non-monotonic) history is cheap.
+        self._blobs: dict[str, dict[str, str]] = {}
+        self._sources: dict[str, str] = {}
+        self._ids: dict[str, set[str]] = {}
         self._node_cache: dict[str, dict[str, NodeRecord]] = {}
-        self._combo_cache: dict[tuple[str, str], dict[str, dict[str, list[Any]]]] = {}
-        self._schema_cache: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}
-        self._first_node_tag: dict[str, tuple[tuple[int, int, int], str] | None] = {}
-        self._first_option_tag: dict[
-            tuple[str, str, str], tuple[tuple[int, int, int], str] | None
-        ] = {}
+        self._combo_cache: dict[str, dict[str, dict[str, list[Any]]]] = {}
+        self._schema_cache: dict[tuple[str, str | None], dict[str, dict[str, Any]]] = {}
+        self.node_support: dict[str, frozenset[str]] = {}
+        self.option_support: dict[tuple, frozenset[str]] = {}
         self._batch: subprocess.Popen[bytes] | None = None
 
     def close(self) -> None:
@@ -225,78 +229,53 @@ class GitRepo:
         tags.sort(key=lambda item: item[0])
         return tags
 
-    def show(self, ref: str, path: str) -> str | None:
-        key = (ref, path)
-        if key in self._show_cache:
-            return self._show_cache[key]
+    def blobs(self, ref: str) -> dict[str, str]:
+        if ref not in self._blobs:
+            files = {}
+            result = self.run("ls-tree", "-r", ref, "--", *SCAN_PATHS, *VIDEO_TYPES)
+            for line in result.stdout.splitlines():
+                info, path = line.split("\t", 1)
+                _, kind, oid = info.split()
+                if kind == "blob" and path.endswith(".py"):
+                    files[path] = oid
+            self._blobs[ref] = files
+        return self._blobs[ref]
+
+    def source(self, oid: str) -> str:
+        if oid in self._sources:
+            return self._sources[oid]
         proc = self._batch_proc()
         assert proc.stdin is not None and proc.stdout is not None
-        proc.stdin.write(f"{ref}:{path}\n".encode("utf-8"))
+        proc.stdin.write(f"{oid}\n".encode("ascii"))
         proc.stdin.flush()
-        header = proc.stdout.readline().decode("utf-8", "replace").strip()
-        if not header or header.endswith(" missing") or " missing" in header:
-            self._show_cache[key] = None
-            return None
-        parts = header.split()
-        if len(parts) < 3 or parts[1] != "blob":
-            self._show_cache[key] = None
-            return None
+        parts = proc.stdout.readline().decode("ascii").split()
+        if len(parts) != 3 or parts[1] != "blob":
+            raise RuntimeError(f"Could not read ComfyUI blob {oid}")
         size = int(parts[2])
         data = proc.stdout.read(size)
-        proc.stdout.read(1)
-        text = data.decode("utf-8-sig", "replace")
-        self._show_cache[key] = text
-        return text
-
-    def python_files(self, ref: str) -> tuple[str, ...]:
-        if ref in self._tree_cache:
-            return self._tree_cache[ref]
-        result = self.run("ls-tree", "-r", "--name-only", ref, "--", *SCAN_PATHS, check=False)
-        files = tuple(
-            line.strip()
-            for line in result.stdout.splitlines()
-            if line.strip().endswith(".py")
-        )
-        self._tree_cache[ref] = files
-        return files
-
-    def candidate_files(self, ref: str) -> list[str]:
-        files: set[str] = set()
-        for needle in ("NODE_CLASS_MAPPINGS", "node_id="):
-            result = self.run(
-                "grep",
-                "-l",
-                needle,
-                ref,
-                "--",
-                *SCAN_PATHS,
-                check=False,
-            )
-            if result.returncode not in (0, 1):
-                continue
-            for line in result.stdout.splitlines():
-                path = line.split(":", 1)[-1].strip()
-                if path.endswith(".py"):
-                    files.add(path)
-        if files:
-            return sorted(files)
-        return list(self.python_files(ref))
+        if len(data) != size or proc.stdout.read(1) != b"\n":
+            raise RuntimeError(f"Truncated ComfyUI blob {oid}")
+        self._sources[oid] = data.decode("utf-8-sig", "replace")
+        return self._sources[oid]
 
     def node_index(self, ref: str) -> dict[str, NodeRecord]:
         cached = self._node_cache.get(ref)
         if cached is not None:
             return cached
         index: dict[str, NodeRecord] = {}
-        for path in self.candidate_files(ref):
-            source = self.show(ref, path)
-            if source is None:
+        for path, oid in self.blobs(ref).items():
+            if path in VIDEO_TYPES:
                 continue
-            try:
-                ids = registered_node_ids_from_source(source, filename=path)
-            except (SyntaxError, TypeError, ValueError):
-                continue
+            if oid not in self._ids:
+                source = self.source(oid)
+                self._ids[oid] = set()
+                if "NODE_CLASS_MAPPINGS" in source or "node_id" in source:
+                    try:
+                        self._ids[oid] = registered_node_ids_from_source(source, filename=path)
+                    except (SyntaxError, TypeError, ValueError):
+                        continue
             api_node = path.startswith("comfy_api_nodes/")
-            for node_id in ids:
+            for node_id in self._ids[oid]:
                 previous = index.get(node_id)
                 if previous is None or (api_node and not previous.api_node):
                     index[node_id] = NodeRecord(path=path, api_node=api_node)
@@ -304,34 +283,86 @@ class GitRepo:
         return index
 
     def combos_in_file(self, ref: str, path: str) -> dict[str, dict[str, list[Any]]]:
-        key = (ref, path)
+        key = self.blobs(ref)[path]
         cached = self._combo_cache.get(key)
         if cached is not None:
             return cached
-        source = self.show(ref, path)
+        source = self.source(key)
         parsed: dict[str, dict[str, list[Any]]] = {}
-        if source is not None:
-            try:
-                parsed = extract_static_combos_from_source(source, filename=path)
-            except (SyntaxError, TypeError, ValueError):
-                parsed = {}
+        try:
+            parsed = extract_static_combos_from_source(source, filename=path)
+        except (SyntaxError, TypeError, ValueError):
+            parsed = {}
         self._combo_cache[key] = parsed
         return parsed
 
     def schemas_in_file(self, ref: str, path: str) -> dict[str, dict[str, Any]]:
-        key = (ref, path)
-        cached = self._schema_cache.get(key)
-        if cached is not None:
-            return cached
-        source = self.show(ref, path)
-        parsed: dict[str, dict[str, Any]] = {}
-        if source is not None:
+        blobs = self.blobs(ref)
+        source = self.source(blobs[path])
+        # VideoContainer.as_input() predates literal DynamicCombo branches.
+        # Read the enum at this tag, not from the current master checkout.
+        enum_oid = None
+        if "VideoContainer.as_input()" in source:
+            enum_oid = next((blobs[p] for p in VIDEO_TYPES if p in blobs), None)
+        key = (blobs[path], enum_oid)
+        if key not in self._schema_cache:
             try:
-                parsed = extract_widget_schemas_from_source(source, filename=path)
+                enums = literal_enums(ast.parse(self.source(enum_oid))) if enum_oid else {}
+                self._schema_cache[key] = extract_widget_schemas_from_source(source, path, enums)
             except (SyntaxError, TypeError, ValueError):
-                parsed = {}
-        self._schema_cache[key] = parsed
-        return parsed
+                self._schema_cache[key] = {}
+        return self._schema_cache[key]
+
+
+def literal_enums(tree: ast.Module) -> dict[str, list[str]]:
+    """Only simple string enums with no computed members."""
+    result = {}
+    for cls in tree.body:
+        if not isinstance(cls, ast.ClassDef) or not any(
+            _class_name(b) == "Enum" for b in cls.bases
+        ):
+            continue
+        members = []
+        for stmt in cls.body:
+            if isinstance(stmt, (ast.FunctionDef, ast.Expr, ast.Pass)):
+                continue
+            if not isinstance(stmt, ast.Assign) or not isinstance(stmt.value, ast.Constant):
+                break
+            if not isinstance(stmt.value.value, str):
+                break
+            members.append(stmt.value.value)
+        else:
+            if members:
+                result[cls.name] = members
+    return result
+
+
+def enum_options(node: ast.AST | None, env: dict[str, object]) -> list[str] | None:
+    if isinstance(node, ast.Name):
+        name = node.id
+    elif isinstance(node, ast.ListComp) and len(node.generators) == 1:
+        gen = node.generators[0]
+        if (
+            gen.ifs
+            or gen.is_async
+            or not isinstance(gen.target, ast.Name)
+            or not isinstance(gen.iter, ast.Name)
+            or not isinstance(node.elt, ast.Attribute)
+            or node.elt.attr != "value"
+            or not isinstance(node.elt.value, ast.Name)
+            or node.elt.value.id != gen.target.id
+        ):
+            return None
+        name = gen.iter.id
+    elif isinstance(node, ast.Call) and ast.unparse(node) in (
+        "Types.VideoContainer.as_input()",
+        "VideoContainer.as_input()",
+    ):
+        name = "VideoContainer"
+    else:
+        return None
+    values = env.get(f"enum:{name}")
+    return values if isinstance(values, list) else None
 
 
 def _legacy_input_spec(
@@ -351,7 +382,7 @@ def _legacy_input_spec(
     type_name = _string_value(first)
     if type_name:
         return [type_name, meta]
-    options = static_combo_options(first, env, class_env, class_names)
+    options = static_combo_options(first, env, class_env, class_names) or enum_options(first, env)
     if options is not None:
         return [options, meta]
     if isinstance(first, (ast.List, ast.Tuple, ast.Name, ast.Attribute, ast.Call, ast.BinOp)):
@@ -387,6 +418,10 @@ def _resolve_input_call(
     ast_env: dict[str, ast.AST],
 ) -> ast.Call | None:
     if isinstance(node, ast.Call):
+        if isinstance(node.func, ast.Name):
+            helper = ast_env.get(f"call:{node.func.id}")
+            if isinstance(helper, ast.Call):
+                return helper
         return node
     if isinstance(node, ast.Name) and node.id in ast_env:
         value = ast_env[node.id]
@@ -408,13 +443,30 @@ def _v3_widget_spec(
         return None
     optional = _v3_bool_kw(call, "optional")
     meta: dict[str, Any] = {}
-    if _v3_bool_kw(call, "control_after_generate"):
-        meta["control_after_generate"] = True
+    control = _call_keyword(call, "control_after_generate")
+    if isinstance(control, ast.Constant) and isinstance(control.value, bool):
+        meta["control_after_generate"] = control.value
+    if _v3_bool_kw(call, "force_input"):
+        meta["forceInput"] = True
+    for bound in ("min", "max"):
+        value = resolve_static_value(_call_keyword(call, bound), env, class_env, class_names)
+        if type(value) in (int, float):
+            meta[bound] = value
     if kind == "Combo":
+        upload = _call_keyword(call, "upload")
+        flag = upload.attr if isinstance(upload, ast.Attribute) else _string_value(upload)
+        if flag in ("image", "video", "audio"):
+            flag = f"{flag}_upload"
+        if flag == "model":
+            flag = "file_upload"
+        if flag in ("image_upload", "video_upload", "audio_upload", "file_upload"):
+            meta[flag] = True
         options_node = _call_keyword(call, "options")
         if options_node is None and len(call.args) >= 2:
             options_node = call.args[1]
-        options = static_combo_options(options_node, env, class_env, class_names)
+        options = static_combo_options(options_node, env, class_env, class_names) or enum_options(
+            options_node, env
+        )
         spec: Any = ["COMBO", {**meta, **({"options": options} if options else {})}]
         return ("optional" if optional else "required", (name, spec))
     if kind == "DynamicCombo":
@@ -430,21 +482,19 @@ def _v3_widget_spec(
                     incomplete = True
                     continue
                 key_node = (
-                    option_call.args[0]
-                    if option_call.args
-                    else _call_keyword(option_call, "key")
+                    option_call.args[0] if option_call.args else _call_keyword(option_call, "key")
                 )
                 key = _string_value(key_node)
                 if key is None:
                     resolved = resolve_static_value(key_node, env, class_env, class_names)
                     if isinstance(resolved, str):
                         key = resolved
-                nested = option_call.args[1] if len(option_call.args) >= 2 else _call_keyword(
-                    option_call, "inputs"
+                nested = (
+                    option_call.args[1]
+                    if len(option_call.args) >= 2
+                    else _call_keyword(option_call, "inputs")
                 )
-                nested_inputs = _v3_inputs_to_schema(
-                    nested, env, class_env, ast_env, class_names
-                )
+                nested_inputs = _v3_inputs_to_schema(nested, env, class_env, ast_env, class_names)
                 if nested_inputs.get("_incomplete"):
                     incomplete = True
                 if key:
@@ -508,14 +558,23 @@ def _v3_inputs_to_schema(
 
 
 def extract_widget_schemas_from_source(
-    source: str, filename: str = "<unknown>"
+    source: str, filename: str = "<unknown>", enums: dict[str, list[str]] | None = None
 ) -> dict[str, dict[str, Any]]:
     tree = ast.parse(source.lstrip("\ufeff"), filename=filename)
     if not isinstance(tree, ast.Module):
         return {}
     env = module_static_env(tree)
+    for name, members in {**(enums or {}), **literal_enums(tree)}.items():
+        env[f"enum:{name}"] = members
     ast_env: dict[str, ast.AST] = {}
     for stmt in tree.body:
+        # A helper returning one literal DynamicCombo can expose its branch
+        # keys even if its child inputs are constructed at runtime.
+        if isinstance(stmt, ast.FunctionDef) and len(stmt.body) == 1:
+            ret = stmt.body[0]
+            if isinstance(ret, ast.Return) and isinstance(ret.value, ast.Call):
+                if _v3_input_kind(ret.value) == "DynamicCombo":
+                    ast_env[f"call:{stmt.name}"] = ret.value
         if (
             isinstance(stmt, ast.Assign)
             and len(stmt.targets) == 1
@@ -551,7 +610,11 @@ def extract_widget_schemas_from_source(
         if class_def is None:
             continue
         class_env = class_static_env(class_def, env)
-        class_names = method_class_names(_class_method(class_def, "INPUT_TYPES"))
+        method = _class_method(class_def, "INPUT_TYPES")
+        class_names = method_class_names(method)
+        local_env = env.copy()
+        if method:
+            _assign_env_from_body(method.body, local_env)
         input_types = _input_types_return_dict(class_def)
         if input_types is None:
             continue
@@ -576,7 +639,7 @@ def extract_widget_schemas_from_source(
                 if ordered:
                     names = ordered
             for input_name in names:
-                spec = _legacy_input_spec(group[input_name], env, class_env, class_names)
+                spec = _legacy_input_spec(group[input_name], local_env, class_env, class_names)
                 if spec is None:
                     continue
                 schema["input"][group_name][input_name] = spec
@@ -601,6 +664,8 @@ def extract_widget_schemas_from_source(
                 meta = _schema_call_meta(child)
                 if meta is not None:
                     schema_id = meta[0]
+                local_env = env.copy()
+                _assign_env_from_body(item.body, local_env)
                 local_ast = dict(ast_env)
                 for stmt in item.body:
                     if (
@@ -610,7 +675,7 @@ def extract_widget_schemas_from_source(
                     ):
                         local_ast[stmt.targets[0].id] = stmt.value
                 schema = _v3_inputs_to_schema(
-                    _call_keyword(child, "inputs"), env, class_env, local_ast, class_names
+                    _call_keyword(child, "inputs"), local_env, class_env, local_ast, class_names
                 )
         node_type = schema_id or node_id
         if node_type and schema is not None:
@@ -620,7 +685,10 @@ def extract_widget_schemas_from_source(
 
 def load_index_versions(templates_dir: Path) -> dict[str, str | None]:
     index_path = templates_dir / "index.json"
-    data = json.loads(index_path.read_text(encoding="utf-8"))
+    return index_versions(json.loads(index_path.read_text(encoding="utf-8")))
+
+
+def index_versions(data: Any) -> dict[str, str | None]:
     versions: dict[str, str | None] = {}
     categories = data if isinstance(data, list) else data.get("templates") or []
     if isinstance(data, dict) and "templates" not in data:
@@ -700,28 +768,22 @@ def collect_core_nodes(data: Any) -> list[dict[str, Any]]:
     return collected
 
 
-def earliest_ref_with(
-    tags: list[tuple[tuple[int, int, int], str]],
-    predicate,
-) -> tuple[tuple[int, int, int], str] | None:
-    """First tag matching ``predicate``, then verify the previous tag does not."""
-    if not tags:
-        return None
-    lo, hi = 0, len(tags)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if predicate(tags[mid][1]):
-            hi = mid
-        else:
-            lo = mid + 1
-    if lo >= len(tags):
-        return None
-    # Verify the previous release tag so a backport is not missed, and walk
-    # further back only when that previous tag also matches.
-    index = lo
-    while index > 0 and predicate(tags[index - 1][1]):
-        index -= 1
-    return tags[index]
+def primitive_accepts(spec: list[Any], value: Any) -> bool:
+    """A primitive replaced by a COMBO only counts for compatible saved values."""
+    kind = spec[0]
+    if kind == "STRING":
+        return isinstance(value, str)
+    if kind == "BOOLEAN":
+        return isinstance(value, bool)
+    if kind not in ("INT", "FLOAT") or type(value) not in (int, float):
+        return False
+    if kind == "INT" and type(value) is not int:
+        return False
+    meta = spec[1] if len(spec) > 1 and isinstance(spec[1], dict) else {}
+    return not (
+        (isinstance(meta.get("min"), (int, float)) and value < meta["min"])
+        or (isinstance(meta.get("max"), (int, float)) and value > meta["max"])
+    )
 
 
 def _spec_is_combo(spec: Any) -> bool:
@@ -770,36 +832,34 @@ def mapped_combo_values(
     return values
 
 
-def schema_input_spec(
-    schema: dict[str, Any] | None,
-    input_name: str,
-    parent_value: Any,
-) -> Any:
-    if schema is None:
-        return None
-    values: dict[str, Any] = {}
-    if parent_value is not None and "." in input_name:
-        values[input_name.rsplit(".", 1)[0]] = parent_value
-    return named_input_spec(schema, input_name, values)
+def changed_templates(templates_dir: Path, base_ref: str) -> set[str]:
+    """Diff the PR merge against its first parent, including index-only edits."""
 
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", "-C", str(templates_dir), *args], encoding="utf-8")
 
-def _parent_widget_value(
-    node: dict[str, Any],
-    schema: dict[str, Any] | None,
-    input_name: str,
-) -> Any:
-    if "." not in input_name:
-        return None
-    parent = input_name.rsplit(".", 1)[0]
-    named = node.get("widgets_values_named")
-    if isinstance(named, dict) and parent in named:
-        return named[parent]
-    if schema is None or schema.get("_incomplete"):
-        return None
-    mapped = positional_widgets(node, schema)
-    if parent in mapped:
-        return mapped[parent][0]
-    return None
+    diff = git(
+        "diff",
+        "--relative",
+        "--no-renames",
+        "--name-only",
+        "-z",
+        "--diff-filter=AMT",
+        base_ref,
+        "HEAD",
+        "--",
+        "*.json",
+    )
+    changed = set(diff.split("\0"))
+    if "index.json" in changed:
+        before = index_versions(json.loads(git("show", f"{base_ref}:./index.json")))
+        after = load_index_versions(templates_dir)
+        changed.update(
+            f"{name}.json"
+            for name in before.keys() | after.keys()
+            if name not in before or name not in after or before[name] != after[name]
+        )
+    return {path.name for path in iter_template_files(templates_dir) if path.name in changed}
 
 
 def load_blocking_files(path: Path) -> set[str]:
@@ -847,6 +907,30 @@ def combos_for_node(
     return repo.combos_in_file(ref, record.path).get(node_type) or {}
 
 
+def option_supported(
+    repo: GitRepo, ref: str, node_type: str, name: str, value: Any, ancestors: dict[str, Any]
+) -> bool:
+    record = repo.node_index(ref).get(node_type)
+    if record is None:
+        return False
+    schema = schema_for_node(repo, ref, record, node_type)
+    if schema is not None:
+        spec = named_input_spec(schema, name, ancestors)
+        if spec is not None and not _spec_is_combo(spec):
+            return primitive_accepts(spec, value)
+        if spec and isinstance(spec[0], list):
+            return combo_value_in_options(value, spec[0])
+        if spec and spec[0] == "COMBO" and spec[1].get("options"):
+            return combo_value_in_options(value, spec[1]["options"])
+        if spec and spec[0] == "COMFY_DYNAMICCOMBO_V3":
+            return any(option["key"] == value for option in spec[1]["options"])
+        if spec is None and not schema.get("_incomplete"):
+            return False
+    combos = combos_for_node(repo, ref, record, node_type)
+    options = lookup_static_combo_options(combos, name, ancestors)
+    return bool(options) and combo_value_in_options(value, options)
+
+
 def compute_template_floor(
     repo: GitRepo,
     master_ref: str,
@@ -854,137 +938,79 @@ def compute_template_floor(
     nodes: list[dict[str, Any]],
 ) -> Floor:
     floor = Floor()
-    latest = tags[-1][0] if tags else (0, 0, 0)
     master_index = repo.node_index(master_ref)
+    latest, latest_ref = tags[-1] if tags else ((0, 0, 0), "")
+    common = {ref for _, ref in tags}
+    missing_latest: dict[str, bool] = {}
 
-    def node_at(ref: str, node_type: str) -> NodeRecord | None:
-        return repo.node_index(ref).get(node_type)
+    def require(label: str, supported: frozenset[str], api_node: bool) -> None:
+        common.intersection_update(supported)
+        if latest_ref not in supported:
+            missing_latest[label] = api_node
+        first = next((tag for tag in tags if tag[1] in supported), None)
+        if first and (floor.version is None or first[0] > floor.version):
+            floor.raise_to(first[0], f"{label} first appears in {first[1]}")
 
-    unique_types = []
-    seen_types: set[str] = set()
     nodes_by_type: dict[str, list[dict[str, Any]]] = {}
     for node in nodes:
-        node_type = str(node.get("type"))
-        nodes_by_type.setdefault(node_type, []).append(node)
-        if node_type not in seen_types:
-            seen_types.add(node_type)
-            unique_types.append(node_type)
+        nodes_by_type.setdefault(str(node.get("type")), []).append(node)
 
-    for node_type in unique_types:
-        master_record = master_index.get(node_type)
-        if master_record is None:
-            # Absent from master: a hit in any tag means a removed core node.
-            # No tag hit means a custom/third-party node, which is skipped.
-            if node_type in repo._first_node_tag:
-                earliest = repo._first_node_tag[node_type]
-            else:
-                earliest = earliest_ref_with(
-                    tags, lambda ref, nt=node_type: node_at(ref, nt) is not None
-                )
-                repo._first_node_tag[node_type] = earliest
-            if earliest is None:
-                continue
-            floor.missing_on_master.append(f"{node_type} is not on {master_ref}")
+    for node_type, instances in nodes_by_type.items():
+        if node_type not in repo.node_support:
+            repo.node_support[node_type] = frozenset(
+                ref for _, ref in tags if node_type in repo.node_index(ref)
+            )
+        releases = repo.node_support[node_type]
+        record = master_index.get(node_type)
+        if record is None:
+            if releases:  # Removed core node, not a third-party node.
+                floor.missing_on_master.append(f"{node_type} is not on {master_ref}")
             continue
-        if node_type in repo._first_node_tag:
-            earliest = repo._first_node_tag[node_type]
-        else:
-            earliest = earliest_ref_with(
-                tags, lambda ref, nt=node_type: node_at(ref, nt) is not None
-            )
-            repo._first_node_tag[node_type] = earliest
-        if earliest is None:
-            required = next_patch(latest) if master_record.api_node else next_minor(latest)
-            kind = "partner API node" if master_record.api_node else "core node"
-            floor.raise_to(
-                required,
-                (
-                    f"{node_type} is unreleased ({kind} on master only); "
-                    f"floor {format_semver(required)}"
-                ),
-            )
-        else:
-            floor.raise_to(earliest[0], f"{node_type} first appears in {earliest[1]}")
-
-        schema = schema_for_node(repo, master_ref, master_record, node_type)
-        master_combos = combos_for_node(repo, master_ref, master_record, node_type)
-        for node in nodes_by_type[node_type]:
-            for input_name, value in mapped_combo_values(node, schema):
+        require(node_type, releases, record.api_node)
+        schema = schema_for_node(repo, master_ref, record, node_type)
+        combos = combos_for_node(repo, master_ref, record, node_type)
+        for node in instances:
+            saved = dict(mapped_combo_values(node, schema))
+            for name, value in saved.items():
                 if value is None or value == "":
                     continue
-                parent_value = _parent_widget_value(node, schema, input_name)
-                options_at_master = lookup_static_combo_options(
-                    master_combos, input_name, parent_value
-                )
-                if not options_at_master:
-                    continue  # runtime-populated or unknown: skip
-
-                def option_accepted(
-                    ref: str,
-                    nt=node_type,
-                    inp=input_name,
-                    val=value,
-                    parent=parent_value,
-                ) -> bool:
-                    record = node_at(ref, nt)
-                    if record is None:
-                        return False
-                    schema = schema_for_node(repo, ref, record, nt)
-                    spec = schema_input_spec(schema, inp, parent)
-                    # A later COMBO does not make an earlier INT/FLOAT/STRING
-                    # reject the same saved value. Only a missing input, or a
-                    # combo whose static list lacks the value, raises the floor.
-                    if spec is not None and not _spec_is_combo(spec):
-                        return True
-                    if spec is None and schema is not None and not schema.get("_incomplete"):
-                        return False
-                    combos = combos_for_node(repo, ref, record, nt)
-                    options = lookup_static_combo_options(combos, inp, parent)
-                    if not options:
-                        return False
-                    return combo_value_in_options(val, options)
-
-                option_key = (node_type, input_name, repr(value))
-                if option_key in repo._first_option_tag:
-                    accepted_tag = repo._first_option_tag[option_key]
-                else:
-                    accepted_tag = earliest_ref_with(tags, option_accepted)
-                    repo._first_option_tag[option_key] = accepted_tag
-                accepted_master = combo_value_in_options(value, options_at_master)
-                evidence_name = f"{node_type}.{input_name}={value}"
-                if accepted_tag is None:
-                    if not accepted_master:
-                        floor.missing_on_master.append(
-                            (
-                                f"{evidence_name} does not exist in ComfyUI core; "
-                                "typo or removed option"
-                            )
-                        )
-                        continue
-                    required = next_patch(latest) if master_record.api_node else next_minor(latest)
-                    floor.raise_to(
-                        required,
-                        f"{evidence_name} is unreleased (present on master only); "
-                        f"floor {format_semver(required)}",
-                    )
+                ancestors = selected_ancestors(name, saved)
+                options = lookup_static_combo_options(combos, name, ancestors)
+                if not options:
                     continue
-                if not accepted_master:
+                label = f"{node_type}.{name}={value}"
+                if not combo_value_in_options(value, options):
                     floor.missing_on_master.append(
-                        f"{evidence_name} does not exist in ComfyUI core; typo or removed option"
+                        f"{label} does not exist in ComfyUI core; typo or removed option"
                     )
                     continue
-                node_floor_tag = earliest[1] if earliest is not None else None
-                node_floor = earliest[0] if earliest else accepted_tag[0]
-                if node_floor_tag is None or accepted_tag[0] > node_floor:
-                    floor.raise_to(
-                        accepted_tag[0],
-                        f"{evidence_name} first appears in {accepted_tag[1]}",
+                key = (node_type, name, repr(value), tuple(ancestors.items()))
+                if key not in repo.option_support:
+                    repo.option_support[key] = frozenset(
+                        ref
+                        for ref in releases
+                        if option_supported(repo, ref, node_type, name, value, ancestors)
                     )
-                elif not option_accepted(node_floor_tag):
-                    floor.raise_to(
-                        accepted_tag[0],
-                        f"{evidence_name} first appears in {accepted_tag[1]}",
-                    )
+                require(label, repo.option_support[key], record.api_node)
+
+    if floor.missing_on_master:
+        return floor
+    # Individual first appearances are lower bounds only. Releases can lose
+    # and later regain a node, option, or branch.
+    if common and floor.version is not None:
+        version, ref = next(tag for tag in tags if tag[1] in common)
+        if version > floor.version:
+            floor.raise_to(version, f"first joint support for all nodes and options in {ref}")
+    elif not common and missing_latest:
+        # All requirements were verified on master. Only changes still needed
+        # after the latest tag determine the unreleased minor/patch policy.
+        for label, api_node in missing_latest.items():
+            required = next_patch(latest) if api_node else next_minor(latest)
+            kind = "partner API" if api_node else "core"
+            floor.raise_to(
+                required,
+                f"{label} needs unreleased {kind} support; floor {format_semver(required)}",
+            )
     return floor
 
 
@@ -1061,7 +1087,6 @@ def check_templates(
             )
             continue
         floor = compute_template_floor(repo, master_ref, tags, collect_core_nodes(data))
-        required = format_semver(floor.version) if floor.version else declared_raw
         evidence = "; ".join(floor.evidence) if floor.evidence else "no core node/option floor"
         if floor.missing_on_master:
             detail = "; ".join(floor.missing_on_master)
@@ -1070,7 +1095,7 @@ def check_templates(
                     path=rel,
                     template=template,
                     current=declared_raw,
-                    required=required,
+                    required="",
                     evidence=detail,
                     message=f"{rel}: {detail}",
                 )
@@ -1099,7 +1124,6 @@ def emit_findings(
 ) -> tuple[int, int]:
     errors = warnings = 0
     for finding in findings:
-        path = Path(finding.path)
         # Reconstruct a filesystem path for blocking match.
         fs_path = templates_dir / Path(finding.path).name
         is_error = path_is_blocking(fs_path, templates_dir, blocking)
@@ -1172,7 +1196,9 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="ComfyUI git checkout (default: $COMFYUI_DIR or ../ComfyUI).",
     )
-    parser.add_argument(
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--base-ref", help="Block on workflows or index versions changed since REF.")
+    scope.add_argument(
         "--blocking-files",
         type=Path,
         help=(
@@ -1201,6 +1227,8 @@ def main(argv: list[str] | None = None) -> int:
         blocking = (
             load_blocking_files(args.blocking_files) if args.blocking_files is not None else None
         )
+        if args.base_ref:
+            blocking = changed_templates(templates_dir, args.base_ref)
         files = templates_to_check(templates_dir, blocking)
         findings, checked = check_templates(templates_dir, repo, master_ref, files=files)
         errors, warnings = emit_findings(findings, blocking, templates_dir)

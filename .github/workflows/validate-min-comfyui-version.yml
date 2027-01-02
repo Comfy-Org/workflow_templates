@@ -32,7 +32,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: validate-min-comfyui-version-${{ github.event.pull_request.number || github.ref }}
@@ -67,14 +66,15 @@ jobs:
             echo "relevant=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if git diff --name-only "$BASE_SHA" HEAD -- \
+          git diff --name-only "$BASE_SHA" HEAD -- \
               templates/ \
               scripts/validate/validate_min_comfyui_version.py \
               scripts/validate/test_validate_min_comfyui_version.py \
               scripts/validate/check_widget_types.py \
               scripts/lib/ \
               scripts/comfyui_node_compat/ \
-              .github/workflows/validate-min-comfyui-version.yml | grep -q .; then
+              .github/workflows/validate-min-comfyui-version.yml > changed_paths.txt
+          if [ -s changed_paths.txt ]; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
           else
             echo "relevant=false" >> "$GITHUB_OUTPUT"
@@ -86,6 +86,8 @@ jobs:
     if: needs.changes.outputs.relevant == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      report: ${{ steps.report.outputs.artifact-id }}
     steps:
       - name: Checkout workflow templates
         uses: actions/checkout@v7
@@ -93,6 +95,7 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
           sparse-checkout: |
+            .github/workflows/validate-min-comfyui-version.yml
             templates/*.json
             scripts/validate/validate_min_comfyui_version.py
             scripts/validate/test_validate_min_comfyui_version.py
@@ -135,41 +138,71 @@ jobs:
           PYTHONPATH: ../lib
         run: python -m unittest test_validate_min_comfyui_version -v
 
-      - name: List templates changed by this PR
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: HEAD^1
-        run: |
-          git diff --name-only --diff-filter=AMR "$BASE_SHA" HEAD -- 'templates/*.json' \
-            | grep -v -E '^templates/index([.].*)?\.json$' > changed_templates.txt || true
-          cat changed_templates.txt
-
       - name: Validate minComfyUIVersion
+        id: check
         env:
           FULL_SCAN: ${{ contains(github.event.pull_request.labels.*.name, 'full-scan') }}
         run: |
           blocking=()
           if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$FULL_SCAN" != true ]; then
-            blocking=(--blocking-files changed_templates.txt)
+            blocking=(--base-ref HEAD^1)
           fi
-          set -o pipefail
+          set -eo pipefail
           python scripts/validate/validate_min_comfyui_version.py \
-            --comfyui-dir comfyui --json min-comfy-findings.json \
+            --comfyui-dir comfyui --json "$RUNNER_TEMP/min-comfy-findings.json" \
             "${blocking[@]}" templates | tee min-comfy-check.log
+          test -s "$RUNNER_TEMP/min-comfy-findings.json"
 
+      # A nonzero validator exit can mean a valid report with blocking findings.
+      - name: Save findings for the comment job
+        id: report
+        if: >-
+          !cancelled() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          steps.check.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: min-comfy-findings
+          overwrite: true
+          path: ${{ runner.temp }}/min-comfy-findings.json
+          if-no-files-found: error
+          retention-days: 1
+
+  # Never execute checked-out PR code with write permissions. Fork PRs keep
+  # the validator's annotations and log, but cannot update comments.
+  comment:
+    needs: validate
+    if: >-
+      !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.validate.outputs.report != ''
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: min-comfy-findings
       - name: Comment findings on the PR
-        if: always() && github.event_name == 'pull_request'
+        env:
+          VALIDATION_RESULT: ${{ needs.validate.result }}
         uses: actions/github-script@v7
         with:
           script: |
             const fs = require('fs')
             const marker = '<!-- validate-min-comfyui-version -->'
-            let report = {findings: [], warnings: 0, blocking: false}
-            if (fs.existsSync('min-comfy-findings.json')) {
-              report = JSON.parse(fs.readFileSync('min-comfy-findings.json', 'utf8'))
+            // Missing or malformed reports must never clear an earlier comment.
+            const report = JSON.parse(fs.readFileSync('min-comfy-findings.json', 'utf8'))
+            const findings = report.findings.filter(f => f.level === 'error')
+            const libraryWarnings = report.findings.filter(f => f.level === 'warning').length
+            if (typeof report.blocking !== 'boolean' ||
+                !Number.isInteger(report.checked) || report.checked < report.findings.length ||
+                findings.length !== report.errors || libraryWarnings !== report.warnings ||
+                findings.length + libraryWarnings !== report.findings.length ||
+                (report.blocking ? libraryWarnings : findings.length) ||
+                (!findings.length && process.env.VALIDATION_RESULT !== 'success')) {
+              throw new Error('Incomplete minComfyUIVersion validation')
             }
-            const findings = (report.findings || []).filter(f => (f.level || 'error') !== 'warning')
-            const libraryWarnings = report.blocking ? 0 : Number(report.warnings || 0)
             const {owner, repo} = context.repo
             const issue_number = context.issue.number
             const comments = await github.paginate(github.rest.issues.listComments, {

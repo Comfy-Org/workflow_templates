@@ -428,23 +428,14 @@ def _preview_options(options: list[Any], limit: int = 8) -> list[Any]:
     return list(options[:limit])
 
 
-def _static_combo_options(
-    static_combos: dict[str, dict[str, list[Any]]] | None,
-    node_type: str,
-    input_name: str,
-    widgets: dict[str, tuple[Any, Any]] | None = None,
-) -> list[Any] | None:
-    if not static_combos:
-        return None
-    node_map = static_combos.get(node_type)
-    if not node_map:
-        return None
-    parent_value = None
-    if "." in input_name:
-        parent_entry = widgets.get(input_name.rsplit(".", 1)[0]) if widgets else None
-        if parent_entry is not None:
-            parent_value = parent_entry[0]
-    return lookup_static_combo_options(node_map, input_name, parent_value)
+@dataclass
+class WidgetTarget:
+    """Keep the core widget identity even when the serialized key is an alias."""
+
+    node_type: str
+    name: str
+    spec: Any
+    values: dict[str, Any]
 
 
 def static_combo_membership_findings(
@@ -459,10 +450,14 @@ def static_combo_membership_findings(
     if not static_combos:
         return []
     findings: list[Finding] = []
+    values = {k: v for k, (v, _) in widgets.items()}
     for input_name, (value, spec) in widgets.items():
+        target_type, name, selections = node_type, input_name, values
+        if isinstance(spec, WidgetTarget):
+            target_type, name, selections, spec = spec.node_type, spec.name, spec.values, spec.spec
         if _widget_type(spec) != "COMBO" or _meta(spec).get("multiselect"):
             continue
-        options = _static_combo_options(static_combos, node_type, input_name, widgets)
+        options = lookup_static_combo_options(static_combos.get(target_type), name, selections)
         if not options:
             continue
         if value is None or value == "":
@@ -504,14 +499,23 @@ def _subgraph_links(subgraph: dict[str, Any]) -> dict[Any, tuple[Any, Any]]:
     return links
 
 
-def _inner_widget_spec(inner: dict[str, Any], widget_name: Any, object_info: dict[str, Any]) -> Any:
+def _inner_widget_spec(
+    inner: dict[str, Any], widget_name: Any, object_info: dict[str, Any]
+) -> WidgetTarget | None:
     node_def = object_info.get(inner.get("type"))
     if not isinstance(node_def, dict) or not isinstance(widget_name, str):
         return None
     mapped = positional_widgets(inner, node_def)
-    if widget_name in mapped:
-        return mapped[widget_name][1]
-    return named_input_spec(node_def, widget_name, {k: v for k, (v, _) in mapped.items()})
+    values = {k: v for k, (v, _) in mapped.items()}
+    named = inner.get("widgets_values_named")
+    if isinstance(named, dict):
+        values.update(named)
+    spec = named_input_spec(node_def, widget_name, values)
+    if spec is None and widget_name in mapped:
+        spec = mapped[widget_name][1]
+    if spec is None:
+        return None
+    return WidgetTarget(inner["type"], widget_name, spec, values)
 
 
 def _subgraph_input_targets(subgraph: dict[str, Any], input_name: str) -> list[tuple[Any, Any]]:
@@ -543,7 +547,7 @@ def subgraph_input_spec(
     subgraphs: dict[str, dict[str, Any]],
     object_info: dict[str, Any],
     seen: frozenset[str] = frozenset(),
-) -> Any:
+) -> WidgetTarget | None:
     """The widget spec a subgraph input is promoted from: follow its links to an
     inner node's widget input, recursing into nested subgraphs. ``None`` when it
     cannot be resolved (socket-only, or an inner node missing from the baseline)."""
@@ -562,7 +566,7 @@ def subgraph_input_spec(
         else:
             widget_name = (target.get("widget") or {}).get("name") or target.get("name")
             spec = _inner_widget_spec(inner, widget_name, object_info)
-        if spec is not None and _is_widget(spec):
+        if spec is not None and _is_widget(spec.spec):
             return spec
     return None
 
@@ -706,7 +710,7 @@ def primitive_widgets(
                 )
             else:
                 spec = _inner_widget_spec(target, widget_name, object_info)
-            if spec is not None and _is_widget(spec):
+            if spec is not None and _is_widget(spec.spec):
                 key = f"value (drives {target_id}.{widget_name})"
                 return [(field, {key: (value, spec)}) for field, value in candidates]
     return []
@@ -1001,6 +1005,8 @@ def check_workflow(
         by_key: dict[tuple[str, str], tuple[Any, tuple[Any, str], list[str]]] = {}
         for field, widgets in forms:
             for input_name, (value, spec) in widgets.items():
+                if isinstance(spec, WidgetTarget):
+                    spec = spec.spec
                 result = coerced_value(value, spec)
                 if result is not None:
                     entry = by_key.setdefault((input_name, repr(value)), (value, result, []))

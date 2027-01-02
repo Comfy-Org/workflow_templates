@@ -200,7 +200,9 @@ def _upsert_node_spec(
         existing.api_node = True
 
 
-def _parse_python_file(path: Path) -> tuple[dict[str, str], dict[str, str], dict[str, ast.ClassDef]]:
+def _parse_python_file(
+    path: Path,
+) -> tuple[dict[str, str], dict[str, str], dict[str, ast.ClassDef]]:
     source = path.read_text(encoding="utf-8-sig")
     tree = ast.parse(source, filename=str(path))
 
@@ -367,10 +369,13 @@ def build_specs_static(comfyui_dir: Path) -> tuple[dict[str, NodeSpec], list[str
             if input_types is None:
                 # V3 nodes use define_schema instead of INPUT_TYPES — already registered.
                 if not any(
-                    isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == "define_schema"
+                    isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and n.name == "define_schema"
                     for n in class_def.body
                 ):
-                    warnings.append(f"{node_type}: static scan could not parse INPUT_TYPES in {path.name}")
+                    warnings.append(
+                        f"{node_type}: static scan could not parse INPUT_TYPES in {path.name}"
+                    )
             else:
                 groups = _dict_string_keys(input_types)
                 if groups:
@@ -431,14 +436,6 @@ def _const_scalar(node: ast.AST | None) -> object:
     return _UNKNOWN
 
 
-def _lookup_name(name: str, env: dict[str, object], class_env: dict[str, object] | None) -> object:
-    if class_env is not None and name in class_env:
-        return class_env[name]
-    if name in env:
-        return env[name]
-    return _UNKNOWN
-
-
 def resolve_static_value(
     node: ast.AST | None,
     env: dict[str, object],
@@ -455,7 +452,9 @@ def resolve_static_value(
     if isinstance(node, ast.Name):
         if node.id in {"True", "False", "None"}:
             return _UNKNOWN
-        return _lookup_name(node.id, env, class_env)
+        # A method does not close over its class namespace. Only explicit
+        # attributes (cls.X, s.X) can read it. Class bodies merge scopes below.
+        return env.get(node.id, _UNKNOWN)
     if isinstance(node, ast.Attribute):
         owner = node.value
         if isinstance(owner, ast.Name) and owner.id in owners and class_env is not None:
@@ -508,6 +507,8 @@ def resolve_static_value(
                 parts.append(value.value)
                 continue
             if isinstance(value, ast.FormattedValue):
+                if value.conversion != -1 or value.format_spec is not None:
+                    return _UNKNOWN
                 resolved = resolve_static_value(value.value, env, class_env, owners)
                 if resolved is _UNKNOWN:
                     return _UNKNOWN
@@ -524,7 +525,9 @@ def resolve_static_value(
             return _UNKNOWN
         if func_name == "sorted" and len(node.args) == 1:
             inner = resolve_static_value(node.args[0], env, class_env, owners)
-            if isinstance(inner, list) and all(isinstance(item, (str, int, float)) for item in inner):
+            if isinstance(inner, list) and all(
+                isinstance(item, (str, int, float)) for item in inner
+            ):
                 try:
                     return sorted(inner)
                 except TypeError:
@@ -574,28 +577,44 @@ def _assign_env_from_body(
     env: dict[str, object],
     class_env: dict[str, object] | None = None,
 ) -> None:
-    pending: list[tuple[str, ast.AST]] = []
+    bindings = env if class_env is None else class_env
+
+    def invalidate(name: str) -> None:
+        # A mutation can also affect aliases of the same list.
+        old = bindings.get(name)
+        for key, value in bindings.items():
+            if key == name or (isinstance(old, (list, dict)) and value is old):
+                bindings[key] = _UNKNOWN
+
     for stmt in body:
-        target_name = None
-        value_node = None
-        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
-            target_name = stmt.targets[0].id
-            value_node = stmt.value
-        elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name) and stmt.value is not None:
-            target_name = stmt.target.id
-            value_node = stmt.value
-        if target_name and value_node is not None:
-            pending.append((target_name, value_node))
-    # Two cheap passes so a later constant can reference an earlier one.
-    for _ in range(2):
-        for name, value_node in pending:
-            resolved = resolve_static_value(value_node, env, class_env)
-            if resolved is _UNKNOWN:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(stmt, (ast.Assign, ast.AnnAssign)) and stmt.value is not None:
+            targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+            if all(isinstance(t, ast.Name) for t in targets):
+                scope = env if class_env is None else {**env, **class_env}
+                value = resolve_static_value(stmt.value, scope)
+                for target in targets:
+                    bindings[target.id] = value
                 continue
-            if class_env is not None:
-                class_env[name] = resolved
-            else:
-                env[name] = resolved
+        # Don't guess the outcome of conditional or in-place writes.
+        for node in ast.walk(stmt):
+            if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                invalidate(node.id)
+            if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                if isinstance(node.value, ast.Name):
+                    invalidate(node.value.id)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                if isinstance(node.func.value, ast.Name) and node.func.attr in {
+                    "append",
+                    "extend",
+                    "insert",
+                    "remove",
+                    "pop",
+                    "clear",
+                    "update",
+                }:
+                    invalidate(node.func.value.id)
 
 
 def module_static_env(tree: ast.AST) -> dict[str, object]:
@@ -632,7 +651,9 @@ def static_combo_options(
 def _legacy_combo_list_node(field_node: ast.AST) -> ast.AST | None:
     if isinstance(field_node, ast.Tuple) and field_node.elts:
         first = field_node.elts[0]
-        if isinstance(first, (ast.List, ast.Tuple, ast.Name, ast.Attribute, ast.Call, ast.BinOp, ast.ListComp)):
+        if isinstance(
+            first, (ast.List, ast.Tuple, ast.Name, ast.Attribute, ast.Call, ast.BinOp, ast.ListComp)
+        ):
             return first
         return None
     if isinstance(field_node, ast.List):
@@ -734,15 +755,9 @@ def _collect_v3_combos_from_inputs(
     prefix: str = "",
     class_names: frozenset[str] | None = None,
 ) -> None:
-    resolved_inputs = inputs_node
-    if isinstance(inputs_node, ast.Name):
-        looked = _lookup_name(inputs_node.id, env, class_env)
-        # Names that resolve to a Python list cannot be walked as AST inputs.
-        if looked is not _UNKNOWN:
-            return
-    if not isinstance(resolved_inputs, (ast.List, ast.Tuple)):
+    if not isinstance(inputs_node, (ast.List, ast.Tuple)):
         return
-    for elt in resolved_inputs.elts:
+    for elt in inputs_node.elts:
         if not isinstance(elt, ast.Call):
             continue
         name = _combo_input_name(elt)
@@ -816,6 +831,9 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
         class_env = class_static_env(class_def, env)
         input_fn = _class_method(class_def, "INPUT_TYPES")
         class_names = method_class_names(input_fn)
+        local_env = env.copy()
+        if input_fn:
+            _assign_env_from_body(input_fn.body, local_env)
         input_types = _input_types_return_dict(class_def)
         if input_types is None:
             continue
@@ -829,7 +847,7 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
                 list_node = _legacy_combo_list_node(field_node)
                 if list_node is None:
                     continue
-                _record_combo(found, input_name, list_node, env, class_env, class_names)
+                _record_combo(found, input_name, list_node, local_env, class_env, class_names)
         add(node_type, found)
 
     for class_def in classes.values():
@@ -838,9 +856,14 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
         class_env = class_static_env(class_def, env)
         found = {}
         for item in class_def.body:
-            if not isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) or item.name != "define_schema":
+            if (
+                not isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+                or item.name != "define_schema"
+            ):
                 continue
             class_names = method_class_names(item)
+            local_env = env.copy()
+            _assign_env_from_body(item.body, local_env)
             for child in ast.walk(item):
                 if not isinstance(child, ast.Call) or not _is_schema_call(child):
                     continue
@@ -849,7 +872,7 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
                     schema_id = meta[0]
                 _collect_v3_combos_from_inputs(
                     _call_keyword(child, "inputs"),
-                    env,
+                    local_env,
                     class_env,
                     found,
                     class_names=class_names,
@@ -863,31 +886,31 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
     return combos
 
 
+def selected_ancestors(input_name: str, values: dict[str, object]) -> dict[str, object]:
+    """Selections keyed by saved names, e.g. outer and outer.inner."""
+    parts = input_name.split(".")
+    prefixes = (".".join(parts[:i]) for i in range(1, len(parts)))
+    return {key: values[key] for key in prefixes if key in values}
+
+
 def lookup_static_combo_options(
     node_map: dict[str, list[object]] | None,
     input_name: str,
-    parent_value: object | None = None,
+    selections: dict[str, object] | None = None,
 ) -> list[object] | None:
-    """Return the static option list for ``input_name``, if one is known.
-
-    DynamicCombo children are saved as ``parent.child``. Prefer the selected
-    branch list (``parent.key.child``) when the parent key is known; otherwise
-    use the union stored under ``parent.child``.
-    """
+    """Never substitute a sibling's static list for an unknown runtime branch."""
     if not node_map:
         return None
-    if "." in input_name and isinstance(parent_value, str) and parent_value:
-        parent, leaf = input_name.rsplit(".", 1)
-        branch = node_map.get(f"{parent}.{parent_value}.{leaf}")
-        if branch:
-            return branch
-    options = node_map.get(input_name)
-    if options:
-        return options
-    # Older scans recorded only the leaf name.
-    if "." in input_name:
-        return node_map.get(input_name.rsplit(".", 1)[-1])
-    return None
+    if "." not in input_name:
+        return node_map.get(input_name)
+    parts = input_name.split(".")
+    path = []
+    for i, part in enumerate(parts[:-1], 1):
+        key = (selections or {}).get(".".join(parts[:i]))
+        if not isinstance(key, str):
+            return None
+        path.extend((part, key))
+    return node_map.get(".".join([*path, parts[-1]]))
 
 
 def extract_static_combos_from_source(
@@ -937,9 +960,26 @@ def registered_node_ids_from_source(source: str, filename: str = "<unknown>") ->
             meta = _schema_call_meta(node)
             if meta is not None:
                 ids.add(meta[0])
+    # Some V3 families register cls.NODE_ID through an inherited schema.
+    schema_families = set()
     for class_def in (n for n in tree.body if isinstance(n, ast.ClassDef)):
+        method = _class_method(class_def, "define_schema")
+        if method:
+            for call in ast.walk(method):
+                if isinstance(call, ast.Call) and _is_schema_call(call):
+                    expr = _call_keyword(call, "node_id")
+                    if isinstance(expr, ast.Attribute) and expr.attr == "NODE_ID":
+                        if isinstance(expr.value, ast.Name) and expr.value.id in method_class_names(
+                            method
+                        ):
+                            schema_families.add(class_def.name)
+        elif any(_class_name(base) in schema_families for base in class_def.bases):
+            schema_families.add(class_def.name)
+        if class_def.name in schema_families:
+            constant = _string_value(_class_attr_value(class_def, "NODE_ID"))
+            if constant:
+                ids.add(constant)
         node_id = _string_value(_class_attr_value(class_def, "node_id"))
         if node_id:
             ids.add(node_id)
     return ids
-

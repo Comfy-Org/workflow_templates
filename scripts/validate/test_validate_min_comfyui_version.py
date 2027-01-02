@@ -97,10 +97,14 @@ class SaveLike:
                     "format",
                     options=[
                         IO.DynamicCombo.Option("png", [
-                            IO.Combo.Input("bit_depth", options=["8-bit", "16-bit"], default="8-bit"),
+                            IO.Combo.Input(
+                                "bit_depth", options=["8-bit", "16-bit"], default="8-bit"
+                            ),
                         ]),
                         IO.DynamicCombo.Option("avif", [
-                            IO.Combo.Input("bit_depth", options=["auto", "8-bit YUV420"], default="auto"),
+                            IO.Combo.Input(
+                                "bit_depth", options=["auto", "8-bit YUV420"], default="auto"
+                            ),
                         ]),
                     ],
                 ),
@@ -299,7 +303,9 @@ class MinComfyVersionTests(unittest.TestCase):
 
     def test_option_added_in_later_tag_errors(self):
         self._write_index([{"name": "late_option", "minComfyUIVersion": "0.50.0"}])
-        self._write_workflow("late_option", [{"id": 1, "type": "NewNode", "widgets_values": ["768p"]}])
+        self._write_workflow(
+            "late_option", [{"id": 1, "type": "NewNode", "widgets_values": ["768p"]}]
+        )
         code, out = self._run()
         self.assertEqual(code, 0, out)
         self.assertIn("::warning file=templates/late_option.json::", out)
@@ -308,7 +314,9 @@ class MinComfyVersionTests(unittest.TestCase):
 
     def test_unknown_option_errors(self):
         self._write_index([{"name": "typo_option", "minComfyUIVersion": "0.50.3"}])
-        self._write_workflow("typo_option", [{"id": 1, "type": "NewNode", "widgets_values": ["1080p"]}])
+        self._write_workflow(
+            "typo_option", [{"id": 1, "type": "NewNode", "widgets_values": ["1080p"]}]
+        )
         code, out = self._run()
         self.assertEqual(code, 0, out)
         self.assertIn("::warning file=templates/typo_option.json::", out)
@@ -325,10 +333,13 @@ class MinComfyVersionTests(unittest.TestCase):
         )
         code, out = self._run()
         self.assertEqual(code, 0, out)
+        self.assertIn("Checked 1 template(s): 0 error(s), 0 warning(s)", out)
 
     def test_missing_min_version_errors(self):
         self._write_index([{"name": "missing_ver"}])
-        self._write_workflow("missing_ver", [{"id": 1, "type": "OldNode", "widgets_values": ["alpha"]}])
+        self._write_workflow(
+            "missing_ver", [{"id": 1, "type": "OldNode", "widgets_values": ["alpha"]}]
+        )
         code, out = self._run()
         self.assertEqual(code, 0, out)
         self.assertIn("::warning file=templates/missing_ver.json::", out)
@@ -341,8 +352,12 @@ class MinComfyVersionTests(unittest.TestCase):
                 {"name": "other_bad", "minComfyUIVersion": "0.49.0"},
             ]
         )
-        self._write_workflow("changed_bad", [{"id": 1, "type": "NewNode", "widgets_values": ["480p"]}])
-        self._write_workflow("other_bad", [{"id": 1, "type": "NewNode", "widgets_values": ["480p"]}])
+        self._write_workflow(
+            "changed_bad", [{"id": 1, "type": "NewNode", "widgets_values": ["480p"]}]
+        )
+        self._write_workflow(
+            "other_bad", [{"id": 1, "type": "NewNode", "widgets_values": ["480p"]}]
+        )
         blocking = self.root / "changed.txt"
         blocking.write_text("changed_bad.json\n", encoding="utf-8")
         report = self.root / "findings.json"
@@ -379,6 +394,7 @@ class MinComfyVersionTests(unittest.TestCase):
         )
         code, out = self._run()
         self.assertEqual(code, 0, out)
+        self.assertIn("Checked 1 template(s): 0 error(s), 0 warning(s)", out)
 
     def test_legacy_input_types_param_resolves_class_constants(self):
         self._write_index([{"name": "scale_area", "minComfyUIVersion": "0.49.0"}])
@@ -388,6 +404,7 @@ class MinComfyVersionTests(unittest.TestCase):
         )
         code, out = self._run()
         self.assertEqual(code, 0, out)
+        self.assertIn("Checked 1 template(s): 0 error(s), 0 warning(s)", out)
         self.assertNotIn("first appears in v0.50.0", out)
 
     def test_int_input_accepted_before_combo_conversion(self):
@@ -405,6 +422,7 @@ class MinComfyVersionTests(unittest.TestCase):
         )
         code, out = self._run()
         self.assertEqual(code, 0, out)
+        self.assertIn("Checked 1 template(s): 0 error(s), 0 warning(s)", out)
         self.assertNotIn("CreateLike.bit_depth=8 first appears in v0.50.0", out)
 
     def test_declared_version_above_floor_passes(self):
@@ -415,6 +433,7 @@ class MinComfyVersionTests(unittest.TestCase):
         )
         code, out = self._run()
         self.assertEqual(code, 0, out)
+        self.assertIn("Checked 1 template(s): 0 error(s), 0 warning(s)", out)
 
     def test_frontend_and_subgraph_nodes_are_ignored(self):
         self._write_index([{"name": "graph_skip", "minComfyUIVersion": "0.49.0"}])
@@ -424,7 +443,11 @@ class MinComfyVersionTests(unittest.TestCase):
                 {
                     "nodes": [
                         {"id": 1, "type": "MarkdownNote", "widgets_values": ["hi"]},
-                        {"id": 2, "type": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", "widgets_values": []},
+                        {
+                            "id": 2,
+                            "type": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+                            "widgets_values": [],
+                        },
                         {"id": 3, "type": "OldNode", "widgets_values": ["alpha"]},
                     ],
                     "definitions": {
@@ -441,6 +464,301 @@ class MinComfyVersionTests(unittest.TestCase):
         )
         code, out = self._run()
         self.assertEqual(code, 0, out)
+        self.assertIn("Checked 1 template(s): 0 error(s), 0 warning(s)", out)
+
+    def test_index_only_version_changes_block_without_unrelated_backlog(self):
+        _git(self.templates.parent, "init", "-q")
+        # Keep the synthetic ComfyUI checkout outside this index.
+        _write(self.root / ".gitignore", "comfyui/\n")
+        for name in ("lower", "remove", "gone", "unchanged"):
+            self._write_workflow(name, [{"type": "NewNode", "widgets_values": ["768p"]}])
+        self._write_index(
+            [{"name": name, "minComfyUIVersion": "0.50.3"} for name in ("lower", "remove", "gone")]
+            + [{"name": "unchanged", "minComfyUIVersion": "0.49.0"}]
+        )
+        _commit(self.root, "base")
+        self._write_index(
+            [
+                {"name": "lower", "minComfyUIVersion": "0.50.0"},
+                {"name": "remove"},
+                {"name": "unchanged", "minComfyUIVersion": "0.49.0", "title": "edited"},
+            ]
+        )
+        _commit(self.root, "only index")
+        code, out = self._run("--base-ref", "HEAD^1")
+        self.assertEqual(code, 1, out)
+        self.assertIn("3 error(s)", out)
+        for name in ("lower", "remove", "gone"):
+            self.assertIn(f"templates/{name}.json", out)
+        self.assertNotIn("unchanged", out)
+        self._write_workflow("unchanged", [{"type": "NewNode", "widgets_values": ["480p"]}])
+        _commit(self.root, "workflow only")
+        code, out = self._run("--base-ref", "HEAD^1")
+        self.assertEqual(code, 1, out)
+        self.assertIn("Checked 1 template(s)", out)
+        self.assertIn("templates/unchanged.json", out)
+
+    def _history(self, sources, *, partner=False):
+        # Replace fixture tags with the exact states under test. Last state is master.
+        for tag in ("v0.49.0", "v0.50.0", "v0.50.3"):
+            _git(self.comfy, "tag", "-d", tag)
+        directory = "comfy_api_nodes" if partner else "comfy_extras"
+        for i, source in enumerate(sources):
+            _write(self.comfy / directory / "demo.py", source + f"\n# state {i}\n")
+            _commit(self.comfy, f"state {i}")
+            if i + 1 < len(sources):
+                _git(self.comfy, "tag", f"v0.50.{i}")
+
+    def _report(self, workflows):
+        self._write_index([{"name": k, "minComfyUIVersion": "0.50.0"} for k in workflows])
+        for name, nodes in workflows.items():
+            self._write_workflow(name, nodes)
+        report = self.root / "report.json"
+        code, out = self._run("--json", str(report))
+        self.assertEqual(code, 0, out)
+        payload = json.loads(report.read_text())
+        self.assertEqual(payload["checked"], len(workflows))
+        return {item["template"]: item for item in payload["findings"]}
+
+    def test_removed_core_is_not_custom(self):
+        retired = OLD_NODE.replace("OldNode", "Retired")
+        self._history([retired, "", ""])
+        result = self._report({"retired": [{"type": "Retired"}]})
+        self.assertIn("Retired is not on master", result["retired"]["evidence"])
+        self.assertEqual(result["retired"]["required"], "")
+
+    def test_v3_positional_layout_keeps_combo_after_socket_or_upload(self):
+        # Exercise separately. An extra socket slot and a missed upload slot
+        # would otherwise cancel each other out.
+        socket = 'IO.Int.Input("socket", force_input=True)'
+        upload = 'IO.Combo.Input("file", options=files(), upload=IO.UploadType.video)'
+        base = ""
+        for kind, prefix in (("Socket", socket), ("Upload", upload)):
+            base += NEW_NODE_V1.replace("NewNode", kind).replace(
+                'IO.Combo.Input("resolution"', f'{prefix}, IO.Combo.Input("resolution"'
+            )
+        later = base.replace('["480p"]', '["480p", "768p"]')
+        self._history([base, later, later])
+        result = self._report(
+            {
+                "socket": [{"type": "Socket", "widgets_values": ["768p"]}],
+                "upload": [{"type": "Upload", "widgets_values": ["clip.mp4", "video", "768p"]}],
+            }
+        )
+        for key in ("socket", "upload"):
+            self.assertEqual(result[key]["required"], "0.50.1")
+            self.assertIn("resolution=768p", result[key]["evidence"])
+
+    def test_primitive_transition_checks_type_and_bounds(self):
+        early = CREATE_LIKE_INT.replace("CreateLike", "Depth")
+        late = CREATE_LIKE_COMBO.replace("CreateLike", "Depth").replace(
+            "[8, 10]", '[4, 8, 10, 12, "auto"]'
+        )
+        self._history([early, late, late])
+        result = self._report(
+            {
+                str(value): [{"type": "Depth", "widgets_values": [value]}]
+                for value in (4, 8, 10, 12, "auto")
+            }
+        )
+        self.assertEqual(
+            {k: v["required"] for k, v in result.items()},
+            {"4": "0.50.1", "12": "0.50.1", "auto": "0.50.1"},
+        )
+
+    def test_nested_history_and_cache_are_branch_specific_in_both_orders(self):
+        early = """
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(node_id="Demo", inputs=[
+            IO.DynamicCombo.Input("outer", options=[
+                IO.DynamicCombo.Option("A", [IO.DynamicCombo.Input("inner", options=[
+                    IO.DynamicCombo.Option("same", [IO.Combo.Input("leaf", options=["8"])])])]),
+                IO.DynamicCombo.Option("B", [IO.DynamicCombo.Input("inner", options=[
+                    IO.DynamicCombo.Option("same", [IO.Combo.Input("leaf", options=["16"])])])]),
+            ])
+        ])
+"""
+        later = early.replace('["16"]', '["8", "16"]')
+        self._history([early, later, later])
+        for first, second in (("A", "B"), ("B", "A")):
+            result = self._report(
+                {
+                    "a": [{"type": "Demo", "widgets_values": [first, "same", "8"]}],
+                    "b": [
+                        {
+                            "type": "Demo",
+                            "widgets_values_named": {
+                                "outer": second,
+                                "outer.inner": "same",
+                                "outer.inner.leaf": "8",
+                            },
+                        }
+                    ],
+                }
+            )
+            self.assertEqual(
+                {k: v["required"] for k, v in result.items()},
+                {"a" if first == "B" else "b": "0.50.1"},
+            )
+
+    def test_joint_support_after_gap(self):
+        left = OLD_NODE.replace("OldNode", "Left")
+        right = OLD_NODE.replace("OldNode", "Right")
+        gap = left.replace("alpha", "other") + right
+        self._history([left, left, gap, left + right, left + right])
+        nodes = [{"type": t, "widgets_values": ["alpha"]} for t in ("Left", "Right")]
+        result = self._report({"both": nodes, "left": nodes[:1]})
+        self.assertEqual(set(result), {"both"})
+        self.assertEqual(result["both"]["required"], "0.50.3")
+        self.assertIn("joint support", result["both"]["evidence"])
+
+    def test_disjoint_partner_options_only_meet_on_master(self):
+        demo = OLD_NODE.replace("OldNode", "Partner")
+        self._history(
+            [demo.replace("beta", "other"), demo.replace("alpha", "other"), demo], partner=True
+        )
+        nodes = [{"type": "Partner", "widgets_values": [s]} for s in ("alpha", "beta")]
+        result = self._report(
+            {"both": nodes, "invalid": nodes + [{"type": "Partner", "widgets_values": ["bad"]}]}
+        )
+        self.assertEqual(result["both"]["required"], "0.50.2")
+        self.assertEqual(result["invalid"]["required"], "")
+        self.assertIn("does not exist", result["invalid"]["evidence"])
+
+    def test_mixed_unreleased_requires_minor(self):
+        result = self._report({"both": [{"type": "FutureCoreNode"}, {"type": "FutureApiNode"}]})
+        self.assertEqual(result["both"]["required"], "0.51.0")
+
+    def test_legacy_dynamic_combo_helper_preserves_branch_keys(self):
+        early = """
+def model_input(**kwargs):
+    return IO.DynamicCombo.Input("model", options=[IO.DynamicCombo.Option("A", inputs(**kwargs))])
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(node_id="Demo", inputs=[model_input(extra=True)])
+"""
+        later = early.replace(
+            "model_input(extra=True)",
+            (
+                'IO.DynamicCombo.Input("model", options=['
+                'IO.DynamicCombo.Option("A", []), IO.DynamicCombo.Option("B", [])])'
+            ),
+        )
+        self._history([early, later, later])
+        result = self._report(
+            {k: [{"type": "Demo", "widgets_values_named": {"model": k}}] for k in ("A", "B")}
+        )
+        self.assertEqual({k: v["required"] for k, v in result.items()}, {"B": "0.50.1"})
+
+    def test_inherited_node_id_and_old_enums(self):
+        old = """
+class Mode(str, Enum):
+    A = "alpha"
+
+class Base:
+    NODE_ID = "DemoBase"
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(node_id=cls.NODE_ID, inputs=[])
+class Child(Base):
+    NODE_ID = "DemoChild"
+class Choice:
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(node_id="Choice", inputs=[
+            IO.Combo.Input("mode", options=[x.value for x in Mode]),
+            IO.Combo.Input("format", options=Types.VideoContainer.as_input()),
+        ])
+"""
+        _write(
+            self.comfy / "comfy_api/latest/_util/video_types.py",
+            'class VideoContainer(str, Enum):\n    AUTO = "auto"\n',
+        )
+        new = old.replace("[x.value for x in Mode]", '["alpha"]').replace(
+            'Types.VideoContainer.as_input()', '["auto", "mkv"]'
+        )
+        self._history([old, new, new])
+        result = self._report(
+            {
+                "early": [{"type": "Choice", "widgets_values": ["alpha", "auto"]}],
+                "late": [{"type": "Choice", "widgets_values": ["alpha", "mkv"]}],
+            }
+        )
+        self.assertEqual({k: v["required"] for k, v in result.items()}, {"late": "0.50.1"})
+        from static_registry import registered_node_ids_from_source
+
+        self.assertEqual(registered_node_ids_from_source(old), {"DemoChild", "DemoBase", "Choice"})
+
+
+class CommentWorkflowTests(unittest.TestCase):
+    """Run the actual github-script body offline with a mock issue client."""
+
+    def test_only_same_repository_comment_job_has_write_permission(self):
+        from paths import REPO_ROOT
+
+        workflow = REPO_ROOT / ".github/workflows/validate-min-comfyui-version.yml"
+        validation, _, comment = workflow.read_text().partition("\n  comment:\n")
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository", comment)
+        self.assertNotIn("pull-requests: write", validation)
+        self.assertNotIn("actions/checkout", comment)
+        self.assertIn("pull-requests: write", comment)
+
+    def test_report_failure_never_clears_a_previous_comment(self):
+        import shutil
+
+        from paths import REPO_ROOT
+
+        workflow = REPO_ROOT / ".github/workflows/validate-min-comfyui-version.yml"
+        if not shutil.which("node"):
+            self.skipTest("Node.js is needed for the github-script smoke test")
+        source = workflow.read_text(encoding="utf-8")
+        script = textwrap.dedent(source.split("script: |\n", 1)[1])
+        harness = (
+            """
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const context = {repo: {}, issue: {number: 1}}
+const updates = []
+const github = {
+  paginate: async () => [{user: {login: 'github-actions[bot]'},
+                          body: '<!-- validate-min-comfyui-version -->'}],
+  rest: {issues: {updateComment: async ({body}) => updates.push(body)}}
+}
+async function run() {
+"""
+            + script
+            + """
+}
+async function test() {
+  const path = 'min-comfy-findings.json'
+  const clean = {blocking: true, checked: 1, errors: 0, warnings: 0, findings: []}
+  process.env.VALIDATION_RESULT = 'success'
+  await assert.rejects(run)
+  for (const raw of ['{', '{}', JSON.stringify({...clean, errors: 1})]) {
+    fs.writeFileSync(path, raw)
+    await assert.rejects(run)
+  }
+  process.env.VALIDATION_RESULT = 'failure'
+  fs.writeFileSync(path, JSON.stringify(clean))
+  await assert.rejects(run)
+  assert.equal(updates.length, 0)
+  fs.writeFileSync(path, JSON.stringify({...clean, errors: 1,
+    findings: [{level: 'error', template: 'broken'}]}))
+  await run()
+  assert.match(updates.pop(), /broken/)
+  process.env.VALIDATION_RESULT = 'success'
+  fs.writeFileSync(path, JSON.stringify(clean))
+  await run()
+  assert.match(updates.pop(), /No minComfyUIVersion findings/)
+}
+test().catch(error => { console.error(error); process.exitCode = 1 })
+"""
+        )
+        with tempfile.TemporaryDirectory() as root:
+            subprocess.run(["node", "-e", harness], check=True, cwd=root)
 
 
 if __name__ == "__main__":
