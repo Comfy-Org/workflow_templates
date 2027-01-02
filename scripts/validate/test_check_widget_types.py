@@ -495,6 +495,104 @@ class SubgraphInstanceTests(unittest.TestCase):
         workflow["nodes"][0]["widgets_values"] = ["1536"]
         self.assertEqual(_pairs(self._findings(workflow)), [("res", 1536)])
 
+    def test_two_nested_instances_keep_separate_branch_contexts(self):
+        info = {
+            "Demo": {
+                "input": {
+                    "required": {
+                        "mode": _dyn(
+                            ("A", {"required": {"leaf": ["COMBO", {}]}}),
+                            ("B", {"required": {"leaf": ["COMBO", {}]}}),
+                        )
+                    }
+                },
+                "input_order": {"required": ["mode"]},
+            }
+        }
+        combos = {"Demo": {"mode.A.leaf": ["a"], "mode.B.leaf": ["b"]}}
+        inner_node = {
+            "id": 5,
+            "type": "Demo",
+            "inputs": [
+                {"name": "mode", "widget": {"name": "mode"}, "link": 1},
+                {"name": "mode.leaf", "widget": {"name": "mode.leaf"}, "link": 2},
+            ],
+            "widgets_values": ["A", "a"],
+        }
+        inner_sg = {
+            "id": INNER_SG,
+            "inputs": [
+                {"name": "mode", "type": "COMBO", "linkIds": [1]},
+                {"name": "mode.leaf", "type": "COMBO", "linkIds": [2]},
+            ],
+            "nodes": [inner_node],
+            "links": [
+                {"id": 1, "origin_id": -10, "origin_slot": 0, "target_id": 5, "target_slot": 0},
+                {"id": 2, "origin_id": -10, "origin_slot": 0, "target_id": 5, "target_slot": 1},
+            ],
+        }
+        instances = []
+        inputs = []
+        links = []
+        for index, node_id in enumerate((9, 10)):
+            instances.append(
+                {
+                    "id": node_id,
+                    "type": INNER_SG,
+                    "inputs": [
+                        {"name": "mode", "widget": {"name": "mode"}, "link": 11 + 2 * index},
+                        {
+                            "name": "mode.leaf",
+                            "widget": {"name": "mode.leaf"},
+                            "link": 12 + 2 * index,
+                        },
+                    ],
+                }
+            )
+            inputs.extend(
+                [
+                    {"name": f"mode_{index}", "type": "COMBO", "linkIds": [11 + 2 * index]},
+                    {"name": f"leaf_{index}", "type": "COMBO", "linkIds": [12 + 2 * index]},
+                ]
+            )
+            links.extend(
+                [
+                    {
+                        "id": 11 + 2 * index,
+                        "origin_id": -10,
+                        "origin_slot": 0,
+                        "target_id": node_id,
+                        "target_slot": 0,
+                    },
+                    {
+                        "id": 12 + 2 * index,
+                        "origin_id": -10,
+                        "origin_slot": 0,
+                        "target_id": node_id,
+                        "target_slot": 1,
+                    },
+                ]
+            )
+        outer_sg = {"id": SG, "inputs": inputs, "nodes": instances, "links": links}
+        top = {
+            "id": 99,
+            "type": SG,
+            "properties": {
+                "proxyWidgets": [
+                    ["-1", "mode_0"],
+                    ["-1", "leaf_0"],
+                    ["-1", "mode_1"],
+                    ["-1", "leaf_1"],
+                ]
+            },
+            "widgets_values": ["A", "a", "B", "b"],
+        }
+        data = {"nodes": [top], "definitions": {"subgraphs": [inner_sg, outer_sg]}}
+        self.assertEqual(check_workflow(Path("t.json"), data, info, combos), [])
+        top["widgets_values"] = ["A", "a", "B", "a"]
+        findings = check_workflow(Path("t.json"), data, info, combos)
+        self.assertEqual([f.input_name for f in findings], ["leaf_1"])
+
 
 class PrimitiveNodeTests(unittest.TestCase):
     def _primitive(self, value, target_type="Trellis2UpsampleStage", widget="target_resolution"):
@@ -1209,6 +1307,34 @@ NODE_CLASS_MAPPINGS = {"Demo": Demo}
 """
                 )
                 self.assertNotIn("Demo", self._scan({"nodes.py": source}))
+
+    def test_class_attribute_mutations_discard_static_options(self):
+        for write in (
+            "cls.OPTIONS.extend(files())",
+            "cls.OPTIONS.append(file())",
+            "cls.OPTIONS = files()",
+            "cls.OPTIONS[0] = file()",
+        ):
+            with self.subTest(write=write):
+                source = f"""
+class Demo:
+    OPTIONS = ["preset"]
+    @classmethod
+    def define_schema(cls):
+        {write}
+        return IO.Schema(node_id="Demo", inputs=[IO.Combo.Input("mode", options=cls.OPTIONS)])
+"""
+                self.assertNotIn("Demo", self._scan({"nodes.py": source}))
+        legacy = """
+class Demo:
+    OPTIONS = ["preset"]
+    @classmethod
+    def INPUT_TYPES(cls):
+        cls.OPTIONS.extend(files())
+        return {"required": {"mode": (cls.OPTIONS,)}}
+NODE_CLASS_MAPPINGS = {"Demo": Demo}
+"""
+        self.assertNotIn("Demo", self._scan({"nodes.py": legacy}))
 
     def test_runtime_local_hides_module_constant(self):
         combos = self._scan(

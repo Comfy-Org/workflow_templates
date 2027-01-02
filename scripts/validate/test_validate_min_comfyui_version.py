@@ -795,6 +795,33 @@ class Demo:
         )
         self.assertEqual({k: v["required"] for k, v in result.items()}, {"B": "0.50.1"})
 
+    def test_inherited_define_schema_uses_concrete_node_id(self):
+        old = """
+class Base:
+    NODE_ID = "DemoBase"
+    @classmethod
+    def define_schema(cls):
+        return IO.Schema(node_id=cls.NODE_ID, inputs=[
+            IO.Combo.Input("mode", options=["old"]),
+        ])
+class Child(Base):
+    NODE_ID = "Inherited"
+"""
+        new = old.replace('["old"]', '["old", "new"]')
+        self._history([old, new, new])
+        from static_registry import extract_static_combos_from_source
+
+        self.assertEqual(
+            extract_static_combos_from_source(old)["Inherited"]["mode"], ["old"]
+        )
+        result = self._report(
+            {
+                "oldval": [{"type": "Inherited", "widgets_values": ["old"]}],
+                "newval": [{"type": "Inherited", "widgets_values": ["new"]}],
+            }
+        )
+        self.assertEqual({k: v["required"] for k, v in result.items()}, {"newval": "0.50.1"})
+
     def test_inherited_node_id_and_old_enums(self):
         old = """
 class Mode(str, Enum):

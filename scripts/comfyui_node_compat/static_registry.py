@@ -91,6 +91,20 @@ def _input_types_return_dict(class_def: ast.ClassDef) -> ast.Dict | None:
     return None
 
 
+def input_types_return_dict_with_bases(
+    class_def: ast.ClassDef, classes: dict[str, ast.ClassDef]
+) -> tuple[ast.FunctionDef | ast.AsyncFunctionDef | None, ast.Dict | None]:
+    """The effective ``INPUT_TYPES`` method (including inherited ones) and its dict."""
+    resolved = class_method_with_bases(class_def, "INPUT_TYPES", classes)
+    method = resolved[1] if resolved is not None else None
+    if not isinstance(method, ast.FunctionDef):
+        return method, None
+    for stmt in method.body:
+        if isinstance(stmt, ast.Return) and isinstance(stmt.value, ast.Dict):
+            return method, stmt.value
+    return method, None
+
+
 def _const_bool(node: ast.AST | None) -> bool | None:
     if isinstance(node, ast.Constant) and isinstance(node.value, bool):
         return node.value
@@ -114,6 +128,68 @@ def _class_attr_value(class_def: ast.ClassDef, attr: str) -> ast.AST | None:
         elif isinstance(node, ast.AnnAssign):
             if isinstance(node.target, ast.Name) and node.target.id == attr:
                 return node.value
+    return None
+
+
+def class_mro(
+    class_def: ast.ClassDef, classes: dict[str, ast.ClassDef]
+) -> list[ast.ClassDef]:
+    """Class + its in-module ancestors, Python C3 order (best effort)."""
+
+    def linearize(cls: ast.ClassDef, active: frozenset[str]) -> list[ast.ClassDef]:
+        if cls.name in active:
+            return [cls]
+        bases = [
+            classes[name]
+            for name in (_class_name(base) for base in cls.bases)
+            if name in classes
+        ]
+        seqs: list[list[ast.ClassDef]] = [[cls]]
+        seqs.extend(linearize(base, active | {cls.name}) for base in bases)
+        seqs.append(list(bases))
+        seqs = [list(seq) for seq in seqs if seq]
+        merged: list[ast.ClassDef] = []
+        while seqs:
+            for seq in seqs:
+                head = seq[0]
+                if not any(head in other[1:] for other in seqs):
+                    break
+            else:
+                # Inconsistent hierarchy: keep the first sequence's order.
+                merged.append(seqs[0][0])
+                seqs[0] = seqs[0][1:]
+                seqs = [seq for seq in seqs if seq]
+                continue
+            merged.append(head)
+            seqs = [[item for item in seq if item is not head] for seq in seqs]
+            seqs = [seq for seq in seqs if seq]
+        return merged
+
+    result: list[ast.ClassDef] = []
+    for cls in linearize(class_def, frozenset()):
+        if cls not in result:
+            result.append(cls)
+    return result
+
+
+def class_method_with_bases(
+    class_def: ast.ClassDef, name: str, classes: dict[str, ast.ClassDef]
+) -> tuple[ast.ClassDef, ast.FunctionDef | ast.AsyncFunctionDef] | None:
+    """The effective method and the class in the hierarchy that defines it."""
+    for cls in class_mro(class_def, classes):
+        method = _class_method(cls, name)
+        if method is not None:
+            return cls, method
+    return None
+
+
+def class_attr_with_bases(
+    class_def: ast.ClassDef, attr: str, classes: dict[str, ast.ClassDef]
+) -> ast.AST | None:
+    for cls in class_mro(class_def, classes):
+        value = _class_attr_value(cls, attr)
+        if value is not None:
+            return value
     return None
 
 
@@ -576,15 +652,41 @@ def _assign_env_from_body(
     body: list[ast.stmt],
     env: dict[str, object],
     class_env: dict[str, object] | None = None,
+    *,
+    attr_env: dict[str, object] | None = None,
+    attr_owners: frozenset[str] | None = None,
 ) -> None:
     bindings = env if class_env is None else class_env
+    owners = attr_owners if attr_owners is not None else _DEFAULT_CLASS_NAMES
+
+    def _invalidate_in(target: dict[str, object], key: str, old: object) -> None:
+        for other, value in target.items():
+            if other == key or (isinstance(old, (list, dict)) and value is old):
+                target[other] = _UNKNOWN
 
     def invalidate(name: str) -> None:
         # A mutation can also affect aliases of the same list.
         old = bindings.get(name)
-        for key, value in bindings.items():
-            if key == name or (isinstance(old, (list, dict)) and value is old):
-                bindings[key] = _UNKNOWN
+        _invalidate_in(bindings, name, old)
+        if attr_env is not None and attr_env is not bindings and isinstance(old, (list, dict)):
+            _invalidate_in(attr_env, "", old)
+
+    def invalidate_attr(attr: str) -> None:
+        if attr_env is None:
+            return
+        old = attr_env.get(attr)
+        _invalidate_in(attr_env, attr, old)
+        if bindings is not attr_env and isinstance(old, (list, dict)):
+            _invalidate_in(bindings, "", old)
+
+    def class_attr_ref(node: ast.AST) -> str | None:
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id in owners
+        ):
+            return node.attr
+        return None
 
     for stmt in body:
         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -593,7 +695,7 @@ def _assign_env_from_body(
             targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
             if all(isinstance(t, ast.Name) for t in targets):
                 scope = env if class_env is None else {**env, **class_env}
-                value = resolve_static_value(stmt.value, scope)
+                value = resolve_static_value(stmt.value, scope, attr_env, owners)
                 for target in targets:
                     bindings[target.id] = value
                 continue
@@ -601,11 +703,20 @@ def _assign_env_from_body(
         for node in ast.walk(stmt):
             if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
                 invalidate(node.id)
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                attr = class_attr_ref(node)
+                if attr is not None:
+                    invalidate_attr(attr)
             if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)):
                 if isinstance(node.value, ast.Name):
                     invalidate(node.value.id)
+                else:
+                    attr = class_attr_ref(node.value)
+                    if attr is not None:
+                        invalidate_attr(attr)
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                if isinstance(node.func.value, ast.Name) and node.func.attr in {
+                owner = node.func.value
+                if node.func.attr in {
                     "append",
                     "extend",
                     "insert",
@@ -614,7 +725,12 @@ def _assign_env_from_body(
                     "clear",
                     "update",
                 }:
-                    invalidate(node.func.value.id)
+                    if isinstance(owner, ast.Name):
+                        invalidate(owner.id)
+                    else:
+                        attr = class_attr_ref(owner)
+                        if attr is not None:
+                            invalidate_attr(attr)
 
 
 def module_static_env(tree: ast.AST) -> dict[str, object]:
@@ -627,6 +743,18 @@ def module_static_env(tree: ast.AST) -> dict[str, object]:
 def class_static_env(class_def: ast.ClassDef, module_env: dict[str, object]) -> dict[str, object]:
     class_env: dict[str, object] = {}
     _assign_env_from_body(class_def.body, module_env, class_env)
+    return class_env
+
+
+def class_env_with_bases(
+    class_def: ast.ClassDef,
+    module_env: dict[str, object],
+    classes: dict[str, ast.ClassDef],
+) -> dict[str, object]:
+    """Class attributes visible on ``class_def``, including inherited ones."""
+    class_env: dict[str, object] = {}
+    for cls in reversed(class_mro(class_def, classes)):
+        class_env.update(class_static_env(cls, module_env))
     return class_env
 
 
@@ -828,13 +956,14 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
         class_def = classes.get(class_name)
         if class_def is None:
             continue
-        class_env = class_static_env(class_def, env)
-        input_fn = _class_method(class_def, "INPUT_TYPES")
+        class_env = class_env_with_bases(class_def, env, classes)
+        input_fn, input_types = input_types_return_dict_with_bases(class_def, classes)
         class_names = method_class_names(input_fn)
         local_env = env.copy()
         if input_fn:
-            _assign_env_from_body(input_fn.body, local_env)
-        input_types = _input_types_return_dict(class_def)
+            _assign_env_from_body(
+                input_fn.body, local_env, attr_env=class_env, attr_owners=class_names
+            )
         if input_types is None:
             continue
         groups = _dict_string_keys(input_types) or {}
@@ -851,32 +980,38 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
         add(node_type, found)
 
     for class_def in classes.values():
-        node_id = _string_value(_class_attr_value(class_def, "node_id"))
+        node_id = _string_value(class_attr_with_bases(class_def, "node_id", classes))
         schema_id = None
-        class_env = class_static_env(class_def, env)
+        class_env = class_env_with_bases(class_def, env, classes)
         found = {}
-        for item in class_def.body:
-            if (
-                not isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
-                or item.name != "define_schema"
-            ):
+        resolved = class_method_with_bases(class_def, "define_schema", classes)
+        if resolved is None:
+            continue
+        item = resolved[1]
+        class_names = method_class_names(item)
+        local_env = env.copy()
+        _assign_env_from_body(
+            item.body, local_env, attr_env=class_env, attr_owners=class_names
+        )
+        for child in ast.walk(item):
+            if not isinstance(child, ast.Call) or not _is_schema_call(child):
                 continue
-            class_names = method_class_names(item)
-            local_env = env.copy()
-            _assign_env_from_body(item.body, local_env)
-            for child in ast.walk(item):
-                if not isinstance(child, ast.Call) or not _is_schema_call(child):
-                    continue
-                meta = _schema_call_meta(child)
-                if meta is not None:
-                    schema_id = meta[0]
-                _collect_v3_combos_from_inputs(
-                    _call_keyword(child, "inputs"),
-                    local_env,
-                    class_env,
-                    found,
-                    class_names=class_names,
+            meta = _schema_call_meta(child)
+            if meta is not None:
+                schema_id = meta[0]
+            else:
+                raw_id = resolve_static_value(
+                    _call_keyword(child, "node_id"), local_env, class_env, class_names
                 )
+                if isinstance(raw_id, str):
+                    schema_id = raw_id
+            _collect_v3_combos_from_inputs(
+                _call_keyword(child, "inputs"),
+                local_env,
+                class_env,
+                found,
+                class_names=class_names,
+            )
         node_type = schema_id or node_id
         if node_type:
             add(node_type, found)

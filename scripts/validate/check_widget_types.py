@@ -438,6 +438,9 @@ class WidgetTarget:
     spec: Any
     values: dict[str, Any]
     inner: dict[str, Any]
+    # Subgraph instance nodes traversed to reach ``inner``. Two instances of the
+    # same nested subgraph definition share the inner node dict but not selections.
+    instance_path: tuple[str, ...] = ()
 
 
 def static_combo_membership_findings(
@@ -502,7 +505,10 @@ def _subgraph_links(subgraph: dict[str, Any]) -> dict[Any, tuple[Any, Any]]:
 
 
 def _inner_widget_spec(
-    inner: dict[str, Any], widget_name: Any, object_info: dict[str, Any]
+    inner: dict[str, Any],
+    widget_name: Any,
+    object_info: dict[str, Any],
+    instance_path: tuple[str, ...] = (),
 ) -> WidgetTarget | None:
     node_def = object_info.get(inner.get("type"))
     if not isinstance(node_def, dict) or not isinstance(widget_name, str):
@@ -521,16 +527,16 @@ def _inner_widget_spec(
         spec = named_input_spec(node_def, root, values)
         if _widget_type(spec) != DYNAMIC_COMBO:
             return None
-    return WidgetTarget(inner["type"], widget_name, spec, values, inner)
+    return WidgetTarget(inner["type"], widget_name, spec, values, inner, instance_path)
 
 
 def _resolve_targets(
     field: str, widgets: dict[str, tuple[Any, WidgetTarget]], object_info: dict[str, Any]
 ) -> dict[str, tuple[Any, WidgetTarget]]:
     """Apply all promoted values to their target names before resolving any child."""
-    contexts: dict[int, dict[str, Any]] = {}
+    contexts: dict[tuple[int, tuple[str, ...]], dict[str, Any]] = {}
     for value, target in widgets.values():
-        key = id(target.inner)
+        key = (id(target.inner), target.instance_path)
         if key not in contexts:
             values = target.values.copy()
             named = target.inner.get("widgets_values_named")
@@ -541,7 +547,7 @@ def _resolve_targets(
 
     resolved = {}
     for alias, (value, target) in widgets.items():
-        values = contexts[id(target.inner)]
+        values = contexts[(id(target.inner), target.instance_path)]
         spec = named_input_spec(object_info[target.node_type], target.name, values)
         if spec is None and "." not in target.name:
             spec = target.spec
@@ -579,6 +585,7 @@ def subgraph_input_spec(
     subgraphs: dict[str, dict[str, Any]],
     object_info: dict[str, Any],
     seen: frozenset[str] = frozenset(),
+    instance_path: tuple[str, ...] = (),
 ) -> WidgetTarget | None:
     """The widget spec a subgraph input is promoted from: follow its links to an
     inner node's widget input, recursing into nested subgraphs. ``None`` when it
@@ -594,10 +601,11 @@ def subgraph_input_spec(
                 subgraphs,
                 object_info,
                 seen | {inner_type},
+                instance_path + (str(inner.get("id")),),
             )
         else:
             widget_name = (target.get("widget") or {}).get("name") or target.get("name")
-            spec = _inner_widget_spec(inner, widget_name, object_info)
+            spec = _inner_widget_spec(inner, widget_name, object_info, instance_path)
         if spec is not None and _is_widget(spec.spec):
             return spec
     return None
@@ -641,6 +649,7 @@ def _instance_slots(
                         subgraphs,
                         object_info,
                         seen | {inner_type},
+                        (str(entry[0]),),
                     )
                 else:
                     spec = _inner_widget_spec(inner, entry[1], object_info) if inner else None

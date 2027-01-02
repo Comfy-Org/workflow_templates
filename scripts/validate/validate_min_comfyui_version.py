@@ -53,17 +53,17 @@ from static_registry import (  # noqa: E402
     _UNKNOWN,
     _assign_env_from_body,
     _call_keyword,
-    _class_attr_value,
-    _class_method,
     _class_name,
     _dict_string_keys,
-    _input_types_return_dict,
     _is_dynamic_combo_option_call,
     _is_schema_call,
     _schema_call_meta,
     _string_value,
-    class_static_env,
+    class_attr_with_bases,
+    class_env_with_bases,
+    class_method_with_bases,
     extract_static_combos_from_source,
+    input_types_return_dict_with_bases,
     lookup_static_combo_options,
     method_class_names,
     module_static_env,
@@ -621,7 +621,7 @@ def extract_widget_schemas_from_source(
             ast_env[stmt.target.id] = stmt.value
     classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
     for class_name, class_def in classes.items():
-        class_values = class_static_env(class_def, env)
+        class_values = class_env_with_bases(class_def, env, classes)
         for attr, value in class_values.items():
             env[f"{class_name}.{attr}"] = value
     mappings: dict[str, str] = {}
@@ -641,13 +641,14 @@ def extract_widget_schemas_from_source(
         class_def = classes.get(class_name)
         if class_def is None:
             continue
-        class_env = class_static_env(class_def, env)
-        method = _class_method(class_def, "INPUT_TYPES")
+        class_env = class_env_with_bases(class_def, env, classes)
+        method, input_types = input_types_return_dict_with_bases(class_def, classes)
         class_names = method_class_names(method)
         local_env = env.copy()
         if method:
-            _assign_env_from_body(method.body, local_env)
-        input_types = _input_types_return_dict(class_def)
+            _assign_env_from_body(
+                method.body, local_env, attr_env=class_env, attr_owners=class_names
+            )
         if input_types is None:
             continue
         groups = _dict_string_keys(input_types) or {}
@@ -684,36 +685,43 @@ def extract_widget_schemas_from_source(
         schemas[node_type] = schema
 
     for class_def in classes.values():
-        class_env = class_static_env(class_def, env)
-        node_id = _string_value(_class_attr_value(class_def, "node_id"))
+        class_env = class_env_with_bases(class_def, env, classes)
+        node_id_expr = class_attr_with_bases(class_def, "node_id", classes)
+        node_id = _string_value(node_id_expr)
         schema_id = None
         schema = None
-        for item in class_def.body:
+        resolved = class_method_with_bases(class_def, "define_schema", classes)
+        if resolved is None:
+            continue
+        item = resolved[1]
+        class_names = method_class_names(item)
+        local_env = env.copy()
+        _assign_env_from_body(
+            item.body, local_env, attr_env=class_env, attr_owners=class_names
+        )
+        local_ast = dict(ast_env)
+        for stmt in item.body:
             if (
-                not isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
-                or item.name != "define_schema"
+                isinstance(stmt, ast.Assign)
+                and len(stmt.targets) == 1
+                and isinstance(stmt.targets[0], ast.Name)
             ):
+                local_ast[stmt.targets[0].id] = stmt.value
+        for child in ast.walk(item):
+            if not isinstance(child, ast.Call) or not _is_schema_call(child):
                 continue
-            class_names = method_class_names(item)
-            for child in ast.walk(item):
-                if not isinstance(child, ast.Call) or not _is_schema_call(child):
-                    continue
-                meta = _schema_call_meta(child)
-                if meta is not None:
-                    schema_id = meta[0]
-                local_env = env.copy()
-                _assign_env_from_body(item.body, local_env)
-                local_ast = dict(ast_env)
-                for stmt in item.body:
-                    if (
-                        isinstance(stmt, ast.Assign)
-                        and len(stmt.targets) == 1
-                        and isinstance(stmt.targets[0], ast.Name)
-                    ):
-                        local_ast[stmt.targets[0].id] = stmt.value
-                schema = _v3_inputs_to_schema(
-                    _call_keyword(child, "inputs"), local_env, class_env, local_ast, class_names
+            meta = _schema_call_meta(child)
+            if meta is not None:
+                schema_id = meta[0]
+            else:
+                raw_id = resolve_static_value(
+                    _call_keyword(child, "node_id"), local_env, class_env, class_names
                 )
+                if isinstance(raw_id, str):
+                    schema_id = raw_id
+            schema = _v3_inputs_to_schema(
+                _call_keyword(child, "inputs"), local_env, class_env, local_ast, class_names
+            )
         node_type = schema_id or node_id
         if node_type and schema is not None:
             schemas[node_type] = schema
