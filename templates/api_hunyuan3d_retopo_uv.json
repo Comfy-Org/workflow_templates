@@ -1,19 +1,19 @@
 {
   "id": "7f5e0c56-93b4-4937-b7f2-efd0f1853e33",
   "revision": 0,
-  "last_node_id": 270,
+  "last_node_id": 271,
   "last_link_id": 508,
   "nodes": [
     {
       "id": 261,
-      "type": "TencentModelTo3DUVNode",
+      "type": "TencentHunyuan3DUV40Node",
       "pos": [
         -510,
         4690
       ],
       "size": [
         280,
-        170
+        210
       ],
       "flags": {},
       "order": 3,
@@ -36,7 +36,7 @@
         {
           "name": "FBX",
           "type": "FILE_3D_FBX",
-          "links": []
+          "links": null
         },
         {
           "name": "uv_image",
@@ -46,8 +46,8 @@
       ],
       "properties": {
         "cnr_id": "comfy-core",
-        "ver": "0.16.3",
-        "Node name for S&R": "TencentModelTo3DUVNode",
+        "ver": "0.50.1",
+        "Node name for S&R": "TencentHunyuan3DUV40Node",
         "ue_properties": {
           "widget_ue_connectable": {},
           "version": "7.7",
@@ -55,11 +55,17 @@
         }
       },
       "widgets_values": [
+        false,
         637299919,
         "randomize"
       ],
       "color": "#432",
-      "bgcolor": "#653"
+      "bgcolor": "#653",
+      "widgets_values_named": {
+        "auto_smoothing": false,
+        "seed": 637299919,
+        "control_after_generate": "randomize"
+      }
     },
     {
       "id": 268,
@@ -126,14 +132,14 @@
     },
     {
       "id": 262,
-      "type": "TencentSmartTopologyNode",
+      "type": "TencentHunyuan3DPolygenMesh30Node",
       "pos": [
         -1280,
         4700
       ],
       "size": [
         300,
-        180
+        265
       ],
       "flags": {},
       "order": 1,
@@ -141,11 +147,16 @@
       "inputs": [
         {
           "name": "model_3d",
-          "type": "FILE_3D_GLB,FILE_3D_OBJ,FILE_3D",
+          "type": "FILE_3D_GLB,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D",
           "link": 499
         }
       ],
       "outputs": [
+        {
+          "name": "GLB",
+          "type": "FILE_3D_GLB",
+          "links": null
+        },
         {
           "name": "OBJ",
           "type": "FILE_3D_OBJ",
@@ -153,12 +164,17 @@
             500,
             508
           ]
+        },
+        {
+          "name": "FBX",
+          "type": "FILE_3D_FBX",
+          "links": null
         }
       ],
       "properties": {
         "cnr_id": "comfy-core",
-        "ver": "0.16.3",
-        "Node name for S&R": "TencentSmartTopologyNode",
+        "ver": "0.50.1",
+        "Node name for S&R": "TencentHunyuan3DPolygenMesh30Node",
         "ue_properties": {
           "widget_ue_connectable": {},
           "version": "7.7",
@@ -167,12 +183,20 @@
       },
       "widgets_values": [
         "triangle",
-        "medium",
+        2000,
+        true,
         1051480327,
         "randomize"
       ],
       "color": "#432",
-      "bgcolor": "#653"
+      "bgcolor": "#653",
+      "widgets_values_named": {
+        "polygon_type": "triangle",
+        "face_count": 2000,
+        "keep_size": true,
+        "seed": 1051480327,
+        "control_after_generate": "randomize"
+      }
     },
     {
       "id": 265,
@@ -329,6 +353,28 @@
         "model_retopo",
         ""
       ]
+    },
+    {
+      "id": 271,
+      "type": "MarkdownNote",
+      "pos": [
+        -1590,
+        4280
+      ],
+      "size": [
+        730,
+        245
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "Hy3D Polygen Mesh 3.0 + UV 4.0",
+      "properties": {},
+      "widgets_values": [
+        "Polygen removes UVs. Its second output feeds both the intermediate OBJ saver and UV 4.0. The last saver writes the unwrapped OBJ.\n\nFor a different model, check the intermediate mesh first. The target is approximate. UV accepts at most 30,000 triangles, fewer than 100 parts and up to 60 MB. Textures and rigging are lost."
+      ]
     }
   ],
   "links": [
@@ -343,7 +389,7 @@
     [
       500,
       262,
-      0,
+      1,
       263,
       0,
       "FILE_3D_OBJ"
@@ -359,7 +405,7 @@
     [
       508,
       262,
-      0,
+      1,
       261,
       0,
       "FILE_3D_OBJ"
@@ -368,7 +414,7 @@
   "groups": [
     {
       "id": 23,
-      "title": "HUNYUAN 3D RETOPO",
+      "title": "Hy3D Polygen Mesh 3.0",
       "bounding": [
         -1610,
         4610,
@@ -381,7 +427,7 @@
     },
     {
       "id": 24,
-      "title": "HUNYUAN 3D UV UNWRAP",
+      "title": "Hy3D UV 4.0",
       "bounding": [
         -530,
         4610,
