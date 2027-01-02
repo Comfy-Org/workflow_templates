@@ -397,14 +397,12 @@ def combo_value_in_options(value: Any, options: list[Any]) -> bool:
     reverse) only through that numeric-string form; a plain string must match
     an option exactly.
     """
-    if value in options:
-        return True
     if isinstance(value, bool) or not isinstance(value, (str, int, float)):
         return False
     for option in options:
         if isinstance(option, bool) or not isinstance(option, (str, int, float)):
             continue
-        if type(option) is type(value) and option == value:
+        if option == value:
             return True
         value_integral = isinstance(value, float) and value.is_integer()
         option_integral = isinstance(option, float) and option.is_integer()
@@ -417,10 +415,7 @@ def combo_value_in_options(value: Any, options: list[Any]) -> bool:
         if isinstance(value, str) and not NUMERIC_STRING_RE.match(value):
             continue
         if isinstance(option, str) and not NUMERIC_STRING_RE.match(option):
-            # A non-numeric string option only matches an identical string, already
-            # handled by ``value in options``.
-            if isinstance(value, str):
-                continue
+            continue
         if value_keys & option_keys:
             return True
     return False
@@ -731,9 +726,45 @@ def primitive_targets(
                     yield target, inputs[target_slot]
 
 
+def _primitive_values(node: dict[str, Any]) -> dict[str, Any]:
+    values = node.get("widgets_values")
+    named = node.get("widgets_values_named")
+    forms = {}
+    if isinstance(values, list) and values:
+        forms["widgets_values"] = values[0]
+    if isinstance(named, dict) and "value" in named:
+        forms["widgets_values_named"] = named["value"]
+    return forms
+
+
+PrimitiveOverrides = dict[int, dict[str, dict[str, Any]]]
+
+
+def primitive_overrides(graph: dict[str, Any]) -> PrimitiveOverrides:
+    """Group all linked controls by target instance, restore form and widget name."""
+    driven: PrimitiveOverrides = {}
+    for node in graph.get("nodes") or []:
+        if not isinstance(node, dict) or node.get("type") != PRIMITIVE_NODE:
+            continue
+        values = _primitive_values(node)
+        if not values:
+            continue
+        # A primitive with just one representation supplies both restore paths.
+        fallback = next(iter(values.values()))
+        for target, slot in primitive_targets(node, graph):
+            name = (slot.get("widget") or {}).get("name") or slot.get("name")
+            if not isinstance(name, str):
+                continue
+            forms = driven.setdefault(id(target), {})
+            for field in ("widgets_values", "widgets_values_named"):
+                forms.setdefault(field, {})[name] = values.get(field, fallback)
+    return driven
+
+
 def primitive_widgets(
     node: dict[str, Any],
     graph: dict[str, Any],
+    driven: PrimitiveOverrides,
     subgraphs: dict[str, dict[str, Any]],
     object_info: dict[str, Any],
 ) -> list[tuple[str, dict[str, tuple[Any, Any]]]]:
@@ -743,13 +774,7 @@ def primitive_widgets(
     ``widgets_values_named["value"]``) is copied into every widget input its
     output links to, so it is checked against the first linked target whose spec
     resolves (a node widget or a subgraph instance input)."""
-    values = node.get("widgets_values")
-    named = node.get("widgets_values_named")
-    candidates = []
-    if isinstance(values, list) and values:
-        candidates.append(("widgets_values", values[0]))
-    if isinstance(named, dict) and "value" in named:
-        candidates.append(("widgets_values_named", named["value"]))
+    candidates = _primitive_values(node)
     if not candidates:
         return []
     for target, target_input in primitive_targets(node, graph):
@@ -771,10 +796,19 @@ def primitive_widgets(
             # even when its target has only one. Apply the driven value last.
             fallback = next(iter(promoted.values()), {})
             forms = []
-            for field, value in candidates:
-                widgets = _resolve_targets(
-                    field, {key: (value, spec)}, object_info, promoted.get(field, fallback)
-                )
+            for field, value in candidates.items():
+                context = promoted.get(field, fallback).copy()
+                for name, selection in driven.get(id(target), {}).get(field, {}).items():
+                    if name == widget_name:
+                        continue
+                    sibling = (
+                        subgraph_input_spec(subgraph, name, subgraphs, object_info)
+                        if subgraph is not None
+                        else _inner_widget_spec(target, name, object_info)
+                    )
+                    if sibling is not None:
+                        context[name] = (selection, sibling)
+                widgets = _resolve_targets(field, {key: (value, spec)}, object_info, context)
                 forms.append((field, widgets))
             return forms
     return []
@@ -999,9 +1033,11 @@ def check_workflow(
         for sg in (definitions.get("subgraphs") if isinstance(definitions, dict) else None) or []
         if isinstance(sg, dict)
     }
+    graphs = iter_graphs(data)
+    driven = {id(graph): primitive_overrides(graph) for _, graph in graphs}
     nodes = [
         (node, scope, graph)
-        for scope, graph in iter_graphs(data)
+        for scope, graph in graphs
         for node in graph.get("nodes") or []
         if isinstance(node, dict)
     ]
@@ -1011,7 +1047,7 @@ def check_workflow(
             continue
         node_def = object_info.get(node_type)
         if node_type == PRIMITIVE_NODE and not isinstance(node_def, dict):
-            forms = primitive_widgets(node, graph, subgraphs, object_info)
+            forms = primitive_widgets(node, graph, driven[id(graph)], subgraphs, object_info)
         elif node_type in subgraphs:
             forms = instance_widgets(node, subgraphs[node_type], subgraphs, object_info)
         elif isinstance(node_def, dict):

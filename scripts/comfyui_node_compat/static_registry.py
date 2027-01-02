@@ -658,7 +658,26 @@ class _SchemaInputs:
     inputs: ast.AST | None
     env: dict[str, object]
     class_env: dict[str, object]
-    ast_env: dict[str, ast.AST]
+    ast_env: InputBindings
+
+
+InputBindings = dict[str, ast.AST | _SchemaInputs]
+
+
+def input_bindings(
+    node: ast.AST | None,
+    env: dict[str, object],
+    class_env: dict[str, object],
+    ast_env: InputBindings,
+) -> _SchemaInputs:
+    """Resolve stored input constructors with the bindings they actually received."""
+    if isinstance(node, ast.Name):
+        stored = ast_env.get(node.id)
+        if isinstance(stored, _SchemaInputs):
+            return stored
+        if stored is not None:
+            node = stored
+    return _SchemaInputs(None, node, env, class_env, ast_env)
 
 
 def _walk_bindings(
@@ -696,7 +715,7 @@ def _assign_env_from_body(
     *,
     attr_env: dict[str, object] | None = None,
     attr_owners: frozenset[str] | None = None,
-    ast_env: dict[str, ast.AST] | None = None,
+    ast_env: InputBindings | None = None,
     captured: list[_SchemaInputs] | None = None,
 ) -> None:
     bindings = env if class_env is None else class_env
@@ -785,6 +804,18 @@ def _assign_env_from_body(
             initializer = expression
             if ast_env is not None and isinstance(expression, ast.Name):
                 initializer = ast_env.get(expression.id)
+            elif (
+                ast_env is not None
+                and attr_env is not None
+                and captured is not None
+                and isinstance(expression, (ast.List, ast.Tuple, ast.Call))
+            ):
+                # The list or individual input is constructed now, possibly
+                # long before Schema(inputs=...) reads it. Keep aliases shared.
+                initializer = _SchemaInputs(
+                    None, expression, bindings.copy(), attr_env.copy(), ast_env.copy()
+                )
+                captured.append(initializer)
             for target in targets:
                 bindings[target.id] = value
                 if ast_env is not None:
@@ -795,7 +826,7 @@ def _assign_env_from_body(
 
 
 def module_static_env(
-    tree: ast.AST, ast_env: dict[str, ast.AST] | None = None
+    tree: ast.AST, ast_env: InputBindings | None = None
 ) -> dict[str, object]:
     env: dict[str, object] = {}
     if isinstance(tree, ast.Module):
@@ -808,10 +839,11 @@ def iter_schema_inputs(
     env: dict[str, object],
     class_env: dict[str, object],
     class_names: frozenset[str],
-    ast_env: dict[str, ast.AST] | None = None,
+    ast_env: InputBindings | None = None,
 ) -> Iterator[_SchemaInputs]:
     """Keep call-time bindings but discard lists mutated before the method returns."""
     captured: list[_SchemaInputs] = []
+    schemas: list[_SchemaInputs] = []
     local_env = env.copy()
     local_ast = dict(ast_env or {})
 
@@ -841,20 +873,20 @@ def iter_schema_inputs(
             )
             # Combo.Input retains the list by reference. Shallow copies protect
             # bindings from reassignment while preserving identity for mutations.
-            captured.append(
-                _SchemaInputs(
-                    node_id if isinstance(node_id, str) else None,
-                    _call_keyword(call, "inputs"),
-                    local_env.copy(),
-                    class_env.copy(),
-                    local_ast.copy(),
-                )
+            schema = _SchemaInputs(
+                node_id if isinstance(node_id, str) else None,
+                _call_keyword(call, "inputs"),
+                local_env.copy(),
+                class_env.copy(),
+                local_ast.copy(),
             )
+            captured.append(schema)
+            schemas.append(schema)
         if isinstance(stmt, ast.Return):
             break
         if not compound:
             apply_writes(stmt)
-    yield from captured
+    yield from schemas
 
 
 def class_static_env(class_def: ast.ClassDef, module_env: dict[str, object]) -> dict[str, object]:
@@ -995,25 +1027,27 @@ def _dynamic_combo_option_keys(options_node: ast.AST | None) -> list[str] | None
 def _collect_v3_combos_from_inputs(
     inputs_node: ast.AST | None,
     env: dict[str, object],
-    class_env: dict[str, object] | None,
+    class_env: dict[str, object],
     out: dict[str, list[object]],
-    prefix: str = "",
+    ast_env: InputBindings,
     class_names: frozenset[str] | None = None,
 ) -> None:
-    if not isinstance(inputs_node, (ast.List, ast.Tuple)):
+    group = input_bindings(inputs_node, env, class_env, ast_env)
+    if not isinstance(group.inputs, (ast.List, ast.Tuple)):
         return
-    for elt in inputs_node.elts:
+    for item in group.inputs.elts:
+        bound = input_bindings(item, group.env, group.class_env, group.ast_env)
+        elt = bound.inputs
         if not isinstance(elt, ast.Call):
             continue
         name = _combo_input_name(elt)
         if not name:
             continue
-        full = f"{prefix}{name}"
         if _is_combo_input_call(elt):
             options_node = _call_keyword(elt, "options")
             if options_node is None and len(elt.args) >= 2:
                 options_node = elt.args[1]
-            _record_combo(out, full, options_node, env, class_env, class_names)
+            _record_combo(out, name, options_node, bound.env, bound.class_env, class_names)
             continue
         if _is_dynamic_combo_input_call(elt):
             options_node = _call_keyword(elt, "options")
@@ -1021,7 +1055,7 @@ def _collect_v3_combos_from_inputs(
                 options_node = elt.args[1]
             keys = _dynamic_combo_option_keys(options_node)
             if keys:
-                out[full] = keys
+                out[name] = keys
             if not isinstance(options_node, (ast.List, ast.Tuple)):
                 continue
             for option in options_node.elts:
@@ -1034,13 +1068,13 @@ def _collect_v3_combos_from_inputs(
                 key = _dynamic_combo_option_key(option)
                 nested_found: dict[str, list[object]] = {}
                 _collect_v3_combos_from_inputs(
-                    nested, env, class_env, nested_found, prefix="", class_names=class_names
+                    nested, bound.env, bound.class_env, nested_found, bound.ast_env, class_names
                 )
                 for nested_name, nested_options in nested_found.items():
                     if key:
-                        out[f"{full}.{key}.{nested_name}"] = list(nested_options)
+                        out[f"{name}.{key}.{nested_name}"] = list(nested_options)
                     # Parent-qualified union matches saved widget names (``format.bit_depth``).
-                    _merge_combo_options(out, f"{full}.{nested_name}", nested_options)
+                    _merge_combo_options(out, f"{name}.{nested_name}", nested_options)
 
 
 def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[object]]]:
@@ -1109,7 +1143,7 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
         for call in iter_schema_inputs(item, env, class_env, class_names):
             schema_id = call.node_id or schema_id
             _collect_v3_combos_from_inputs(
-                call.inputs, call.env, call.class_env, found, class_names=class_names
+                call.inputs, call.env, call.class_env, found, call.ast_env, class_names
             )
         node_type = schema_id or node_id
         if node_type:

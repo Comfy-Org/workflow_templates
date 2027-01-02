@@ -50,6 +50,7 @@ for _extra in (_lib_dir, _compat_dir, _SCRIPT_DIR):
 
 from locale_index_files import TEMPLATES_NON_WORKFLOW_FILES  # noqa: E402
 from static_registry import (  # noqa: E402
+    InputBindings,
     _UNKNOWN,
     _assign_env_from_body,
     _call_keyword,
@@ -61,6 +62,7 @@ from static_registry import (  # noqa: E402
     class_env_with_bases,
     class_method_with_bases,
     extract_static_combos_from_source,
+    input_bindings,
     input_types_return_dict_with_bases,
     iter_schema_inputs,
     lookup_static_combo_options,
@@ -75,7 +77,7 @@ from check_widget_types import (  # noqa: E402
     combo_value_in_options,
     named_input_spec,
     positional_widgets,
-    primitive_targets,
+    primitive_overrides,
 )
 
 SEMVER_TAG_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
@@ -430,23 +432,6 @@ def _v3_bool_kw(call: ast.Call, name: str) -> bool:
     return isinstance(node, ast.Constant) and node.value is True
 
 
-def _resolve_input_call(
-    node: ast.AST,
-    ast_env: dict[str, ast.AST],
-) -> ast.Call | None:
-    if isinstance(node, ast.Call):
-        if isinstance(node.func, ast.Name):
-            helper = ast_env.get(f"call:{node.func.id}")
-            if isinstance(helper, ast.Call):
-                return helper
-        return node
-    if isinstance(node, ast.Name) and node.id in ast_env:
-        value = ast_env[node.id]
-        if isinstance(value, ast.Call):
-            return value
-    return None
-
-
 def _dynamic_options(
     node: ast.AST | None,
     env: dict[str, object],
@@ -469,7 +454,7 @@ def _v3_widget_spec(
     call: ast.Call,
     env: dict[str, object],
     class_env: dict[str, object],
-    ast_env: dict[str, ast.AST] | None = None,
+    ast_env: InputBindings | None = None,
     class_names: frozenset[str] | None = None,
 ) -> tuple[str, Any] | None:
     kind = _v3_input_kind(call)
@@ -548,7 +533,7 @@ def _v3_inputs_to_schema(
     inputs_node: ast.AST | None,
     env: dict[str, object],
     class_env: dict[str, object],
-    ast_env: dict[str, ast.AST] | None = None,
+    ast_env: InputBindings | None = None,
     class_names: frozenset[str] | None = None,
 ) -> dict[str, Any]:
     schema: dict[str, Any] = {
@@ -556,21 +541,21 @@ def _v3_inputs_to_schema(
         "input_order": {"required": [], "optional": []},
         "_incomplete": False,
     }
-    ast_env = ast_env or {}
-    if inputs_node is None:
+    group_inputs = input_bindings(inputs_node, env, class_env, ast_env or {})
+    if not isinstance(group_inputs.inputs, (ast.List, ast.Tuple)):
         schema["_incomplete"] = True
         return schema
-    if isinstance(inputs_node, ast.Name) and inputs_node.id in ast_env:
-        inputs_node = ast_env[inputs_node.id]
-    if not isinstance(inputs_node, (ast.List, ast.Tuple)):
-        schema["_incomplete"] = True
-        return schema
-    for elt in inputs_node.elts:
-        call = _resolve_input_call(elt, ast_env)
-        if call is None:
+    for elt in group_inputs.inputs.elts:
+        bound = input_bindings(elt, group_inputs.env, group_inputs.class_env, group_inputs.ast_env)
+        call = bound.inputs
+        if not isinstance(call, ast.Call):
             schema["_incomplete"] = True
             continue
-        parsed = _v3_widget_spec(call, env, class_env, ast_env, class_names)
+        if isinstance(call.func, ast.Name):
+            helper = bound.ast_env.get(f"call:{call.func.id}")
+            if isinstance(helper, ast.Call):
+                call = helper
+        parsed = _v3_widget_spec(call, bound.env, bound.class_env, bound.ast_env, class_names)
         if parsed is None:
             schema["_incomplete"] = True
             continue
@@ -594,7 +579,7 @@ def extract_widget_schemas_from_source(
     tree = ast.parse(source.lstrip("\ufeff"), filename=filename)
     if not isinstance(tree, ast.Module):
         return {}
-    ast_env: dict[str, ast.AST] = {}
+    ast_env: InputBindings = {}
     env = module_static_env(tree, ast_env)
     for name, members in {**(enums or {}), **literal_enums(tree)}.items():
         env[f"enum:{name}"] = members
@@ -754,22 +739,7 @@ def iter_template_nodes(data: Any) -> list[dict[str, Any]]:
         if not isinstance(graph, dict):
             return
         local = [n for n in graph.get("nodes") or [] if isinstance(n, dict)]
-        driven: dict[int, dict[str, Any]] = {}
-        for node in local:
-            if node.get("type") != "PrimitiveNode":
-                continue
-            named = node.get("widgets_values_named")
-            values = node.get("widgets_values")
-            if isinstance(named, dict) and "value" in named:
-                value = named["value"]
-            elif isinstance(values, list) and values:
-                value = values[0]
-            else:
-                continue
-            for target, slot in primitive_targets(node, graph):
-                name = (slot.get("widget") or {}).get("name") or slot.get("name")
-                if isinstance(name, str):
-                    driven.setdefault(id(target), {})[name] = value
+        driven = primitive_overrides(graph)
         for node in local:
             nodes.append({**node, "_driven": driven.get(id(node), {})})
         definitions = graph.get("definitions")
@@ -828,30 +798,40 @@ def _spec_is_combo(spec: Any) -> bool:
 def mapped_combo_values(
     node: dict[str, Any],
     schema: dict[str, Any] | None,
-) -> list[tuple[str, Any]]:
-    """Map saved widgets to COMBO inputs. Skip the node when mapping is not confident."""
+) -> list[dict[str, Any]]:
+    """Keep each restore form's selections and DynamicCombo ancestors together."""
     if schema is None:
         return []
+    driven = node.get("_driven", {})
 
-    def selections(values: dict[str, Any]) -> list[tuple[str, Any]]:
-        effective = {**values, **node.get("_driven", {})}
-        return [
-            (name, value)
+    def selections(field: str, values: dict[str, Any]) -> dict[str, Any]:
+        effective = {**values, **driven.get(field, {})}
+        return {
+            name: value
             for name, value in effective.items()
             if not isinstance(value, (dict, list))
             and _spec_is_combo(named_input_spec(schema, name, effective))
-        ]
+        }
 
-    # A newly added input may reuse a removed widget's position. Do not infer
-    # additional selections from old slots when named selections are available.
     named = node.get("widgets_values_named")
-    if isinstance(named, dict) and named:
-        mapped = selections(named)
-        if mapped:
-            return mapped
-    if schema.get("_incomplete"):
-        return selections({})
-    return selections({k: v for k, (v, _) in positional_widgets(node, schema).items()})
+    named = named if isinstance(named, dict) else {}
+    named_form = selections("widgets_values_named", named)
+    positional = {}
+    if not schema.get("_incomplete"):
+        positional = {k: v for k, (v, _) in positional_widgets(node, schema).items()}
+    # A removed widget's slot may have been reused. When named COMBOs are
+    # present, compare both values for confirmed names, never invent new ones.
+    if named and any(name in named for name in named_form):
+        positional = {k: v for k, v in positional.items() if k in named}
+    pos_form = selections("widgets_values", positional)
+    forms = [named_form] if named_form else []
+    # Dict equality alone collapses JSON true/false into numeric 1/0.
+    if pos_form and (
+        pos_form != named_form
+        or any(type(value) is not type(named_form[name]) for name, value in pos_form.items())
+    ):
+        forms.append(pos_form)
+    return forms
 
 
 def changed_templates(templates_dir: Path, base_ref: str) -> set[str]:
@@ -1011,8 +991,8 @@ def compute_template_floor(
         require(node_type, releases, record.api_node)
         schema = schema_for_node(repo, master_ref, record, node_type)
         combos = combos_for_node(repo, master_ref, record, node_type)
-        for node in instances:
-            saved = dict(mapped_combo_values(node, schema))
+        forms = (form for node in instances for form in mapped_combo_values(node, schema))
+        for saved in forms:
             for name, value in saved.items():
                 if value is None or value == "":
                     continue

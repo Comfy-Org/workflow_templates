@@ -1444,6 +1444,53 @@ class Demo:
                 [(f.node_id, f.input_name) for f in findings], [(7, "5/mode.leaf")] * count
             )
 
+    def test_boolean_is_not_a_numeric_combo_option(self):
+        from check_widget_types import combo_value_in_options
+
+        for value in (True, False):
+            self.assertFalse(combo_value_in_options(value, [0, 1]))
+            self.assertFalse(combo_value_in_options(int(value), [True, False]))
+        self.assertTrue(combo_value_in_options(1, [1.0]))
+        self.assertTrue(combo_value_in_options(0, ["0"]))
+
+    def test_sibling_primitives_select_the_branch_for_each_restore_form(self):
+        mode = _dyn(
+            ("A", {"required": {"leaf": ["COMBO", {}]}}),
+            ("B", {"required": {"leaf": ["COMBO", {}]}}),
+        )
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        combos = {"Demo": {"mode.A.leaf": ["a"], "mode.B.leaf": ["b"]}}
+        target = {
+            "id": 5,
+            "type": "Demo",
+            "widgets_values": ["A", "a"],
+            "inputs": [{"name": k, "widget": {"name": k}} for k in ("mode", "mode.leaf")],
+        }
+        selector = {
+            "id": 1,
+            "type": "PrimitiveNode",
+            "outputs": [{"links": [10]}],
+            "widgets_values": ["B"],
+            "widgets_values_named": {"value": "A"},
+        }
+        child = {
+            "id": 2,
+            "type": "PrimitiveNode",
+            "outputs": [{"links": [11]}],
+            "widgets_values": ["b"],
+            "widgets_values_named": {"value": "a"},
+        }
+        data = {
+            "nodes": [child, target, selector],
+            "links": [[10, 1, 0, 5, 0, "COMBO"], [11, 2, 0, 5, 1, "COMBO"]],
+        }
+        self.assertEqual(check_workflow(Path("t.json"), data, info, combos), [])
+        child["widgets_values"] = ["a"]
+        findings = check_workflow(Path("t.json"), data, info, combos)
+        self.assertEqual(
+            [(f.node_id, f.fields, f.expected) for f in findings], [(2, ("widgets_values",), ["b"])]
+        )
+
     def test_primitive_uses_target_instance_selector(self):
         mode = _dyn(
             ("A", {"required": {"leaf": ["COMBO", {}]}}),
@@ -1482,6 +1529,21 @@ class Demo:
         instance["widgets_values_named"] = {"choice": "A", "child": "a"}
         findings = check_workflow(Path("t.json"), data, info, combos)
         self.assertEqual([(f.fields, f.expected) for f in findings], [(("widgets_values",), ["b"])])
+
+        # A linked selector overrides promoted values only on its own instance.
+        selector = {
+            "id": 35, "type": "PrimitiveNode", "outputs": [{"links": [11]}],
+            "widgets_values": ["A"],
+        }
+        other = {**instance, "id": 8, "inputs": [{"name": "child", "link": 12}]}
+        second = {
+            "id": 36, "type": "PrimitiveNode", "outputs": [{"links": [12]}],
+            "widgets_values": ["b"],
+        }
+        instance["inputs"].append({"name": "choice", "link": 11})
+        data["nodes"].extend([other, second, selector])
+        data["links"].extend([[11, 35, 0, 7, 1, "COMBO"], [12, 36, 0, 8, 0, "COMBO"]])
+        self.assertEqual(check_workflow(Path("t.json"), data, info, combos), [])
 
     def test_promoted_named_and_positional_branches_are_independent(self):
         mode = _dyn(

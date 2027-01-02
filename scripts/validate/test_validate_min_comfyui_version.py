@@ -595,6 +595,92 @@ class Demo:
             {k: v["required"] for k, v in result.items()}, {"enum": "0.50.1", "field": "0.50.1"}
         )
 
+    def test_both_restore_forms_raise_the_floor_independently(self):
+        result = self._report(
+            {
+                key: [
+                    {
+                        "type": "NewNode",
+                        "widgets_values": [positional],
+                        "widgets_values_named": {"resolution": named},
+                    }
+                ]
+                for key, positional, named in (
+                    ("pos", "768p", "480p"),
+                    ("named", "480p", "768p"),
+                    ("same", "480p", "480p"),
+                )
+            }
+        )
+        self.assertEqual(
+            {k: v["required"] for k, v in result.items()}, {"pos": "0.50.3", "named": "0.50.3"}
+        )
+
+    def test_boolean_positional_value_cannot_hide_behind_named_one(self):
+        source = NEW_NODE_V1.replace('["480p"]', "[0, 1]").replace("NewNode", "Demo")
+        self._history([source, source])
+        node = {
+            "type": "Demo",
+            "widgets_values": [True],
+            "widgets_values_named": {"resolution": 1},
+        }
+        result = self._report({"invalid": [node]})
+        self.assertIn("resolution=True does not exist", result["invalid"]["evidence"])
+
+    def test_primitive_overrides_follow_each_restore_form(self):
+        self._write_index([{"name": "demo", "minComfyUIVersion": "0.50.0"}])
+        data = {
+            "nodes": [
+                {
+                    "type": "PrimitiveNode",
+                    "id": 1,
+                    "outputs": [{"links": [7]}],
+                    "widgets_values": ["768p"],
+                    "widgets_values_named": {"value": "480p"},
+                },
+                {
+                    "type": "NewNode",
+                    "id": 2,
+                    "inputs": [{"name": "resolution", "link": 7}],
+                    "widgets_values_named": {"resolution": "480p"},
+                },
+            ],
+            "links": [[7, 1, 0, 2, 0, "COMBO"]],
+        }
+        (self.templates / "demo.json").write_text(json.dumps(data))
+        code, out = self._run()
+        self.assertEqual(code, 0, out)
+        self.assertIn("NewNode.resolution=768p first appears in v0.50.3", out)
+
+    def test_stored_inputs_keep_constructor_bindings(self):
+        from static_registry import extract_static_combos_from_source
+        from validate_min_comfyui_version import extract_widget_schemas_from_source
+
+        source = """
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        choices = ["alpha"]
+        alias = choices
+        widget = IO.Combo.Input("other", options=choices)
+        inputs = [IO.Combo.Input("mode", options=choices), widget]
+        choices = ["beta"]
+        return IO.Schema(node_id="Demo", inputs=inputs)
+"""
+        self._history([source, source])
+        result = self._report(
+            {k: [{"type": "Demo", "widgets_values": [k, k]}] for k in ("alpha", "beta")}
+        )
+        self.assertEqual(set(result), {"beta"})
+        for mutation in ("", "alias.append('beta')"):
+            modified = source.replace("return IO", mutation + "\n        return IO")
+            fields = extract_widget_schemas_from_source(modified)["Demo"]["input"]["required"]
+            options = extract_static_combos_from_source(modified).get("Demo", {})
+            for name in ("mode", "other"):
+                expected = None if mutation else ["alpha"]
+                self.assertEqual(fields[name][1].get("options"), expected)
+                self.assertEqual(options.get(name), expected)
+
     def test_named_selection_does_not_invent_a_new_positional_input(self):
         early = NEW_NODE_V1.replace("NewNode", "Demo")
         late = early.replace("inputs=[", 'inputs=[IO.Combo.Input("new", options=["auto"]),')
