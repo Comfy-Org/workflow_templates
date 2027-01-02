@@ -1336,6 +1336,27 @@ NODE_CLASS_MAPPINGS = {"Demo": Demo}
 """
         self.assertNotIn("Demo", self._scan({"nodes.py": legacy}))
 
+    def test_class_alias_rebinding_and_in_place_mutation(self):
+        for write, known in (
+            ("cls.OTHER = runtime_modes()", True),
+            ("del cls.OTHER", True),
+            ("cls.OTHER += runtime_modes()", False),
+            ("cls.OTHER.extend(runtime_modes())", False),
+            ("cls.OTHER[0] = runtime_mode()", False),
+        ):
+            with self.subTest(write=write):
+                source = f"""
+class Demo:
+    MODES = ["old"]
+    OTHER = MODES
+    @classmethod
+    def define_schema(cls):
+        {write}
+        return IO.Schema(node_id="Demo", inputs=[IO.Combo.Input("mode", options=cls.MODES)])
+"""
+                combos = self._scan({"nodes.py": source})
+                self.assertEqual(combos, {"Demo": {"mode": ["old"]}} if known else {})
+
     def test_runtime_local_hides_module_constant(self):
         combos = self._scan(
             {
@@ -1422,6 +1443,45 @@ class Demo:
             self.assertEqual(
                 [(f.node_id, f.input_name) for f in findings], [(7, "5/mode.leaf")] * count
             )
+
+    def test_primitive_uses_target_instance_selector(self):
+        mode = _dyn(
+            ("A", {"required": {"leaf": ["COMBO", {}]}}),
+            ("B", {"required": {"leaf": ["COMBO", {}]}}),
+        )
+        info = {"Demo": {"input": {"required": {"mode": mode}}}}
+        combos = {"Demo": {"mode.A.leaf": ["a"], "mode.B.leaf": ["b"]}}
+        inner = {
+            "id": 5,
+            "type": "Demo",
+            "widgets_values": ["A", "a"],
+            "inputs": [{"name": k, "widget": {"name": k}} for k in ("mode", "mode.leaf")],
+        }
+        sub = {
+            "id": "sub",
+            "nodes": [inner],
+            "inputs": [{"name": "choice", "linkIds": [1]}, {"name": "child", "linkIds": [2]}],
+            "links": [[1, -1, 0, 5, 0, "COMBO"], [2, -1, 1, 5, 1, "COMBO"]],
+        }
+        instance = {"id": 7, "type": "sub", "inputs": [{"name": "child", "link": 10}]}
+        primitive = {"id": 34, "type": "PrimitiveNode", "outputs": [{"links": [10]}]}
+        data = {
+            "nodes": [instance, primitive],
+            "links": [[10, 34, 0, 7, 0, "COMBO"]],
+            "definitions": {"subgraphs": [sub]},
+        }
+        instance["widgets_values"] = ["B", "b"]
+        for value in ("b", "a"):
+            primitive["widgets_values"] = [value]
+            primitive["widgets_values_named"] = {"value": value}
+            findings = check_workflow(Path("t.json"), data, info, combos)
+            self.assertEqual(
+                [(f.node_id, f.expected) for f in findings],
+                [] if value == "b" else [(34, ["b"])] * 2,
+            )
+        instance["widgets_values_named"] = {"choice": "A", "child": "a"}
+        findings = check_workflow(Path("t.json"), data, info, combos)
+        self.assertEqual([(f.fields, f.expected) for f in findings], [(("widgets_values",), ["b"])])
 
     def test_promoted_named_and_positional_branches_are_independent(self):
         mode = _dyn(

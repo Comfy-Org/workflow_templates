@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+from collections.abc import Iterator
 from pathlib import Path
 
 from models import NodeSpec
@@ -655,29 +656,10 @@ def _assign_env_from_body(
     *,
     attr_env: dict[str, object] | None = None,
     attr_owners: frozenset[str] | None = None,
+    ast_env: dict[str, ast.AST] | None = None,
 ) -> None:
     bindings = env if class_env is None else class_env
     owners = attr_owners if attr_owners is not None else _DEFAULT_CLASS_NAMES
-
-    def _invalidate_in(target: dict[str, object], key: str, old: object) -> None:
-        for other, value in target.items():
-            if other == key or (isinstance(old, (list, dict)) and value is old):
-                target[other] = _UNKNOWN
-
-    def invalidate(name: str) -> None:
-        # A mutation can also affect aliases of the same list.
-        old = bindings.get(name)
-        _invalidate_in(bindings, name, old)
-        if attr_env is not None and attr_env is not bindings and isinstance(old, (list, dict)):
-            _invalidate_in(attr_env, "", old)
-
-    def invalidate_attr(attr: str) -> None:
-        if attr_env is None:
-            return
-        old = attr_env.get(attr)
-        _invalidate_in(attr_env, attr, old)
-        if bindings is not attr_env and isinstance(old, (list, dict)):
-            _invalidate_in(bindings, "", old)
 
     def class_attr_ref(node: ast.AST) -> str | None:
         if (
@@ -688,34 +670,53 @@ def _assign_env_from_body(
             return node.attr
         return None
 
+    def invalidate(target: ast.AST, *, mutation: bool) -> None:
+        if isinstance(target, ast.Name):
+            scope, key = bindings, target.id
+            if ast_env is not None:
+                # Input lists containing calls have no literal value. Track their
+                # initializer identity separately, including aliases of the list.
+                expr = ast_env.pop(key, None)
+                if mutation and expr is not None:
+                    for alias in [k for k, v in ast_env.items() if v is expr]:
+                        del ast_env[alias]
+        else:
+            attr = class_attr_ref(target)
+            if attr is None or attr_env is None:
+                return
+            scope, key = attr_env, attr
+        old = scope.get(key)
+        scope[key] = _UNKNOWN
+        # Rebinding or deleting one name leaves other references intact.
+        if mutation and isinstance(old, (list, dict)):
+            for namespace in (bindings, attr_env or {}):
+                for name, value in namespace.items():
+                    if value is old:
+                        namespace[name] = _UNKNOWN
+
     for stmt in body:
         if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
+        # Evaluate the right-hand side (including calls such as inputs.pop())
+        # before rebinding simple names. Conditional writes remain unknown.
+        expression: ast.AST = stmt
+        targets = []
         if isinstance(stmt, (ast.Assign, ast.AnnAssign)) and stmt.value is not None:
-            targets = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
-            if all(isinstance(t, ast.Name) for t in targets):
-                scope = env if class_env is None else {**env, **class_env}
-                value = resolve_static_value(stmt.value, scope, attr_env, owners)
-                for target in targets:
-                    bindings[target.id] = value
-                continue
-        # Don't guess the outcome of conditional or in-place writes.
-        for node in ast.walk(stmt):
-            if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
-                invalidate(node.id)
-            if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)):
-                attr = class_attr_ref(node)
-                if attr is not None:
-                    invalidate_attr(attr)
-            if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del)):
-                if isinstance(node.value, ast.Name):
-                    invalidate(node.value.id)
+            lhs = stmt.targets if isinstance(stmt, ast.Assign) else [stmt.target]
+            if all(isinstance(t, ast.Name) for t in lhs):
+                targets = lhs
+                expression = stmt.value
+        for node in ast.walk(expression):
+            if isinstance(node, ast.AugAssign):
+                invalidate(node.target, mutation=True)
+            elif isinstance(node, (ast.Name, ast.Attribute, ast.Subscript)) and isinstance(
+                node.ctx, (ast.Store, ast.Del)
+            ):
+                if isinstance(node, ast.Subscript):
+                    invalidate(node.value, mutation=True)
                 else:
-                    attr = class_attr_ref(node.value)
-                    if attr is not None:
-                        invalidate_attr(attr)
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                owner = node.func.value
+                    invalidate(node, mutation=False)
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
                 if node.func.attr in {
                     "append",
                     "extend",
@@ -724,20 +725,74 @@ def _assign_env_from_body(
                     "pop",
                     "clear",
                     "update",
+                    "reverse",
+                    "sort",
+                    "setdefault",
+                    "popitem",
                 }:
-                    if isinstance(owner, ast.Name):
-                        invalidate(owner.id)
+                    invalidate(node.func.value, mutation=True)
+        if targets:
+            scope = env if class_env is None else {**env, **class_env}
+            value = resolve_static_value(expression, scope, attr_env, owners)
+            initializer = expression
+            if ast_env is not None and isinstance(expression, ast.Name):
+                initializer = ast_env.get(expression.id)
+            for target in targets:
+                bindings[target.id] = value
+                if ast_env is not None:
+                    if initializer is None:
+                        ast_env.pop(target.id, None)
                     else:
-                        attr = class_attr_ref(owner)
-                        if attr is not None:
-                            invalidate_attr(attr)
+                        ast_env[target.id] = initializer
 
 
-def module_static_env(tree: ast.AST) -> dict[str, object]:
+def module_static_env(
+    tree: ast.AST, ast_env: dict[str, ast.AST] | None = None
+) -> dict[str, object]:
     env: dict[str, object] = {}
     if isinstance(tree, ast.Module):
-        _assign_env_from_body(tree.body, env)
+        _assign_env_from_body(tree.body, env, ast_env=ast_env)
     return env
+
+
+def iter_schema_inputs(
+    method: ast.FunctionDef | ast.AsyncFunctionDef,
+    env: dict[str, object],
+    class_env: dict[str, object],
+    class_names: frozenset[str],
+    ast_env: dict[str, ast.AST] | None = None,
+) -> Iterator[tuple[str | None, ast.AST | None, dict[str, object], dict[str, ast.AST]]]:
+    """Read each schema with the bindings in effect when its call executes."""
+    local_env = env.copy()
+    local_ast = dict(ast_env or {})
+
+    def apply_writes(stmt: ast.stmt) -> None:
+        _assign_env_from_body(
+            [stmt], local_env, attr_env=class_env, attr_owners=class_names, ast_env=local_ast
+        )
+
+    for stmt in method.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        # A nested call may follow a write in the same conditional block.
+        # Discard uncertain bindings before reading schemas in that block.
+        compound = hasattr(stmt, "body") or isinstance(stmt, ast.Match)
+        if compound:
+            apply_writes(stmt)
+        for call in ast.walk(stmt):
+            if not isinstance(call, ast.Call) or not _is_schema_call(call):
+                continue
+            node_id = resolve_static_value(
+                _call_keyword(call, "node_id"), local_env, class_env, class_names
+            )
+            yield (
+                node_id if isinstance(node_id, str) else None,
+                _call_keyword(call, "inputs"),
+                local_env,
+                local_ast,
+            )
+        if not compound and not isinstance(stmt, ast.Return):
+            apply_writes(stmt)
 
 
 def class_static_env(class_def: ast.ClassDef, module_env: dict[str, object]) -> dict[str, object]:
@@ -989,28 +1044,10 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
             continue
         item = resolved[1]
         class_names = method_class_names(item)
-        local_env = env.copy()
-        _assign_env_from_body(
-            item.body, local_env, attr_env=class_env, attr_owners=class_names
-        )
-        for child in ast.walk(item):
-            if not isinstance(child, ast.Call) or not _is_schema_call(child):
-                continue
-            meta = _schema_call_meta(child)
-            if meta is not None:
-                schema_id = meta[0]
-            else:
-                raw_id = resolve_static_value(
-                    _call_keyword(child, "node_id"), local_env, class_env, class_names
-                )
-                if isinstance(raw_id, str):
-                    schema_id = raw_id
+        for raw_id, inputs, local_env, _ in iter_schema_inputs(item, env, class_env, class_names):
+            schema_id = raw_id or schema_id
             _collect_v3_combos_from_inputs(
-                _call_keyword(child, "inputs"),
-                local_env,
-                class_env,
-                found,
-                class_names=class_names,
+                inputs, local_env, class_env, found, class_names=class_names
             )
         node_type = schema_id or node_id
         if node_type:

@@ -53,6 +53,7 @@ import sys
 import urllib.request
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
+from itertools import chain
 from pathlib import Path
 from typing import Any
 
@@ -531,11 +532,14 @@ def _inner_widget_spec(
 
 
 def _resolve_targets(
-    field: str, widgets: dict[str, tuple[Any, WidgetTarget]], object_info: dict[str, Any]
+    field: str,
+    widgets: dict[str, tuple[Any, WidgetTarget]],
+    object_info: dict[str, Any],
+    promoted: dict[str, tuple[Any, WidgetTarget]] | None = None,
 ) -> dict[str, tuple[Any, WidgetTarget]]:
     """Apply all promoted values to their target names before resolving any child."""
     contexts: dict[tuple[int, tuple[str, ...]], dict[str, Any]] = {}
-    for value, target in widgets.values():
+    for value, target in chain((promoted or {}).values(), widgets.values()):
         key = (id(target.inner), target.instance_path)
         if key not in contexts:
             values = target.values.copy()
@@ -751,15 +755,28 @@ def primitive_widgets(
     for target, target_input in primitive_targets(node, graph):
         target_id = target.get("id")
         widget_name = (target_input.get("widget") or {}).get("name") or target_input.get("name")
-        if target.get("type") in subgraphs:
-            spec = subgraph_input_spec(
-                subgraphs[target["type"]], target_input.get("name"), subgraphs, object_info
-            )
+        subgraph = subgraphs.get(target.get("type"))
+        if subgraph is not None:
+            spec = subgraph_input_spec(subgraph, target_input.get("name"), subgraphs, object_info)
         else:
             spec = _inner_widget_spec(target, widget_name, object_info)
         if spec is not None and _is_widget(spec.spec):
             key = f"value (drives {target_id}.{widget_name})"
-            return [(field, {key: (value, spec)}) for field, value in candidates]
+            promoted = (
+                dict(instance_widgets(target, subgraph, subgraphs, object_info))
+                if subgraph is not None
+                else {}
+            )
+            # Prefer the matching serialization. A primitive may store both forms
+            # even when its target has only one. Apply the driven value last.
+            fallback = next(iter(promoted.values()), {})
+            forms = []
+            for field, value in candidates:
+                widgets = _resolve_targets(
+                    field, {key: (value, spec)}, object_info, promoted.get(field, fallback)
+                )
+                forms.append((field, widgets))
+            return forms
     return []
 
 
@@ -1051,7 +1068,7 @@ def check_workflow(
             continue
         by_key: dict[tuple[str, str], tuple[Any, tuple[Any, str], list[str]]] = {}
         for field, widgets in forms:
-            if node_type in subgraphs or (node_type == PRIMITIVE_NODE and not node_def):
+            if node_type in subgraphs:
                 widgets = _resolve_targets(field, widgets, object_info)
             for input_name, (value, spec) in widgets.items():
                 if isinstance(spec, WidgetTarget):

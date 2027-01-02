@@ -56,14 +56,13 @@ from static_registry import (  # noqa: E402
     _class_name,
     _dict_string_keys,
     _is_dynamic_combo_option_call,
-    _is_schema_call,
-    _schema_call_meta,
     _string_value,
     class_attr_with_bases,
     class_env_with_bases,
     class_method_with_bases,
     extract_static_combos_from_source,
     input_types_return_dict_with_bases,
+    iter_schema_inputs,
     lookup_static_combo_options,
     method_class_names,
     module_static_env,
@@ -595,10 +594,10 @@ def extract_widget_schemas_from_source(
     tree = ast.parse(source.lstrip("\ufeff"), filename=filename)
     if not isinstance(tree, ast.Module):
         return {}
-    env = module_static_env(tree)
+    ast_env: dict[str, ast.AST] = {}
+    env = module_static_env(tree, ast_env)
     for name, members in {**(enums or {}), **literal_enums(tree)}.items():
         env[f"enum:{name}"] = members
-    ast_env: dict[str, ast.AST] = {}
     for stmt in tree.body:
         # A helper returning one literal DynamicCombo can expose its branch
         # keys even if its child inputs are constructed at runtime.
@@ -607,18 +606,6 @@ def extract_widget_schemas_from_source(
             if isinstance(ret, ast.Return) and isinstance(ret.value, ast.Call):
                 if _v3_input_kind(ret.value) == "DynamicCombo":
                     ast_env[f"call:{stmt.name}"] = ret.value
-        if (
-            isinstance(stmt, ast.Assign)
-            and len(stmt.targets) == 1
-            and isinstance(stmt.targets[0], ast.Name)
-        ):
-            ast_env[stmt.targets[0].id] = stmt.value
-        elif (
-            isinstance(stmt, ast.AnnAssign)
-            and isinstance(stmt.target, ast.Name)
-            and stmt.value is not None
-        ):
-            ast_env[stmt.target.id] = stmt.value
     classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
     for class_name, class_def in classes.items():
         class_values = class_env_with_bases(class_def, env, classes)
@@ -695,33 +682,11 @@ def extract_widget_schemas_from_source(
             continue
         item = resolved[1]
         class_names = method_class_names(item)
-        local_env = env.copy()
-        _assign_env_from_body(
-            item.body, local_env, attr_env=class_env, attr_owners=class_names
-        )
-        local_ast = dict(ast_env)
-        for stmt in item.body:
-            if (
-                isinstance(stmt, ast.Assign)
-                and len(stmt.targets) == 1
-                and isinstance(stmt.targets[0], ast.Name)
-            ):
-                local_ast[stmt.targets[0].id] = stmt.value
-        for child in ast.walk(item):
-            if not isinstance(child, ast.Call) or not _is_schema_call(child):
-                continue
-            meta = _schema_call_meta(child)
-            if meta is not None:
-                schema_id = meta[0]
-            else:
-                raw_id = resolve_static_value(
-                    _call_keyword(child, "node_id"), local_env, class_env, class_names
-                )
-                if isinstance(raw_id, str):
-                    schema_id = raw_id
-            schema = _v3_inputs_to_schema(
-                _call_keyword(child, "inputs"), local_env, class_env, local_ast, class_names
-            )
+        for raw_id, inputs, local_env, local_ast in iter_schema_inputs(
+            item, env, class_env, class_names, ast_env
+        ):
+            schema_id = raw_id or schema_id
+            schema = _v3_inputs_to_schema(inputs, local_env, class_env, local_ast, class_names)
         node_type = schema_id or node_id
         if node_type and schema is not None:
             schemas[node_type] = schema

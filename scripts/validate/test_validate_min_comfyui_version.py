@@ -795,6 +795,96 @@ class Demo:
         )
         self.assertEqual({k: v["required"] for k, v in result.items()}, {"B": "0.50.1"})
 
+    def test_rebinding_class_alias_preserves_option_history(self):
+        old = """
+class Legacy:
+    MODES = ["old"]
+    OTHER = MODES
+    @classmethod
+    def INPUT_TYPES(cls):
+        cls.OTHER = runtime_modes()
+        return {"required": {"mode": (cls.MODES,)}}
+NODE_CLASS_MAPPINGS = {"Legacy": Legacy}
+
+class Demo:
+    MODES = ["old"]
+    OTHER = MODES
+    @classmethod
+    def define_schema(cls):
+        cls.OTHER = runtime_modes()
+        return IO.Schema(node_id="Demo", inputs=[IO.Combo.Input("mode", options=cls.MODES)])
+"""
+        new = old.replace('["old"]', '["old", "new"]')
+        self._history([old, new, new])
+        result = self._report(
+            {k: [{"type": k, "widgets_values": ["new"]}] for k in ("Demo", "Legacy")}
+        )
+        self.assertEqual(
+            {k: v["required"] for k, v in result.items()}, {"Demo": "0.50.1", "Legacy": "0.50.1"}
+        )
+
+    def test_inherited_mutated_input_list_does_not_shift_combo(self):
+        source = """
+class Base:
+    NODE_ID = "Base"
+    @classmethod
+    def define_schema(cls):
+        inputs = [IO.Combo.Input("mode", options=["old"])]
+        inputs.insert(0, IO.String.Input("prompt"))
+        return IO.Schema(node_id=cls.NODE_ID, inputs=inputs)
+
+class Child(Base):
+    NODE_ID = "Child"
+"""
+        self._history([source, source])
+        result = self._report({"valid": [{"type": "Child", "widgets_values": ["hello", "old"]}]})
+        self.assertEqual(result, {})
+
+    def test_input_list_alias_mutation_and_rebinding(self):
+        from validate_min_comfyui_version import extract_widget_schemas_from_source
+
+        for write, incomplete in (
+            ("alias.append(extra())", True),
+            ("removed = alias.pop()", True),
+            ("if enabled: alias.insert(0, extra())", True),
+            ("alias += extra()", True),
+            ("alias[0] = extra()", True),
+            ("if enabled: alias.extend(extra())", True),
+            ("alias = extra()", False),
+        ):
+            with self.subTest(write=write):
+                source = f"""
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        inputs = [IO.Combo.Input("mode", options=["old"])]
+        alias = inputs
+        {write}
+        return IO.Schema(node_id="Demo", inputs=inputs)
+"""
+                schema = extract_widget_schemas_from_source(source)["Demo"]
+                self.assertEqual(schema["_incomplete"], incomplete)
+                self.assertEqual(schema["input_order"]["required"], [] if incomplete else ["mode"])
+
+    def test_schema_uses_locals_at_construction(self):
+        from static_registry import extract_static_combos_from_source
+
+        source = """
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        choices = ["alpha"]
+        schema = IO.Schema(node_id="Demo", inputs=[IO.Combo.Input("mode", options=choices)])
+        choices = ["beta"]
+        return schema
+"""
+        self._history([source, source])
+        result = self._report(
+            {k: [{"type": "Demo", "widgets_values": [k]}] for k in ("alpha", "beta")}
+        )
+        self.assertEqual(set(result), {"beta"})
+        self.assertEqual(extract_static_combos_from_source(source)["Demo"]["mode"], ["alpha"])
+
     def test_inherited_define_schema_uses_concrete_node_id(self):
         old = """
 class Base:
