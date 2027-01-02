@@ -24,7 +24,6 @@
           "name": "VIDEO",
           "type": "VIDEO",
           "links": [
-            494,
             516,
             519
           ]
@@ -38,46 +37,6 @@
       "widgets_values": [
         "girl_eats_apple.mp4",
         "image"
-      ]
-    },
-    {
-      "id": 202,
-      "type": "SaveVideo",
-      "pos": [
-        1440,
-        5630
-      ],
-      "size": [
-        500,
-        490
-      ],
-      "flags": {},
-      "order": 10,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "video",
-          "type": "VIDEO",
-          "link": 471
-        }
-      ],
-      "outputs": [
-        {
-          "name": "video",
-          "type": "VIDEO",
-          "links": null
-        }
-      ],
-      "title": "Save Video (First Segement)",
-      "properties": {
-        "Node name for S&R": "SaveVideo",
-        "cnr_id": "comfy-core",
-        "ver": "0.24.0"
-      },
-      "widgets_values": [
-        "video/ComfyUI",
-        "auto",
-        "auto"
       ]
     },
     {
@@ -100,7 +59,6 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            495,
             520
           ]
         },
@@ -118,62 +76,6 @@
       "widgets_values": [
         "asian_model_in_white_clothes.png",
         "image"
-      ]
-    },
-    {
-      "id": 201,
-      "type": "CreateVideo",
-      "pos": [
-        1430,
-        5560
-      ],
-      "size": [
-        225,
-        8.46875
-      ],
-      "flags": {
-        "collapsed": true
-      },
-      "order": 7,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "images",
-          "type": "IMAGE",
-          "link": 498
-        },
-        {
-          "name": "audio",
-          "shape": 7,
-          "type": "AUDIO",
-          "link": 517
-        },
-        {
-          "name": "fps",
-          "type": "FLOAT",
-          "widget": {
-            "name": "fps"
-          },
-          "link": 518
-        }
-      ],
-      "outputs": [
-        {
-          "name": "VIDEO",
-          "type": "VIDEO",
-          "links": [
-            471
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "CreateVideo",
-        "cnr_id": "comfy-core",
-        "ver": "0.24.0"
-      },
-      "widgets_values": [
-        30,
-        8
       ]
     },
     {
@@ -211,7 +113,6 @@
           "name": "audio",
           "type": "AUDIO",
           "links": [
-            517,
             531
           ]
         },
@@ -219,7 +120,6 @@
           "name": "fps",
           "type": "FLOAT",
           "links": [
-            518,
             532
           ]
         },
@@ -385,58 +285,6 @@
       ]
     },
     {
-      "id": 269,
-      "type": "BatchImagesNode",
-      "pos": [
-        2560,
-        4340
-      ],
-      "size": [
-        230,
-        120.390625
-      ],
-      "flags": {},
-      "order": 11,
-      "mode": 0,
-      "inputs": [
-        {
-          "label": "image0",
-          "name": "images.image0",
-          "type": "IMAGE",
-          "link": 528
-        },
-        {
-          "label": "image1",
-          "name": "images.image1",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": 529
-        },
-        {
-          "label": "image2",
-          "name": "images.image2",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "IMAGE",
-          "type": "IMAGE",
-          "links": [
-            530
-          ]
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "BatchImagesNode",
-        "cnr_id": "comfy-core",
-        "ver": "0.24.0"
-      },
-      "widgets_values": []
-    },
-    {
       "id": 270,
       "type": "CreateVideo",
       "pos": [
@@ -520,7 +368,7 @@
           "links": null
         }
       ],
-      "title": "Save Video (Final output)",
+      "title": "Save Video",
       "properties": {
         "Node name for S&R": "SaveVideo",
         "cnr_id": "comfy-core",
@@ -551,317 +399,10 @@
       "title": "Note: About SCAIL-2",
       "properties": {},
       "widgets_values": [
-        "# SCAIL-2 Character Replacement\n\nThis workflow is using subgraph, please check [here](https://docs.comfy.org/interface/features/subgraph) for more details\n\n## About SCAIL-2\n\n[SCAIL-2](https://huggingface.co/zai-org/SCAIL-2) is an end-to-end character animation model that drives a reference character image with a driving video for character animation or in-video character replacement.\n\n\n---\n\n## Parameters\n\n### Shared\n\n| Input | Notes |\n|---|---|\n| `pose_video` | Driving video |\n| `reference_image` | Character to use |\n| `prompt` | Output video description — see **Prompt Writing** below |\n| `replace_mode` | `true` = Replacement (default), `false` = Animation |\n| `segment_index` | `1` first chunk; `2+` continue. Pose offset = `76 × (index − 1)` |\n| `width` / `height` | e.g. 896×512 |\n| `frame_count` | Default **81** (4n+1) |\n| `previous_frame_count` | Overlap **5** |\n| `pose_strength` / `pose_start` / `pose_end` | Pose conditioning |\n| `turbo_mode` | Lightx2v fast preset |\n| `distill_lora` / `dpo_lora` | Speed / quality LoRA strength |\n| `sam3_video_object` | SAM3 text for driving video — see **SAM3** below |\n| `sam3_image_object` | SAM3 text for reference image |\n\n### Extend only\n\n| Input | Notes |\n|---|---|\n| `previous_frames` | IMAGE from previous segment; only last `previous_frame_count` frames used |\n\n---\n\n## Two Modes (`replace_mode`)\n\n| Value | Mode | Summary |\n|---|---|---|\n| `true` | **Replacement** | Swap tracked person in driving video with reference character. Driving mask bg: **white**. **This workflow default.** |\n| `false` | **Animation** | Reference character performs driving motion. Driving mask bg: **black**. |\n\nSet on both subgraph nodes. Animation still needs masks; rewrite `prompt` accordingly.\n\n---\n\n## SAM3 (two inputs)\n\nNot the SCAIL-2 `prompt` — only for mask track/segment:\n\n| Pin | Target | Output mask |\n|---|---|---|\n| `sam3_video_object` | Driving video | `pose_video_mask` |\n| `sam3_image_object` | Reference image | `reference_image_mask` |\n\nOpen-vocabulary text (default `human`). Use the same word when subject matches; use different words if video/ref need different focus (e.g. crowded scene → be more specific).\n\nColored masks bind body regions between ref and driving. Main `prompt` controls final appearance.\n\n---\n\n\n## How This Workflow Works\n\n1. Load `pose_video` + `reference_image`.\n2. Subgraph node (segment 1) — `segment_index = 1`, no `previous_frames`.\n3. Subgraph node (segment 2+) — `previous_frames` from the prior output, increment `segment_index`.\n4. Preview / save; stitch segments if needed.\n\n\n---\n\n## Long Videos\n\n`ceil(total_frames / 76)` segments — see **Estimate Segment Count** group.\n\n| Segments | Action |\n|---|---|\n| 1 | First segment node only |\n| 2+ | Duplicate the subgraph node, chain `previous_frames`, increase `segment_index` |\n\n**No auto loop:** `WanSCAILToVideo` cannot queue all segments automatically — run each segment manually.\n\n---\n\nRequires ComfyUI [PR#14373](https://github.com/Comfy-Org/ComfyUI/pull/14373)\n"
+        "# SCAIL-2 Character Replacement\n\nThis workflow is using subgraph, please check [here](https://docs.comfy.org/interface/features/subgraph) for more details\n\n## About SCAIL-2\n\n[SCAIL-2](https://huggingface.co/zai-org/SCAIL-2) is an end-to-end character animation model that drives a reference character image with a driving video for character animation or in-video character replacement.\n\n\n---\n\n## Parameters\n\n### Shared\n\n| Input | Notes |\n|---|---|\n| `pose_video` | Driving video |\n| `reference_image` | Character to use |\n| `prompt` | Output video description — see **Prompt Writing** below |\n| `replace_mode` | `true` = Replacement (default), `false` = Animation |\n| `width` / `height` | e.g. 896×512 |\n| `frame_count` | Default **81** (4n+1) |\n| `previous_frame_count` | Overlap **5** |\n| `pose_strength` / `pose_start` / `pose_end` | Pose conditioning |\n| `turbo_mode` | Lightx2v fast preset |\n| `distill_lora` / `dpo_lora` | Speed / quality LoRA strength |\n| `sam3_video_object` | SAM3 text for driving video — see **SAM3** below |\n| `sam3_image_object` | SAM3 text for reference image |\n\n## Two Modes (`replace_mode`)\n\n| Value | Mode | Summary |\n|---|---|---|\n| `true` | **Replacement** | Swap tracked person in driving video with reference character. Driving mask bg: **white**. **This workflow default.** |\n| `false` | **Animation** | Reference character performs driving motion. Driving mask bg: **black**. |\n\nSet on the subgraph node. Animation still needs masks; rewrite `prompt` accordingly.\n\n---\n\n## SAM3 (two inputs)\n\nNot the SCAIL-2 `prompt` — only for mask track/segment:\n\n| Pin | Target | Output mask |\n|---|---|---|\n| `sam3_video_object` | Driving video | `pose_video_mask` |\n| `sam3_image_object` | Reference image | `reference_image_mask` |\n\nOpen-vocabulary text (default `human`). Use the same word when subject matches; use different words if video/ref need different focus (e.g. crowded scene → be more specific).\n\nColored masks bind body regions between ref and driving. Main `prompt` controls final appearance.\n\n---\n\n\n## How This Workflow Works\n\n1. Load `pose_video` + `reference_image`.\n2. The single SCAIL-2 subgraph node loops over the driving video automatically: each iteration crops one segment, feeds the previous output back as the anchor for the next segment, and the loop returns the stitched full-length clip.\n3. Preview / save.\n\n\n---\n\n## Long Videos\n\nAll segments run inside the subgraph in one queue. The loop count comes from the driving video frame count — `ceil(total_frames / 76)` iterations for the default 81-frame segments with a 5-frame overlap (see the **Estimate Segment Count** group). The loop returns the stitched clip, so no manual segment handling is needed.\n\n---\n\nRequires ComfyUI [PR#14373](https://github.com/Comfy-Org/ComfyUI/pull/14373)\n"
       ],
       "color": "#222",
       "bgcolor": "#000"
-    },
-    {
-      "id": 213,
-      "type": "56bf150b-bd14-4513-8e03-335e1972ba62",
-      "pos": [
-        1440,
-        4340
-      ],
-      "size": [
-        490,
-        1180
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [
-        {
-          "label": "pose_video",
-          "name": "video",
-          "type": "VIDEO",
-          "link": 494
-        },
-        {
-          "label": "reference_image",
-          "name": "images",
-          "type": "IMAGE",
-          "link": 495
-        },
-        {
-          "label": "previous_frames (segments 2+)",
-          "name": "image",
-          "type": "IMAGE",
-          "link": null
-        },
-        {
-          "label": "prompt",
-          "name": "text",
-          "type": "STRING",
-          "widget": {
-            "name": "text"
-          },
-          "link": null
-        },
-        {
-          "label": "segment_index",
-          "name": "value",
-          "type": "INT",
-          "widget": {
-            "name": "value"
-          },
-          "link": null
-        },
-        {
-          "label": "replace_mode",
-          "name": "value_2",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "value_2"
-          },
-          "link": null
-        },
-        {
-          "label": "width",
-          "name": "value_3",
-          "type": "INT",
-          "widget": {
-            "name": "value_3"
-          },
-          "link": null
-        },
-        {
-          "label": "height",
-          "name": "value_4",
-          "type": "INT",
-          "widget": {
-            "name": "value_4"
-          },
-          "link": null
-        },
-        {
-          "label": "frame_count",
-          "name": "length",
-          "type": "INT",
-          "widget": {
-            "name": "length"
-          },
-          "link": null
-        },
-        {
-          "label": "turbo_mode",
-          "name": "value_5",
-          "type": "BOOLEAN",
-          "widget": {
-            "name": "value_5"
-          },
-          "link": null
-        },
-        {
-          "label": "distill_lora",
-          "name": "lora_name",
-          "type": "COMBO",
-          "widget": {
-            "name": "lora_name"
-          },
-          "link": null
-        },
-        {
-          "label": "dpo_lora",
-          "name": "lora_name_1",
-          "type": "COMBO",
-          "widget": {
-            "name": "lora_name_1"
-          },
-          "link": null
-        },
-        {
-          "label": "clip_vision",
-          "name": "clip_name_1",
-          "type": "COMBO",
-          "widget": {
-            "name": "clip_name_1"
-          },
-          "link": null
-        },
-        {
-          "label": "sam3_video_object",
-          "name": "text_1",
-          "type": "STRING",
-          "widget": {
-            "name": "text_1"
-          },
-          "link": null
-        },
-        {
-          "label": "sam3_image_object",
-          "name": "text_2",
-          "type": "STRING",
-          "widget": {
-            "name": "text_2"
-          },
-          "link": null
-        },
-        {
-          "label": "sam3_model",
-          "name": "ckpt_name",
-          "type": "COMBO",
-          "widget": {
-            "name": "ckpt_name"
-          },
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "name": "output",
-          "type": "IMAGE",
-          "links": [
-            498,
-            521,
-            528
-          ]
-        }
-      ],
-      "properties": {
-        "proxyWidgets": [
-          [
-            "258",
-            "text"
-          ],
-          [
-            "240",
-            "value"
-          ],
-          [
-            "247",
-            "value"
-          ],
-          [
-            "236",
-            "value"
-          ],
-          [
-            "237",
-            "value"
-          ],
-          [
-            "323",
-            "value"
-          ],
-          [
-            "325",
-            "value"
-          ],
-          [
-            "259",
-            "pose_strength"
-          ],
-          [
-            "259",
-            "pose_start"
-          ],
-          [
-            "259",
-            "pose_end"
-          ],
-          [
-            "232",
-            "switch"
-          ],
-          [
-            "223",
-            "unet_name"
-          ],
-          [
-            "216",
-            "lora_name"
-          ],
-          [
-            "319",
-            "lora_name"
-          ],
-          [
-            "221",
-            "clip_name"
-          ],
-          [
-            "217",
-            "vae_name"
-          ],
-          [
-            "222",
-            "clip_name"
-          ],
-          [
-            "242",
-            "text"
-          ],
-          [
-            "261",
-            "text"
-          ],
-          [
-            "243",
-            "ckpt_name"
-          ],
-          [
-            "227",
-            "noise_seed"
-          ],
-          [
-            "248",
-            "$$canvas-image-preview"
-          ],
-          [
-            "249",
-            "$$canvas-image-preview"
-          ]
-        ],
-        "cnr_id": "comfy-core",
-        "ver": "0.24.0"
-      },
-      "widgets_values": [
-        "A young East Asian woman with dark hair neatly pulled back, wearing a white sleeveless ribbed mock-neck top, is standing in a lush apple orchard. She holds a large glossy red apple with both hands, using a white paper handkerchief to wipe and clean the apple before smelling and eating it with her eyes closed and a blissful expression. Ripe red and yellow apples hang from leafy branches in the foreground, with rows of green apple trees softly blurred in the background under natural daylight.",
-        1,
-        true,
-        896,
-        512,
-        81,
-        5,
-        1,
-        0,
-        1,
-        true,
-        "wan2.1_14B_SCAIL_2_int8_convrot.safetensors",
-        "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
-        "wan2.1_SCAIL_2_DPO_lora_bf16.safetensors",
-        "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
-        "Wan2_1_VAE_bf16.safetensors",
-        "clip_vision_h.safetensors",
-        "girl, handkerchief",
-        "human",
-        "sam3.1_multiplex_fp16.safetensors",
-        1
-      ],
-      "widgets_values_named": {
-        "text": "A young East Asian woman with dark hair neatly pulled back, wearing a white sleeveless ribbed mock-neck top, is standing in a lush apple orchard. She holds a large glossy red apple with both hands, using a white paper handkerchief to wipe and clean the apple before smelling and eating it with her eyes closed and a blissful expression. Ripe red and yellow apples hang from leafy branches in the foreground, with rows of green apple trees softly blurred in the background under natural daylight.",
-        "value": 1,
-        "value_2": true,
-        "value_3": 896,
-        "value_4": 512,
-        "length": 81,
-        "previous_frame_count": 5,
-        "pose_strength": 1,
-        "pose_start": 0,
-        "pose_end": 1,
-        "value_5": true,
-        "unet_name": "wan2.1_14B_SCAIL_2_int8_convrot.safetensors",
-        "lora_name": "lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors",
-        "lora_name_1": "wan2.1_SCAIL_2_DPO_lora_bf16.safetensors",
-        "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
-        "vae_name": "Wan2_1_VAE_bf16.safetensors",
-        "clip_name_1": "clip_vision_h.safetensors",
-        "text_1": "girl, handkerchief",
-        "text_2": "human",
-        "ckpt_name": "sam3.1_multiplex_fp16.safetensors",
-        "noise_seed": 1
-      }
     },
     {
       "id": 262,
@@ -893,26 +434,11 @@
           "link": 520
         },
         {
-          "label": "previous_frames (segments 2+)",
-          "name": "image",
-          "type": "IMAGE",
-          "link": 521
-        },
-        {
           "label": "prompt",
           "name": "text",
           "type": "STRING",
           "widget": {
             "name": "text"
-          },
-          "link": null
-        },
-        {
-          "label": "segment_index",
-          "name": "value",
-          "type": "INT",
-          "widget": {
-            "name": "value"
           },
           "link": null
         },
@@ -1021,7 +547,7 @@
           "name": "output",
           "type": "IMAGE",
           "links": [
-            529
+            530
           ]
         }
       ],
@@ -1030,10 +556,6 @@
           [
             "258",
             "text"
-          ],
-          [
-            "240",
-            "value"
           ],
           [
             "247",
@@ -1125,7 +647,6 @@
       },
       "widgets_values": [
         "A young East Asian woman with dark hair neatly pulled back, wearing a white sleeveless ribbed mock-neck top, is standing in a lush apple orchard. She holds a large glossy red apple with both hands, using a white paper handkerchief to wipe and clean the apple before smelling and eating it with her eyes closed and a blissful expression. Ripe red and yellow apples hang from leafy branches in the foreground, with rows of green apple trees softly blurred in the background under natural daylight.",
-        2,
         true,
         896,
         512,
@@ -1148,7 +669,6 @@
       ],
       "widgets_values_named": {
         "text": "A young East Asian woman with dark hair neatly pulled back, wearing a white sleeveless ribbed mock-neck top, is standing in a lush apple orchard. She holds a large glossy red apple with both hands, using a white paper handkerchief to wipe and clean the apple before smelling and eating it with her eyes closed and a blissful expression. Ripe red and yellow apples hang from leafy branches in the foreground, with rows of green apple trees softly blurred in the background under natural daylight.",
-        "value": 2,
         "value_2": true,
         "value_3": 896,
         "value_4": 512,
@@ -1197,60 +717,12 @@
   ],
   "links": [
     [
-      471,
-      201,
-      0,
-      202,
-      0,
-      "VIDEO"
-    ],
-    [
-      494,
-      155,
-      0,
-      213,
-      0,
-      "VIDEO"
-    ],
-    [
-      495,
-      30,
-      0,
-      213,
-      1,
-      "IMAGE"
-    ],
-    [
-      498,
-      213,
-      0,
-      201,
-      0,
-      "IMAGE"
-    ],
-    [
       516,
       155,
       0,
       215,
       0,
       "VIDEO"
-    ],
-    [
-      517,
-      215,
-      1,
-      201,
-      1,
-      "AUDIO"
-    ],
-    [
-      518,
-      215,
-      2,
-      201,
-      2,
-      "FLOAT"
     ],
     [
       519,
@@ -1266,14 +738,6 @@
       0,
       262,
       1,
-      "IMAGE"
-    ],
-    [
-      521,
-      213,
-      0,
-      262,
-      2,
       "IMAGE"
     ],
     [
@@ -1301,24 +765,8 @@
       "INT"
     ],
     [
-      528,
-      213,
-      0,
-      269,
-      0,
-      "IMAGE"
-    ],
-    [
-      529,
-      262,
-      0,
-      269,
-      1,
-      "IMAGE"
-    ],
-    [
       530,
-      269,
+      262,
       0,
       270,
       0,
@@ -1394,8 +842,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 19,
-          "lastNodeId": 338,
-          "lastLinkId": 605,
+          "lastNodeId": 356,
+          "lastLinkId": 620,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -1425,7 +873,8 @@
             "name": "video",
             "type": "VIDEO",
             "linkIds": [
-              584
+              584,
+              606
             ],
             "localized_name": "video",
             "label": "pose_video",
@@ -1452,21 +901,6 @@
             ]
           },
           {
-            "id": "9f424e9e-d5a2-4dd9-9934-cc6f6fc8da09",
-            "name": "image",
-            "type": "IMAGE",
-            "linkIds": [
-              575,
-              578
-            ],
-            "localized_name": "image",
-            "label": "previous_frames (segments 2+)",
-            "pos": [
-              -150.984375,
-              4304
-            ]
-          },
-          {
             "id": "098f15aa-a066-422e-b491-eaf140bafb2c",
             "name": "text",
             "type": "STRING",
@@ -1477,19 +911,6 @@
             "pos": [
               -150.984375,
               4324
-            ]
-          },
-          {
-            "id": "861ea850-8329-491b-9413-2588cdd77bbd",
-            "name": "value",
-            "type": "INT",
-            "linkIds": [
-              502
-            ],
-            "label": "segment_index",
-            "pos": [
-              -150.984375,
-              4344
             ]
           },
           {
@@ -1740,7 +1161,7 @@
             "name": "output",
             "type": "IMAGE",
             "linkIds": [
-              546
+              620
             ],
             "localized_name": "output",
             "pos": [
@@ -2983,7 +2404,7 @@
                 "widget": {
                   "name": "value"
                 },
-                "link": 502
+                "link": 612
               }
             ],
             "outputs": [
@@ -3282,7 +2703,7 @@
             },
             "widgets_values": [
               0.5,
-              1,
+              4,
               1
             ]
           },
@@ -3350,8 +2771,8 @@
               "ver": "0.24.0"
             },
             "widgets_values": [
-              "0",
-              "none",
+              "",
+              "left_to_right",
               true
             ]
           },
@@ -3418,7 +2839,7 @@
             },
             "widgets_values": [
               0.5,
-              1,
+              4,
               1
             ]
           },
@@ -4380,7 +3801,8 @@
                 "links": [
                   557,
                   582,
-                  586
+                  586,
+                  610
                 ]
               },
               {
@@ -4431,7 +3853,8 @@
                 "name": "INT",
                 "type": "INT",
                 "links": [
-                  580
+                  580,
+                  609
                 ]
               }
             ],
@@ -4475,7 +3898,7 @@
                 "name": "on_true",
                 "shape": 7,
                 "type": "IMAGE",
-                "link": 575
+                "link": 613
               },
               {
                 "localized_name": "switch",
@@ -4535,7 +3958,7 @@
                 "name": "on_true",
                 "shape": 7,
                 "type": "IMAGE",
-                "link": 578
+                "link": 614
               },
               {
                 "localized_name": "switch",
@@ -4704,10 +4127,10 @@
               }
             ],
             "widgets_values": [
-              "min(max(1, a), b, c - 1) if d else 0"
+              "min(max(1, a), b, c // 2) if d else 0"
             ],
             "widgets_values_named": {
-              "expression": "min(max(1, a), b, c - 1) if d else 0"
+              "expression": "min(max(1, a), b, c // 2) if d else 0"
             },
             "title": "Effective overlap"
           },
@@ -5278,7 +4701,8 @@
                 "name": "output",
                 "type": "IMAGE",
                 "links": [
-                  546
+                  615,
+                  616
                 ]
               }
             ],
@@ -5287,6 +4711,448 @@
             ],
             "widgets_values_named": {
               "switch": false
+            }
+          },
+          {
+            "id": 350,
+            "type": "GetVideoComponents",
+            "pos": [
+              230,
+              8850
+            ],
+            "size": [
+              230,
+              150
+            ],
+            "flags": {
+              "collapsed": true
+            },
+            "order": 62,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "video",
+                "name": "video",
+                "type": "VIDEO",
+                "link": 606
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "images",
+                "name": "images",
+                "type": "IMAGE",
+                "links": [
+                  607
+                ]
+              },
+              {
+                "localized_name": "audio",
+                "name": "audio",
+                "type": "AUDIO",
+                "links": []
+              },
+              {
+                "localized_name": "fps",
+                "name": "fps",
+                "type": "FLOAT",
+                "links": []
+              },
+              {
+                "localized_name": "bit_depth",
+                "name": "bit_depth",
+                "type": "INT",
+                "links": []
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "GetVideoComponents",
+              "cnr_id": "comfy-core",
+              "ver": "0.24.0"
+            },
+            "widgets_values": []
+          },
+          {
+            "id": 351,
+            "type": "GetImageSize",
+            "pos": [
+              520,
+              8850
+            ],
+            "size": [
+              230,
+              105
+            ],
+            "flags": {},
+            "order": 63,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "image",
+                "name": "image",
+                "type": "IMAGE",
+                "link": 607
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "width",
+                "name": "width",
+                "type": "INT",
+                "links": []
+              },
+              {
+                "localized_name": "height",
+                "name": "height",
+                "type": "INT",
+                "links": []
+              },
+              {
+                "localized_name": "batch_size",
+                "name": "batch_size",
+                "type": "INT",
+                "links": [
+                  608,
+                  618
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "GetImageSize",
+              "cnr_id": "comfy-core",
+              "ver": "0.24.0"
+            },
+            "widgets_values": []
+          },
+          {
+            "id": 352,
+            "type": "ComfyMathExpression",
+            "pos": [
+              820,
+              8850
+            ],
+            "size": [
+              420,
+              190
+            ],
+            "flags": {},
+            "order": 64,
+            "mode": 0,
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "inputs": [
+              {
+                "localized_name": "a",
+                "name": "values.a",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 608
+              },
+              {
+                "localized_name": "b",
+                "name": "values.b",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 609
+              },
+              {
+                "localized_name": "c",
+                "name": "values.c",
+                "shape": 7,
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 610
+              },
+              {
+                "localized_name": "expression",
+                "name": "expression",
+                "type": "STRING",
+                "widget": {
+                  "name": "expression"
+                },
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": []
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  611
+                ]
+              },
+              {
+                "localized_name": "BOOL",
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": []
+              }
+            ],
+            "widgets_values": [
+              "max(1, ceil((a - min(max(1, b), c // 2)) / (c - min(max(1, b), c // 2))))"
+            ],
+            "widgets_values_named": {
+              "expression": "max(1, ceil((a - min(max(1, b), c // 2)) / (c - min(max(1, b), c // 2))))"
+            },
+            "title": "Segment count"
+          },
+          {
+            "id": 353,
+            "type": "StartLoop",
+            "pos": [
+              230,
+              9100
+            ],
+            "size": [
+              350,
+              222
+            ],
+            "flags": {},
+            "order": 65,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "parent_iteration",
+                "type": "INT",
+                "link": null,
+                "localized_name": "parent_iteration",
+                "shape": 7
+              },
+              {
+                "name": "initial_iteration_value",
+                "type": "*",
+                "link": null,
+                "localized_name": "initial_iteration_value",
+                "shape": 7
+              },
+              {
+                "name": "mode.num_iterations",
+                "type": "INT",
+                "link": 611,
+                "localized_name": "num_iterations",
+                "widget": {
+                  "name": "mode.num_iterations"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "name": "iteration_index",
+                "type": "INT",
+                "links": [
+                  612
+                ],
+                "localized_name": "iteration_index"
+              },
+              {
+                "name": "is_first",
+                "type": "BOOLEAN",
+                "links": [],
+                "localized_name": "is_first"
+              },
+              {
+                "name": "is_last",
+                "type": "BOOLEAN",
+                "links": [],
+                "localized_name": "is_last"
+              },
+              {
+                "name": "list_item",
+                "type": "*",
+                "links": [],
+                "localized_name": "list_item"
+              },
+              {
+                "name": "current_iteration_value",
+                "type": "*",
+                "links": [
+                  613,
+                  614
+                ],
+                "localized_name": "current_iteration_value"
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "StartLoop"
+            },
+            "widgets_values": [
+              "simple",
+              4,
+              false
+            ],
+            "color": "#322",
+            "bgcolor": "#533",
+            "showAdvanced": true,
+            "widgets_values_named": {
+              "mode": "simple",
+              "mode.num_iterations": 4,
+              "cache_iterations": false
+            }
+          },
+          {
+            "id": 354,
+            "type": "EndLoop",
+            "pos": [
+              3600,
+              9100
+            ],
+            "size": [
+              270,
+              175
+            ],
+            "flags": {},
+            "order": 66,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "output_value",
+                "type": "*",
+                "link": 615,
+                "localized_name": "output_value",
+                "shape": 7
+              },
+              {
+                "name": "next_iteration_value",
+                "type": "*",
+                "link": 616,
+                "localized_name": "next_iteration_value",
+                "shape": 7
+              },
+              {
+                "name": "terminations.termination0",
+                "type": "*",
+                "link": null,
+                "localized_name": "termination0",
+                "shape": 7
+              },
+              {
+                "name": "terminations.termination1",
+                "type": "*",
+                "link": null,
+                "localized_name": "termination1",
+                "shape": 7
+              }
+            ],
+            "outputs": [
+              {
+                "name": "outputs",
+                "type": "IMAGE",
+                "links": [
+                  617
+                ],
+                "localized_name": "outputs",
+                "shape": 6
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "EndLoop"
+            },
+            "widgets_values": [
+              true
+            ],
+            "widgets_values_named": {
+              "accumulate": true
+            }
+          },
+          {
+            "id": 355,
+            "type": "RebatchImages",
+            "pos": [
+              3970,
+              9100
+            ],
+            "size": [
+              270,
+              80
+            ],
+            "flags": {},
+            "order": 67,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "images",
+                "name": "images",
+                "type": "IMAGE",
+                "link": 617
+              },
+              {
+                "localized_name": "batch_size",
+                "name": "batch_size",
+                "type": "INT",
+                "widget": {
+                  "name": "batch_size"
+                },
+                "link": 618
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "shape": 6,
+                "type": "IMAGE",
+                "links": [
+                  619
+                ]
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "RebatchImages"
+            },
+            "widgets_values": [
+              4096
+            ],
+            "widgets_values_named": {
+              "batch_size": 4096
+            }
+          },
+          {
+            "id": 356,
+            "type": "GetItemFromList",
+            "pos": [
+              4330,
+              9100
+            ],
+            "size": [
+              270,
+              62
+            ],
+            "flags": {},
+            "order": 68,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "list",
+                "type": "*",
+                "link": 619,
+                "localized_name": "list"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "*",
+                "type": "*",
+                "links": [
+                  620
+                ],
+                "localized_name": "*"
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "GetItemFromList"
+            },
+            "widgets_values": [
+              0
+            ],
+            "widgets_values_named": {
+              "index": 0
             }
           }
         ],
@@ -5574,7 +5440,7 @@
           {
             "id": 432,
             "origin_id": -10,
-            "origin_slot": 13,
+            "origin_slot": 11,
             "target_id": 232,
             "target_slot": 2,
             "type": "BOOLEAN"
@@ -5598,7 +5464,7 @@
           {
             "id": 433,
             "origin_id": -10,
-            "origin_slot": 13,
+            "origin_slot": 11,
             "target_id": 233,
             "target_slot": 2,
             "type": "BOOLEAN"
@@ -5622,7 +5488,7 @@
           {
             "id": 434,
             "origin_id": -10,
-            "origin_slot": 13,
+            "origin_slot": 11,
             "target_id": 234,
             "target_slot": 2,
             "type": "BOOLEAN"
@@ -5950,23 +5816,15 @@
           {
             "id": 499,
             "origin_id": -10,
-            "origin_slot": 3,
+            "origin_slot": 2,
             "target_id": 258,
             "target_slot": 1,
             "type": "STRING"
           },
           {
-            "id": 502,
-            "origin_id": -10,
-            "origin_slot": 4,
-            "target_id": 240,
-            "target_slot": 0,
-            "type": "INT"
-          },
-          {
             "id": 504,
             "origin_id": -10,
-            "origin_slot": 5,
+            "origin_slot": 3,
             "target_id": 247,
             "target_slot": 0,
             "type": "BOOLEAN"
@@ -5974,7 +5832,7 @@
           {
             "id": 505,
             "origin_id": -10,
-            "origin_slot": 6,
+            "origin_slot": 4,
             "target_id": 236,
             "target_slot": 0,
             "type": "INT"
@@ -5982,7 +5840,7 @@
           {
             "id": 506,
             "origin_id": -10,
-            "origin_slot": 7,
+            "origin_slot": 5,
             "target_id": 237,
             "target_slot": 0,
             "type": "INT"
@@ -5990,7 +5848,7 @@
           {
             "id": 508,
             "origin_id": -10,
-            "origin_slot": 14,
+            "origin_slot": 12,
             "target_id": 223,
             "target_slot": 0,
             "type": "COMBO"
@@ -5998,7 +5856,7 @@
           {
             "id": 509,
             "origin_id": -10,
-            "origin_slot": 15,
+            "origin_slot": 13,
             "target_id": 216,
             "target_slot": 1,
             "type": "COMBO"
@@ -6006,7 +5864,7 @@
           {
             "id": 510,
             "origin_id": -10,
-            "origin_slot": 17,
+            "origin_slot": 15,
             "target_id": 221,
             "target_slot": 0,
             "type": "COMBO"
@@ -6014,7 +5872,7 @@
           {
             "id": 511,
             "origin_id": -10,
-            "origin_slot": 18,
+            "origin_slot": 16,
             "target_id": 217,
             "target_slot": 0,
             "type": "COMBO"
@@ -6022,7 +5880,7 @@
           {
             "id": 512,
             "origin_id": -10,
-            "origin_slot": 19,
+            "origin_slot": 17,
             "target_id": 222,
             "target_slot": 0,
             "type": "COMBO"
@@ -6030,7 +5888,7 @@
           {
             "id": 513,
             "origin_id": -10,
-            "origin_slot": 20,
+            "origin_slot": 18,
             "target_id": 242,
             "target_slot": 1,
             "type": "STRING"
@@ -6038,7 +5896,7 @@
           {
             "id": 514,
             "origin_id": -10,
-            "origin_slot": 21,
+            "origin_slot": 19,
             "target_id": 261,
             "target_slot": 1,
             "type": "STRING"
@@ -6046,18 +5904,10 @@
           {
             "id": 515,
             "origin_id": -10,
-            "origin_slot": 22,
+            "origin_slot": 20,
             "target_id": 243,
             "target_slot": 0,
             "type": "COMBO"
-          },
-          {
-            "id": 546,
-            "origin_id": 338,
-            "origin_slot": 0,
-            "target_id": -20,
-            "target_slot": 0,
-            "type": "IMAGE"
           },
           {
             "id": 551,
@@ -6070,7 +5920,7 @@
           {
             "id": 552,
             "origin_id": -10,
-            "origin_slot": 10,
+            "origin_slot": 8,
             "target_id": 259,
             "target_slot": 12,
             "type": "FLOAT"
@@ -6078,7 +5928,7 @@
           {
             "id": 553,
             "origin_id": -10,
-            "origin_slot": 11,
+            "origin_slot": 9,
             "target_id": 259,
             "target_slot": 13,
             "type": "FLOAT"
@@ -6086,7 +5936,7 @@
           {
             "id": 554,
             "origin_id": -10,
-            "origin_slot": 12,
+            "origin_slot": 10,
             "target_id": 259,
             "target_slot": 14,
             "type": "FLOAT"
@@ -6110,7 +5960,7 @@
           {
             "id": 559,
             "origin_id": -10,
-            "origin_slot": 23,
+            "origin_slot": 21,
             "target_id": 227,
             "target_slot": 6,
             "type": "INT"
@@ -6142,7 +5992,7 @@
           {
             "id": 569,
             "origin_id": -10,
-            "origin_slot": 16,
+            "origin_slot": 14,
             "target_id": 319,
             "target_slot": 1,
             "type": "COMBO"
@@ -6158,7 +6008,7 @@
           {
             "id": 571,
             "origin_id": -10,
-            "origin_slot": 8,
+            "origin_slot": 6,
             "target_id": 323,
             "target_slot": 0,
             "type": "INT"
@@ -6174,7 +6024,7 @@
           {
             "id": 573,
             "origin_id": -10,
-            "origin_slot": 9,
+            "origin_slot": 7,
             "target_id": 325,
             "target_slot": 0,
             "type": "INT"
@@ -6186,14 +6036,6 @@
             "target_id": 326,
             "target_slot": 2,
             "type": "BOOLEAN"
-          },
-          {
-            "id": 575,
-            "origin_id": -10,
-            "origin_slot": 2,
-            "target_id": 326,
-            "target_slot": 1,
-            "type": "IMAGE"
           },
           {
             "id": 576,
@@ -6209,14 +6051,6 @@
             "origin_slot": 1,
             "target_id": 327,
             "target_slot": 0,
-            "type": "IMAGE"
-          },
-          {
-            "id": 578,
-            "origin_id": -10,
-            "origin_slot": 2,
-            "target_id": 327,
-            "target_slot": 1,
             "type": "IMAGE"
           },
           {
@@ -6434,10 +6268,130 @@
             "target_id": 338,
             "target_slot": 1,
             "type": "IMAGE"
+          },
+          {
+            "id": 606,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 350,
+            "target_slot": 0,
+            "type": "VIDEO"
+          },
+          {
+            "id": 607,
+            "origin_id": 350,
+            "origin_slot": 0,
+            "target_id": 351,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 608,
+            "origin_id": 351,
+            "origin_slot": 2,
+            "target_id": 352,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 609,
+            "origin_id": 325,
+            "origin_slot": 0,
+            "target_id": 352,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 610,
+            "origin_id": 324,
+            "origin_slot": 1,
+            "target_id": 352,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 611,
+            "origin_id": 352,
+            "origin_slot": 1,
+            "target_id": 353,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 612,
+            "origin_id": 353,
+            "origin_slot": 0,
+            "target_id": 240,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 613,
+            "origin_id": 353,
+            "origin_slot": 4,
+            "target_id": 326,
+            "target_slot": 1,
+            "type": "*"
+          },
+          {
+            "id": 614,
+            "origin_id": 353,
+            "origin_slot": 4,
+            "target_id": 327,
+            "target_slot": 1,
+            "type": "*"
+          },
+          {
+            "id": 615,
+            "origin_id": 338,
+            "origin_slot": 0,
+            "target_id": 354,
+            "target_slot": 0,
+            "type": "*"
+          },
+          {
+            "id": 616,
+            "origin_id": 338,
+            "origin_slot": 0,
+            "target_id": 354,
+            "target_slot": 1,
+            "type": "*"
+          },
+          {
+            "id": 617,
+            "origin_id": 354,
+            "origin_slot": 0,
+            "target_id": 355,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 618,
+            "origin_id": 351,
+            "origin_slot": 2,
+            "target_id": 355,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 619,
+            "origin_id": 355,
+            "origin_slot": 0,
+            "target_id": 356,
+            "target_slot": 0,
+            "type": "IMAGE"
+          },
+          {
+            "id": 620,
+            "origin_id": 356,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
           }
         ],
         "extra": {},
-        "description": "Replaces one selected subject with SCAIL-2 Int8. For segment 1 leave previous_frames disconnected. From segment 2 onward, supply the previous output and keep the same person in both SAM3 prompts. The output omits overlap and padding."
+        "description": "Replaces one selected subject with SCAIL-2 Int8. The subgraph loops over the driving video in segments and returns the stitched replaced clip."
       }
     ]
   },
