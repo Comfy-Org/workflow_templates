@@ -5,6 +5,13 @@ description: "Create, register, submit or rename ComfyUI workflow templates. Add
 
 # Managing Templates
 
+For an unreleased model, treat the model details and template assets as confidential
+if the core node lacks support, if no public PR adds that support, or if the core
+node PR is in a private repository. Any one condition is sufficient.
+ Before sharing
+or pushing, follow [confidential releases](../../../README.md#confidential-releases).
+Keep identifying details out of public branch names, commits and PRs until clearance.
+
 Use the operation table for new templates, renames and standalone cover work.
 
 Related skills (do not replace this one):
@@ -17,7 +24,9 @@ Related skills (do not replace this one):
 - **Never** modify scripts, build tooling, or CI configuration.
 - Template names **must** be `snake_case` — no spaces, dots, or special characters.
 - `name` must match the workflow JSON filename (without `.json`).
-- **Always** run `python3 scripts/sync/sync_bundles.py` after editing `bundles.json` or renaming template assets.
+- Check assignments with `python3 scripts/sync/sync_bundles.py --check-only`.
+  Leave the core manifest out of ordinary template PRs. Full bundle sync writes
+  generated packages and is for release preparation or explicit package testing.
 - **Always** validate after structural changes (see Validation below).
 - For **new** templates, assign media to `media-assets-04` — see [`scripts/docs/frozen_bundles.md`](../../../scripts/docs/frozen_bundles.md).
 - Bump root `pyproject.toml` only for intentional PyPI releases (`release` label).
@@ -71,6 +80,7 @@ Place `your_template_name.json` in `templates/`.
 
 ### Step 2 — Thumbnails
 
+For music and speech, prefer a visual cover and provide a playable audio example.
 Prepare `templates/{name}-1.webp` using the [thumbnail guide](references/thumbnails.md).
 For ordinary video clips, use [render_video_cover.py](scripts/render_video_cover.py)
 with the [video settings](references/thumbnails.md#animated-covers-from-video).
@@ -138,7 +148,7 @@ gh api "repos/Comfy-Org/ComfyUI/tags?per_page=15" --jq '.[].name'
 Add the name to the correct array in `bundles.json`. New media → `media-assets-04`.
 
 ```bash
-python3 scripts/sync/sync_bundles.py
+python3 scripts/sync/sync_bundles.py --check-only
 ```
 
 ### Step 5 — Embed Model Metadata
@@ -166,7 +176,7 @@ For every model-loading node (`UNETLoader`, `VAELoader`, `CLIPLoader`, etc.), ad
 ### Step 7 — Sync and Validation
 
 ```bash
-python3 scripts/sync/sync_bundles.py
+python3 scripts/sync/sync_bundles.py --check-only
 python3 scripts/validate/validate_templates.py
 python3 scripts/validate/validate_thumbnails.py
 ```
@@ -199,8 +209,14 @@ python3 scripts/validate/validate_thumbnails.py
 2. **Then** run sync so locale index files pick up the new/updated strings:
 
 ```bash
-python3 scripts/sync/sync_data.py --templates-dir templates
+python3 scripts/sync/sync_data.py --templates-dir templates --index-only
 ```
+
+For a new template with a `LoadImage`, `LoadVideo` or `LoadAudio` sample, run
+`python3 scripts/sync/sync_data.py --templates-dir templates` instead. The full
+sync generates I/O metadata and updates translation bookkeeping. Check that
+`io.inputs[].file` matches the sample in `input/` and review the generated diff.
+The index-only command and index CI both skip I/O generation.
 
 Order matters: edit `i18n.json` first, then sync. Re-run sync after any later translation edits. For coverage checks and broader i18n work, use `/managing-translations`.
 
@@ -221,7 +237,7 @@ Example: `audio_sync_so_lip_sync_video` → `api_sync_so_lip_sync_video`.
 ### Step 1 — Discover every reference
 
 ```bash
-rg -l --glob '!**/node_modules/**' --glob '!**/.git/**' 'OLD_NAME'
+rg -l --glob '!**/node_modules/**' --glob '!**/.git/**' --glob '!packages/core/**/manifest.json' 'OLD_NAME'
 # also list assets
 ls templates/OLD_NAME* thumbnail/OLD_NAME* output/OLD_NAME* 2>/dev/null
 ```
@@ -259,7 +275,8 @@ Adjust extensions to match what exists (`.webp`, `.mp4`, etc.).
 
 ### Step 3 — Update text references
 
-Replace `OLD_NAME` → `NEW_NAME` in every text/JSON file from Step 1, especially:
+Replace `OLD_NAME` → `NEW_NAME` in the source files from Step 1. Leave the generated
+core manifest unchanged until release CI regenerates it. Check these references in particular:
 
 - `"name": "OLD_NAME"`
 - `bundles.json` entry
@@ -269,20 +286,20 @@ Replace `OLD_NAME` → `NEW_NAME` in every text/JSON file from Step 1, especiall
 
 Use a targeted replace on the known file list (not a whole-repo scan that touches binaries).
 
-### Step 4 — Sync packages
+### Step 4 — Check package assignments
 
 ```bash
-python3 scripts/sync/sync_bundles.py
+python3 scripts/sync/sync_bundles.py --check-only
 ```
 
-Confirms `manifest.json` ids/filenames point at `NEW_NAME`, and regenerates gitignored package template copies.
+This checks assignments without writing the manifest. Verify external links and renamed assets separately.
 
 ### Step 5 — i18n / MCP if needed
 
 - Rename the template key inside `scripts/data/i18n.json` (`templates.OLD_NAME` → `templates.NEW_NAME`, and any pending-tracking entries). Sync will not move those keys for you.
 - After the i18n key rename (and any translation string updates), run:
   ```bash
-  python3 scripts/sync/sync_data.py --templates-dir templates
+  python3 scripts/sync/sync_data.py --templates-dir templates --index-only
   ```
 - If locale files still contain `OLD_NAME` in `name` / media paths, finish those replaces before or after sync as needed.
 - If the template exists in `templates/index.mcp.json`, update it (or follow `/managing-mcp-index`).
@@ -290,7 +307,7 @@ Confirms `manifest.json` ids/filenames point at `NEW_NAME`, and regenerates giti
 ### Step 6 — Verify
 
 ```bash
-rg -l --glob '!**/node_modules/**' --glob '!**/.git/**' 'OLD_NAME' || echo '(none)'
+rg -l --glob '!**/node_modules/**' --glob '!**/.git/**' --glob '!packages/core/**/manifest.json' 'OLD_NAME' || echo '(none)'
 ls templates/NEW_NAME.json templates/NEW_NAME-1.webp
 python3 scripts/validate/validate_templates.py
 python3 scripts/validate/validate_thumbnails.py
@@ -309,7 +326,7 @@ No remaining `OLD_NAME` refs should remain (except unrelated historical docs). B
 ## Validation (shared)
 
 ```bash
-python3 scripts/sync/sync_bundles.py
+python3 scripts/sync/sync_bundles.py --check-only
 python3 scripts/validate/validate_templates.py
 python3 scripts/validate/validate_thumbnails.py
 ```

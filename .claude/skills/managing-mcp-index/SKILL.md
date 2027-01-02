@@ -165,7 +165,7 @@ python3 scripts/mcp/import_template_cache.py
 1. `npm run mcp` — refresh structured fields and merge cache.
 2. `npm run mcp:ai` / `npm run mcp:models` — if AI copy needed.
 3. Commit `index.mcp.json` and relevant `scripts/data/mcp/*.json` files.
-4. Bump `pyproject.toml` version if template assets changed (repo convention).
+4. Leave the root version and `release` label unchanged for MCP or asset edits. For a requested package release, follow [managing-releases](../managing-releases/SKILL.md).
 
 ## Reference Docs
 
