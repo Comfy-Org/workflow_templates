@@ -682,11 +682,11 @@ def extract_widget_schemas_from_source(
             continue
         item = resolved[1]
         class_names = method_class_names(item)
-        for raw_id, inputs, local_env, local_ast in iter_schema_inputs(
-            item, env, class_env, class_names, ast_env
-        ):
-            schema_id = raw_id or schema_id
-            schema = _v3_inputs_to_schema(inputs, local_env, class_env, local_ast, class_names)
+        for call in iter_schema_inputs(item, env, class_env, class_names, ast_env):
+            schema_id = call.node_id or schema_id
+            schema = _v3_inputs_to_schema(
+                call.inputs, call.env, call.class_env, call.ast_env, class_names
+            )
         node_type = schema_id or node_id
         if node_type and schema is not None:
             schemas[node_type] = schema

@@ -41,10 +41,9 @@ jobs:
   # pull_request has no path filter, so this check reports on every PR and can be
   # a required check. A PR that changes none of the paths below skips `validate`,
   # which a required check counts as passing.
+  # Any label event can supersede an earlier run for the same commit. Always
+  # determine relevance from the PR diff and the current full-scan label.
   changes:
-    if: >-
-      (github.event.action != 'labeled' && github.event.action != 'unlabeled') ||
-      github.event.label.name == 'full-scan'
     runs-on: ubuntu-latest
     outputs:
       relevant: ${{ steps.diff.outputs.relevant }}
@@ -224,18 +223,20 @@ jobs:
               const suggestions = [...new Set(findings.filter(f => f.required).map(f =>
                 `- \`${f.template}\`: \`minComfyUIVersion\` should be \`${f.required}\``
               ))]
-              body = [
-                marker,
-                '### minComfyUIVersion',
-                '',
-                findings.length ? '| template | current | required | evidence |' : '',
-                findings.length ? '| --- | --- | --- | --- |' : '',
-                ...rows,
-                '',
-                suggestions.length ? 'Suggested fix:' : '',
-                ...suggestions,
-                libraryWarnings ? `${libraryWarnings} library warning${libraryWarnings === 1 ? "" : "s"}.` : '',
-              ].filter(line => line !== '').join('\n')
+              const sections = [marker + '\n### minComfyUIVersion']
+              if (findings.length) {
+                sections.push([
+                  '| template | current | required | evidence |',
+                  '| --- | --- | --- | --- |',
+                  ...rows,
+                ].join('\n'))
+              }
+              if (suggestions.length) sections.push(['Suggested fix:', ...suggestions].join('\n'))
+              if (libraryWarnings) {
+                const suffix = libraryWarnings === 1 ? '' : 's'
+                sections.push(`${libraryWarnings} library warning${suffix}.`)
+              }
+              body = sections.join('\n\n')
             }
             if (previous) {
               await github.rest.issues.updateComment({owner, repo, comment_id: previous.id, body})

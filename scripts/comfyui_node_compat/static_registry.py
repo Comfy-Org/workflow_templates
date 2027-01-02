@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 from models import NodeSpec
@@ -649,6 +650,45 @@ def _resolve_comprehension(
     return items
 
 
+@dataclass
+class _SchemaInputs:
+    """Construction-time bindings, including references to mutable option lists."""
+
+    node_id: str | None
+    inputs: ast.AST | None
+    env: dict[str, object]
+    class_env: dict[str, object]
+    ast_env: dict[str, ast.AST]
+
+
+def _walk_bindings(
+    node: ast.AST, shadowed: frozenset[str] = frozenset()
+) -> Iterator[tuple[ast.AST, frozenset[str]]]:
+    """Walk expressions with the loop variables local to each comprehension."""
+    if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+        for gen in node.generators:
+            # The iterable runs before the loop target is bound. Filters and
+            # later generators see that target, including unpacked names.
+            yield from _walk_bindings(gen.iter, shadowed)
+            shadowed = shadowed.union(
+                t.id
+                for t in ast.walk(gen.target)
+                if isinstance(t, ast.Name) and isinstance(t.ctx, ast.Store)
+            )
+            yield from _walk_bindings(gen.target, shadowed)
+            for condition in gen.ifs:
+                yield from _walk_bindings(condition, shadowed)
+        if isinstance(node, ast.DictComp):
+            yield from _walk_bindings(node.key, shadowed)
+            yield from _walk_bindings(node.value, shadowed)
+        else:
+            yield from _walk_bindings(node.elt, shadowed)
+        return
+    yield node, shadowed
+    for child in ast.iter_child_nodes(node):
+        yield from _walk_bindings(child, shadowed)
+
+
 def _assign_env_from_body(
     body: list[ast.stmt],
     env: dict[str, object],
@@ -657,6 +697,7 @@ def _assign_env_from_body(
     attr_env: dict[str, object] | None = None,
     attr_owners: frozenset[str] | None = None,
     ast_env: dict[str, ast.AST] | None = None,
+    captured: list[_SchemaInputs] | None = None,
 ) -> None:
     bindings = env if class_env is None else class_env
     owners = attr_owners if attr_owners is not None else _DEFAULT_CLASS_NAMES
@@ -670,7 +711,10 @@ def _assign_env_from_body(
             return node.attr
         return None
 
-    def invalidate(target: ast.AST, *, mutation: bool) -> None:
+    def invalidate(target: ast.AST, shadowed: frozenset[str], *, mutation: bool) -> None:
+        owner = target.value if isinstance(target, ast.Attribute) else target
+        if isinstance(owner, ast.Name) and owner.id in shadowed:
+            return
         if isinstance(target, ast.Name):
             scope, key = bindings, target.id
             if ast_env is not None:
@@ -678,8 +722,9 @@ def _assign_env_from_body(
                 # initializer identity separately, including aliases of the list.
                 expr = ast_env.pop(key, None)
                 if mutation and expr is not None:
-                    for alias in [k for k, v in ast_env.items() if v is expr]:
-                        del ast_env[alias]
+                    for mapping in [ast_env, *(s.ast_env for s in captured or ())]:
+                        for alias in [k for k, v in mapping.items() if v is expr]:
+                            del mapping[alias]
         else:
             attr = class_attr_ref(target)
             if attr is None or attr_env is None:
@@ -689,7 +734,10 @@ def _assign_env_from_body(
         scope[key] = _UNKNOWN
         # Rebinding or deleting one name leaves other references intact.
         if mutation and isinstance(old, (list, dict)):
-            for namespace in (bindings, attr_env or {}):
+            namespaces = [bindings, attr_env or {}]
+            for schema in captured or ():
+                namespaces.extend((schema.env, schema.class_env))
+            for namespace in namespaces:
                 for name, value in namespace.items():
                     if value is old:
                         namespace[name] = _UNKNOWN
@@ -706,16 +754,16 @@ def _assign_env_from_body(
             if all(isinstance(t, ast.Name) for t in lhs):
                 targets = lhs
                 expression = stmt.value
-        for node in ast.walk(expression):
+        for node, shadowed in _walk_bindings(expression):
             if isinstance(node, ast.AugAssign):
-                invalidate(node.target, mutation=True)
+                invalidate(node.target, shadowed, mutation=True)
             elif isinstance(node, (ast.Name, ast.Attribute, ast.Subscript)) and isinstance(
                 node.ctx, (ast.Store, ast.Del)
             ):
                 if isinstance(node, ast.Subscript):
-                    invalidate(node.value, mutation=True)
+                    invalidate(node.value, shadowed, mutation=True)
                 else:
-                    invalidate(node, mutation=False)
+                    invalidate(node, shadowed, mutation=False)
             elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
                 if node.func.attr in {
                     "append",
@@ -730,7 +778,7 @@ def _assign_env_from_body(
                     "setdefault",
                     "popitem",
                 }:
-                    invalidate(node.func.value, mutation=True)
+                    invalidate(node.func.value, shadowed, mutation=True)
         if targets:
             scope = env if class_env is None else {**env, **class_env}
             value = resolve_static_value(expression, scope, attr_env, owners)
@@ -761,14 +809,20 @@ def iter_schema_inputs(
     class_env: dict[str, object],
     class_names: frozenset[str],
     ast_env: dict[str, ast.AST] | None = None,
-) -> Iterator[tuple[str | None, ast.AST | None, dict[str, object], dict[str, ast.AST]]]:
-    """Read each schema with the bindings in effect when its call executes."""
+) -> Iterator[_SchemaInputs]:
+    """Keep call-time bindings but discard lists mutated before the method returns."""
+    captured: list[_SchemaInputs] = []
     local_env = env.copy()
     local_ast = dict(ast_env or {})
 
     def apply_writes(stmt: ast.stmt) -> None:
         _assign_env_from_body(
-            [stmt], local_env, attr_env=class_env, attr_owners=class_names, ast_env=local_ast
+            [stmt],
+            local_env,
+            attr_env=class_env,
+            attr_owners=class_names,
+            ast_env=local_ast,
+            captured=captured,
         )
 
     for stmt in method.body:
@@ -785,14 +839,22 @@ def iter_schema_inputs(
             node_id = resolve_static_value(
                 _call_keyword(call, "node_id"), local_env, class_env, class_names
             )
-            yield (
-                node_id if isinstance(node_id, str) else None,
-                _call_keyword(call, "inputs"),
-                local_env,
-                local_ast,
+            # Combo.Input retains the list by reference. Shallow copies protect
+            # bindings from reassignment while preserving identity for mutations.
+            captured.append(
+                _SchemaInputs(
+                    node_id if isinstance(node_id, str) else None,
+                    _call_keyword(call, "inputs"),
+                    local_env.copy(),
+                    class_env.copy(),
+                    local_ast.copy(),
+                )
             )
-        if not compound and not isinstance(stmt, ast.Return):
+        if isinstance(stmt, ast.Return):
+            break
+        if not compound:
             apply_writes(stmt)
+    yield from captured
 
 
 def class_static_env(class_def: ast.ClassDef, module_env: dict[str, object]) -> dict[str, object]:
@@ -1044,10 +1106,10 @@ def extract_static_combos_from_tree(tree: ast.AST) -> dict[str, dict[str, list[o
             continue
         item = resolved[1]
         class_names = method_class_names(item)
-        for raw_id, inputs, local_env, _ in iter_schema_inputs(item, env, class_env, class_names):
-            schema_id = raw_id or schema_id
+        for call in iter_schema_inputs(item, env, class_env, class_names):
+            schema_id = call.node_id or schema_id
             _collect_v3_combos_from_inputs(
-                inputs, local_env, class_env, found, class_names=class_names
+                call.inputs, call.env, call.class_env, found, class_names=class_names
             )
         node_type = schema_id or node_id
         if node_type:

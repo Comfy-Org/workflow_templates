@@ -866,6 +866,115 @@ class Demo:
                 self.assertEqual(schema["_incomplete"], incomplete)
                 self.assertEqual(schema["input_order"]["required"], [] if incomplete else ["mode"])
 
+    def test_comprehension_does_not_erase_outer_option_history(self):
+        from static_registry import extract_static_combos_from_source
+
+        old = """
+class Demo:
+    MODES = ["alpha"]
+    @classmethod
+    def define_schema(cls):
+        modes = cls.MODES
+        labels = [modes for modes in ["unused"]]
+        return IO.Schema(node_id="Demo", inputs=[IO.Combo.Input("mode", options=modes)])
+"""
+        new = old.replace('["alpha"]', '["alpha", "beta"]')
+        self._history([old, new, new])
+        result = self._report({"demo": [{"type": "Demo", "widgets_values": ["beta"]}]})
+        self.assertEqual({k: v["required"] for k, v in result.items()}, {"demo": "0.50.1"})
+        self.assertEqual(extract_static_combos_from_source(old)["Demo"]["mode"], ["alpha"])
+
+    def test_comprehensions_keep_outer_writes_but_isolate_loop_variables(self):
+        from static_registry import extract_static_combos_from_source
+
+        for expression, known in (
+            ("{modes for modes in items}", True),
+            ("{k: modes for k, modes in items}", True),
+            ("tuple(modes for modes in items)", True),
+            ("[modes.append(x) for modes in items for x in more]", True),
+            ("[modes.append(x) for x in items]", False),
+            ("[(modes := x) for x in items]", False),
+            ("[modes for modes in modes.pop()]", False),
+        ):
+            with self.subTest(expression=expression):
+                source = f"""
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        modes = ["alpha"]
+        labels = {expression}
+        return IO.Schema(node_id="Demo", inputs=[IO.Combo.Input("mode", options=modes)])
+"""
+                combos = extract_static_combos_from_source(source)
+                self.assertEqual(combos, {"Demo": {"mode": ["alpha"]}} if known else {})
+
+    def test_mutation_after_schema_does_not_reject_runtime_choice(self):
+        source = """
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        choices = ["alpha"]
+        schema = IO.Schema(node_id="Demo", inputs=[IO.Combo.Input("mode", options=choices)])
+        choices.append("beta")
+        return schema
+"""
+        self._history([source, source])
+        self.assertEqual(self._report({"demo": [{"type": "Demo", "widgets_values": ["beta"]}]}), {})
+
+    def test_schema_tracks_mutations_by_identity_until_return(self):
+        from static_registry import extract_static_combos_from_source
+        from validate_min_comfyui_version import extract_widget_schemas_from_source
+
+        for write, known in (
+            ("alias.append('beta')", False),
+            ("alias[0] = 'beta'", False),
+            ("cls.MODES += ['beta']", False),
+            ("choices = []; choices.append('beta')", True),
+            ("cls.MODES = []; cls.MODES.append('beta')", True),
+            ("other = ['alpha']; other.append('beta')", True),
+        ):
+            with self.subTest(write=write):
+                source = f"""
+class Demo:
+    MODES = ["alpha"]
+    @classmethod
+    def define_schema(cls):
+        choices = cls.MODES
+        schema = IO.Schema(node_id="Demo", inputs=[
+            IO.Combo.Input("mode", options=choices),
+            IO.Combo.Input("second", options=cls.MODES),
+            IO.Combo.Input("control", options=["static"]),
+        ])
+        alias = choices
+        {write}
+        return schema
+"""
+                expected = {"control": ["static"]}
+                if known:
+                    expected.update(mode=["alpha"], second=["alpha"])
+                self.assertEqual(extract_static_combos_from_source(source)["Demo"], expected)
+                fields = extract_widget_schemas_from_source(source)["Demo"]["input"]["required"]
+                for name in ("mode", "second", "control"):
+                    self.assertEqual(fields[name][1].get("options"), expected.get(name))
+
+    def test_schema_drops_input_layout_mutated_through_alias_after_construction(self):
+        from validate_min_comfyui_version import extract_widget_schemas_from_source
+
+        source = """
+class Demo:
+    @classmethod
+    def define_schema(cls):
+        inputs = [IO.Combo.Input("mode", options=["alpha"])]
+        schema = IO.Schema(node_id="Demo", inputs=inputs)
+        alias = inputs
+        inputs = []
+        alias.insert(0, IO.String.Input("prompt"))
+        return schema
+"""
+        schema = extract_widget_schemas_from_source(source)["Demo"]
+        self.assertTrue(schema["_incomplete"])
+        self.assertFalse(schema["input_order"]["required"])
+
     def test_schema_uses_locals_at_construction(self):
         from static_registry import extract_static_combos_from_source
 
@@ -955,6 +1064,16 @@ class Choice:
 class CommentWorkflowTests(unittest.TestCase):
     """Run the actual github-script body offline with a mock issue client."""
 
+    def test_label_events_cannot_skip_the_relevance_check(self):
+        from paths import REPO_ROOT
+
+        workflow = REPO_ROOT / ".github/workflows/validate-min-comfyui-version.yml"
+        source = workflow.read_text(encoding="utf-8")
+        changes = source.split("\n  changes:\n", 1)[1].split("\n    steps:", 1)[0]
+        self.assertNotRegex(changes, r"(?m)^    if:")
+        self.assertIn("contains(github.event.pull_request.labels.*.name, 'full-scan')", source)
+        self.assertIn("if: needs.changes.outputs.relevant == 'true'", source)
+
     def test_only_same_repository_comment_job_has_write_permission(self):
         from paths import REPO_ROOT
 
@@ -1010,12 +1129,14 @@ async function test() {
   assert.match(updates.pop(), /broken/)
   process.env.FULL_SCAN = 'false'
   fs.writeFileSync(path, JSON.stringify({...clean, checked: 2, errors: 1, warnings: 1,
-    findings: [{level: 'error', template: 'changed'}, {level: 'warning', template: 'unrelated'}]}))
+    findings: [{level: 'error', template: 'changed', required: '0.50.1'},
+               {level: 'warning', template: 'unrelated'}]}))
   await assert.rejects(run)
   process.env.FULL_SCAN = 'true'
   await run()
   const mixed = updates.pop()
-  assert.match(mixed, /changed/)
+  assert.match(mixed, /changed.*\\n\\nSuggested fix:\\n/)
+  assert.match(mixed, /0\\.50\\.1.\\n\\n1 library warning/)
   assert.match(mixed, /1 library warning/)
   assert.doesNotMatch(mixed, /unrelated/)
   process.env.VALIDATION_RESULT = 'success'
